@@ -1,1 +1,52 @@
+# === Ferramentas / IDE ===
 .claude/
+.vscode/
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# === Sistema operacional ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Segredos / variáveis de ambiente ===
+# NUNCA versionar credenciais. Commite apenas um .env.example sem valores reais.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.keystore
+# Credenciais do Firebase (FIREBASE_CREDENTIALS_PATH)
+firebase-*.json
+**/serviceAccount*.json
+google-credentials*.json
+
+# === Java / Maven (backend) ===
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+
+# === Node / Frontend ===
+node_modules/
+dist/
+build/
+.cache/
+coverage/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# === Logs e temporários ===
+logs/
+*.log
+tmp/
+temp/

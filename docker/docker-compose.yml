@@ -1,0 +1,67 @@
+services:
+  frontend:
+    build:
+      context: ../services/frontend
+      dockerfile: Dockerfile
+    container_name: clinplay-frontend
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    environment:
+      VITE_API_URL: ${BACKEND_URL:-http://localhost:8080}
+    env_file:
+      - .env
+    volumes:
+      - ../services/frontend:/app
+      - frontend-node-modules:/app/node_modules
+    networks:
+      - clinplay-network
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ../services/backend
+      dockerfile: Dockerfile
+    container_name: clinplay-backend
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    environment:
+      SERVER_PORT: ${BACKEND_PORT:-8080}
+      SPRING_DATASOURCE_URL: ${DATABASE_URL}
+      SPRING_DATASOURCE_USERNAME: ${DATABASE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DATABASE_PASSWORD}
+    env_file:
+      - .env
+    volumes:
+      - ../services/backend:/app
+      - backend-maven-repo:/root/.m2
+    networks:
+      - clinplay-network
+
+  # ---------------------------------------------------------------------
+  # Novos micro-serviços (ex: notifications, auth) entram aqui seguindo o
+  # mesmo padrão dos serviços acima:
+  #
+  # nome-do-servico:
+  #   build:
+  #     context: ../services/nome-do-servico
+  #     dockerfile: Dockerfile
+  #   container_name: clinplay-nome-do-servico
+  #   ports:
+  #     - "${NOME_DO_SERVICO_PORT:-XXXX}:XXXX"
+  #   env_file:
+  #     - .env
+  #   networks:
+  #     - clinplay-network
+  #
+  # As variáveis de ambiente correspondentes (portas, URLs, etc.) devem ser
+  # declaradas em .env.example.
+  # ---------------------------------------------------------------------
+
+networks:
+  clinplay-network:
+    driver: bridge
+
+volumes:
+  frontend-node-modules:
+  backend-maven-repo:

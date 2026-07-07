@@ -1,0 +1,45 @@
+# === Controle de versão / IDE ===
+.git/
+.github/
+.claude/
+.vscode/
+.idea/
+*.iml
+
+# === Documentação ===
+docs/
+README.md
+LICENSE
+
+# === Segredos / variáveis de ambiente ===
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.keystore
+firebase-*.json
+**/serviceAccount*.json
+google-credentials*.json
+
+# === Node / Frontend ===
+node_modules/
+dist/
+build/
+.cache/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# === Java / Maven (backend) ===
+target/
+*.class
+
+# === Logs e temporários ===
+logs/
+*.log
+tmp/
+temp/
