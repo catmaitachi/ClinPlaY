@@ -1,10 +1,20 @@
+# ClinPlaY - Documento de Visão
+
+## Descrição do Problema
+
+Diversas áreas da fisioterapia enfrentam desafios relacionados à comunicação entre pacientes e fisioterapeutas, gerenciamento de tratamentos e acompanhamento do progresso dos pacientes. A falta de uma plataforma centralizada dificulta a organização das informações, o acesso a recursos educativos e a interação entre os envolvidos no processo de reabilitação.
+
+## Descrição da Solução
+
+A solução proposta é uma plataforma digital que conecta pacientes, fisioterapeutas e clínicas, permitindo o gerenciamento eficiente de tratamentos, exercícios e progresso dos pacientes. A plataforma oferece recursos gerenciamento de clínicas, criação e acompanhamento de tratamentos, execução de exercícios com instruções detalhadas e feedback.
+
 ## Atores
 
-* Usuário ( Qualquer pessoa que utilize o sistema )
+* Usuário
 * Paciente
 * Fisioterapeuta
-* Gerente de Clínica ( Extensão do fisioterapeuta )
-* Administrador do Sistema ( Administrador geral )
+* Gerente de Clínica
+* Administrador do Sistema
 
 ## Requisitos Funcionais
 
@@ -20,8 +30,8 @@ O usuário deve ser capaz de realizar logout do sistema, encerrando sua sessão 
 ### RF04 - O usuário deve manter seu perfil
 O usuário deve ser capaz de criar, visualizar e atualizar seu perfil, incluindo informações pessoais e preferências.
 
-### RF05 - O usuário deve gerenciar suas sessões
-O usuário deve ser capaz de visualizar sessões ativas da sua conta e encerrra-las.
+### RF05 - O usuário deve gerenciar seus dispositivos
+O usuário deve ser capaz de visualizar dispositivos conectados à sua conta e desconectá-los, além de gerenciar suas preferências de notificação.
 
 ### RF06 - O usuário deve manter vínculos com clínicas
 O usuário deve ser capaz de solicitar vínculo com clínicas, visualizar clínicas vinculadas e desvincular-se de clínicas.
@@ -76,3 +86,9 @@ O administrador do sistema deve ser capaz de visualizar estatísticas gerais do 
 
 ### RF23 - O administrador do sistema deve manter cupons
 O administrador do sistema deve ser capaz de criar, visualizar, atualizar e excluir cupons de desconto para planos de clínicas, incluindo detalhes como código do cupom, valor do desconto, validade, entre outros.
+
+### RF24 - O administrador do sistema deve manter conselhos
+O admininstrador do sistema deve ser capaz de criar, visualizar, atualizar e excluir os conselhos de fisioterapia disponíveis.
+
+### RF25 - O administrador do sistema edve manter contratos
+O adiminstrador do sistema deve ser capaz de visualizar e atualizar contratos dos usuários como termos de uso, políticas de privacidade, entre outros.
