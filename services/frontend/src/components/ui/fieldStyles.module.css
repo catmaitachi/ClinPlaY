@@ -1,0 +1,84 @@
+/* Estilos compartilhados por TextField, PasswordField e SelectField. */
+.field {
+  display: block;
+}
+
+.label {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--cp-text);
+  margin-bottom: 6px;
+}
+
+.labelHint {
+  font-weight: 600;
+  color: var(--cp-text-muted);
+}
+
+.control {
+  position: relative;
+}
+
+.icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--cp-text-muted);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.input,
+.select {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--cp-field-bg);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-md);
+  padding: 13px 14px 13px 46px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cp-ink);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+/* Espaço à direita quando há botão-sufixo (ex.: mostrar senha) */
+.hasSuffix {
+  padding-right: 46px;
+}
+
+.input:focus,
+.select:focus {
+  border-color: var(--cp-primary);
+  background: #ffffff;
+  box-shadow: var(--cp-ring-focus);
+}
+
+.input::placeholder {
+  color: var(--cp-text-muted);
+  font-weight: 600;
+}
+
+.suffix {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cp-text-muted);
+  transition: color 0.15s ease;
+}
+.suffix:hover {
+  color: var(--cp-primary);
+}

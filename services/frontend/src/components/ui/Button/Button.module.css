@@ -1,0 +1,56 @@
+.btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: var(--cp-radius-lg);
+  padding: 16px;
+  font-family: var(--cp-font-body);
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s ease, transform 0.05s ease, border-bottom-width 0.05s ease;
+}
+
+.btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---- Primário (verde, borda-inferior neo-brutalista) ---- */
+.primary {
+  background: var(--cp-primary);
+  color: #ffffff;
+  border-bottom: 4px solid var(--cp-primary-deep);
+  box-shadow: var(--cp-shadow-primary);
+}
+.primary:hover:not(:disabled) {
+  background: var(--cp-primary-hover);
+}
+
+/* ---- Secundário (branco, contorno) — ex.: botão do Google ---- */
+.secondary {
+  background: #ffffff;
+  color: var(--cp-ink);
+  font-weight: 800;
+  font-size: 14px;
+  padding: 14px;
+  border: 1px solid var(--cp-border);
+  border-bottom: 4px solid var(--cp-border-soft);
+}
+.secondary:hover:not(:disabled) {
+  border-color: var(--cp-primary);
+  border-bottom-color: var(--cp-primary-deep);
+}
+
+/* Tamanho compacto (desktop) */
+.compact {
+  padding: 15px;
+}

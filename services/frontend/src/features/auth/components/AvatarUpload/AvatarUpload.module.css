@@ -1,0 +1,75 @@
+.stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--cp-field-bg);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-lg);
+}
+
+.trigger {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  flex: none;
+}
+
+.disc {
+  border-radius: 50%;
+  background: var(--cp-bg-cool);
+  border: 2px dashed var(--cp-text-faint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cp-text-muted);
+  overflow: hidden;
+}
+
+.preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  border-radius: 50%;
+  background: var(--cp-primary);
+  border: 3px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.caption {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--cp-text-soft);
+}
+
+.rowText .title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--cp-ink);
+}
+.rowText .hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cp-text-muted);
+}

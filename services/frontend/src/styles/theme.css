@@ -1,0 +1,61 @@
+/**
+ * ClinPlay — Design Tokens (Neo-Brutalism)
+ * Fonte única de verdade para cores, tipografia, raios e sombras.
+ * Todos os componentes consomem estas variáveis; ajustar a marca aqui
+ * propaga para toda a aplicação.
+ */
+:root {
+  /* ---- Marca / verdes ---- */
+  --cp-primary: #12a97e;
+  --cp-primary-hover: #0e8a66;
+  --cp-primary-bright: #16b98a;
+  --cp-primary-deep: #0c7a5b; /* borda inferior / "press" neo-brutalista */
+  --cp-primary-light: #2bc492;
+
+  /* ---- Tinta / textos ---- */
+  --cp-ink: #1f2b3a; /* navy — títulos */
+  --cp-text: #5b6b7c; /* labels */
+  --cp-text-soft: #7c8a99; /* subtítulos */
+  --cp-text-muted: #98a5b3; /* placeholders / ícones */
+  --cp-text-faint: #b7c4ce;
+
+  /* ---- Superfícies ---- */
+  --cp-surface: #ffffff;
+  --cp-bg-cool: #eef3f4; /* fundo frio das telas mobile */
+  --cp-field-bg: #f5f8fa; /* fundo dos inputs */
+
+  /* ---- Bordas ---- */
+  --cp-border: #e3eaef;
+  --cp-border-soft: #dce4e9;
+  --cp-border-faint: #edf1f4;
+
+  /* ---- Acentos / amarelos ---- */
+  --cp-accent: #fcd34d;
+  --cp-accent-bright: #ffd34d;
+  --cp-accent-deep: #f59e0b;
+
+  /* ---- Aviso ---- */
+  --cp-warn-bg: #fff6e9;
+  --cp-warn-border: #f6d8a8;
+  --cp-warn-text: #8a6212;
+
+  /* ---- Gradientes ---- */
+  --cp-grad-banner: linear-gradient(160deg, #0e8a66 0%, #12a97e 55%, #2bc492 100%);
+  --cp-grad-logo: linear-gradient(135deg, #59b89c 10%, #fcd34d 95%);
+
+  /* ---- Tipografia ---- */
+  --cp-font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cp-font-display: 'Space Grotesk', system-ui, sans-serif;
+
+  /* ---- Raios ---- */
+  --cp-radius-sm: 12px;
+  --cp-radius-md: 14px;
+  --cp-radius-lg: 16px;
+  --cp-radius-xl: 20px;
+  --cp-radius-pill: 999px;
+
+  /* ---- Sombras ---- */
+  --cp-shadow-primary: 0 6px 18px rgba(18, 169, 126, 0.28);
+  --cp-shadow-card: 0 8px 24px rgba(14, 138, 102, 0.16);
+  --cp-ring-focus: 0 0 0 3px rgba(18, 169, 126, 0.15);
+}

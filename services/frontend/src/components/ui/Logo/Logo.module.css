@@ -1,0 +1,43 @@
+.logo {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 0.8;
+  font-family: var(--cp-font-body);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  user-select: none;
+}
+
+.clin {
+  color: var(--cp-ink);
+  font-size: var(--logo-size, 40px);
+}
+
+.playWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.play {
+  background: var(--cp-grad-logo);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: -0.035em;
+  font-size: var(--logo-size, 40px);
+}
+
+.playMark {
+  position: absolute;
+  left: calc(95% - 0.1em);
+  top: 45%;
+  transform: translateY(15%);
+  color: var(--cp-accent-deep);
+  opacity: 0.3;
+}
+
+/* Variante clicável (chave secreta de admin no cadastro) */
+.pressable {
+  cursor: pointer;
+}

@@ -1,0 +1,82 @@
+/* Estilos compartilhados entre as telas de Login e Cadastro. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.heading {
+  text-align: center;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--cp-ink);
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cp-text-soft);
+}
+
+.forgotRow {
+  text-align: right;
+  margin-top: -4px;
+}
+
+.link {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--cp-primary-hover);
+}
+
+.footer {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.footer a {
+  color: var(--cp-primary-hover);
+  font-weight: 900;
+}
+
+/* Toast "modo administrador desbloqueado" */
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #14161a;
+  color: #ffffff;
+  padding: 11px 16px;
+  border-radius: var(--cp-radius-sm);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+  z-index: 20;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.toastVisible {
+  opacity: 1;
+}

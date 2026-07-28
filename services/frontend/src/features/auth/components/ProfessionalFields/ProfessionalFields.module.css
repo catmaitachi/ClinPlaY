@@ -1,0 +1,28 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.adminNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--cp-warn-bg);
+  border: 1px solid var(--cp-warn-border);
+  border-radius: var(--cp-radius-md);
+  padding: 12px 14px;
+}
+
+.adminNotice span {
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.adminNotice p {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cp-warn-text);
+  line-height: 1.4;
+}
