@@ -35,7 +35,7 @@
 .select {
   width: 100%;
   box-sizing: border-box;
-  background: var(--cp-field-bg);
+  background-color: var(--cp-field-bg);
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-radius-md);
   padding: 13px 14px 13px 46px;
@@ -46,6 +46,66 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
+/* Dropdown: seta nativa substituída pelo chevron do design system, com o
+   mesmo respiro lateral do ícone da esquerda. */
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 44px;
+  cursor: pointer;
+}
+
+.select::-ms-expand {
+  display: none;
+}
+
+.selectArrow {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--cp-text);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
+
+.select:focus ~ .selectArrow,
+.input:focus ~ .selectArrow {
+  color: var(--cp-primary);
+}
+
+/* Campo com datalist (ex.: especialidade): esconde o indicador nativo do
+   navegador e usa o mesmo chevron do dropdown, aqui clicável. */
+.input[list] {
+  padding-right: 44px;
+}
+
+/* O Chrome desenha o botão do datalist no hover (`::-webkit-list-button`);
+   o `calendar-picker-indicator` cobre as demais versões/campos. */
+.input[list]::-webkit-list-button,
+.input[list]::-webkit-calendar-picker-indicator {
+  display: none;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.selectArrowButton {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.selectArrowButton:hover {
+  color: var(--cp-primary);
+}
+
 /* Espaço à direita quando há botão-sufixo (ex.: mostrar senha) */
 .hasSuffix {
   padding-right: 46px;
@@ -54,7 +114,7 @@
 .input:focus,
 .select:focus {
   border-color: var(--cp-primary);
-  background: #ffffff;
+  background-color: #ffffff;
   box-shadow: var(--cp-ring-focus);
 }
 

@@ -1,0 +1,74 @@
+import { supabase } from './supabase';
+
+/**
+ * Bucket dos avatares. Precisa existir no Supabase — veja o passo a passo no CLAUDE.md.
+ *
+ * <p>O nome diferencia maiúsculas: precisa bater exatamente com o `bucket_id` usado nas
+ * policies de `storage.objects`, senão o upload falha com "Bucket not found" ou esbarra
+ * na RLS.
+ */
+export const BUCKET_AVATARES = 'Avatares';
+
+/** Teto de 15 MB por avatar, o mesmo configurado no bucket. */
+export const AVATAR_MAX_BYTES = 15 * 1024 * 1024;
+
+export const AVATAR_TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+export function formatarMegabytes(bytes: number): string {
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+/** Motivo pelo qual o arquivo não serve, ou `null` se estiver tudo certo. */
+export function validarAvatar(arquivo: File): string | null {
+  if (!AVATAR_TIPOS_ACEITOS.includes(arquivo.type)) {
+    return 'Formato não aceito. Use JPG, PNG, WEBP ou GIF.';
+  }
+  if (arquivo.size > AVATAR_MAX_BYTES) {
+    return `A imagem tem ${formatarMegabytes(arquivo.size)} e o limite é ${formatarMegabytes(AVATAR_MAX_BYTES)}.`;
+  }
+  return null;
+}
+
+/**
+ * Envia o avatar e devolve a URL pública.
+ *
+ * <p>O caminho começa com o id do usuário porque é isso que a política do bucket usa
+ * para decidir quem pode escrever: cada um só mexe na própria pasta. Exige sessão ativa.
+ */
+export async function enviarAvatar(arquivo: File, usuarioId: string): Promise<string> {
+  const problema = validarAvatar(arquivo);
+  if (problema) throw new Error(problema);
+
+  const extensao = arquivo.name.split('.').pop()?.toLowerCase() || 'jpg';
+  const caminho = `${usuarioId}/avatar-${Date.now()}.${extensao}`;
+
+  const { error } = await supabase.storage
+    .from(BUCKET_AVATARES)
+    .upload(caminho, arquivo, { upsert: true, contentType: arquivo.type });
+
+  if (error) throw error;
+
+  const { data } = supabase.storage.from(BUCKET_AVATARES).getPublicUrl(caminho);
+  return data.publicUrl;
+}
+
+/**
+ * Ajusta a resolução da foto vinda do Google, que por padrão chega em 96px (`=s96-c`).
+ *
+ * <p>A URL é usada como está, sem cópia para o nosso bucket: o Google já serve a imagem
+ * com cache e disponibilidade melhores que os nossos, e copiar criaria uma foto que
+ * envelhece sozinha quando a pessoa troca a dela.
+ */
+export function avatarEmAltaResolucao(url: string): string {
+  return url.replace(/=s\d+-c$/, '=s400-c');
+}
+
+/** Remove um avatar antigo pela URL pública. Falhar aqui não é motivo para quebrar nada. */
+export async function removerAvatarPorUrl(url: string): Promise<void> {
+  const marcador = `/${BUCKET_AVATARES}/`;
+  const indice = url.indexOf(marcador);
+  if (indice === -1) return;
+
+  const caminho = url.slice(indice + marcador.length);
+  await supabase.storage.from(BUCKET_AVATARES).remove([caminho]);
+}

@@ -10,7 +10,7 @@
  *
  * Navegadores sem View Transitions API navegam sem animar (fallback gracioso).
  *
- * Mobile (< 900px): o `.formPanel` fica SEM `view-transition-name` (ver
+ * Mobile (< 1100px): o `.formPanel` fica SEM `view-transition-name` (ver
  * AuthLayout.module.css), então o grupo `auth-form` não existe e a troca cai no
  * cross-fade padrão de página — sem o deslize/morph vertical que ficava ruim.
  */

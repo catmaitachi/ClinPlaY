@@ -1,0 +1,1 @@
+export { ContaEmAnalisePage } from './ContaEmAnalisePage';

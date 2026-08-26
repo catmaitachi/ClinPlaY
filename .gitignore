@@ -6,6 +6,18 @@
 *.iws
 *.ipr
 
+# === Agentes de IA ===
+# Skills e configuração local de assistentes: cada dev instala as suas
+# (ex.: `npx skills add supabase/agent-skills`). Se um dia o time quiser padronizar
+# as skills, o caminho é versionar `.agents/` junto com o `skills-lock.json` — um
+# sem o outro não reproduz nada.
+.agents/
+skills-lock.json
+.cursor/
+.windsurf/
+.gemini/
+.aider*
+
 # === Sistema operacional ===
 .DS_Store
 Thumbs.db

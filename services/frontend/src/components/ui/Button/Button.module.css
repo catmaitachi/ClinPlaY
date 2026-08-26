@@ -35,8 +35,13 @@
   background: var(--cp-primary-hover);
 }
 
-/* ---- Secundário (branco, contorno) — ex.: botão do Google ---- */
+/* ---- Secundário (branco, contorno) — ex.: botão do Google ----
+   O acento do hover é cinza por padrão: verde aqui competiria com o botão primário e
+   com os estados realmente selecionados, onde a cor tem significado. Quem precisar de
+   uma cor de marca sobrescreve `--btn-accent`. */
 .secondary {
+  --btn-accent: var(--cp-text-faint);
+  --btn-accent-deep: var(--cp-text-muted);
   background: #ffffff;
   color: var(--cp-ink);
   font-weight: 800;
@@ -45,9 +50,11 @@
   border: 1px solid var(--cp-border);
   border-bottom: 4px solid var(--cp-border-soft);
 }
+/* O acento do hover vem de `--btn-accent`, definido por variante (cinza no secundário)
+   ou por quem usa o botão. */
 .secondary:hover:not(:disabled) {
-  border-color: var(--cp-primary);
-  border-bottom-color: var(--cp-primary-deep);
+  border-color: var(--btn-accent, var(--cp-primary));
+  border-bottom-color: var(--btn-accent-deep, var(--cp-primary-deep));
 }
 
 /* Tamanho compacto (desktop) */

@@ -39,43 +39,61 @@
      padrão de página. O deslize horizontal só é nomeado no desktop (abaixo). */
 }
 
+.formInner {
+  width: 100%;
+}
+
 .banner {
   display: none;
 }
 
-/* ---- Desktop: card centralizado, ocupando boa parte da tela ---- */
-@media (min-width: 900px) {
+/* ---- Desktop: tela cheia, formulário 40% e banner 60% ----
+   O split só entra a 1100px. Abaixo disso as duas colunas se espremem: o banner fica
+   estreito demais e o título cai em cima da ilustração. */
+@media (min-width: 1100px) {
   .page {
-    padding: 32px;
+    padding: 0;
+    align-items: stretch;
   }
 
   .pageMesh {
     display: none;
   }
 
+  /* Altura fixa, não `min-height`: com min-height o card cresceria junto com um
+     formulário alto (cadastro de fisioterapeuta) e o banner esticaria além da tela. */
   .card {
-    max-width: 1200px;
-    /* Altura generosa: cobre mais da tela e dá espaço para o banner inteiro */
-    height: min(92vh, 820px);
-    background: var(--cp-surface);
-    border-radius: var(--cp-radius-xl);
-    box-shadow: 0 24px 60px rgba(31, 43, 58, 0.14);
-    overflow: hidden;
+    max-width: none;
+    width: 100vw;
+    height: 100dvh;
   }
 
   .formPanel {
-    width: var(--form-width, 452px);
-    padding: 48px 52px;
+    /* 40% da tela; `min-width: 0` impede que um campo largo estufe a coluna. */
+    flex: 0 0 40%;
+    width: auto;
+    min-width: 0;
+    padding: 48px clamp(32px, 3vw, 64px);
+    background: var(--cp-surface);
     justify-content: safe center;
-    /* Formulário rola por dentro; o banner permanece fixo */
+    /* Formulário rola por dentro; o banner permanece fixo. `min-height: 0` é o que
+       permite o item flex encolher abaixo do conteúdo e ativar o scroll. */
+    min-height: 0;
     overflow-y: auto;
-    /* Altura fixa do card (sem morph vertical): aqui o deslize horizontal fica bom. */
+    /* Proporção fixa entre as telas (sem morph vertical): aqui o deslize fica bom. */
     view-transition-name: auth-form;
+  }
+
+  /* Limita a linha de leitura: 40% de um monitor largo daria campos gigantes. */
+  .formInner {
+    width: 100%;
+    max-width: var(--content-width, 520px);
+    margin: 0 auto;
   }
 
   .banner {
     display: flex;
-    flex: 1;
-    height: 100%;
+    flex: 1 1 60%;
+    min-width: 0;
   }
 }

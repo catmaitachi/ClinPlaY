@@ -1,0 +1,1 @@
+export { EsqueciSenhaPage } from './EsqueciSenhaPage';

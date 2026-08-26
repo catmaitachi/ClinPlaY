@@ -1,0 +1,141 @@
+import type { ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { supabase, ApiError, enviarAvatar } from '../../lib';
+import { AuthContext, type AuthContextValue } from './context';
+import * as auth from './api';
+import { lerAvatarPendente, limparAvatarPendente } from './avatarPendente';
+import type { Perfil } from './types';
+
+/**
+ * Cria o perfil a partir do que foi gravado no signup. Roda sozinho na primeira vez que
+ * o app encontra uma sessão sem perfil — é o que fecha o intervalo entre confirmar o
+ * e-mail e existir no ClinPlaY, sem obrigar o usuário a redigitar o cadastro.
+ *
+ * <p>Só devolve `null` quando o metadata não tem dados suficientes (caso do OAuth, que
+ * não passa pelo formulário). Falha de rede ou da API **sobe**: engolir aqui mandaria o
+ * usuário para `/completar-perfil` sem explicação nenhuma.
+ */
+async function provisionar(session: Session): Promise<Perfil | null> {
+  const dados = auth.dadosPerfilDoMetadata(session.user.user_metadata ?? {});
+  return dados ? auth.criarPerfil(dados) : null;
+}
+
+/**
+ * Sobe o avatar escolhido no cadastro, agora que existe sessão para autorizar a escrita
+ * no bucket. Se falhar, o perfil continua válido — só fica sem foto.
+ */
+async function enviarAvatarPendente(perfil: Perfil): Promise<Perfil> {
+  const arquivo = lerAvatarPendente();
+  if (!arquivo) return perfil;
+
+  try {
+    const url = await enviarAvatar(arquivo, perfil.id);
+    return await auth.atualizarPerfil({
+      nome: perfil.nome,
+      telefone: perfil.telefone,
+      nascimento: perfil.nascimento,
+      avatar: url,
+    });
+  } catch {
+    return perfil;
+  } finally {
+    limparAvatarPendente();
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [usuario, setUsuario] = useState<Perfil | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [erroPerfil, setErroPerfil] = useState<string>('');
+
+  useEffect(() => {
+    // `onAuthStateChange` dispara também com a sessão restaurada do storage, então
+    // cobre o carregamento inicial sem precisar de um getSession() separado.
+    const { data } = supabase.auth.onAuthStateChange((_evento, novaSessao) => {
+      setSession(novaSessao);
+      if (!novaSessao) {
+        setUsuario(null);
+        setErroPerfil('');
+        setLoading(false);
+      }
+    });
+
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  /**
+   * Lê a sessão do próprio supabase-js em vez do estado do React: quem chama logo após
+   * um `verifyOtp` ou `signIn` roda antes de o `onAuthStateChange` atualizar o estado, e
+   * com o valor do closure a função sairia sem fazer nada.
+   */
+  const carregarPerfil = useCallback(async () => {
+    const { data } = await supabase.auth.getSession();
+    const sessaoAtual = data.session;
+
+    if (!sessaoAtual) {
+      setUsuario(null);
+      setLoading(false);
+      return;
+    }
+
+    setErroPerfil('');
+    try {
+      setUsuario(await auth.buscarPerfil());
+    } catch (erro) {
+      // 404 é esperado entre o signup e o provisionamento do perfil.
+      if (erro instanceof ApiError && erro.codigo === 'PERFIL_NAO_ENCONTRADO') {
+        try {
+          const criado = await provisionar(sessaoAtual);
+          setUsuario(criado ? await enviarAvatarPendente(criado) : null);
+        } catch (falha) {
+          setUsuario(null);
+          setErroPerfil(mensagemDe(falha));
+        }
+      } else {
+        setUsuario(null);
+        setErroPerfil(mensagemDe(erro));
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    setLoading(true);
+    void carregarPerfil();
+  }, [session, carregarPerfil]);
+
+  const sair = useCallback(async () => {
+    await auth.sair();
+    setUsuario(null);
+    setErroPerfil('');
+  }, []);
+
+  const valor = useMemo<AuthContextValue>(
+    () => ({
+      session,
+      usuario,
+      loading,
+      erroPerfil,
+      emailConfirmado: Boolean(session?.user.email_confirmed_at),
+      entrar: auth.entrar,
+      cadastrar: auth.cadastrar,
+      entrarComProvider: auth.entrarComProvider,
+      criarPerfil: auth.criarPerfil,
+      sair,
+      recarregarPerfil: carregarPerfil,
+    }),
+    [session, usuario, loading, erroPerfil, sair, carregarPerfil],
+  );
+
+  return <AuthContext value={valor}>{children}</AuthContext>;
+}
+
+/** Distingue "a API recusou" de "não deu para falar com a API". */
+function mensagemDe(erro: unknown): string {
+  if (erro instanceof ApiError) return erro.message;
+  return 'Não foi possível falar com o servidor. Verifique se o backend está no ar.';
+}

@@ -3,6 +3,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  text-align: center;
 }
 
 .row {
@@ -68,8 +69,22 @@
   font-weight: 900;
   color: var(--cp-ink);
 }
-.rowText .hint {
+.hint {
   font-size: 12px;
   font-weight: 600;
   color: var(--cp-text-muted);
+  line-height: 1.35;
+}
+
+/* Aviso do limite de tamanho quando o arquivo é recusado */
+.erro {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9b2c2c;
+  line-height: 1.35;
+}
+
+.comErro {
+  border-color: #f5c2c2;
+  background: #fdecec;
 }

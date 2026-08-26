@@ -19,7 +19,7 @@ A solução proposta é uma plataforma digital que conecta pacientes, fisioterap
 ## Requisitos Funcionais
 
 ### RF01 - O usuário deve realizar login
-O usuário deve ser capaz de realizar login utilizando as opções de autenticação do oAuth disponíveis.
+O usuário deve ser capaz de realizar login utilizando email e senha, além das opções de oAuth disponíveis ( Google e Facebook ).
 
 ### RF02 - O usuário deve realizar cadastro
 O usuário deve ser capaz de realizar cadastro como paciente ou fisioterapeuta ( ou Administrador, a partir de um método específico, porém sujeito a validação ), cada um com suas informações específicas.
@@ -90,5 +90,10 @@ O administrador do sistema deve ser capaz de criar, visualizar, atualizar e excl
 ### RF24 - O administrador do sistema deve manter conselhos
 O admininstrador do sistema deve ser capaz de criar, visualizar, atualizar e excluir os conselhos de fisioterapia disponíveis.
 
-### RF25 - O administrador do sistema edve manter contratos
+### RF25 - O administrador do sistema deve manter contratos
 O adiminstrador do sistema deve ser capaz de visualizar e atualizar contratos dos usuários como termos de uso, políticas de privacidade, entre outros.
+
+## Requisitos Não Funcionais
+
+### RNF01 - O sistema deve recuperar dados historicos com um tempo menor que 5 segundos
+O sistema deve exibir resultados frequentemente acessados em menos de 5 segundos, garantindo uma experiência de usuário satisfatória.

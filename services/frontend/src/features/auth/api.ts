@@ -1,0 +1,179 @@
+import { AuthError, type Session, type User } from '@supabase/supabase-js';
+import { api, supabase } from '../../lib';
+import type { Conselho, Papel, Perfil, ProvedorSocial } from './types';
+
+/**
+ * Todas as chamadas ao Supabase Auth ficam isoladas aqui — nenhum componente importa
+ * `supabase` direto, então trocar de provider de identidade é mudança de um arquivo só.
+ */
+
+export type Credenciais = {
+  email: string;
+  senha: string;
+};
+
+export type DadosCadastro = Credenciais & {
+  /**
+   * Vai para o `user_metadata` do Supabase e é lido no provisionamento depois que o
+   * e-mail é confirmado — com a confirmação ligada, o `signUp` não devolve sessão, e
+   * sem isso os dados do formulário se perderiam entre as duas telas.
+   */
+  dadosPerfil?: DadosPerfil;
+};
+
+export type DadosPerfil = {
+  tipo: Papel;
+  nome: string;
+  telefone: string;
+  /** ISO-8601 (aaaa-mm-dd). */
+  nascimento: string;
+  avatar?: string;
+  registro?: string;
+  especialidade?: string;
+  conselhoId?: string;
+};
+
+/**
+ * O Supabase recusa o login de quem não confirmou o e-mail com o código
+ * `email_not_confirmed`. Não é credencial errada — a UI deve mandar para a verificação
+ * em vez de acusar senha incorreta.
+ */
+export function ehEmailNaoConfirmado(erro: unknown): boolean {
+  if (!(erro instanceof AuthError)) return false;
+  return erro.code === 'email_not_confirmed' || /email not confirmed/i.test(erro.message);
+}
+
+export async function entrar({ email, senha }: Credenciais) {
+  const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
+  if (error) throw error;
+}
+
+/**
+ * O Supabase não devolve erro quando o e-mail já tem conta — para não permitir que
+ * alguém descubra quem está cadastrado, ele responde "sucesso" com um usuário forjado,
+ * sem sessão e com `identities` vazio. Esse vazio é o único sinal confiável.
+ */
+export function emailJaCadastrado(resultado: { user: User | null; session: Session | null }) {
+  return resultado.session === null && (resultado.user?.identities?.length ?? 0) === 0;
+}
+
+export async function cadastrar({ email, senha, dadosPerfil }: DadosCadastro) {
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password: senha,
+    ...(dadosPerfil && { options: { data: dadosPerfil } }),
+  });
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Confirma o e-mail com o código de 6 dígitos. Optamos por código em vez de link porque
+ * funciona igual em web e em app nativo, sem depender de deep link.
+ */
+export async function verificarCodigo(email: string, codigo: string) {
+  const { error } = await supabase.auth.verifyOtp({ email, token: codigo, type: 'signup' });
+  if (error) throw error;
+}
+
+export async function reenviarCodigo(email: string) {
+  const { error } = await supabase.auth.resend({ type: 'signup', email });
+  if (error) throw error;
+}
+
+export async function entrarComProvider(provedor: ProvedorSocial) {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: provedor,
+    options: {
+      redirectTo: `${window.location.origin}/auth/callback`,
+      // Sem `profile` o Google devolve só nome e e-mail — nada de `picture`, e o perfil
+      // nasce sem foto. O escopo precisa ser pedido explicitamente.
+      scopes: 'openid email profile',
+    },
+  });
+  if (error) throw error;
+}
+
+export async function recuperarSenha(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/redefinir-senha`,
+  });
+  if (error) throw error;
+}
+
+export async function redefinirSenha(novaSenha: string) {
+  const { error } = await supabase.auth.updateUser({ password: novaSenha });
+  if (error) throw error;
+}
+
+export async function sair() {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+}
+
+/** Provisiona o perfil no ClinPlaY. Idempotente: repetir devolve o perfil existente. */
+export function criarPerfil(dados: DadosPerfil) {
+  return api<Perfil>('/api/perfil', { method: 'POST', body: dados });
+}
+
+export function buscarPerfil() {
+  return api<Perfil>('/api/me');
+}
+
+export function listarConselhos() {
+  return api<Conselho[]>('/api/conselhos');
+}
+
+const PAPEIS: readonly Papel[] = ['PACIENTE', 'FISIOTERAPEUTA', 'ADMINISTRADOR'];
+
+function texto(valor: unknown): string | undefined {
+  return typeof valor === 'string' && valor.trim() !== '' ? valor : undefined;
+}
+
+/**
+ * Monta os dados de provisionamento a partir do `user_metadata` gravado no signup.
+ *
+ * <p>Necessário porque, com a confirmação de e-mail ligada, o `signUp` não devolve
+ * sessão: o perfil só pode ser criado depois que o usuário digita o código, quando o
+ * formulário original já não existe mais. Devolve `null` se faltar algo — aí a UI pede
+ * os dados de novo em `/completar-perfil`.
+ */
+export function dadosPerfilDoMetadata(metadata: Record<string, unknown>): DadosPerfil | null {
+  const tipo = texto(metadata.tipo) as Papel | undefined;
+  const nome = texto(metadata.nome);
+  const telefone = texto(metadata.telefone);
+  const nascimento = texto(metadata.nascimento);
+
+  if (!tipo || !PAPEIS.includes(tipo) || !nome || !telefone || !nascimento) return null;
+
+  if (tipo !== 'FISIOTERAPEUTA') {
+    return { tipo, nome, telefone, nascimento, avatar: texto(metadata.avatar) };
+  }
+
+  const registro = texto(metadata.registro);
+  const especialidade = texto(metadata.especialidade);
+  const conselhoId = texto(metadata.conselhoId);
+  if (!registro || !especialidade || !conselhoId) return null;
+
+  return {
+    tipo,
+    nome,
+    telefone,
+    nascimento,
+    avatar: texto(metadata.avatar),
+    registro,
+    especialidade,
+    conselhoId,
+  };
+}
+
+export type AtualizarPerfilRequest = {
+  nome: string;
+  telefone: string;
+  nascimento: string;
+  avatar?: string;
+};
+
+export function atualizarPerfil(dados: AtualizarPerfilRequest) {
+  return api<Perfil>('/api/me', { method: 'PUT', body: dados });
+}

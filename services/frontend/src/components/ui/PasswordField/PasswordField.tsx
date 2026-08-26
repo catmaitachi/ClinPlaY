@@ -5,17 +5,21 @@ import styles from '../fieldStyles.module.css';
 
 type PasswordFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   label?: string;
+  /** Texto auxiliar ao lado do label, como no TextField. */
+  hint?: string;
 };
 
 /** Campo de senha com ícone de cadeado e botão para mostrar/ocultar. */
-export function PasswordField({ label = 'Senha', id, ...props }: PasswordFieldProps) {
+export function PasswordField({ label = 'Senha', hint, id, ...props }: PasswordFieldProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const [visible, setVisible] = useState(false);
 
   return (
     <label className={styles.field} htmlFor={inputId}>
-      <span className={styles.label}>{label}</span>
+      <span className={styles.label}>
+        {label} {hint && <span className={styles.labelHint}>{hint}</span>}
+      </span>
       <div className={styles.control}>
         <span className={styles.icon}>
           <LockIcon />

@@ -1,0 +1,1 @@
+export { CompletarPerfilPage } from './CompletarPerfilPage';

@@ -1,0 +1,55 @@
+import { Navigate } from 'react-router-dom';
+import { AuthLayout } from '../../../../components/layout/AuthLayout';
+import { AuthBanner } from '../../../../components/layout/AuthBanner';
+import { Logo, Button } from '../../../../components/ui';
+import { useAuth } from '../../useAuth';
+import form from '../authForm.module.css';
+
+/**
+ * Destino de quem tem perfil mas não tem acesso liberado — hoje, o administrador, que
+ * nasce bloqueado porque o cadastro é apenas uma solicitação.
+ */
+export function ContaEmAnalisePage() {
+  const { usuario, loading, sair } = useAuth();
+
+  if (loading) return null;
+  if (!usuario) return <Navigate to="/login" replace />;
+  if (usuario.status === 'ATIVO') return <Navigate to="/dashboard" replace />;
+
+  const banner = (
+    <AuthBanner
+      eyebrow="Cadastro recebido"
+      title={
+        <>
+          Estamos <em>conferindo</em> seus dados.
+        </>
+      }
+      subtitle="Contas administrativas passam por aprovação interna antes da liberação."
+    />
+  );
+
+  return (
+    <AuthLayout banner={banner}>
+      <div className={form.form}>
+        <div className={form.header}>
+          <Logo size={40} />
+          <div className={form.heading}>
+            <h2 className={form.title}>Conta em análise</h2>
+            <p className={form.subtitle}>
+              Olá, {usuario.nome.split(' ')[0]}. Seu cadastro foi criado e está aguardando
+              aprovação.
+            </p>
+          </div>
+        </div>
+
+        <p className={form.aviso}>
+          Assim que for liberado, basta entrar de novo — não é preciso repetir o cadastro.
+        </p>
+
+        <Button type="button" variant="secondary" compact onClick={() => void sair()}>
+          Sair
+        </Button>
+      </div>
+    </AuthLayout>
+  );
+}

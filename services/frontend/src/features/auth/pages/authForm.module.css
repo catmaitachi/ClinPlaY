@@ -54,6 +54,57 @@
   font-weight: 900;
 }
 
+/* Mensagens de estado do formulário */
+.erro {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--cp-radius-sm);
+  background: #fdecec;
+  border: 1px solid #f5c2c2;
+  color: #9b2c2c;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.erro strong {
+  font-weight: 900;
+}
+
+/* Link dentro da caixa de erro: herda o vermelho, com sublinhado para se destacar */
+.erroLink {
+  color: inherit;
+  font-weight: 900;
+  text-decoration: underline;
+}
+
+.aviso {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--cp-radius-sm);
+  background: var(--cp-warn-bg);
+  border: 1px solid var(--cp-warn-border);
+  color: var(--cp-warn-text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* Link que dispara uma ação em vez de navegar (reenviar código, sair) */
+.linkButton {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 900;
+  color: var(--cp-primary-hover);
+  cursor: pointer;
+}
+
+.linkButton:disabled {
+  color: var(--cp-text-muted);
+  cursor: not-allowed;
+}
+
 /* Toast "modo administrador desbloqueado" */
 .toast {
   position: fixed;

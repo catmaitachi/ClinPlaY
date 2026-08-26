@@ -8,4 +8,10 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  server: {
+    // Porta fixa: se o Vite migrasse para 5174, o CORS do backend e as redirect URLs
+    // do Supabase (ambos presos a 5173) passariam a recusar o app sem aviso claro.
+    port: 5173,
+    strictPort: true,
+  },
 })

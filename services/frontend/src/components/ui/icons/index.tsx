@@ -57,6 +57,14 @@ export const MailIcon = (p: IconProps) => (
   </Base>
 );
 
+export const PhoneIcon = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="6" y="2" width="12" height="20" rx="3" />
+    <line x1="10" y1="5" x2="14" y2="5" />
+    <line x1="11" y1="18.5" x2="13" y2="18.5" />
+  </Base>
+);
+
 export const LockIcon = (p: IconProps) => (
   <Base {...p}>
     <rect x="3" y="11" width="18" height="11" rx="2" />
@@ -100,6 +108,12 @@ export const CouncilIcon = (p: IconProps) => (
     <path d="M3 21h18" />
     <path d="M5 21V7l7-4 7 4v14" />
     <path d="M10 21v-5h4v5" />
+  </Base>
+);
+
+export const ChevronDownIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="m6 9 6 6 6-6" />
   </Base>
 );
 
