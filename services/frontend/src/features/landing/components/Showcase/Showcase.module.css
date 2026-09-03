@@ -87,54 +87,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .secao[data-revelar='false'] .texto,
-  .secao[data-revelar='false'] .midia {
-    opacity: 0;
-    transform: translateY(26px);
-  }
+  /* `data-revelar` FICA, mas só como gate de desempenho: ele é o que segura a
+     animação interna do mock (a barra que cresce, as colunas que sobem) parada
+     no primeiro quadro até a seção entrar na tela, para ela não rodar longe dos
+     olhos. Ver o rodapé de Mockups.module.css.
 
-  .texto,
-  .midia {
-    opacity: 1;
-    transform: translateY(0);
-    transition:
-      opacity var(--cp-dur-slower) var(--cp-ease-out),
-      transform var(--cp-dur-slower) var(--cp-ease-out);
-  }
-
-  /* A tela entra logo depois do texto: a leitura começa pela esquerda. */
-  .midia {
-    transition-delay: 120ms;
-  }
-
-  /* A moldura chega com uma inclinação mínima que se desfaz: o suficiente para
-     parecer um objeto sendo colocado na mesa, longe de cambalhota. */
-  .secao[data-revelar='false'] .midia {
-    transform: translateY(26px) rotate(-1.2deg) scale(0.97);
-  }
-
-  .midia {
-    transform: translateY(0) rotate(0) scale(1);
-  }
-
-  /* Bullets entram um a um, depois do parágrafo. */
-  .secao[data-revelar='false'] .item {
-    opacity: 0;
-    transform: translateX(-12px);
-  }
-
-  .item {
-    opacity: 1;
-    transform: translateX(0);
-    transition:
-      opacity var(--cp-dur-slow) var(--cp-ease-out),
-      transform var(--cp-dur-slow) var(--cp-ease-out);
-  }
-
-  .item:nth-child(1) { transition-delay: 220ms; }
-  .item:nth-child(2) { transition-delay: 320ms; }
-  .item:nth-child(3) { transition-delay: 420ms; }
-
+     O que saiu daqui foi a ENTRADA da seção: texto e moldura subindo com fade a
+     cada bloco. Entrada assim em toda seção é o default genérico que denuncia
+     página gerada, e o efeito de acumular quatro delas é o oposto do que cada
+     uma pretendia: em vez de dar ritmo, some com o ritmo, porque nada mais se
+     destaca quando tudo entra igual. A página tem UM momento orquestrado, a
+     cascata do hero, e ele basta. */
   .icone {
     transition:
       transform var(--cp-dur-base) var(--cp-ease-spring),

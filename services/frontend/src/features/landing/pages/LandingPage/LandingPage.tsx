@@ -1,4 +1,3 @@
-import { Tag } from '../../../../components/ui/Tag/Tag';
 import { SHOWCASES } from '../../content';
 import { Audiences } from '../../components/Audiences';
 import { AuthSection } from '../../components/AuthSection';
@@ -37,7 +36,6 @@ export function LandingPage() {
 
         <section id="recursos" className={styles.recursos} aria-labelledby="recursos-titulo">
           <div className={styles.recursosCabecalho}>
-            <Tag>Recursos</Tag>
             <h2 id="recursos-titulo" className={styles.recursosTitulo}>
               O que acontece entre uma consulta e a próxima
             </h2>

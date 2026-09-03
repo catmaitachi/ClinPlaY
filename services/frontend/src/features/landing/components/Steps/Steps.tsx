@@ -1,6 +1,4 @@
 import { Surface } from '../../../../components/ui/Surface/Surface';
-import { Tag } from '../../../../components/ui/Tag/Tag';
-import { useRevelarAoEntrar } from '../../../../hooks/useRevelarAoEntrar';
 import { PASSOS } from '../../content';
 import styles from './Steps.module.css';
 
@@ -12,12 +10,10 @@ import styles from './Steps.module.css';
  * fora do fluxo de leitura para não virar "zero um" na voz sintetizada.
  */
 export function Steps() {
-  const { ref, visivel } = useRevelarAoEntrar<HTMLOListElement>();
 
   return (
     <section id="como-funciona" className={styles.secao} aria-labelledby="passos-titulo">
       <div className={styles.cabecalho}>
-        <Tag>Como funciona</Tag>
         <h2 id="passos-titulo" className={styles.titulo}>
           Do vínculo com a clínica ao exercício de hoje
         </h2>
@@ -26,16 +22,14 @@ export function Steps() {
         </p>
       </div>
 
-      <ol ref={ref} className={styles.lista} data-revelar={visivel}>
-        {PASSOS.map((passo, i) => (
+      <ol className={styles.lista}>
+        {PASSOS.map((passo) => (
           <Surface
             as="li"
             key={passo.numero}
             variant="raised"
             padding="lg"
             className={styles.passo}
-            /* Escalona a entrada: os cards não aparecem todos no mesmo quadro. */
-            style={{ '--atraso': `${i * 110}ms` } as React.CSSProperties}
           >
             <span className={styles.numero} aria-hidden="true">
               {passo.numero}

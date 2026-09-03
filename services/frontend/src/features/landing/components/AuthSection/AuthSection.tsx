@@ -1,7 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { Tag } from '../../../../components/ui/Tag/Tag';
 import { CheckCircleIcon } from '../../../../components/ui/icons';
-import { useRevelarAoEntrar } from '../../../../hooks/useRevelarAoEntrar';
 import styles from './AuthSection.module.css';
 
 /**
@@ -29,14 +28,13 @@ const VANTAGENS = [
  * ao lado é do título, que é o que convence quem ainda não decidiu.
  */
 export function AuthSection() {
-  const { ref, visivel } = useRevelarAoEntrar<HTMLDivElement>();
 
   return (
     <section id="comecar" className={styles.secao} aria-labelledby="comecar-titulo">
       {/* Segunda âncora para o mesmo destino: `#comecar` abre o cartão no
           cadastro e `#entrar` no login (ver AuthCard). */}
       <span id="entrar" className={styles.ancora} aria-hidden="true" />
-      <div ref={ref} className={styles.conteudo} data-revelar={visivel}>
+      <div className={styles.conteudo}>
         <div className={styles.texto}>
           <Tag dot>Leva um minuto</Tag>
 

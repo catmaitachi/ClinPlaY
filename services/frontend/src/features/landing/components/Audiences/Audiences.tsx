@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Surface } from '../../../../components/ui/Surface/Surface';
-import { Tag } from '../../../../components/ui/Tag/Tag';
 import { CheckCircleIcon } from '../../../../components/ui/icons';
-import { useRevelarAoEntrar } from '../../../../hooks/useRevelarAoEntrar';
 import { PUBLICOS } from '../../content';
 import styles from './Audiences.module.css';
 
@@ -22,7 +20,6 @@ import styles from './Audiences.module.css';
  * resto. O mesmo observador alimenta os indicadores abaixo, que também navegam.
  */
 export function Audiences() {
-  const { ref, visivel } = useRevelarAoEntrar<HTMLUListElement>();
   const trilhoRef = useRef<HTMLUListElement | null>(null);
   const [ativo, setAtivo] = useState(0);
 
@@ -56,20 +53,14 @@ export function Audiences() {
   return (
     <section id="para-quem" className={styles.secao} aria-labelledby="publicos-titulo">
       <div className={styles.cabecalho}>
-        <Tag tone="gold">Para quem é</Tag>
         <h2 id="publicos-titulo" className={styles.titulo}>
           Um lugar só, três formas de usar
         </h2>
       </div>
 
-      <ul
-        ref={(el) => {
-          ref.current = el;
-          trilhoRef.current = el;
-        }}
-        className={styles.grade}
-        data-revelar={visivel}
-      >
+      {/* O ref voltou a ser um só: com a entrada em cascata removida, o
+          observador de revelação não divide mais o elemento com o do carrossel. */}
+      <ul ref={trilhoRef} className={styles.grade}>
         {PUBLICOS.map((publico, i) => {
           const Icone = publico.icone;
           return (
@@ -80,7 +71,6 @@ export function Audiences() {
               padding="lg"
               className={styles.card}
               data-ativo={i === ativo}
-              style={{ '--atraso': `${i * 110}ms` } as React.CSSProperties}
             >
               <span className={styles.icone} aria-hidden="true">
                 <Icone size={22} />

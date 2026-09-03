@@ -187,18 +187,6 @@
     scroll-behavior: smooth;
   }
 
-  .grade[data-revelar='false'] .card {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-
-  .card {
-    transform: translateY(0);
-    transition:
-      opacity var(--cp-dur-slow) var(--cp-ease-out) var(--atraso, 0ms),
-      transform var(--cp-dur-slow) var(--cp-ease-out) var(--atraso, 0ms);
-  }
-
   /* O ícone do cartão da vez pulsa uma vez ao assumir o centro: é o substituto
      do hover no toque, e não depende de o dedo estar em cima de nada. */
   .card[data-ativo='true'] .icone {

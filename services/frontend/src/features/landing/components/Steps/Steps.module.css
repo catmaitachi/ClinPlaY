@@ -75,21 +75,6 @@
    Estado inicial só quando o navegador vai animar: se a preferência for por
    menos movimento, os cards nascem visíveis (nunca escondidos por um estado
    que a animação cortada não desfaria). */
-@media (prefers-reduced-motion: no-preference) {
-  .lista[data-revelar='false'] .passo {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-
-  .passo {
-    opacity: 1;
-    transform: translateY(0);
-    transition:
-      opacity var(--cp-dur-slow) var(--cp-ease-out) var(--atraso, 0ms),
-      transform var(--cp-dur-slow) var(--cp-ease-out) var(--atraso, 0ms);
-  }
-}
-
 @media (max-width: 760px) {
   .cabecalho {
     margin: 0 auto clamp(40px, 8vw, 56px);

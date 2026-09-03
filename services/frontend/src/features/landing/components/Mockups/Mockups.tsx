@@ -111,15 +111,21 @@ function MockPainel() {
 
   return (
     <div className={styles.tela}>
+      {/* Os indicadores mostram a FORMA do painel, não números.
+          A regra do projeto é que nenhuma métrica de resultado seja inventada, e
+          este mock a violava por dentro: "76% de adesão média" numa tela de
+          clínica lê como afirmação do produto para quem passa os olhos, e adesão
+          é exatamente o que o ClinPlaY ainda não mede. Num site de saúde, o
+          número fabricado morre na primeira pergunta do cliente.
+
+          A barra no lugar do valor comunica "aqui vai um indicador" sem afirmar
+          qual, que é tudo o que um exemplo de tela precisa fazer. Quando houver
+          dado real, ele entra aqui e em `content.ts`. */}
       <div className={styles.kpis}>
-        {[
-          ['Pacientes ativos', '128'],
-          ['Adesão média', '76%'],
-          ['Tratamentos', '43'],
-        ].map(([rotulo, valor]) => (
+        {['Pacientes ativos', 'Adesão média', 'Tratamentos'].map((rotulo) => (
           <div key={rotulo} className={styles.kpi}>
             <p className={styles.rotulo}>{rotulo}</p>
-            <p className={styles.kpiValor}>{valor}</p>
+            <span className={styles.kpiVazio} />
           </div>
         ))}
       </div>

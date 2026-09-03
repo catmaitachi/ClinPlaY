@@ -96,24 +96,6 @@
     }
   }
 
-  .conteudo[data-revelar='false'] .texto,
-  .conteudo[data-revelar='false'] .cartao {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-
-  .texto,
-  .cartao {
-    opacity: 1;
-    transform: translateY(0);
-    transition:
-      opacity var(--cp-dur-slower) var(--cp-ease-out),
-      transform var(--cp-dur-slower) var(--cp-ease-out);
-  }
-
-  .cartao {
-    transition-delay: 120ms;
-  }
 }
 
 @media (max-width: 760px) {
