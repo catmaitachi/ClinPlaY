@@ -94,19 +94,18 @@
    quando o formulário (carregado por `lazy`) chegar. */
 .esqueleto {
   width: 100%;
-  max-width: 54rem;
-  height: 40rem;
+  max-width: 40rem;
+  height: 46rem;
   border-radius: var(--cp-radius-2xl);
   background: var(--cp-bg);
   box-shadow: var(--cp-neu-md);
 }
 
-/* 54rem é onde a grade do cadastro chega às quatro colunas (`@container` de 780px
-   sobre o wrapper mais o padding do cartão). Abaixo disso o formulário desmonta
-   em torre; acima, sobra largura que a linha de leitura não usa. */
+/* Acompanha o `max-width` do próprio cartão (ver AuthCard.module.css): é ele que
+   decide, e este wrapper só não pode apertá-lo. */
 .cartao {
   width: 100%;
-  max-width: 54rem;
+  max-width: 40rem;
   /* O `text-align: center` da seção NÃO entra no cartão. Rótulo centralizado
      sobre campo alinhado à esquerda desalinha os dois, e num formulário o
      rótulo tem de começar exatamente onde o texto que ele descreve começa. */

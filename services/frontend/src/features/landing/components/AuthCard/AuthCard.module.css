@@ -4,18 +4,18 @@
    discreto do sistema: ele é a peça manipulável da seção, não um bloco em
    destaque. */
 /**
- * 54rem, e a medida é derivada e não escolhida: a grade do cadastro abre em
- * quatro colunas quando o `@container` sobre `.gradeWrap` passa de 780px, e o
- * cartão precisa dessa largura mais o próprio padding para chegar lá.
+ * 40rem, e a medida é derivada: a grade do cadastro abre em duas colunas acima de
+ * 440px no `@container` de `.gradeWrap`, e 40rem menos o padding do cartão fica
+ * confortavelmente nessa faixa.
  *
- * Em 520px, que era o valor anterior, a grade voltava a UMA coluna e o cadastro
- * completo (avatar, papéis, campos de conselho, requisitos de senha) virava uma
- * torre de campos que ninguém rola até o fim. A largura aqui não é estética, é o
- * que faz o formulário caber em duas linhas de campos em vez de doze.
+ * Já esteve em 520px (grade de uma coluna, cadastro completo virando torre) e em
+ * 54rem (grade de quatro colunas, nome e e-mail lado a lado, olho zigue-zagueando).
+ * O ponto certo é o do meio: o formulário lê como sequência, com um único par de
+ * campos curtos dividindo linha, e o cartão não vira uma laje no meio da página.
  */
 .card {
   width: 100%;
-  max-width: 54rem;
+  max-width: 40rem;
   padding: clamp(1.5rem, 3vw, 2.5rem);
   border-radius: var(--cp-radius-2xl);
   background: var(--cp-bg);

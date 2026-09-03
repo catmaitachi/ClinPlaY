@@ -11,26 +11,48 @@
 }
 
 /**
- * O material vive num PSEUDO-ELEMENTO, não no `.header`.
+ * O material vive em PSEUDO-ELEMENTOS, não no `.header`: máscara ou gradiente
+ * aplicados ao cabeçalho inteiro apagariam o rótulo dos links junto com o fundo.
  *
- * A dissolução da borda de baixo é uma máscara, e máscara aplicada ao cabeçalho
- * inteiro apagaria também o rótulo dos links junto com o fundo. Separando as
- * duas camadas, a máscara come só o material e o conteúdo fica intacto.
+ * São DOIS, e a separação é a correção de um erro anterior. A versão que havia
+ * aqui punha o desfoque numa camada só, esticada 18px abaixo do cabeçalho e
+ * dissolvida por máscara, MAIS uma sombra projetada. Duas coisas davam errado:
  *
- * A faixa se estende 18px ABAIXO do cabeçalho: é nesse trecho que ela se
- * dissolve. É o "scroll edge effect" no lugar do fio de 1px que havia aqui, e a
- * diferença importa porque um fio duro anuncia uma borda que não existe; o que
- * existe é conteúdo passando por baixo de uma camada flutuante.
+ * 1. A sombra saía da caixa do `.header` (78px), mas o material só terminava 18px
+ *    mais abaixo. Ela emanava de uma linha que não era a borda visível, e o que
+ *    se via era um borrão atravessando o próprio material.
+ * 2. `backdrop-filter` sob uma máscara que desvanece produz uma faixa
+ *    PARCIALMENTE desfocada, que o olho lê como sujeira e não como material.
+ *
+ * E as duas se contradiziam: a máscara diz "não há borda aqui", a sombra diz
+ * "há, e ela projeta". Agora o material tem borda nítida onde ele é material, e
+ * abaixo dele vem só uma queda de cor, sem desfoque e sem sombra.
  */
+
+/* Camada 1: o material, exatamente sob a barra. Borda inferior nítida. */
 .header::before {
   content: '';
   position: absolute;
-  inset: 0 0 -18px;
+  inset: 0;
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--cp-dur-base) var(--cp-ease-out);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0 calc(100% - 18px), transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0 calc(100% - 18px), transparent 100%);
+}
+
+/* Camada 2: a queda de cor abaixo da barra, que é o "scroll edge effect" no
+   lugar do fio de 1px. Sem desfoque: é só cor perdendo alfa, então não existe
+   região meio desfocada. */
+.header::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 1.5rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--cp-dur-base) var(--cp-ease-out);
+  background: linear-gradient(to bottom, rgba(238, 243, 244, 0.94), rgba(238, 243, 244, 0));
 }
 
 /* O material só entra depois que a página rola: no topo o cabeçalho é
@@ -49,8 +71,8 @@
   -webkit-backdrop-filter: blur(8px) saturate(1.4);
 }
 
-.solido {
-  box-shadow: 0 10px 30px -22px rgba(var(--cp-shadow-tint), 0.5);
+.solido::after {
+  opacity: 1;
 }
 
 .barra {

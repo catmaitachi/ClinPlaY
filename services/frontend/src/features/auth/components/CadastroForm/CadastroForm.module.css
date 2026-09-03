@@ -20,8 +20,11 @@
  *   │ [ Finalizar cadastro ]                        │
  *   └───────────────────────────────────────────────┘
  *
- * A faixa de quatro colunas continua definida abaixo, para quem montar este
- * formulário num contêiner realmente largo.
+ * Houve uma faixa de QUATRO colunas para contêiner largo, e ela foi removida em
+ * 03/09/2026. Ela punha nome e e-mail lado a lado e juntava telefone, nascimento
+ * e senha numa linha só: o olho zigue-zagueia e a ordem do cadastro se perde.
+ * Formulário é SEQUÊNCIA, e a única divisão que ajuda é a de dois campos curtos
+ * que naturalmente formam par. Largura sobrando vira respiro, não mais colunas.
  *
  * A lógica é o tamanho da entrada, não a ordem dos campos: telefone e nascimento
  * têm tamanho fixo (15 e 10 caracteres com máscara) e dividem uma linha, em vez
@@ -74,36 +77,6 @@
   .spanFull,
   .acao {
     grid-column: 1 / -1;
-  }
-}
-
-/* Largo (o cartão da landing no desktop): quatro colunas, o formato retangular. */
-@container (min-width: 780px) {
-  .fields {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px 20px;
-    /* Alinha o topo de cada célula: sem isto, o bloco da senha (mais alto por
-       causa dos requisitos) estica os vizinhos e a linha perde o prumo. */
-    align-items: start;
-  }
-
-  .longo,
-  .senha {
-    grid-column: span 2;
-  }
-
-  .curto {
-    grid-column: span 1;
-  }
-
-  .spanFull {
-    grid-column: 1 / -1;
-  }
-
-  /* A ação fecha a última linha na coluna da direita, logo abaixo da senha. */
-  .acao {
-    grid-column: 3 / -1;
-    align-self: end;
   }
 }
 
