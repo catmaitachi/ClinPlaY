@@ -15,6 +15,7 @@ import {
 } from '../../../auth/utils/masks';
 import type { EdicaoPerfil } from '../../hooks/useEditarPerfil';
 import { CampoLeitura } from '../CampoLeitura/CampoLeitura';
+import { SecaoPerfil } from '../SecaoPerfil/SecaoPerfil';
 import styles from './DadosPessoais.module.css';
 
 type DadosPessoaisProps = {
@@ -28,25 +29,18 @@ type DadosPessoaisProps = {
  * A edição acontece AQUI, não em outra tela nem em modal: um perfil que manda
  * para outro lugar só para corrigir um telefone perde a pessoa no caminho.
  *
- * A ordem é a do cadastro — nome, nascimento, telefone, e-mail — e não a que
- * daria o layout mais compacto. Quem confere o próprio perfil procura pelo
- * caminho que já percorreu uma vez.
- *
- * Os campos são os MESMOS do cadastro, com as mesmas máscaras e os mesmos
- * `pattern`. Isso não é economia de digitação: é o que garante que a regra do
- * telefone seja uma só. Duas cópias divergem na primeira mudança, e é sempre a
- * que ninguém lembrou de abrir.
- *
- * O `<form>` real é o que faz a validação nativa do navegador funcionar de
- * graça, incluindo o foco no primeiro campo inválido.
+ * A ordem é a do cadastro (nome, nascimento, telefone, e-mail), não a que daria
+ * o layout mais compacto: quem confere o próprio perfil procura pelo caminho que
+ * já percorreu uma vez. Os campos são os MESMOS do cadastro, com as mesmas
+ * máscaras e os mesmos `pattern`, o que garante que a regra do telefone seja uma
+ * só; duas cópias divergem na primeira mudança.
  */
 export function DadosPessoais({ usuario, edicao }: DadosPessoaisProps) {
   const { editando, valores, erro, aviso, salvo, enviando } = edicao;
 
-  /* O e-mail é leitura nos dois modos: ele é a credencial de acesso, e trocá-lo
-     exige reconfirmar o endereço. Fica no mesmo lugar de sempre, no fim da
-     lista, senão a pessoa procuraria em modo de edição o campo que acabou de
-     ver em modo de leitura. */
+  /* O e-mail é leitura nos DOIS modos e no mesmo lugar nos dois: ele é a
+     credencial de acesso, e trocá-lo exige reconfirmar o endereço. Escondê-lo em
+     edição faria a pessoa procurar o campo que acabou de ver. */
   const email = (
     <CampoLeitura
       rotulo="E-mail"
@@ -58,25 +52,19 @@ export function DadosPessoais({ usuario, edicao }: DadosPessoaisProps) {
   );
 
   return (
-    /* `aria-labelledby` no lugar de nada: uma `<section>` sem nome acessível
-       vira uma "região" anônima na lista de landmarks, e três delas seguidas
-       não dizem ao leitor de tela para onde ele está indo. */
-    <section className={styles.secao} aria-labelledby="perfil-dados-pessoais">
-      <div className={styles.topo}>
-        <h2 id="perfil-dados-pessoais" className={styles.titulo}>
-          Dados pessoais
-        </h2>
-        {!editando && (
-          /* `secondary`, não `neu`: o neomórfico precisa de `--cp-bg` por baixo,
-             e sobre o branco da página a sombra clara some e sobra meia sombra
-             suja. O secundário é a mesma peça manipulável, desenhada para
-             claro. */
+    <SecaoPerfil
+      titulo="Dados pessoais"
+      descricao="Como você aparece na plataforma e como a gente fala com você."
+      acao={
+        !editando && (
+          /* `secondary`, não `neu`: o neomórfico precisa de `--cp-bg` por baixo, e
+             sobre o branco da página a sombra clara some e sobra meia sombra suja. */
           <Button type="button" variant="secondary" size="sm" inline onClick={edicao.abrir}>
-            Editar
+            Editar dados
           </Button>
-        )}
-      </div>
-
+        )
+      }
+    >
       {salvo && !editando && (
         <Callout tom="sucesso" className={styles.recado}>
           Alterações salvas.
@@ -85,7 +73,7 @@ export function DadosPessoais({ usuario, edicao }: DadosPessoaisProps) {
 
       {!editando ? (
         /* `<dl>`: cada linha é um par de termo e definição, e a semântica sai de
-           graça. A grade é `auto-fit`, então ela se resolve sozinha em qualquer
+           graça. A grade é `auto-fit`, então se resolve sozinha em qualquer
            largura, sem uma media query por breakpoint. */
         <dl className={styles.grade}>
           <CampoLeitura rotulo="Nome" icone={<UserIcon size={18} />} valor={usuario.nome} largo />
@@ -101,8 +89,8 @@ export function DadosPessoais({ usuario, edicao }: DadosPessoaisProps) {
         <form className={styles.formulario} onSubmit={(e) => void edicao.handleSubmit(e)}>
           <div className={styles.grade}>
             {/* O wrapper existe para a célula da grade: o `className` do
-                `TextField` desce para o próprio `<input>` e apagaria o estilo
-                do campo. */}
+                `TextField` desce para o próprio `<input>` e apagaria o estilo do
+                campo. */}
             <div className={styles.largo}>
               <TextField
                 label="Nome completo"
@@ -175,6 +163,6 @@ export function DadosPessoais({ usuario, edicao }: DadosPessoaisProps) {
           </div>
         </form>
       )}
-    </section>
+    </SecaoPerfil>
   );
 }

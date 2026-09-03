@@ -2,6 +2,7 @@ import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { PasswordField } from '../../../../components/ui/PasswordField/PasswordField';
 import { AlertIcon, LockIcon, ShieldIcon } from '../../../../components/ui/icons';
+import { SecaoPerfil } from '../SecaoPerfil/SecaoPerfil';
 import { PasswordRequirements } from '../../../auth/components/PasswordRequirements/PasswordRequirements';
 import { SENHA_MAX_LENGTH, SENHA_PATTERN } from '../../../auth/utils/senha';
 import type { useTrocarSenha } from '../../hooks/useTrocarSenha';
@@ -37,22 +38,11 @@ export function ZonaDeRisco({ troca }: ZonaDeRiscoProps) {
   const { aberto, senha, confirmacao, senhaFocada, erro, trocada, enviando } = troca;
 
   return (
-    <section className={styles.secao} aria-labelledby="perfil-zona-de-risco">
+    <SecaoPerfil
+      titulo="Zona de risco"
+      descricao="Ações que mudam ou encerram seu acesso. Confira antes de confirmar."
+    >
       <div className={styles.moldura}>
-        <div className={styles.cabecalho}>
-          <span className={styles.marca} aria-hidden="true">
-            <AlertIcon size={20} />
-          </span>
-          <div>
-            <h2 id="perfil-zona-de-risco" className={styles.titulo}>
-              Zona de risco
-            </h2>
-            <p className={styles.apoio}>
-              Ações que mudam ou encerram seu acesso. Confira antes de confirmar.
-            </p>
-          </div>
-        </div>
-
         <ul className={styles.acoes}>
           {/* Trocar senha primeiro, e não por ser a mais leve: é a única
               reversível das três. */}
@@ -176,6 +166,6 @@ export function ZonaDeRisco({ troca }: ZonaDeRiscoProps) {
           </li>
         </ul>
       </div>
-    </section>
+    </SecaoPerfil>
   );
 }

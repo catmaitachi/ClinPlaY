@@ -1,70 +1,38 @@
 /**
- * Seção de dados pessoais: o mesmo bloco em leitura e em edição.
+ * Conteúdo da seção de dados pessoais. O arranjo de rótulo e conteúdo é do
+ * `SecaoPerfil`; aqui fica só a grade dos campos.
  *
- * Sem caixa. A página é branca de ponta a ponta, e sobre branco um cartão
- * branco não separa nada; quem separa é o fio claro que a página desenha entre
- * as seções, mais o respiro. Ver o cabeçalho de `PerfilPage.module.css`.
- *
- * NENHUM `overflow: hidden` neste arquivo, e isso não é esquecimento: o anel de
- * foco dos campos é `box-shadow` e vive fora da caixa do input, então qualquer
- * recorte de ancestral o corta rente à borda e o campo focado parece serrado na
- * lateral.
+ * NENHUM `overflow: hidden` neste arquivo, e não é esquecimento: o anel de foco
+ * dos campos é `box-shadow` e vive fora da caixa do input, então qualquer
+ * recorte de ancestral o corta rente à borda e o campo focado parece serrado.
  */
-.secao {
-  display: flex;
-  flex-direction: column;
-  gap: var(--cp-space-4);
-}
-
-.topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  /* O botão de editar tem espessura de tecla, que vive fora da caixa; sem folga
-     aqui o vizinho de baixo encostaria nela. */
-  gap: var(--cp-space-4);
-}
-
-.titulo {
-  margin: 0;
-  font-size: var(--cp-step-1);
-  line-height: var(--cp-leading-1);
-  font-weight: 900;
-  letter-spacing: var(--cp-tracking-1);
-  color: var(--cp-ink);
-}
 
 /**
- * A grade se resolve sozinha: `auto-fit` com um piso de 220px decide o número
- * de colunas pela largura disponível, sem uma media query por breakpoint e sem
- * tamanho de tela "não previsto". Vale para leitura e para edição, e é o que
- * mantém os dois arranjos alinhados um com o outro.
+ * `auto-fit` com piso de 16rem: na coluna de conteúdo do perfil isso fecha duas
+ * colunas exatas, e cai para uma sozinha quando a seção empilha no mobile. O
+ * piso é medido, não escolhido — com um valor menor a grade abria três colunas e
+ * sobrava uma célula morta em toda linha.
  */
 .grade {
   display: grid;
-  /* 20rem de piso, e o número vem de medição: com 220px a grade abria TRÊS
-     colunas na largura do perfil e preenchia duas, deixando uma célula morta em
-     toda linha. Com 20rem ela fecha em duas exatas aqui e cai para uma sozinha
-     no mobile, sem media query. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: var(--cp-space-4) var(--cp-space-5);
   margin: 0;
-  /* `align-items: start` porque a célula do e-mail carrega uma nota de duas
-     linhas: sem isto ela esticaria a vizinha e a linha perderia o prumo. */
+  /* A célula do e-mail carrega uma nota de duas linhas: sem isto ela esticaria a
+     vizinha e a linha perderia o prumo. */
   align-items: start;
 }
 
-/* Nome e e-mail são longos: eles tomam a linha inteira em vez de disputar
-   metade com um campo curto. Campo curto esticado é o que faz formulário
-   parecer desalinhado. */
+/* Nome e e-mail são longos: tomam a linha inteira em vez de disputar metade com
+   um campo curto. Campo curto esticado é o que faz formulário parecer
+   desalinhado. */
 .largo {
   grid-column: 1 / -1;
 }
 
-/* O e-mail em modo de edição continua sendo um par termo/definição, então ele
-   precisa da própria `<dl>` dentro da grade do formulário — `<dt>` e `<dd>`
-   soltos fora de uma lista de definição não são HTML válido. */
+/* O e-mail em edição continua sendo um par termo/definição, então precisa da
+   própria `<dl>` dentro da grade do formulário: `<dt>` e `<dd>` soltos fora de
+   uma lista de definição não são HTML válido. */
 .emailEmEdicao {
   grid-column: 1 / -1;
   margin: 0;
@@ -74,11 +42,11 @@
 .formulario {
   display: flex;
   flex-direction: column;
-  gap: var(--cp-space-4);
+  gap: var(--cp-space-5);
 }
 
 .recado {
-  margin: 0;
+  margin: 0 0 var(--cp-space-4);
 }
 
 .acoes {

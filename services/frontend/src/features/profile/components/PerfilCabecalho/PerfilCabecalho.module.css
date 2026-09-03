@@ -51,22 +51,31 @@
   padding: var(--cp-space-4) var(--cp-gutter);
 }
 
-/* ---- Identidade: avatar à esquerda, nome e etiquetas ao lado ---- */
+/**
+ * ---- Identidade: avatar na coluna do índice, nome na do conteúdo ----
+ *
+ * As colunas são as MESMAS de `SecaoPerfil` (17rem e o resto), e isso não é
+ * coincidência: com elas iguais, o nome começa exatamente na vertical em que
+ * começam "Nome", "Conselho" e "Trocar senha", lá embaixo. A página inteira
+ * passa a ter uma única linha de leitura, de cima a baixo, em vez de um
+ * cabeçalho que segue uma régua e um corpo que segue outra.
+ *
+ * É o tipo de alinhamento que ninguém nota conscientemente e que separa uma
+ * página composta de uma pilha de blocos.
+ */
 .identidade {
-  display: flex;
-  align-items: flex-start;
-  gap: clamp(16px, 3vw, 28px);
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  gap: var(--cp-space-3);
   max-width: var(--perfil-largura);
   margin: 0 auto;
-  padding: 0 var(--cp-gutter) clamp(24px, 3vw, 36px);
+  padding: 0 var(--cp-gutter) clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .textos {
-  /* Empurra o texto para baixo da linha de corte do avatar, para que o nome
-     comece alinhado ao miolo do disco e não à sua borda superior. */
-  padding-top: clamp(14px, 2.6vw, 24px);
   min-width: 0;
-  flex: 1;
 }
 
 /**
@@ -87,6 +96,7 @@
 .etiquetas {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--cp-space-2);
   margin-top: var(--cp-space-3);
 }
@@ -220,24 +230,33 @@
   color: var(--cp-danger-text);
 }
 
-/* ---- Mobile: centralizado, como o resto do app ----
-   Sem largura para as duas colunas, o disco de um lado e o nome do outro viram
-   duas manchas desencontradas. */
-@container (max-width: 560px) {
+/**
+ * ---- Duas colunas quando as duas cabem ----
+ *
+ * O padrão é a pilha centralizada (o mobile), e o desktop é que vira exceção:
+ * abaixo desta largura, o disco de um lado e o nome do outro viram duas manchas
+ * desencontradas.
+ *
+ * O limite é o mesmo de `SecaoPerfil`, para o cabeçalho e o corpo trocarem de
+ * arranjo no MESMO ponto. Se um virasse antes do outro, haveria uma faixa de
+ * largura em que a página teria duas réguas diferentes.
+ */
+@container (min-width: 52rem) {
   .identidade {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: var(--cp-space-3);
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    justify-items: start;
+    text-align: left;
+    gap: clamp(1rem, 3vw, 3rem);
   }
 
   .textos {
-    padding-top: 0;
-    width: 100%;
+    /* Desce o texto até o miolo do disco, em vez de alinhá-lo com a borda de
+       cima dele. */
+    padding-top: clamp(1rem, 2.6vw, 1.75rem);
   }
 
   .etiquetas {
-    justify-content: center;
+    justify-content: flex-start;
   }
 }
 

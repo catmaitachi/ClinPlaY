@@ -17,9 +17,6 @@ import styles from './PerfilPage.module.css';
  * terceiro, ele nasce como outra rota, com outro endpoint e outro recorte de
  * dados — telefone e nascimento não podem sair para quem não é o dono.
  *
- * O cabeçalho fica FORA da coluna de conteúdo, porque a faixa da lava lamp vai
- * de borda a borda; ele reencontra a mesma coluna por dentro.
- *
  * A página está dentro do `ProtectedRoute`, que já garantiu sessão, e-mail
  * confirmado, perfil provisionado e conta liberada.
  */
@@ -33,11 +30,16 @@ export function PerfilPage() {
      tipo. Dividir em dois resolve as duas coisas sem inventar dado nenhum. */
   if (!usuario) return null;
 
-  return <PerfilCarregado usuario={usuario} recarregarPerfil={recarregarPerfil} />;
+  return <PerfilPageConteudo usuario={usuario} recarregarPerfil={recarregarPerfil} />;
 }
 
-/** O perfil já em mãos: daqui para baixo `usuario` nunca é nulo. */
-function PerfilCarregado({
+/**
+ * O perfil já em mãos: daqui para baixo `usuario` nunca é nulo.
+ *
+ * Exportado para a conferência visual poder montar a página com um perfil fixo,
+ * sem sessão. Nenhuma rota o usa direto.
+ */
+export function PerfilPageConteudo({
   usuario,
   recarregarPerfil,
 }: {
@@ -49,7 +51,7 @@ function PerfilCarregado({
 
   return (
     <main className={styles.pagina}>
-      {/* Pula a faixa e o avatar, que são identidade e não conteúdo acionável. */}
+      {/* Pula a capa e o avatar, que são identidade e não conteúdo acionável. */}
       <a href="#dados-do-perfil" className="skip-link">
         Pular para os dados
       </a>
@@ -60,11 +62,11 @@ function PerfilCarregado({
         onAvatarChange={edicao.setAvatarNovo}
       />
 
-      <div id="dados-do-perfil" className={`${styles.conteudo} ${styles.secoes}`}>
+      <div id="dados-do-perfil" className={styles.corpo}>
         <DadosPessoais usuario={usuario} edicao={edicao} />
 
         {/* Presente somente para fisioterapeuta, e é a API que decide pela
-            ausência do campo — não a tela pelo papel. */}
+            ausência do campo, não a tela pelo papel. */}
         {usuario.dadosProfissionais && <DadosProfissionais dados={usuario.dadosProfissionais} />}
 
         {/* Por último, e é o lugar certo: aqui moram as ações que a pessoa não

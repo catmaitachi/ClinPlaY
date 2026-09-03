@@ -1,0 +1,71 @@
+/**
+ * Seção do perfil: RÓTULO à esquerda, conteúdo à direita.
+ *
+ * É o padrão de página de conta que os produtos bons convergiram para usar, e a
+ * razão é de leitura, não de moda: a coluna da esquerda vira um índice vertical
+ * que o olho percorre de cima a baixo para achar o assunto, sem ler nenhum
+ * campo. Numa lista empilhada, achar "onde troco meu telefone" exige varrer o
+ * conteúdo inteiro; aqui exige varrer cinco palavras.
+ *
+ * O ganho de sobra é geométrico: a versão anterior era uma coluna estreita
+ * centrada numa página larga, com metade da tela vazia dos dois lados. O índice
+ * ocupa esse espaço com informação em vez de com nada.
+ *
+ * A AÇÃO da seção mora no índice, junto do assunto a que ela pertence, e não
+ * flutuando no canto do conteúdo: proximidade é o que diz a que ela se aplica.
+ */
+.secao {
+  display: grid;
+  gap: clamp(1rem, 3vw, 3rem);
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+}
+
+/* Fio só ENTRE seções: acima da primeira ele a separaria da identidade, que é o
+   cabeçalho dela, e abaixo da última fecharia uma caixa que não existe. */
+.secao + .secao {
+  border-top: 1px solid var(--cp-border-faint);
+}
+
+.indice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cp-space-3);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  font-weight: 800;
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+  color: var(--cp-ink);
+}
+
+.descricao {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+  /* Duas linhas curtas leem melhor que uma longa numa coluna estreita. */
+  max-width: 28ch;
+}
+
+.conteudo {
+  min-width: 0;
+}
+
+/**
+ * Duas colunas só quando as duas cabem. `@container`, e não media query, porque
+ * o que decide é a largura da COLUNA do perfil: o mesmo componente precisa
+ * funcionar se um dia esta página ganhar uma barra lateral.
+ *
+ * 17rem é a medida do índice: cabe "Registro profissional" em uma linha e a
+ * descrição em duas, sem virar uma faixa de texto picotado.
+ */
+@container (min-width: 52rem) {
+  .secao {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  }
+}

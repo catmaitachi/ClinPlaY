@@ -1,43 +1,40 @@
 /**
- * Página de perfil. Branca de ponta a ponta, sem cabeçalho de aplicação: só o
- * botão de voltar, que vive dentro da faixa.
+ * Página de perfil.
  *
- * Sem o cinza do app por baixo, cartão não separa mais nada — dois brancos
- * encostados não têm fronteira. Por isso as seções aqui são divididas por um
- * fio claro e por espaço, e não por caixas: é a separação mais discreta que
- * ainda deixa claro onde um assunto termina.
+ * Três decisões de composição, e as três respondem à mesma pergunta: o que faz
+ * uma página de conta parecer um produto em vez de um formulário?
+ *
+ * 1. **A capa é a única peça que ignora a coluna.** Ela vai de borda a borda, e
+ *    é o contraste entre a largura dela e a coluna do conteúdo que dá a leitura
+ *    de "página de alguém" em vez de "tela de configuração".
+ * 2. **O corpo é rótulo à esquerda, conteúdo à direita** (ver `SecaoPerfil`).
+ *    Isso ocupa com índice a largura que antes ficava vazia dos dois lados.
+ * 3. **Branca de ponta a ponta**, com as seções separadas por um fio claro e por
+ *    respiro. Sem o cinza do app por baixo, cartão branco não separa nada de
+ *    branco, e quem separa passa a ser o espaço.
  *
  * Consequência a respeitar: peça neomórfica NÃO funciona sobre este fundo (a
- * sombra clara some contra o branco e sobra meia sombra suja). Botão dentro
- * desta página é `secondary`, que é a peça manipulável desenhada para claro.
+ * sombra clara some contra o branco e sobra meia sombra suja). Botão aqui é
+ * `secondary`, que é a peça manipulável desenhada para claro.
  */
 .pagina {
-  /* A coluna de conteúdo, e também a que o cabeçalho usa para alinhar a faixa
-     por dentro. Uma medida só, num lugar só. */
-  --perfil-largura: 900px;
+  /* A coluna do conteúdo, e também a que o cabeçalho usa para alinhar a capa por
+     dentro. Uma medida só, num lugar só: repetida nos dois arquivos, uma das
+     cópias mudaria sozinha no dia em que alguém ajustasse a largura. */
+  --perfil-largura: 68rem;
 
   min-height: 100dvh;
   background: var(--cp-surface);
   padding-bottom: var(--cp-section-y);
 }
 
-.conteudo {
-  /* Menos largo que o container geral do app: o perfil é leitura em duas
-     colunas, e linha longa demais faz o olho perder o retorno. */
+.corpo {
+  /* Mais larga que a coluna de leitura anterior porque agora ela carrega DUAS
+     colunas: o índice e o conteúdo. */
   max-width: var(--perfil-largura);
   margin: 0 auto;
   padding: 0 var(--cp-gutter);
-}
-
-/**
- * Separação sutil: um fio em `--cp-border-faint` e respiro generoso. O fio fica
- * no topo de cada seção A PARTIR da segunda (`+`), senão a primeira ganharia
- * uma linha logo abaixo do nome, dividindo a identidade do conteúdo dela.
- */
-.secoes > * + * {
-  border-top: 1px solid var(--cp-border-faint);
-}
-
-.secoes > * {
-  padding-block: clamp(24px, 3.5vw, 40px);
+  /* As seções decidem o próprio arranjo pela largura DESTA coluna, não da
+     janela. Ver o `@container` em SecaoPerfil.module.css. */
+  container-type: inline-size;
 }

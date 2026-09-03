@@ -1,40 +1,19 @@
 /**
- * Seção do registro profissional. Só leitura, então tudo aqui é flat: nenhum
- * relevo, nenhum contorno que acenda, nenhuma reação ao ponteiro. Hover não
- * mente — peça que não leva a lugar nenhum fica parada.
+ * Conteúdo da seção do registro profissional. O arranjo de rótulo e conteúdo é
+ * do `SecaoPerfil`; aqui fica só a grade.
  *
- * Sem caixa, como as vizinhas: sobre a página branca quem separa é o fio e o
- * respiro que `PerfilPage.module.css` desenha entre as seções. A estrutura é
- * idêntica à de dados pessoais de propósito — as duas são lidas em sequência, e
- * um espaçamento diferente entre elas apareceria como desalinho.
+ * Tudo flat: é leitura, então nenhum relevo, nenhum contorno que acenda, nenhuma
+ * reação ao ponteiro. Hover não mente, e peça que não leva a lugar nenhum fica
+ * parada.
  */
-.secao {
-  display: flex;
-  flex-direction: column;
-  gap: var(--cp-space-4);
-}
-
-.titulo {
-  margin: 0;
-  font-size: var(--cp-step-1);
-  line-height: var(--cp-leading-1);
-  font-weight: 900;
-  letter-spacing: var(--cp-tracking-1);
-  color: var(--cp-ink);
-}
-
-.recado {
-  margin: 0;
-}
-
 .grade {
   display: grid;
-  /* 20rem de piso, e o número vem de medição: com 220px a grade abria TRÊS
-     colunas na largura do perfil e preenchia duas, deixando uma célula morta em
-     toda linha. Com 20rem ela fecha em duas exatas aqui e cai para uma sozinha
-     no mobile, sem media query. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: var(--cp-space-4) var(--cp-space-5);
   margin: 0;
   align-items: start;
+}
+
+.recado {
+  margin: 0 0 var(--cp-space-5);
 }

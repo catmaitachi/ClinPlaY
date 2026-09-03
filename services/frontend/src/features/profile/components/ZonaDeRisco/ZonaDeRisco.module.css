@@ -10,9 +10,6 @@
  * outra peça de estado do app. Vermelho cru inventado aqui seria a primeira
  * cor fora do sistema.
  */
-.secao {
-  display: block;
-}
 
 .moldura {
   border: 1px solid var(--cp-danger-border);
@@ -24,41 +21,14 @@
   padding: clamp(18px, 2.4vw, 28px);
 }
 
-.cabecalho {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--cp-space-3);
-}
 
-.marca {
-  display: flex;
-  flex: none;
-  /* Alinha o ícone com a primeira linha do título, não com o meio do bloco. */
-  margin-top: 2px;
-  color: var(--cp-danger-text);
-}
 
-.titulo {
-  margin: 0;
-  font-size: var(--cp-step-1);
-  line-height: var(--cp-leading-1);
-  font-weight: 900;
-  letter-spacing: var(--cp-tracking-1);
-  color: var(--cp-danger-text);
-}
 
-.apoio {
-  margin: 4px 0 0;
-  font-size: var(--cp-step--1);
-  font-weight: 600;
-  line-height: var(--cp-leading--1);
-  color: var(--cp-text-soft);
-}
 
 /* ---- Lista de ações ---- */
 .acoes {
   list-style: none;
-  margin: var(--cp-space-5) 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
