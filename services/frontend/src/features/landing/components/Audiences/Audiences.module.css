@@ -1,0 +1,225 @@
+.secao {
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: var(--cp-section-y) 0;
+}
+
+.cabecalho {
+  max-width: var(--cp-container-narrow);
+  margin-bottom: clamp(40px, 4.5vw, 64px);
+  padding: 0 var(--cp-gutter);
+}
+
+.titulo {
+  margin-top: var(--cp-space-4);
+  font-size: var(--cp-step-4);
+  font-weight: 700;
+}
+
+/* ---- Mobile: carrossel ----
+   Rolagem horizontal com encaixe nativo. Nada de biblioteca: `scroll-snap` dá o
+   gesto do sistema, com inércia e acessibilidade de rolagem de graça.
+
+   O padding lateral usa o gutter para o primeiro e o último cartão nascerem
+   alinhados com o texto da seção, e não colados na borda da tela. */
+.grade {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(78%, 340px);
+  gap: var(--cp-space-4);
+  padding: 6px var(--cp-gutter) var(--cp-space-5);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* Esconde a barra sem tirar a rolagem: no toque ela não aparece mesmo, e no
+     desktop esta grade nem é carrossel. */
+  scrollbar-width: none;
+}
+
+.grade::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: center;
+  transition:
+    opacity var(--cp-dur-slow) var(--cp-ease-out),
+    box-shadow var(--cp-dur-slow) var(--cp-ease-out);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: var(--cp-space-5);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg);
+  color: var(--cp-primary);
+  box-shadow: var(--cp-neu-sm);
+  transition:
+    color var(--cp-dur-base) var(--cp-ease-out),
+    background var(--cp-dur-base) var(--cp-ease-out);
+}
+
+.cardTitulo {
+  font-size: var(--cp-step-2);
+  font-weight: 600;
+}
+
+.cardTexto {
+  margin-top: var(--cp-space-3);
+  color: var(--cp-text-soft);
+}
+
+.itens {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: var(--cp-space-5);
+  padding-top: var(--cp-space-5);
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text);
+}
+
+.item svg {
+  color: var(--cp-green-400);
+  flex: none;
+  margin-top: 2px;
+}
+
+/* ---- Destaque do cartão no centro, sem hover ----
+   No toque não existe ponteiro, então quem marca "este é o cartão da vez" é a
+   posição no carrossel: o observador do componente põe `data-ativo`. */
+.card[data-ativo='false'] {
+  opacity: 0.7;
+}
+
+.card[data-ativo='true'] .icone {
+  background: var(--cp-primary);
+  color: var(--cp-white);
+}
+
+/* ---- Indicadores ---- */
+.indicadores {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: var(--cp-space-2);
+}
+
+.indicador {
+  position: relative;
+  width: 30px;
+  height: 6px;
+  padding: 0;
+  border: none;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  cursor: pointer;
+  transition:
+    background var(--cp-dur-base) var(--cp-ease-out),
+    width var(--cp-dur-base) var(--cp-ease-out);
+}
+
+/* Alvo de toque confortável sem engordar o traço visível: a área sensível
+   cresce por um pseudo-elemento transparente em volta. */
+.indicador::after {
+  content: '';
+  position: absolute;
+  inset: -19px -7px;
+}
+
+.indicador[data-ativo='true'] {
+  width: 44px;
+  background: linear-gradient(90deg, var(--cp-primary), var(--cp-green-300));
+  box-shadow: none;
+}
+
+/* ---- Desktop: grade, sem carrossel ---- */
+@media (min-width: 860px) {
+  .secao {
+    padding: var(--cp-section-y) var(--cp-gutter);
+  }
+
+  .cabecalho {
+    padding: 0;
+  }
+
+  .grade {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    grid-auto-columns: auto;
+    gap: clamp(24px, 2.4vw, 28px);
+    padding: 0;
+    overflow-x: visible;
+    scroll-snap-type: none;
+  }
+
+  /* Fora do carrossel não existe "o cartão da vez": os três valem igual. */
+  .card[data-ativo='false'] {
+    opacity: 1;
+  }
+
+  .card[data-ativo='true'] .icone {
+    background: var(--cp-bg);
+    color: var(--cp-primary);
+  }
+
+  .indicadores {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grade {
+    scroll-behavior: smooth;
+  }
+
+  .grade[data-revelar='false'] .card {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  .card {
+    transform: translateY(0);
+    transition:
+      opacity var(--cp-dur-slow) var(--cp-ease-out) var(--atraso, 0ms),
+      transform var(--cp-dur-slow) var(--cp-ease-out) var(--atraso, 0ms);
+  }
+
+  /* O ícone do cartão da vez pulsa uma vez ao assumir o centro: é o substituto
+     do hover no toque, e não depende de o dedo estar em cima de nada. */
+  .card[data-ativo='true'] .icone {
+    animation: assumirCentro 520ms var(--cp-ease-spring);
+  }
+
+  @keyframes assumirCentro {
+    0% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.12);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .cabecalho {
+    text-align: center;
+  }
+}

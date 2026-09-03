@@ -1,0 +1,104 @@
+/* O envelope existe para a aura decorativa poder transbordar a moldura sem
+   empurrar o layout: ela é `position: absolute` aqui dentro. */
+.envelope {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  isolation: isolate;
+}
+
+/* ---- Moldura ---- */
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-lg);
+}
+
+.chrome {
+  display: flex;
+  gap: 7px;
+  padding: 2px 6px 0;
+}
+
+.pontoVermelho,
+.pontoAmarelo,
+.pontoVerde {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.pontoVermelho {
+  background: #e6a1a1;
+}
+.pontoAmarelo {
+  background: var(--cp-gold-300);
+}
+.pontoVerde {
+  background: var(--cp-green-300);
+}
+
+.palco {
+  /* Proporção reservada ANTES de a mídia carregar: sem isto o bloco muda de
+     altura quando o GIF chega e empurra a página inteira (CLS). */
+  aspect-ratio: 4 / 3;
+  border-radius: var(--cp-radius-xl);
+  overflow: hidden;
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.midia,
+.mock {
+  width: 100%;
+  height: 100%;
+}
+
+.midia {
+  object-fit: cover;
+}
+
+.legenda {
+  padding-left: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: var(--cp-tracking-wide);
+  text-transform: uppercase;
+  color: var(--cp-text-muted);
+}
+
+/* A partir do tablet a moldura alta demais fica estranha; a proporção abre para
+   acompanhar a coluna de texto ao lado. */
+@media (min-width: 900px) {
+  .palco {
+    aspect-ratio: 16 / 11;
+  }
+}
+
+/* ---- Movimento ----
+   A moldura flutua devagar, e só. A aura decorativa que derivava atrás dela em
+   outro ritmo (o que produzia um paralaxe sem nenhum cálculo no scroll) foi
+   removida: o showcase agora é a tela sobre o fundo da página, sem ornamento.
+   Só `transform`, então roda no compositor. */
+@media (prefers-reduced-motion: no-preference) {
+  .frame {
+    animation: flutuarTela 8s var(--cp-ease-in-out) infinite;
+  }
+
+  @keyframes flutuarTela {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}

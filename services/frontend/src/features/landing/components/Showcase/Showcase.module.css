@@ -1,0 +1,183 @@
+.secao {
+  display: grid;
+  gap: clamp(40px, 5vw, 72px);
+  align-items: center;
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: clamp(56px, 7vw, 96px) var(--cp-gutter);
+  /* NÃO usar `content-visibility: auto` aqui. Ele implica `contain: paint`, que
+     RECORTA tudo que passa da caixa da seção, e a aura decorativa das telas
+     transborda de propósito: o efeito aparecia cortado numa linha reta no fim de
+     cada bloco. A economia de renderização não paga esse preço. */
+}
+
+.texto {
+  max-width: 560px;
+}
+
+.etiqueta {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg);
+  color: var(--cp-primary);
+  box-shadow: var(--cp-neu-sm);
+  flex: none;
+}
+
+.titulo {
+  margin-top: var(--cp-space-5);
+  font-size: var(--cp-step-3);
+  font-weight: 700;
+}
+
+.descricao {
+  max-width: 52ch;
+  margin-top: var(--cp-space-4);
+  font-size: var(--cp-step-1);
+  color: var(--cp-text-soft);
+}
+
+.itens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-3);
+  margin-top: var(--cp-space-6);
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-weight: 600;
+  color: var(--cp-text);
+}
+
+.item svg {
+  color: var(--cp-green-500);
+  flex: none;
+  /* Alinha o ícone com a primeira linha do texto, não com o bloco inteiro. */
+  margin-top: 3px;
+}
+
+/* ---- Desktop: duas colunas, alternando o lado da tela ---- */
+@media (min-width: 900px) {
+  .secao {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* A inversão é visual. A ordem do DOM continua texto → tela em todos os
+     blocos, então teclado e leitor de tela nunca pulam de um lado para o outro. */
+  .invertido .texto {
+    order: 2;
+  }
+
+  .invertido .midia {
+    order: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .secao[data-revelar='false'] .texto,
+  .secao[data-revelar='false'] .midia {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+
+  .texto,
+  .midia {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity var(--cp-dur-slower) var(--cp-ease-out),
+      transform var(--cp-dur-slower) var(--cp-ease-out);
+  }
+
+  /* A tela entra logo depois do texto: a leitura começa pela esquerda. */
+  .midia {
+    transition-delay: 120ms;
+  }
+
+  /* A moldura chega com uma inclinação mínima que se desfaz: o suficiente para
+     parecer um objeto sendo colocado na mesa, longe de cambalhota. */
+  .secao[data-revelar='false'] .midia {
+    transform: translateY(26px) rotate(-1.2deg) scale(0.97);
+  }
+
+  .midia {
+    transform: translateY(0) rotate(0) scale(1);
+  }
+
+  /* Bullets entram um a um, depois do parágrafo. */
+  .secao[data-revelar='false'] .item {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+
+  .item {
+    opacity: 1;
+    transform: translateX(0);
+    transition:
+      opacity var(--cp-dur-slow) var(--cp-ease-out),
+      transform var(--cp-dur-slow) var(--cp-ease-out);
+  }
+
+  .item:nth-child(1) { transition-delay: 220ms; }
+  .item:nth-child(2) { transition-delay: 320ms; }
+  .item:nth-child(3) { transition-delay: 420ms; }
+
+  /* O ícone da etiqueta acompanha o hover da seção inteira. */
+  .secao:hover .icone {
+    transform: translateY(-3px) rotate(-4deg);
+    color: var(--cp-primary-hover);
+  }
+
+  .icone {
+    transition:
+      transform var(--cp-dur-base) var(--cp-ease-spring),
+      color var(--cp-dur-base) var(--cp-ease-out),
+      box-shadow var(--cp-dur-base) var(--cp-ease-out);
+  }
+
+  .secao:hover .icone {
+    box-shadow: var(--cp-neu-hover);
+  }
+}
+
+@media (max-width: 760px) {
+  .secao {
+    gap: var(--cp-space-8);
+    padding-block: clamp(64px, 12vw, 88px);
+  }
+
+  .texto {
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .etiqueta {
+    justify-content: center;
+  }
+
+  .descricao {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Itens com ícone precisam de uma margem comum à esquerda; o bloco é que se
+     centraliza. */
+  .itens {
+    width: fit-content;
+    margin: var(--cp-space-6) auto 0;
+    gap: var(--cp-space-4);
+  }
+}

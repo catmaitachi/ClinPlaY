@@ -1,0 +1,138 @@
+/* Respiro maior acima: separa a seção do hero, que é a dobra anterior e precisa
+   terminar antes desta começar. */
+.secao {
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: clamp(48px, 8vw, 120px) var(--cp-gutter) var(--cp-section-y);
+}
+
+/* Âncora sem tamanho: existe só como destino de rolagem. */
+.ancora {
+  display: block;
+}
+
+.conteudo {
+  display: grid;
+  gap: clamp(36px, 5vw, 72px);
+  align-items: center;
+}
+
+.titulo {
+  margin-top: var(--cp-space-4);
+  font-size: var(--cp-step-4);
+  font-weight: 700;
+}
+
+.subtitulo {
+  max-width: 46ch;
+  margin-top: var(--cp-space-4);
+  font-size: var(--cp-step-1);
+  color: var(--cp-text-soft);
+}
+
+.vantagens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-3);
+  margin-top: var(--cp-space-6);
+}
+
+.vantagem {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-weight: 600;
+  color: var(--cp-text);
+}
+
+.vantagem svg {
+  color: var(--cp-primary);
+  flex: none;
+  margin-top: 3px;
+}
+
+.cartao {
+  display: flex;
+  justify-content: center;
+}
+
+/* Esqueleto com a medida aproximada do cartão: existe para o layout não saltar
+   quando o formulário (carregado por `lazy`) chegar. */
+.esqueleto {
+  width: 100%;
+  max-width: 520px;
+  height: 700px;
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-md);
+}
+
+/* Duas colunas só quando as duas cabem: o texto precisa de uma linha de leitura
+   confortável e o cartão tem largura própria de formulário. Abaixo disso,
+   empilha com o texto em cima. */
+@media (min-width: 1000px) {
+  .conteudo {
+    grid-template-columns: 1fr minmax(0, 520px);
+  }
+
+  .cartao {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .esqueleto {
+    animation: pulsar 1.6s var(--cp-ease-in-out) infinite;
+  }
+
+  @keyframes pulsar {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.62;
+    }
+  }
+
+  .conteudo[data-revelar='false'] .texto,
+  .conteudo[data-revelar='false'] .cartao {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .texto,
+  .cartao {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity var(--cp-dur-slower) var(--cp-ease-out),
+      transform var(--cp-dur-slower) var(--cp-ease-out);
+  }
+
+  .cartao {
+    transition-delay: 120ms;
+  }
+}
+
+@media (max-width: 760px) {
+  .conteudo {
+    gap: var(--cp-space-8);
+  }
+
+  .titulo,
+  .subtitulo {
+    text-align: center;
+  }
+
+  .subtitulo {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .vantagens {
+    width: fit-content;
+    margin: var(--cp-space-6) auto 0;
+  }
+}

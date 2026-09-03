@@ -1,0 +1,120 @@
+.secao {
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: var(--cp-section-y) var(--cp-gutter);
+}
+
+.cabecalho {
+  max-width: var(--cp-container-narrow);
+  margin-bottom: clamp(40px, 4.5vw, 64px);
+}
+
+.titulo {
+  margin-top: var(--cp-space-4);
+  font-size: var(--cp-step-4);
+  font-weight: 700;
+}
+
+.subtitulo {
+  max-width: 58ch;
+  margin-top: var(--cp-space-3);
+  font-size: var(--cp-step-1);
+  color: var(--cp-text-soft);
+}
+
+.lista {
+  display: grid;
+  gap: clamp(24px, 2.4vw, 28px);
+  /* `auto-fit` + `minmax`: a grade decide sozinha quantas colunas cabem, sem
+     uma media query por breakpoint. 260px é a largura em que o card ainda
+     comporta o título em duas linhas. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.passo {
+  position: relative;
+  overflow: hidden;
+}
+
+.numero {
+  display: block;
+  font-family: var(--cp-font-display);
+  font-size: clamp(34px, 4vw, 46px);
+  font-weight: 700;
+  line-height: 1;
+  /* Número em contorno: presente na composição, silencioso na hierarquia — quem
+     tem de ganhar o olho é o título do passo. */
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--cp-green-300);
+  margin-bottom: var(--cp-space-4);
+}
+
+.passoTitulo {
+  font-size: var(--cp-step-2);
+  font-weight: 600;
+}
+
+.passoTexto {
+  margin-top: var(--cp-space-3);
+  color: var(--cp-text-soft);
+}
+
+/* ---- Hover ----
+   O CARD não se move, não muda de sombra e não ganha contorno: qualquer uma
+   dessas três coisas promete um clique que não existe, e o passo é texto, não
+   botão. O que responde ao ponteiro é só o número decorativo, que se preenche
+   como se estivesse sendo marcado na lista. */
+.numero {
+  transition:
+    color var(--cp-dur-base) var(--cp-ease-out),
+    -webkit-text-stroke-color var(--cp-dur-base) var(--cp-ease-out);
+}
+
+.passo:hover .numero {
+  color: var(--cp-primary);
+  -webkit-text-stroke-color: transparent;
+}
+
+/* ---- Revelação na rolagem ----
+   Estado inicial só quando o navegador vai animar: se a preferência for por
+   menos movimento, os cards nascem visíveis (nunca escondidos por um estado
+   que a animação cortada não desfaria). */
+@media (prefers-reduced-motion: no-preference) {
+  .lista[data-revelar='false'] .passo {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  .passo {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity var(--cp-dur-slow) var(--cp-ease-out) var(--atraso, 0ms),
+      transform var(--cp-dur-slow) var(--cp-ease-out) var(--atraso, 0ms);
+  }
+}
+
+@media (max-width: 760px) {
+  .cabecalho {
+    margin: 0 auto clamp(40px, 8vw, 56px);
+    text-align: center;
+  }
+
+  .subtitulo {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .lista {
+    gap: var(--cp-space-5);
+  }
+
+  .passo {
+    text-align: center;
+  }
+
+  .numero {
+    margin-bottom: var(--cp-space-5);
+  }
+}

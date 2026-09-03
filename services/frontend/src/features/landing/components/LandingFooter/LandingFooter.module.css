@@ -1,0 +1,133 @@
+.rodape {
+  border-top: 1px solid var(--cp-border-soft);
+  background: var(--cp-bg-sunken);
+}
+
+.conteudo {
+  display: grid;
+  gap: clamp(32px, 5vw, 72px);
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: clamp(40px, 5vw, 72px) var(--cp-gutter);
+}
+
+.assinatura {
+  max-width: 40ch;
+  margin-top: var(--cp-space-4);
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.colunas {
+  display: grid;
+  gap: var(--cp-space-6);
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* `h2` por semântica (é um título de seção do rodapé), mas com o tamanho de um
+   rótulo: hierarquia visual e hierarquia de documento não precisam coincidir. */
+.colunaTitulo {
+  font-family: var(--cp-font-body);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: var(--cp-tracking-wide);
+  text-transform: uppercase;
+  color: var(--cp-text-muted);
+}
+
+.link {
+  /* Alvo confortável mesmo em lista densa de links. */
+  padding: 3px 0;
+  font-size: var(--cp-step-0);
+  font-weight: 600;
+  color: var(--cp-text);
+  transition: color var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.link:hover {
+  color: var(--cp-primary-hover);
+}
+
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--cp-space-3);
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: var(--cp-space-5) var(--cp-gutter);
+  border-top: 1px solid var(--cp-border);
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-muted);
+}
+
+@media (min-width: 780px) {
+  .conteudo {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}
+
+/* Contato leva ícone, os demais links não: aqui o ícone diz o CANAL (escrever ou
+   ligar), que é informação, não enfeite. */
+.linkContato {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 0;
+  font-size: var(--cp-step-0);
+  font-weight: 600;
+  color: var(--cp-text);
+  transition: color var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.linkContato svg {
+  color: var(--cp-primary);
+  flex: none;
+}
+
+.linkContato:hover {
+  color: var(--cp-primary-hover);
+}
+
+@media (max-width: 760px) {
+  .conteudo {
+    gap: var(--cp-space-8);
+    text-align: center;
+  }
+
+  .marca {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .assinatura {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .colunas {
+    gap: var(--cp-space-7);
+  }
+
+  .coluna {
+    align-items: center;
+  }
+
+  .linkContato {
+    justify-content: center;
+  }
+
+  .base {
+    justify-content: center;
+    text-align: center;
+  }
+}

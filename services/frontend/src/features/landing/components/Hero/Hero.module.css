@@ -1,0 +1,303 @@
+.hero {
+  position: relative;
+  /* O topo compensa a altura do cabeçalho fixo; o resto é respiro. */
+  padding: clamp(104px, 14vh, 168px) 0 clamp(72px, 10vw, 140px);
+  overflow: hidden;
+}
+
+.lava {
+  /* O efeito passa da borda da seção e some numa máscara suave: sem isso ele
+     termina numa linha reta visível no meio da página. */
+  inset: -16% -10% -10%;
+  /* Opacidade CHEIA na maior parte do quadro; o desvanecimento fica só perto da
+     borda. Já erramos aqui: uma versão começava a apagar a 26% do raio e já
+     estava a meia opacidade no meio do caminho, e as bolhas chegavam desbotadas
+     na tela antes mesmo de o shader poder ser julgado. Ao achar o efeito fraco,
+     desconfie DESTA regra antes de mexer no GLSL. */
+  -webkit-mask-image: radial-gradient(
+    135% 115% at 50% 28%,
+    #000 58%,
+    rgba(0, 0, 0, 0.72) 78%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    135% 115% at 50% 28%,
+    #000 58%,
+    rgba(0, 0, 0, 0.72) 78%,
+    transparent 100%
+  );
+}
+
+/* Véu que funde o fim do efeito com o resto da página. A máscara sozinha
+   deixava uma borda perceptível onde a bolha era cortada; este degradê termina
+   a transição na cor exata de `--cp-bg`.
+
+   Curto de propósito: quando cobria quase metade do hero, ele apagava as bolhas
+   de baixo e sobrava o borrão. Ele existe para esconder o CORTE, não para
+   dissolver o efeito. */
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26%;
+  background: linear-gradient(to bottom, rgba(238, 243, 244, 0) 0%, var(--cp-bg) 88%);
+  pointer-events: none;
+}
+
+
+.conteudo {
+  position: relative;
+  z-index: var(--cp-z-raised);
+  display: grid;
+  gap: clamp(40px, 6vw, 72px);
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: 0 var(--cp-gutter);
+}
+
+/* ---- Coluna de texto ---- */
+.texto {
+  max-width: 640px;
+}
+
+.titulo {
+  margin-top: var(--cp-space-5);
+  font-size: var(--cp-step-6);
+  font-weight: 700;
+}
+
+/* O dourado é o acento da marca, mas como TEXTO só o tom 600 passa em
+   contraste. O brilho vem do traço grosso atrás da palavra, não da letra. */
+.destaque {
+  position: relative;
+  color: var(--cp-accent-text);
+  white-space: nowrap;
+}
+
+.destaque::after {
+  content: '';
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: 0.06em;
+  height: 0.3em;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-grad-accent);
+  opacity: 0.45;
+  z-index: -1;
+  /* Cresce da esquerda para a direita na entrada, como um marca-texto. */
+  transform-origin: left center;
+}
+
+.subtitulo {
+  max-width: 56ch; /* a linha de leitura confortável, não a largura da coluna */
+  margin-top: var(--cp-space-5);
+  font-size: var(--cp-step-1);
+  color: var(--cp-text);
+}
+
+/* Gap generoso: a tecla 3D tem 6px de espessura embaixo e mais uma sombra
+   colorida, então um `gap` apertado a faz encostar no elemento seguinte. Vale
+   para toda linha de botões principais no app. */
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-4) var(--cp-space-4);
+  margin-top: var(--cp-space-6);
+  margin-bottom: var(--cp-space-2);
+}
+
+/* Lista de verdade, um item por linha: em fila horizontal os três viravam uma
+   frase só e o olho não separava um do outro. */
+.destaques {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-3);
+  margin-top: var(--cp-space-7);
+}
+
+.destaqueItem {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.destaqueItem svg {
+  color: var(--cp-primary);
+  flex: none;
+}
+
+/* ---- Composição de telas ---- */
+.composicao {
+  position: relative;
+  /* Some no mobile: no celular ela empurraria os botões para fora da primeira
+     dobra, e o que precisa aparecer ali é a ação, não a ilustração. */
+  display: none;
+}
+
+.telaPrincipal {
+  width: 100%;
+  max-width: 460px;
+}
+
+.telaFlutuante {
+  position: absolute;
+  right: -8%;
+  bottom: -6%;
+  width: 190px;
+}
+
+.streak {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+}
+
+.streakIcone {
+  color: var(--cp-accent-deep);
+  flex: none;
+}
+
+.streakNumero {
+  font-family: var(--cp-font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cp-ink);
+}
+
+.streakRotulo {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: var(--cp-tracking-wide);
+  text-transform: uppercase;
+  color: var(--cp-text-muted);
+}
+
+/* ---- Desktop: duas colunas ---- */
+@media (min-width: 980px) {
+  .conteudo {
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+  }
+
+  .composicao {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+/* ================= Movimento =================
+   Tudo abaixo é enfeite e vive dentro do `no-preference`: nada do conteúdo
+   depende de animação para aparecer. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrada em cascata. `--passo` vem do componente, um por bloco, para o hero
+     se montar de cima para baixo em vez de tudo de uma vez. */
+  .entra {
+    animation: surgir var(--cp-dur-slower) var(--cp-ease-out) var(--passo, 0ms) both;
+  }
+
+  @keyframes surgir {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* O marca-texto do título risca depois que a palavra já está na tela. */
+  .destaque::after {
+    animation: riscar 620ms var(--cp-ease-out) 700ms both;
+  }
+
+  @keyframes riscar {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .destaqueItem svg {
+    animation: pulsarIcone 3.4s var(--cp-ease-in-out) infinite;
+  }
+
+  /* Cada ícone pulsa fora de fase do vizinho: em fase pareceria um piscar só. */
+  .destaqueItem:nth-child(2) svg {
+    animation-delay: 0.6s;
+  }
+  .destaqueItem:nth-child(3) svg {
+    animation-delay: 1.2s;
+  }
+
+  @keyframes pulsarIcone {
+    0%,
+    88%,
+    100% {
+      transform: scale(1);
+    }
+    94% {
+      transform: scale(1.22);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 980px) {
+  .telaPrincipal {
+    animation: flutuar 7s var(--cp-ease-in-out) infinite;
+  }
+
+  .telaFlutuante {
+    animation: flutuar 7s var(--cp-ease-in-out) 1.6s infinite;
+  }
+
+  @keyframes flutuar {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+}
+
+/* ================= Mobile =================
+   Sem a coluna da ilustração, o texto alinhado à esquerda fica encostado na
+   borda e a leitura vira uma coluna estreita e alta. Centralizado e com mais
+   respiro entre os blocos, a primeira dobra respira. */
+@media (max-width: 760px) {
+  .texto {
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .subtitulo {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .ctas {
+    justify-content: center;
+    gap: var(--cp-space-4);
+    margin-top: var(--cp-space-7);
+  }
+
+  /* A lista fica alinhada à esquerda por dentro (ícone e texto precisam de uma
+     margem comum), mas o bloco inteiro é centralizado. */
+  .destaques {
+    width: fit-content;
+    margin: var(--cp-space-8) auto 0;
+    gap: var(--cp-space-4);
+  }
+}

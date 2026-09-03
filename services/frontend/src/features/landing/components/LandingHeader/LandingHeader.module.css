@@ -1,0 +1,150 @@
+/* `fixed`, não `sticky`: sticky ocupa espaço no fluxo, e era esse espaço que
+   aparecia como uma faixa vazia acima do hero antes de o efeito começar. Fora do
+   fluxo, o hero começa no pixel zero da página e a lava lamp passa por trás da
+   barra. Quem compensa a altura é o `padding-top` do hero. */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--cp-z-sticky);
+  transition:
+    background var(--cp-dur-base) var(--cp-ease-out),
+    box-shadow var(--cp-dur-base) var(--cp-ease-out),
+    backdrop-filter var(--cp-dur-base) var(--cp-ease-out);
+}
+
+/* O vidro só entra depois que a página rola: no topo o cabeçalho é
+   transparente e a lava lamp aparece inteira. `backdrop-filter` custa caro por
+   quadro, então também não vale mantê-lo ligado enquanto ninguém o vê. */
+.solido {
+  background: rgba(238, 243, 244, 0.8);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: 0 1px 0 var(--cp-border-soft), 0 10px 30px -22px rgba(31, 43, 58, 0.5);
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-5);
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: 14px var(--cp-gutter);
+}
+
+.marca {
+  display: inline-flex;
+  flex: none;
+  border-radius: var(--cp-radius-sm);
+}
+
+.navDesktop {
+  display: none;
+  gap: var(--cp-space-2);
+  /* Empurra nav e ações para a direita, deixando a marca sozinha à esquerda. */
+  margin-left: auto;
+}
+
+.link {
+  padding: 9px 14px;
+  border-radius: var(--cp-radius-pill);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text);
+  transition:
+    color var(--cp-dur-fast) var(--cp-ease-out),
+    background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.link:hover {
+  color: var(--cp-primary-hover);
+  background: rgba(31, 43, 58, 0.06);
+}
+
+.acoes {
+  display: none;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+.entrar {
+  /* O "Entrar" é ação secundária: fica ao lado do CTA sem disputar peso. */
+  color: var(--cp-ink);
+}
+
+/* ---- Botão do menu (só no mobile) ---- */
+.botaoMenu {
+  display: inline-grid;
+  place-items: center;
+  width: var(--cp-touch-target);
+  height: var(--cp-touch-target);
+  margin-left: auto;
+  border: none;
+  border-radius: var(--cp-radius-md);
+  background: var(--cp-bg);
+  color: var(--cp-ink);
+  box-shadow: var(--cp-neu-sm);
+  cursor: pointer;
+  transition: box-shadow var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.botaoMenu:active {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+/* ---- Painel mobile ---- */
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-5);
+  padding: var(--cp-space-5) var(--cp-gutter) var(--cp-space-7);
+  background: var(--cp-bg);
+  border-top: 1px solid var(--cp-border-soft);
+  box-shadow: var(--cp-shadow-card);
+}
+
+ /* `display: flex` de autor vence o `[hidden]` da folha do navegador, então o
+    esconder precisa ser dito explicitamente — senão o menu "fechado" continua
+    na tela e ainda recebe foco por tabulação. */
+.painel[hidden] {
+  display: none;
+}
+
+.painel nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.linkPainel {
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--cp-border-faint);
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  font-weight: 600;
+  color: var(--cp-ink);
+}
+
+/* Folga maior que o normal: os botões principais têm 6px de espessura 3D
+   embaixo, e com `gap` de 12px o de cima parecia encostado no de baixo. */
+.acoesPainel {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+@media (min-width: 860px) {
+  .navDesktop,
+  .acoes {
+    display: flex;
+  }
+
+  .botaoMenu,
+  .painel {
+    display: none;
+  }
+
+  .acoes {
+    margin-left: 0;
+  }
+}

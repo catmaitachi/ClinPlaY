@@ -1,0 +1,76 @@
+.pagina {
+  position: relative;
+  min-height: 100%;
+  background: var(--cp-bg);
+}
+
+.conteudo {
+  min-height: 100vh;
+}
+/* ---- Pular para o conteúdo ----
+   Fora da tela até receber foco. Não usar `display: none`: elemento escondido
+   assim não é focável, e o link deixaria de existir justamente para quem ele
+   serve. */
+.pular {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: var(--cp-z-modal);
+  padding: 12px 20px;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-primary);
+  color: var(--cp-white);
+  font-weight: 800;
+  transform: translateY(-160%);
+  transition: transform var(--cp-dur-base) var(--cp-ease-out);
+}
+
+.pular:focus-visible {
+  transform: translateY(0);
+}
+
+/* ---- Faixa de recursos ---- */
+.recursos {
+  /* Faixa levemente afundada: separa o miolo do produto do resto da página sem
+     precisar de linha divisória. */
+  background: linear-gradient(
+    180deg,
+    rgba(238, 243, 244, 0) 0%,
+    rgba(238, 250, 246, 0.75) 22%,
+    rgba(238, 243, 244, 0) 100%
+  );
+  padding-block: var(--cp-section-y) 0;
+}
+
+.recursosCabecalho {
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: 0 var(--cp-gutter);
+}
+
+.recursosTitulo {
+  max-width: 20ch;
+  margin-top: var(--cp-space-4);
+  font-size: var(--cp-step-4);
+  font-weight: 700;
+}
+
+.recursosTexto {
+  max-width: 54ch;
+  margin-top: var(--cp-space-3);
+  font-size: var(--cp-step-1);
+  color: var(--cp-text-soft);
+}
+
+@media (max-width: 760px) {
+  .recursosCabecalho {
+    text-align: center;
+  }
+
+  .recursosTitulo,
+  .recursosTexto {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

@@ -1,0 +1,147 @@
+/* Cartão enxuto: a largura de um formulário, não a da seção. O espaço que sobra
+   ao lado é do título (ver AuthSection). Nesta medida a grade do cadastro abre
+   em duas colunas, com telefone e nascimento dividindo a linha. O relevo é o
+   discreto do sistema: ele é a peça manipulável da seção, não um bloco em
+   destaque. */
+.card {
+  width: 100%;
+  max-width: 520px;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-md);
+}
+
+/* ---- Abas: criar conta / entrar ---- */
+.abas {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+/* A pastilha verde é UMA peca só, que desliza, em vez de duas que acendem e
+   apagam. O olho segue um objeto que se move; um piscar de cor em dois lugares
+   diferentes ele só percebe depois de acontecido. Sendo um elemento à parte,
+   ela anima em `transform`, sem tocar no layout das abas.
+
+   A conta da largura: o trilho tem 5px de recuo de cada lado e 6px de gap, então
+   cada aba mede `50% - 8px` da caixa do trilho. Andar para a segunda aba é
+   percorrer a própria largura mais o gap. */
+.pastilha {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 8px);
+  border-radius: var(--cp-radius-lg);
+  background: linear-gradient(180deg, var(--cp-primary-bright), var(--cp-primary));
+  box-shadow: 0 3px 0 var(--cp-primary-deep), var(--cp-shadow-primary);
+  /* Ela é decoração: quem recebe o clique e o foco é o `button` por cima. */
+  pointer-events: none;
+}
+
+.pastilhaEntrar {
+  transform: translateX(calc(100% + 6px));
+}
+
+.aba {
+  /* Acima da pastilha, senão o rótulo da aba ativa fica coberto por ela. */
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: var(--cp-touch-target);
+  border: none;
+  border-radius: var(--cp-radius-lg);
+  background: transparent;
+  color: var(--cp-text-soft);
+  font-family: var(--cp-font-body);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background var(--cp-dur-base) var(--cp-ease-out),
+    color var(--cp-dur-base) var(--cp-ease-out),
+    box-shadow var(--cp-dur-base) var(--cp-ease-out);
+}
+
+.aba:hover:not(.abaAtiva) {
+  background: var(--cp-bg);
+  color: var(--cp-ink);
+  box-shadow: var(--cp-neu-xs);
+}
+
+/* Sem fundo próprio: o fundo da aba ativa é a pastilha que deslizou até aqui.
+   Só a cor do texto muda, e ela troca junto com o movimento. */
+.abaAtiva {
+  color: var(--cp-white);
+}
+
+.painel {
+  margin-top: var(--cp-space-6);
+}
+
+.rodape {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+/* O "criar agora" é um `button` porque troca a aba, não navega. Recebe a
+   aparência de link sem deixar de ser o elemento certo para a ação. */
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--cp-primary-hover);
+  font-weight: 900;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- Transição entre criar conta e entrar ----
+
+   Os dois formulários têm alturas muito diferentes, e o cadastro é várias vezes
+   mais alto que o login. Animar a ALTURA do painel exigiria recorte
+   (`overflow: hidden`), e recorte no caminho de um campo come o anel de foco,
+   que é `box-shadow` e vive fora da caixa do input. Por isso o que se anima é
+   só o conteúdo: opacidade e um deslocamento curto. A altura acompanha de
+   imediato, e ninguém espera para ver o formulário que pediu. */
+@media (prefers-reduced-motion: no-preference) {
+  .conteudo {
+    animation: entradaPainel var(--cp-dur-base) var(--cp-ease-out) both;
+  }
+
+  /* Cada formulário entra pelo lado da SUA aba: o cadastro pela esquerda, o
+     login pela direita, no mesmo sentido em que a pastilha acabou de andar. */
+  .conteudoCriar {
+    --entrada-x: -14px;
+  }
+
+  .conteudoEntrar {
+    --entrada-x: 14px;
+  }
+
+  .pastilha {
+    transition: transform var(--cp-dur-base) var(--cp-ease-spring);
+  }
+}
+
+@keyframes entradaPainel {
+  from {
+    opacity: 0;
+    transform: translateX(var(--entrada-x, 0));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

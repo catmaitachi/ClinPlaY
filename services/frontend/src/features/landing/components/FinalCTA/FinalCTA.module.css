@@ -1,0 +1,70 @@
+.wrapper {
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: 0 var(--cp-gutter) var(--cp-section-y);
+}
+
+/* Mesmo gradiente do banner das telas de login e cadastro. */
+.bloco {
+  position: relative;
+  overflow: hidden;
+  /* Força o bloco a ser o contexto de composição do que está dentro dele. Sem
+     isso a camada do canvas da malha sobe para o compositor sozinha e o recorte
+     arredondado do `overflow` não a alcança: o efeito vazava um fio abaixo da
+     borda inferior. */
+  isolation: isolate;
+  border-radius: var(--cp-radius-3xl);
+  background: var(--cp-grad-banner);
+  box-shadow: var(--cp-shadow-float);
+  padding: clamp(40px, 6vw, 88px) clamp(24px, 5vw, 80px);
+}
+
+/* A malha já se posiciona sozinha (`inset: 0`, `pointer-events: none`); aqui só
+   acompanha o raio do bloco. O conteúdo passa por cima com `position: relative`. */
+.malha {
+  border-radius: inherit;
+}
+
+
+.conteudo {
+  position: relative;
+  max-width: 640px;
+}
+
+.titulo {
+  font-size: var(--cp-step-4);
+  font-weight: 700;
+  color: var(--cp-white);
+}
+
+.texto {
+  max-width: 48ch;
+  margin-top: var(--cp-space-4);
+  font-size: var(--cp-step-1);
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-4);
+  margin-top: var(--cp-space-6);
+}
+
+@media (max-width: 760px) {
+  .conteudo {
+    text-align: center;
+  }
+
+  .texto {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .acoes {
+    justify-content: center;
+    gap: var(--cp-space-4);
+    margin-top: var(--cp-space-7);
+  }
+}
