@@ -29,7 +29,11 @@
 
 .grade {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  /* 20rem de piso, e o número vem de medição: com 220px a grade abria TRÊS
+     colunas na largura do perfil e preenchia duas, deixando uma célula morta em
+     toda linha. Com 20rem ela fecha em duas exatas aqui e cai para uma sozinha
+     no mobile, sem media query. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: var(--cp-space-4) var(--cp-space-5);
   margin: 0;
   align-items: start;

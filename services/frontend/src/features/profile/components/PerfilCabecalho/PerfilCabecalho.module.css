@@ -23,7 +23,7 @@
   position: relative;
   /* Baixa e larga: capa, não seção. Alta demais, ela empurra o nome para fora
      da primeira tela num notebook. */
-  height: clamp(150px, 19vw, 230px);
+  height: clamp(8rem, 15vw, 12rem);
   background: var(--cp-bg-sunken);
   overflow: hidden;
   /* Canvas é camada de composição e nem sempre obedece ao recorte de um
@@ -69,12 +69,17 @@
   flex: 1;
 }
 
+/**
+ * O nome é O ASSUNTO da página, e estava menor que o avatar e que a faixa.
+ * Numa tela de perfil, quem entra procura a pessoa antes de procurar o dado, e a
+ * hierarquia tem de dizer isso antes da leitura começar.
+ */
 .nome {
   margin: 0;
-  font-size: var(--cp-step-3);
+  font-size: var(--cp-step-4);
   font-weight: 900;
-  line-height: var(--cp-leading-3);
-  letter-spacing: var(--cp-tracking-3);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
   color: var(--cp-ink);
   overflow-wrap: anywhere;
 }
@@ -91,7 +96,7 @@
    negativa no próprio disco, o texto de apoio da edição era puxado junto e
    aparecia por cima da foto. */
 .avatarCampo {
-  --disco: clamp(96px, 15vw, 132px);
+  --disco: clamp(6.5rem, 13vw, 9.5rem);
   flex: none;
   display: flex;
   flex-direction: column;
@@ -103,7 +108,21 @@
   z-index: var(--cp-z-raised);
 }
 
-/* `--disco` é herdada do wrapper, que é quem precisa dela para a margem. */
+/**
+ * O retrato é uma placa assentada numa bandeja, em versão circular: a mesma
+ * física do mock do hero, aqui em volta da foto.
+ *
+ * `--disco` é herdada do wrapper, que é quem precisa dela para a margem.
+ *
+ * A bandeja é o `padding` mais o poço; a placa é a foto, que ganha relevo
+ * próprio. Antes havia só um anel branco, que separava o disco do fundo mas o
+ * deixava chapado: ele encostava na página em vez de estar apoiado nela. Duas
+ * alturas resolvem o que nenhuma sombra a mais resolvia.
+ *
+ * SEM `overflow: hidden`: o badge da câmera é filho deste elemento e ficava
+ * cortado ao meio pelo recorte circular. Quem precisa do recorte é a foto, e ela
+ * o faz sozinha com o próprio raio.
+ */
 .avatar {
   position: relative;
   display: flex;
@@ -111,16 +130,16 @@
   justify-content: center;
   width: var(--disco);
   height: var(--disco);
+  padding: 0.5rem;
   border-radius: 50%;
-  /* SEM `overflow: hidden`: o badge da câmera é filho deste elemento e ficava
-     cortado ao meio pelo recorte circular. Quem precisa do recorte é a foto, e
-     ela o faz sozinha com o próprio raio. */
   background: var(--cp-bg-sunken);
   color: var(--cp-text-muted);
-  /* Anel na cor da página: separa o disco da bolha por cima e some contra o
-     branco por baixo, que é o que o faz parecer recortado na página em vez de
-     colado nela. */
-  box-shadow: 0 0 0 6px var(--cp-surface), var(--cp-shadow-card);
+  /* Poço da bandeja, mais o anel na cor da página que a separa da lava lamp por
+     cima e some contra o branco por baixo. */
+  box-shadow:
+    var(--cp-neu-inset),
+    0 0 0 6px var(--cp-surface),
+    var(--cp-shadow-card);
 }
 
 .avatarImagem {
@@ -129,10 +148,25 @@
   object-fit: cover;
   display: block;
   border-radius: 50%;
+  /* A placa sai da bandeja: relevo discreto e um fio de luz no topo, como a
+     `Bezel`. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    var(--cp-neu-sm);
 }
 
+/* Estado vazio: o ícone ocupa a placa, com o mesmo relevo da foto, para o disco
+   não parecer um buraco enquanto ninguém enviou retrato. */
 .avatarVazio {
-  opacity: 0.8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-sm);
+  opacity: 0.9;
 }
 
 /* ---- Avatar em edição: o disco vira campo ---- */

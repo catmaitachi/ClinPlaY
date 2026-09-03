@@ -37,7 +37,12 @@ export function AvatarPerfil({ url, editavel, onChange }: AvatarPerfilProps) {
   const conteudo = imagem ? (
     <img src={imagem} alt="" className={styles.avatarImagem} />
   ) : (
-    <UserIcon size={54} className={styles.avatarVazio} aria-hidden="true" />
+    /* O ícone vai DENTRO de uma placa, e não recebe a classe dele mesmo: com
+       largura e altura de 100% num `<svg>`, o desenho estica em vez de ficar
+       centrado numa peça do tamanho do disco. */
+    <span className={styles.avatarVazio}>
+      <UserIcon size={54} aria-hidden="true" />
+    </span>
   );
 
   /* O wrapper existe nos DOIS modos, mesmo sem nada além do disco em leitura:
