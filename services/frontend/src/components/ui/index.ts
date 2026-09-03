@@ -1,5 +1,11 @@
-export { Button } from './Button';
-export { Logo } from './Logo';
+export { Button, ButtonLink } from './Button';
+export { Callout } from './Callout';
+export type { CalloutTom } from './Callout';
+export type { ButtonVariant, ButtonSize } from './Button';
+export { Logo, LogoHorizontal } from './Logo';
+export { Surface } from './Surface';
+export type { SurfaceVariant } from './Surface';
+export { Tag } from './Tag';
 export { TextField } from './TextField';
 export { PasswordField } from './PasswordField';
 export { SelectField } from './SelectField';

@@ -5,8 +5,6 @@ import styles from './Logo.module.css';
 type LogoProps = {
   /** Tamanho da fonte da logo em px (padrão 40). */
   size?: number;
-  /** Torna a logo clicável (usada como chave secreta de admin). */
-  onClick?: () => void;
   className?: string;
 };
 
@@ -14,20 +12,12 @@ type LogoProps = {
  * Logotipo escrito da ClinPlay: "Clin" em navy + "PlaY" em gradiente,
  * com o triângulo play tingido sobreposto.
  */
-export function Logo({ size = 40, onClick, className }: LogoProps) {
+export function Logo({ size = 40, className }: LogoProps) {
   const style = { '--logo-size': `${size}px` } as CSSProperties;
-  const classes = [styles.logo, onClick && styles.pressable, className]
-    .filter(Boolean)
-    .join(' ');
+  const classes = [styles.logo, className].filter(Boolean).join(' ');
 
   return (
-    <div
-      className={classes}
-      style={style}
-      onClick={onClick}
-      title="ClinPlay"
-      role={onClick ? 'button' : undefined}
-    >
+    <div className={classes} style={style} title="ClinPlay">
       <span className={styles.clin}>Clin</span>
       <span className={styles.playWrap}>
         <span className={styles.play}>PlaY</span>

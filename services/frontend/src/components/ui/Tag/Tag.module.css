@@ -1,0 +1,47 @@
+/**
+ * Etiqueta — peça FLAT por definição. Ela informa, não se clica; dar relevo
+ * neomórfico a ela ensinaria o usuário a tentar apertar.
+ */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--cp-radius-pill);
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: var(--cp-tracking-wide);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.green {
+  background: var(--cp-green-100);
+  color: var(--cp-green-700);
+}
+
+.gold {
+  background: var(--cp-gold-100);
+  color: var(--cp-accent-text);
+}
+
+.moss {
+  background: var(--cp-green-800);
+  color: var(--cp-green-300);
+}
+
+/* Sobre fundo escuro ou sobre a lava lamp: fica translúcida em vez de sólida. */
+.onDark {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: var(--cp-white);
+}

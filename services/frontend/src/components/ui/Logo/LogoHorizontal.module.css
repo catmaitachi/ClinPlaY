@@ -1,0 +1,14 @@
+.logo {
+  /* Se a fonte de fallback for mais larga que a Nunito, o texto passa do
+     viewBox. Melhor transbordar do que ser cortado no meio de uma letra. */
+  overflow: visible;
+  user-select: none;
+}
+
+/* Os mesmos valores tipográficos do `Logo`: se a marca mudar de fonte ou de
+   peso, os dois componentes têm de mudar juntos. */
+.texto {
+  font-family: var(--cp-font-body);
+  font-size: 34px;
+  font-weight: 900;
+}

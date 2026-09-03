@@ -1,25 +1,81 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import styles from './Button.module.css';
 
-type Variant = 'primary' | 'secondary';
+export type ButtonVariant = 'primary' | 'accent' | 'neu' | 'secondary' | 'ghost' | 'ghostDark';
+export type ButtonSize = 'sm' | 'md' | 'lg';
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: Variant;
-  /** Reduz o padding vertical (uso em desktop). */
+type EstiloProps = {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** Reduz o padding vertical (uso em desktop nos formulários). */
   compact?: boolean;
+  /** Largura só do conteúdo. O padrão é 100% — ver comentário no CSS. */
+  inline?: boolean;
+  className?: string;
+  children?: ReactNode;
 };
 
-/** Botão base ClinPlay com a assinatura neo-brutalista (borda inferior + press). */
+function classes({ variant = 'primary', size = 'md', compact, inline, className }: EstiloProps) {
+  return [
+    styles.btn,
+    styles[variant],
+    size !== 'md' && styles[size],
+    compact && styles.compact,
+    inline && styles.inline,
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & EstiloProps;
+
+/** Botão base ClinPlaY. Ação que acontece na página (submit, abrir, alternar). */
 export function Button({
-  variant = 'primary',
-  compact = false,
+  variant,
+  size,
+  compact,
+  inline,
   className,
   type = 'button',
   ...props
 }: ButtonProps) {
-  const classes = [styles.btn, styles[variant], compact && styles.compact, className]
-    .filter(Boolean)
-    .join(' ');
+  return (
+    <button
+      type={type}
+      className={classes({ variant, size, compact, inline, className })}
+      {...props}
+    />
+  );
+}
 
-  return <button type={type} className={classes} {...props} />;
+type ButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> &
+  EstiloProps & {
+    /** Rota interna. Use `href` para destino externo. */
+    to?: string;
+  };
+
+/**
+ * A mesma aparência do botão, mas para NAVEGAR.
+ *
+ * Existe separado de propósito: um `<button onClick={navigate}>` não abre em
+ * nova aba, não aparece no menu de contexto e é anunciado como botão por leitor
+ * de tela quando na verdade leva a outro lugar. Quem navega é `<a>`/`<Link>`.
+ */
+export function ButtonLink({
+  variant,
+  size,
+  compact,
+  inline,
+  className,
+  to,
+  ...props
+}: ButtonLinkProps) {
+  const cls = classes({ variant, size, compact, inline, className });
+
+  if (to) {
+    return <Link to={to} className={cls} {...props} />;
+  }
+  return <a className={cls} {...props} />;
 }

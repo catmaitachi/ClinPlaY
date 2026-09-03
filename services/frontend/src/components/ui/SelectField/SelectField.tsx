@@ -43,8 +43,10 @@ export function SelectField({
   };
 
   return (
-    <label className={styles.field} htmlFor={selectId}>
-      <span className={styles.label}>{label}</span>
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={selectId}>
+        {label}
+      </label>
       <div className={styles.control}>
         {icon && <span className={styles.icon}>{icon}</span>}
         <select
@@ -75,6 +77,6 @@ export function SelectField({
           <ChevronDownIcon size={20} strokeWidth={2.2} />
         </button>
       </div>
-    </label>
+    </div>
   );
 }

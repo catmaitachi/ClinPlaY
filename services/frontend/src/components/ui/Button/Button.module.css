@@ -1,63 +1,266 @@
+/**
+ * Botão ClinPlaY.
+ *
+ * `primary` e `accent` são a **tecla 3D gamificada**: espessura sólida embaixo,
+ * brilho no topo e um halo neomórfico ambiente. Ela sobe no hover e AFUNDA de
+ * verdade no clique — a espessura encolhe e o corpo desce até encostar. É o
+ * gesto que o app tinha nas telas de login e que dá o tom de jogo.
+ *
+ * `neu` e `secondary` são neomórficos puros: ação de apoio, parte da superfície,
+ * sem competir com o CTA. `ghost` não tem superfície nenhuma, e `ghostDark` é o
+ * mesmo fantasma para blocos sobre o gradiente da marca, onde o hover precisa
+ * clarear em vez de escurecer.
+ *
+ * A espessura da tecla é `box-shadow` sólida (`--cp-key-*`), nunca
+ * `border-bottom`: borda entra no cálculo de altura e faria o layout saltar a
+ * cada hover. Com sombra, só o `transform` muda — e isso roda no compositor,
+ * sem recalcular layout.
+ */
 .btn {
+  position: relative;
+  /* Largura cheia por padrão porque a origem do componente são os formulários de
+     autenticação, onde é sempre assim. Na landing e em barras de ação, use
+     `inline`. */
   width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  border-radius: var(--cp-radius-lg);
-  padding: 16px;
-  font-family: var(--cp-font-body);
-  font-size: 15px;
-  font-weight: 900;
-  cursor: pointer;
+  gap: 10px;
+  /* Piso de alvo de toque: um botão nunca fica menor que o dedo (WCAG 2.5.8). */
+  min-height: var(--cp-touch-target);
+  padding: 14px 22px;
   border: none;
-  transition: background 0.15s ease, transform 0.05s ease, border-bottom-width 0.05s ease;
-}
-
-.btn:active {
-  transform: translateY(2px);
-  border-bottom-width: 2px;
+  border-radius: var(--cp-radius-pill);
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step-0);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  text-align: center;
+  cursor: pointer;
+  /* Impede a seleção do rótulo no clique repetido — em botão que afunda, o
+     texto azul de seleção estraga o efeito. */
+  user-select: none;
+  transition:
+    transform var(--cp-dur-fast) var(--cp-ease-out),
+    box-shadow var(--cp-dur-fast) var(--cp-ease-out),
+    background var(--cp-dur-base) var(--cp-ease-out),
+    color var(--cp-dur-base) var(--cp-ease-out),
+    filter var(--cp-dur-base) var(--cp-ease-out);
 }
 
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  filter: saturate(0.6);
 }
 
-/* ---- Primário (verde, borda-inferior neo-brutalista) ---- */
+/* ---- Varredura de brilho ----
+   Um reflexo diagonal cruza a tecla no hover. É a assinatura "gamificada" do
+   botão principal; some inteiro em `prefers-reduced-motion` (regra global). */
+.primary::after,
+.accent::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.42) 46%,
+    transparent 62%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform var(--cp-dur-slower) var(--cp-ease-out), opacity var(--cp-dur-fast);
+}
+
+.primary:hover:not(:disabled)::after,
+.accent:hover:not(:disabled)::after {
+  transform: translateX(120%);
+  opacity: 1;
+}
+
+/* ---- Primário: a tecla verde ---- */
 .primary {
-  background: var(--cp-primary);
-  color: #ffffff;
-  border-bottom: 4px solid var(--cp-primary-deep);
-  box-shadow: var(--cp-shadow-primary);
+  background: linear-gradient(180deg, var(--cp-primary-bright) 0%, var(--cp-primary) 100%);
+  color: var(--cp-white);
+  /* Três camadas: espessura sólida + halo colorido + brilho interno. */
+  box-shadow: var(--cp-key-primary), var(--cp-shadow-primary), var(--cp-key-gloss);
+  overflow: hidden; /* segura a varredura dentro do raio */
 }
+
 .primary:hover:not(:disabled) {
-  background: var(--cp-primary-hover);
+  /* Sobe 2px E ganha 2px de espessura: a tecla parece levantar da mesa. */
+  transform: translateY(-2px);
+  box-shadow: var(--cp-key-primary-hover), 0 18px 30px -10px rgba(18, 169, 126, 0.6),
+    var(--cp-key-gloss);
+  filter: brightness(1.04);
 }
 
-/* ---- Secundário (branco, contorno) — ex.: botão do Google ----
-   O acento do hover é cinza por padrão: verde aqui competiria com o botão primário e
-   com os estados realmente selecionados, onde a cor tem significado. Quem precisar de
-   uma cor de marca sobrescreve `--btn-accent`. */
-.secondary {
-  --btn-accent: var(--cp-text-faint);
-  --btn-accent-deep: var(--cp-text-muted);
-  background: #ffffff;
+.primary:active:not(:disabled) {
+  /* Desce 5px e a espessura vira 1px: o corpo encosta na base. A soma dos dois
+     (5 + 1 ≈ 6, a espessura de repouso) é o que faz o clique parecer físico. */
+  transform: translateY(5px);
+  box-shadow: var(--cp-key-primary-active), 0 2px 6px -2px rgba(18, 169, 126, 0.5),
+    var(--cp-key-gloss);
+}
+
+/* ---- Acento: a tecla dourada. Um chamado por tela — dois competem e nenhum
+       ganha. Texto em navy: branco sobre o dourado da marca dá ~1.8:1. ---- */
+.accent {
+  background: linear-gradient(180deg, var(--cp-accent-bright) 0%, var(--cp-accent-deep) 100%);
+  color: var(--cp-navy);
+  box-shadow: var(--cp-key-accent), var(--cp-shadow-accent), var(--cp-key-gloss);
+  overflow: hidden;
+}
+
+.accent:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--cp-key-accent-hover), 0 18px 30px -10px rgba(245, 158, 11, 0.55),
+    var(--cp-key-gloss);
+  filter: brightness(1.05);
+}
+
+.accent:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: var(--cp-key-accent-active), 0 2px 6px -2px rgba(245, 158, 11, 0.5),
+    var(--cp-key-gloss);
+}
+
+/* ---- Neomórfico: extrudado do fundo. Só funciona sobre `--cp-bg`.
+       Ganha uma espessura discreta para conversar com a tecla principal sem
+       disputar com ela. ---- */
+.neu {
+  background: var(--cp-bg);
   color: var(--cp-ink);
-  font-weight: 800;
-  font-size: 14px;
-  padding: 14px;
-  border: 1px solid var(--cp-border);
-  border-bottom: 4px solid var(--cp-border-soft);
-}
-/* O acento do hover vem de `--btn-accent`, definido por variante (cinza no secundário)
-   ou por quem usa o botão. */
-.secondary:hover:not(:disabled) {
-  border-color: var(--btn-accent, var(--cp-primary));
-  border-bottom-color: var(--btn-accent-deep, var(--cp-primary-deep));
+  box-shadow: 0 4px 0 var(--cp-border-soft), var(--cp-neu-md);
 }
 
-/* Tamanho compacto (desktop) */
+.neu:hover:not(:disabled) {
+  color: var(--cp-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--cp-border-soft), var(--cp-neu-hover);
+}
+
+.neu:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--cp-border-soft), var(--cp-neu-pressed);
+}
+
+/* ---- Secundário: a peça neomórfica em branco, para uso sobre card claro
+       (é o botão do Google nas telas de auth). ---- */
+.secondary {
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--cp-border-soft), var(--cp-neu-sm),
+    0 0 0 1px var(--cp-border-soft) inset;
+}
+
+.secondary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--cp-border-soft), var(--cp-neu-md), 0 0 0 1px var(--cp-border) inset;
+}
+
+.secondary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--cp-border-soft), var(--cp-neu-pressed);
+}
+
+/* ---- Fantasma: sem superfície, para ação terciária e navegação ---- */
+.ghost {
+  background: transparent;
+  color: var(--cp-ink);
+  box-shadow: none;
+}
+
+.ghost:hover:not(:disabled) {
+  background: rgba(31, 43, 58, 0.06);
+  color: var(--cp-primary-hover);
+}
+
+.ghost:active:not(:disabled) {
+  background: rgba(31, 43, 58, 0.1);
+}
+
+/* ---- Fantasma sobre fundo escuro ----
+   O `ghost` comum escurece o rótulo no hover (`--cp-primary-hover`), o que é
+   certo sobre `--cp-bg` e errado sobre o gradiente da marca: ali o texto
+   escurece na direção do próprio fundo e o botão parece APAGAR justamente
+   quando o usuário aponta para ele. Aqui o hover clareia, com um véu branco no
+   lugar do véu navy.
+
+   Isto é uma variante do sistema, e não um `:hover` remendado na página, porque
+   `.ghost:hover:not(:disabled)` tem especificidade maior que uma classe local:
+   toda tentativa de corrigir a cor do lado de fora perde a disputa em silêncio,
+   e a próxima pessoa refaz o mesmo remendo. */
+.ghostDark {
+  background: transparent;
+  color: var(--cp-white);
+  box-shadow: none;
+}
+
+.ghostDark:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--cp-white);
+}
+
+.ghostDark:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* O anel padrão é verde sobre `--cp-bg` e sumiria no fundo verde. */
+.ghostDark:focus-visible {
+  box-shadow: var(--cp-ring-focus-dark);
+}
+
+/* ---- Respiro da tecla ----
+   A espessura 3D vive FORA da caixa do elemento (é `box-shadow`), então o layout
+   não a enxerga e o vizinho de baixo encosta nela. Esta margem devolve ao fluxo
+   o espaço que a sombra ocupa. Some quando o botão é `ghost`, que não tem
+   espessura nenhuma. */
+.primary,
+.accent,
+.neu,
+.secondary {
+  margin-bottom: 6px;
+}
+
+/* ---- Tamanhos ---- */
+.sm {
+  padding: 9px 16px;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+}
+
+.lg {
+  padding: 18px 32px;
+  font-size: var(--cp-step-1);
+}
+
+/* Compacto: mantido para as telas de autenticação, que já o usam. */
 .compact {
-  padding: 15px;
+  padding: 13px 20px;
+}
+
+.inline {
+  width: auto;
+}
+
+/* Sem movimento: a tecla continua com relevo e espessura (que são informação de
+   affordance, não enfeite), mas some o deslocamento e a varredura de brilho. */
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+
+  .primary::after,
+  .accent::after {
+    display: none;
+  }
 }

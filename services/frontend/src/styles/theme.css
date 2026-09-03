@@ -1,61 +1,231 @@
 /**
- * ClinPlay — Design Tokens (Neo-Brutalism)
- * Fonte única de verdade para cores, tipografia, raios e sombras.
- * Todos os componentes consomem estas variáveis; ajustar a marca aqui
- * propaga para toda a aplicação.
+ * ClinPlaY — Design Tokens
+ * Fonte única de verdade para cor, tipografia, espaço, raio, sombra e movimento.
+ *
+ * **Paleta**: a original da marca — verde-esmeralda claro (`#12a97e` e vizinhos),
+ * navy nos títulos, amarelo-dourado no acento e neutros frios. A tentativa de
+ * paleta musgo/oliva foi revertida: o tom claro e fresco combina com a leveza
+ * que a interface precisa passar.
+ *
+ * **Linguagem visual**: FLAT com neumorfismo, e as ações principais em 3D
+ * "gamificado" — a tecla com espessura visível que afunda ao ser apertada. As
+ * três convivem por função, não por gosto:
+ *
+ * - o que o usuário **manipula** é neomórfico (extrudado, afunda ao pressionar);
+ * - o que apenas **informa** é flat (badge, chip, faixa, rodapé);
+ * - a ação **principal** é a tecla 3D — espessura sólida embaixo, brilho no topo.
+ *
+ * Regra do neumorfismo: ele só funciona sobre `--cp-bg`, uma superfície de tom
+ * médio-claro. Sobre branco puro a sombra clara some e sobra meia sombra suja;
+ * por isso o fundo do app é o cinza-frio da marca e `--cp-surface` (branco) fica
+ * reservado a cards flat e a conteúdo que precisa de contraste máximo.
+ *
+ * Acessibilidade: todo token de texto abaixo passa AA (>= 4.5:1) sobre `--cp-bg`
+ * e sobre `--cp-surface`. `--cp-text-faint` é a exceção declarada — é decorativo
+ * (separadores, ícones inertes) e nunca deve carregar texto.
  */
 :root {
-  /* ---- Marca / verdes ---- */
-  --cp-primary: #12a97e;
-  --cp-primary-hover: #0e8a66;
-  --cp-primary-bright: #16b98a;
-  --cp-primary-deep: #0c7a5b; /* borda inferior / "press" neo-brutalista */
-  --cp-primary-light: #2bc492;
+  /* ================= Paleta bruta =================
+     Escala fechada: nenhum componente inventa cor fora daqui. */
 
-  /* ---- Tinta / textos ---- */
-  --cp-ink: #1f2b3a; /* navy — títulos */
-  --cp-text: #5b6b7c; /* labels */
-  --cp-text-soft: #7c8a99; /* subtítulos */
-  --cp-text-muted: #98a5b3; /* placeholders / ícones */
-  --cp-text-faint: #b7c4ce;
+  /* ---- Verde da marca: do claro (300) ao profundo (900) ---- */
+  --cp-green-50: #eefaf6;
+  --cp-green-100: #d6f3e9;
+  --cp-green-200: #a9e7d3;
+  --cp-green-300: #6ed8b8; /* verde claro — luz, halos, acento sobre escuro */
+  --cp-green-400: #2bc492;
+  --cp-green-500: #16b98a;
+  --cp-green-600: #12a97e; /* o verde da marca — ação primária */
+  --cp-green-700: #0e8a66;
+  --cp-green-800: #0c7a5b; /* espessura da tecla 3D / press */
+  --cp-green-900: #075640;
 
-  /* ---- Superfícies ---- */
+  /* ---- Amarelo-dourado: o acento chamativo. Usado com parcimônia, sempre como
+         destaque pontual — em área grande briga com o verde e lê como aviso. ---- */
+  --cp-gold-100: #fff6e9;
+  --cp-gold-200: #fdeec0;
+  --cp-gold-300: #ffd34d;
+  --cp-gold-400: #fcd34d; /* dourado da marca */
+  --cp-gold-500: #f59e0b;
+  --cp-gold-600: #a86707; /* único tom dourado legível como texto sobre claro */
+
+  /* ---- Navy e neutros frios ---- */
+  --cp-navy: #1f2b3a;
+  --cp-white: #ffffff;
+  --cp-bg: #eef3f4; /* base do app e do neumorfismo */
+  --cp-bg-sunken: #e3ebed; /* poços, trilhos, campos afundados */
   --cp-surface: #ffffff;
-  --cp-bg-cool: #eef3f4; /* fundo frio das telas mobile */
-  --cp-field-bg: #f5f8fa; /* fundo dos inputs */
+
+  /* ================= Papéis semânticos ================= */
+
+  /* ---- Marca / ação ---- */
+  --cp-primary: var(--cp-green-600);
+  --cp-primary-hover: var(--cp-green-700);
+  --cp-primary-bright: var(--cp-green-500);
+  --cp-primary-deep: var(--cp-green-800);
+  --cp-primary-light: var(--cp-green-400);
+
+  /* ---- Acento ---- */
+  --cp-accent: var(--cp-gold-400);
+  --cp-accent-bright: var(--cp-gold-300);
+  --cp-accent-deep: var(--cp-gold-500);
+  --cp-accent-text: var(--cp-gold-600);
+
+  /* ---- Texto ----
+     `--cp-text-soft` é o `#5b6b7c` histórico da marca; o corpo ficou um passo
+     mais escuro e o placeholder um passo mais fechado, o mínimo para os dois
+     cruzarem 4.5:1 sobre o fundo cinza-frio. O matiz é o mesmo. */
+  --cp-ink: var(--cp-navy); /* títulos */
+  --cp-text: #4d5b6b; /* corpo ~6:1 */
+  --cp-text-soft: #5b6b7c; /* apoio ~4.9:1 */
+  --cp-text-muted: #5e6e7c; /* placeholder ~4.7:1 — o piso do que é legível */
+  --cp-text-faint: #b7c4ce; /* DECORATIVO: separador e ícone inerte, nunca texto */
+  --cp-text-on-dark: #eaf6f2; /* sobre verde escuro / navy */
 
   /* ---- Bordas ---- */
   --cp-border: #e3eaef;
   --cp-border-soft: #dce4e9;
   --cp-border-faint: #edf1f4;
 
-  /* ---- Acentos / amarelos ---- */
-  --cp-accent: #fcd34d;
-  --cp-accent-bright: #ffd34d;
-  --cp-accent-deep: #f59e0b;
+  /* ---- Superfícies derivadas ---- */
+  --cp-bg-cool: var(--cp-bg); /* legado: as telas de auth herdam a base */
+  --cp-field-bg: #f5f8fa;
 
-  /* ---- Aviso ---- */
-  --cp-warn-bg: #fff6e9;
+  /* ---- Estado ---- */
+  --cp-warn-bg: var(--cp-gold-100);
   --cp-warn-border: #f6d8a8;
   --cp-warn-text: #8a6212;
+  --cp-danger-bg: #fdecec;
+  --cp-danger-border: #f5c2c2;
+  --cp-danger-text: #9b2c2c;
+  --cp-success-bg: #e8f7f1;
+  --cp-success-border: #cbeadf;
+  --cp-success-text: var(--cp-green-700);
 
-  /* ---- Gradientes ---- */
-  --cp-grad-banner: linear-gradient(160deg, #0e8a66 0%, #12a97e 55%, #2bc492 100%);
-  --cp-grad-logo: linear-gradient(135deg, #59b89c 10%, #fcd34d 95%);
+  /* ================= Neumorfismo =================
+     Fonte de luz fixa no canto superior esquerdo, em TODO o app, inclusive no
+     shader da lava lamp. Uma peça com a luz invertida parece furo no lugar de
+     relevo, e o olho percebe na hora. A sombra escura puxa para o navy (não
+     preto) para não acinzentar o fundo frio.
 
-  /* ---- Tipografia ---- */
+     A intensidade é DISCRETA de propósito: o relevo aqui é uma dica de que a
+     peça é manipulável, não o assunto da tela. Sombra forte demais foge do
+     resto do site e faz cada card gritar. Ao mudar estes valores, mude por
+     aqui: são a única fonte do efeito no app inteiro. */
+  --cp-neu-light: rgba(255, 255, 255, 0.9);
+  --cp-neu-dark: rgba(31, 43, 58, 0.08);
+  --cp-neu-dark-strong: rgba(31, 43, 58, 0.12);
+
+  --cp-neu-xs: -1px -1px 3px var(--cp-neu-light), 1px 2px 4px var(--cp-neu-dark);
+  --cp-neu-sm: -2px -2px 6px var(--cp-neu-light), 3px 4px 8px var(--cp-neu-dark);
+  --cp-neu-md: -3px -3px 9px var(--cp-neu-light), 4px 6px 14px var(--cp-neu-dark);
+  --cp-neu-lg: -5px -5px 14px var(--cp-neu-light), 6px 10px 22px var(--cp-neu-dark);
+  /* Hover: a peça sobe (sombra maior e mais aberta) */
+  --cp-neu-hover: -6px -6px 16px var(--cp-neu-light), 8px 12px 26px var(--cp-neu-dark);
+  /* Pressionada / selecionada: a peça afunda no fundo */
+  --cp-neu-pressed: inset -2px -2px 5px var(--cp-neu-light),
+    inset 2px 3px 7px var(--cp-neu-dark-strong);
+  --cp-neu-inset: inset -1px -1px 4px var(--cp-neu-light),
+    inset 2px 2px 5px var(--cp-neu-dark);
+
+  /* ---- Tecla 3D (botões principais) ----
+     A espessura é `box-shadow` sólida, NÃO `border-bottom`: borda muda a altura
+     do elemento e o layout salta a cada hover. Com sombra, o movimento é só
+     `transform` e roda no compositor. */
+  --cp-key-primary: 0 6px 0 var(--cp-primary-deep);
+  --cp-key-primary-hover: 0 8px 0 var(--cp-primary-deep);
+  --cp-key-primary-active: 0 1px 0 var(--cp-primary-deep);
+  --cp-key-accent: 0 6px 0 #c47d05;
+  --cp-key-accent-hover: 0 8px 0 #c47d05;
+  --cp-key-accent-active: 0 1px 0 #c47d05;
+  /* Brilho interno no topo: é o que dá o aspecto de plástico/vidro da tecla. */
+  --cp-key-gloss: inset 0 2px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+
+  /* ---- Sombras flat (projeção, para o que paira sobre o conteúdo) ---- */
+  --cp-shadow-primary: 0 12px 24px -10px rgba(18, 169, 126, 0.55);
+  --cp-shadow-accent: 0 12px 24px -10px rgba(245, 158, 11, 0.5);
+  --cp-shadow-card: 0 12px 32px -12px rgba(31, 43, 58, 0.22);
+  --cp-shadow-float: 0 24px 60px -20px rgba(31, 43, 58, 0.3);
+
+  /* ---- Foco: anel próprio, visível sobre claro e sobre escuro ---- */
+  --cp-ring-focus: 0 0 0 3px var(--cp-bg), 0 0 0 5px var(--cp-green-600);
+  --cp-ring-focus-dark: 0 0 0 3px var(--cp-navy), 0 0 0 5px var(--cp-green-300);
+
+  /* ================= Gradientes ================= */
+  --cp-grad-banner: linear-gradient(
+    160deg,
+    var(--cp-green-700) 0%,
+    var(--cp-green-600) 55%,
+    var(--cp-green-400) 100%
+  );
+  --cp-grad-logo: linear-gradient(135deg, #59b89c 10%, var(--cp-gold-400) 95%);
+  --cp-grad-accent: linear-gradient(135deg, var(--cp-gold-300) 0%, var(--cp-gold-500) 100%);
+  --cp-grad-moss: linear-gradient(150deg, var(--cp-navy) 0%, #17384a 100%);
+
+  /* ================= Tipografia ================= */
   --cp-font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --cp-font-display: 'Space Grotesk', system-ui, sans-serif;
 
-  /* ---- Raios ---- */
+  /* Escala fluida: clamp em vez de media query para o texto respirar em qualquer
+     largura sem degrau. O piso de cada passo é o tamanho legível no mobile. */
+  --cp-step--1: clamp(0.78rem, 0.76rem + 0.12vw, 0.86rem);
+  --cp-step-0: clamp(0.94rem, 0.9rem + 0.2vw, 1.05rem);
+  --cp-step-1: clamp(1.06rem, 1rem + 0.3vw, 1.25rem);
+  --cp-step-2: clamp(1.25rem, 1.14rem + 0.55vw, 1.6rem);
+  --cp-step-3: clamp(1.5rem, 1.3rem + 1vw, 2.1rem);
+  --cp-step-4: clamp(1.85rem, 1.5rem + 1.75vw, 2.9rem);
+  --cp-step-5: clamp(2.2rem, 1.6rem + 3vw, 4rem);
+  --cp-step-6: clamp(2.5rem, 1.75rem + 3.6vw, 4.4rem);
+
+  --cp-leading-tight: 1.08;
+  --cp-leading-snug: 1.28;
+  --cp-leading-normal: 1.62;
+  --cp-tracking-tight: -0.025em;
+  --cp-tracking-wide: 0.08em;
+
+  /* ================= Espaço ================= */
+  --cp-space-1: 4px;
+  --cp-space-2: 8px;
+  --cp-space-3: 12px;
+  --cp-space-4: 16px;
+  --cp-space-5: 24px;
+  --cp-space-6: 32px;
+  --cp-space-7: 48px;
+  --cp-space-8: 64px;
+  --cp-space-9: 96px;
+  --cp-space-10: 128px;
+  /* Respiro vertical entre seções de página: encolhe sozinho no mobile. */
+  --cp-section-y: clamp(88px, 9vw, 148px);
+  --cp-gutter: clamp(24px, 4.5vw, 56px);
+  --cp-container: 1240px;
+  --cp-container-narrow: 780px;
+
+  /* ================= Raios ================= */
   --cp-radius-sm: 12px;
   --cp-radius-md: 14px;
-  --cp-radius-lg: 16px;
-  --cp-radius-xl: 20px;
+  --cp-radius-lg: 18px;
+  --cp-radius-xl: 24px;
+  --cp-radius-2xl: 32px;
+  --cp-radius-3xl: 44px;
   --cp-radius-pill: 999px;
 
-  /* ---- Sombras ---- */
-  --cp-shadow-primary: 0 6px 18px rgba(18, 169, 126, 0.28);
-  --cp-shadow-card: 0 8px 24px rgba(14, 138, 102, 0.16);
-  --cp-ring-focus: 0 0 0 3px rgba(18, 169, 126, 0.15);
+  /* ================= Movimento ================= */
+  --cp-dur-fast: 120ms;
+  --cp-dur-base: 220ms;
+  --cp-dur-slow: 420ms;
+  --cp-dur-slower: 720ms;
+  --cp-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --cp-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --cp-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ================= Camadas ================= */
+  --cp-z-base: 0;
+  --cp-z-raised: 10;
+  --cp-z-sticky: 100;
+  --cp-z-overlay: 500;
+  --cp-z-modal: 1000;
+
+  /* Alvo mínimo de toque (WCAG 2.2 — 2.5.8 pede 24px; 44px é o confortável). */
+  --cp-touch-target: 44px;
 }

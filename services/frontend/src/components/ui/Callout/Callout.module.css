@@ -1,0 +1,97 @@
+/**
+ * Bloco de mensagem: erro, aviso, confirmação e explicação.
+ *
+ * Existe porque essas mensagens eram parágrafos soltos, cada tela com o seu
+ * arranjo. Num fluxo de conta, o estado É a informação principal da tela ("o
+ * link expirou", "o código foi enviado"), e merece uma peça própria: ícone que
+ * diz o tom antes da leitura, e caixa que separa a mensagem do formulário.
+ *
+ * FLAT de propósito. A peça informa e não se clica; relevo aqui sugeriria ação.
+ */
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--cp-radius-lg);
+  border: 1px solid;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.icone {
+  flex: none;
+  margin-top: 1px;
+}
+
+.conteudo {
+  min-width: 0;
+}
+
+/* Variante centralizada: ícone e texto no meio, nos dois eixos.
+   `align-items` resolve o vertical (o padrão é `flex-start`, para o ícone casar
+   com a primeira linha de um texto longo) e `justify-content` resolve o
+   horizontal, centralizando o par ícone+texto como um bloco só. O `text-align`
+   é preciso além dos dois: sem ele o texto ficaria centralizado como bloco mas
+   alinhado à esquerda por dentro, e a diferença aparece assim que a mensagem
+   passa de uma linha. */
+.centralizado {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* O deslocamento de 1px existe para casar o ícone com a primeira linha do
+   texto. Centrado nos dois eixos, ele só desalinharia. */
+.centralizado .icone {
+  margin-top: 0;
+}
+
+.titulo {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 800;
+}
+
+.info {
+  background: var(--cp-green-50);
+  border-color: var(--cp-green-200);
+  color: var(--cp-green-700);
+}
+
+.sucesso {
+  background: var(--cp-success-bg);
+  border-color: var(--cp-success-border);
+  color: var(--cp-success-text);
+}
+
+.aviso {
+  background: var(--cp-warn-bg);
+  border-color: var(--cp-warn-border);
+  color: var(--cp-warn-text);
+}
+
+.erro {
+  background: var(--cp-danger-bg);
+  border-color: var(--cp-danger-border);
+  color: var(--cp-danger-text);
+}
+
+/* Links dentro da mensagem herdam a cor do tom, sublinhados para não sumirem
+   num bloco que já é todo colorido. */
+.callout a,
+.callout button {
+  color: inherit;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.callout button {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}

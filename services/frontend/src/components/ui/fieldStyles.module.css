@@ -35,15 +35,22 @@
 .select {
   width: 100%;
   box-sizing: border-box;
+  min-height: var(--cp-touch-target);
   background-color: var(--cp-field-bg);
   border: 1px solid var(--cp-border);
-  border-radius: var(--cp-radius-md);
+  border-radius: var(--cp-radius-lg);
   padding: 13px 14px 13px 46px;
   font-size: 14px;
   font-weight: 600;
   color: var(--cp-ink);
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  /* Campo é POÇO na linguagem neomórfica: ele recebe conteúdo, então afunda na
+     superfície em vez de sair dela. Ver o cabeçalho de theme.css. */
+  box-shadow: var(--cp-neu-inset);
+  transition:
+    border-color var(--cp-dur-fast) var(--cp-ease-out),
+    box-shadow var(--cp-dur-fast) var(--cp-ease-out),
+    background var(--cp-dur-fast) var(--cp-ease-out);
 }
 
 /* Dropdown: seta nativa substituída pelo chevron do design system, com o
@@ -114,8 +121,10 @@
 .input:focus,
 .select:focus {
   border-color: var(--cp-primary);
-  background-color: #ffffff;
-  box-shadow: var(--cp-ring-focus);
+  background-color: var(--cp-surface);
+  /* O poço continua no foco; o anel só se soma a ele. Trocar uma sombra pela
+     outra faria o campo "pular" para fora da superfície ao ser focado. */
+  box-shadow: var(--cp-neu-inset), var(--cp-ring-focus);
 }
 
 .input::placeholder {

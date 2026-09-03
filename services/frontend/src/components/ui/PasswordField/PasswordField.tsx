@@ -16,10 +16,10 @@ export function PasswordField({ label = 'Senha', hint, id, ...props }: PasswordF
   const [visible, setVisible] = useState(false);
 
   return (
-    <label className={styles.field} htmlFor={inputId}>
-      <span className={styles.label}>
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={inputId}>
         {label} {hint && <span className={styles.labelHint}>{hint}</span>}
-      </span>
+      </label>
       <div className={styles.control}>
         <span className={styles.icon}>
           <LockIcon />
@@ -40,6 +40,6 @@ export function PasswordField({ label = 'Senha', hint, id, ...props }: PasswordF
           {visible ? <EyeOffIcon size={20} /> : <EyeIcon size={20} />}
         </button>
       </div>
-    </label>
+    </div>
   );
 }

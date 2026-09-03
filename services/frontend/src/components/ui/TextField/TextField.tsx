@@ -32,10 +32,10 @@ export function TextField({ label, hint, icon, id, ...props }: TextFieldProps) {
   };
 
   return (
-    <label className={styles.field} htmlFor={inputId}>
-      <span className={styles.label}>
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={inputId}>
         {label} {hint && <span className={styles.labelHint}>{hint}</span>}
-      </span>
+      </label>
       <div className={styles.control}>
         {icon && <span className={styles.icon}>{icon}</span>}
         <input id={inputId} ref={inputRef} className={styles.input} {...props} />
@@ -51,6 +51,6 @@ export function TextField({ label, hint, icon, id, ...props }: TextFieldProps) {
           </button>
         )}
       </div>
-    </label>
+    </div>
   );
 }

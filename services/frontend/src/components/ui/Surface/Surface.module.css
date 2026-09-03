@@ -1,0 +1,85 @@
+/**
+ * Superfície — a peça de base do sistema. Todo card, painel e caixa do app sai
+ * daqui, para que relevo, raio e profundidade sejam decididos em um lugar só.
+ */
+.surface {
+  position: relative;
+  border-radius: var(--cp-radius-2xl);
+}
+
+/* ---- Relevo (neomórfico): a peça sai do fundo ---- */
+.raised {
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-md);
+}
+
+/* ---- Poço (neomórfico invertido): a peça entra no fundo.
+       Para trilhos, campos e áreas que RECEBEM conteúdo. ---- */
+.sunken {
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+/* ---- Flat: branco puro, contorno fino, sem relevo.
+       Para o que só informa — o neumorfismo aqui seria mentira de affordance. ---- */
+.flat {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border-soft);
+}
+
+/* ---- Vidro: deixa a lava lamp passar por baixo.
+       `backdrop-filter` é caro (o navegador reamostra o que está atrás a cada
+       quadro), então isto é para POUCOS elementos — header e cartões flutuantes
+       sobre o hero, nunca uma grade inteira. ---- */
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: var(--cp-shadow-card);
+}
+
+/* ---- Escuro: musgo, para inverter o contraste de uma seção ---- */
+.moss {
+  background: var(--cp-grad-moss);
+  color: var(--cp-text-on-dark);
+  box-shadow: var(--cp-shadow-float);
+}
+
+/* ---- Interativa: reage ao ponteiro. Só aplique quando a peça inteira for
+       de fato clicável — relevo que se move sem levar a lugar nenhum é ruído. ---- */
+.interactive {
+  transition:
+    transform var(--cp-dur-base) var(--cp-ease-out),
+    box-shadow var(--cp-dur-base) var(--cp-ease-out);
+}
+
+.interactive:hover {
+  transform: translateY(-4px);
+}
+
+.raised.interactive:hover {
+  box-shadow: var(--cp-neu-hover);
+}
+
+.flat.interactive:hover,
+.glass.interactive:hover {
+  box-shadow: var(--cp-shadow-float);
+}
+
+/* Foco dentro da peça (o link do card, por exemplo) eleva o card junto: o
+   teclado passa a ver o mesmo destaque que o mouse. */
+.interactive:focus-within {
+  transform: translateY(-4px);
+}
+
+/* ---- Espaçamento interno ---- */
+.pad-sm {
+  padding: var(--cp-space-4);
+}
+.pad-md {
+  padding: clamp(20px, 2.4vw, 32px);
+}
+.pad-lg {
+  padding: clamp(28px, 3.4vw, 48px);
+}

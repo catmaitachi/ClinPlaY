@@ -1,13 +1,26 @@
-/* Reset enxuto + base tipográfica ClinPlay */
+/**
+ * Base global ClinPlaY: reset enxuto, tipografia e regras de acessibilidade que
+ * valem para o app inteiro.
+ *
+ * As webfonts NÃO entram por `@import` aqui. `@import` de CSS remoto só começa a
+ * baixar depois que este arquivo chega, serializando dois round-trips no caminho
+ * crítico; o `<link rel="preconnect">` + `<link rel="stylesheet">` do index.html
+ * dispara os dois em paralelo.
+ */
 @import './theme.css';
-
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap');
 @import './transitions.css';
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+html {
+  /* `scroll-padding-top` reserva a altura do header fixo: sem isso a âncora
+     clicada pela navegação da landing para atrás da barra. */
+  scroll-padding-top: 96px;
+  -webkit-text-size-adjust: 100%;
 }
 
 html,
@@ -19,17 +32,24 @@ body,
 body {
   margin: 0;
   font-family: var(--cp-font-body);
-  color: var(--cp-ink);
-  background: var(--cp-bg-cool);
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-normal);
+  color: var(--cp-text);
+  background: var(--cp-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  /* Corta o scroll horizontal que blobs e elementos decorativos posicionados
+     fora da viewport criariam no mobile. */
+  overflow-x: hidden;
 }
 
 button,
 input,
-select {
+select,
+textarea {
   font-family: inherit;
+  font-size: inherit;
 }
 
 a {
@@ -39,6 +59,89 @@ a {
 
 h1,
 h2,
-h3 {
+h3,
+h4,
+p {
   margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--cp-font-display);
+  color: var(--cp-ink);
+  line-height: var(--cp-leading-tight);
+  letter-spacing: var(--cp-tracking-tight);
+  /* Evita a "viúva" — uma palavra sozinha na última linha do título. */
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Foco: um anel só, igual em todo o app ----
+   `:focus-visible` (e não `:focus`) para o anel aparecer no teclado sem poluir o
+   clique de mouse. O `outline: none` do `:focus` cru NUNCA deve ser usado solto
+   em componente nenhum: quem quiser um foco diferente sobrescreve `box-shadow`. */
+:focus-visible {
+  outline: 2px solid transparent; /* mantém o foco visível no modo de alto contraste */
+  outline-offset: 2px;
+  box-shadow: var(--cp-ring-focus);
+  border-radius: var(--cp-radius-sm);
+}
+
+/* Conteúdo visível só para leitor de tela (skip links, rótulos de contexto). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Movimento ----
+   Rolagem suave é conforto, não requisito: quem pediu menos movimento recebe o
+   salto instantâneo. Pelo mesmo motivo o corte abaixo zera animação e transição
+   em vez de só encurtá-las. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
