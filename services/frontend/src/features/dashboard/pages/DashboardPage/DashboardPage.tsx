@@ -1,4 +1,5 @@
-import { Logo, Button } from '../../../../components/ui';
+import { Button } from '../../../../components/ui/Button/Button';
+import { Logo } from '../../../../components/ui/Logo/Logo';
 import { useAuth } from '../../../auth/useAuth';
 import styles from './DashboardPage.module.css';
 
