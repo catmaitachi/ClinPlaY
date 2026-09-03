@@ -11,9 +11,23 @@ export function ProtectedRoute() {
 
   if (loading) {
     return (
-      <div className={styles.carregando} role="status" aria-live="polite">
-        <span className={styles.spinner} aria-hidden />
-        <span className={styles.texto}>Carregando…</span>
+      /* `aria-busy` mais um texto só para leitor de tela: a espera continua
+         anunciada mesmo quando a animação do esqueleto não roda. As barras são
+         decoração pura e ficam escondidas da árvore de acessibilidade, senão o
+         leitor anunciaria meia dúzia de caixas vazias. */
+      <div className={styles.carregando} role="status" aria-busy="true" aria-live="polite">
+        <span className="sr-only">Carregando sua conta…</span>
+
+        <div className={styles.barra} aria-hidden="true">
+          <span className={`${styles.linha} ${styles.marca}`} />
+          <span className={`${styles.linha} ${styles.acao}`} />
+        </div>
+
+        <div className={styles.corpo} aria-hidden="true">
+          <span className={`${styles.linha} ${styles.titulo}`} />
+          <span className={`${styles.linha} ${styles.texto}`} />
+          <span className={`${styles.linha} ${styles.bloco}`} />
+        </div>
       </div>
     );
   }

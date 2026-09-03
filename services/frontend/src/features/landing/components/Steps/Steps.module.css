@@ -71,11 +71,6 @@
     -webkit-text-stroke-color var(--cp-dur-base) var(--cp-ease-out);
 }
 
-.passo:hover .numero {
-  color: var(--cp-primary);
-  -webkit-text-stroke-color: transparent;
-}
-
 /* ---- Revelação na rolagem ----
    Estado inicial só quando o navegador vai animar: se a preferência for por
    menos movimento, os cards nascem visíveis (nunca escondidos por um estado
@@ -116,5 +111,18 @@
 
   .numero {
     margin-bottom: var(--cp-space-5);
+  }
+}
+
+/* ---- Hover só onde existe ponteiro de verdade ----
+   Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
+   outro lugar: o card fica elevado, o botão fica aceso, e nada disso responde a
+   nada. A regra do projeto já dizia que feedback dependente de hover não existe
+   no mobile; este bloco é o CSS finalmente obedecendo. O que precisa de resposta
+   ao toque vive em `:active`, que existe nos dois mundos. */
+@media (hover: hover) and (pointer: fine) {
+  .passo:hover .numero {
+    color: var(--cp-primary);
+    -webkit-text-stroke-color: transparent;
   }
 }

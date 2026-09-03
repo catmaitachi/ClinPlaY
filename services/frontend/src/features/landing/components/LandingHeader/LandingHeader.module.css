@@ -58,11 +58,6 @@
     background var(--cp-dur-fast) var(--cp-ease-out);
 }
 
-.link:hover {
-  color: var(--cp-primary-hover);
-  background: rgba(31, 43, 58, 0.06);
-}
-
 .acoes {
   display: none;
   align-items: center;
@@ -146,5 +141,18 @@
 
   .acoes {
     margin-left: 0;
+  }
+}
+
+/* ---- Hover só onde existe ponteiro de verdade ----
+   Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
+   outro lugar: o card fica elevado, o botão fica aceso, e nada disso responde a
+   nada. A regra do projeto já dizia que feedback dependente de hover não existe
+   no mobile; este bloco é o CSS finalmente obedecendo. O que precisa de resposta
+   ao toque vive em `:active`, que existe nos dois mundos. */
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--cp-primary-hover);
+    background: rgba(31, 43, 58, 0.06);
   }
 }

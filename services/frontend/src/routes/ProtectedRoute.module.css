@@ -1,36 +1,113 @@
+/**
+ * Espera do porteiro: um ESQUELETO da página que vem, não um disco girando.
+ *
+ * Spinner não diz nada além de "aguarde". O esqueleto diz o que está sendo
+ * montado, e por isso a espera parece mais curta mesmo durando o mesmo tempo: a
+ * pessoa já começa a ler a página antes de ela existir, e quando o conteúdo
+ * chega ele cai exatamente onde as barras estavam, sem salto.
+ *
+ * A forma é a que as duas telas logadas compartilham: uma barra de topo, um
+ * título e um bloco de conteúdo. Não tenta adivinhar qual das duas vem, porque
+ * errar a forma é pior que generalizá-la.
+ */
 .carregando {
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
   background: var(--cp-bg-cool);
 }
 
-.spinner {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 3px solid var(--cp-border);
-  border-top-color: var(--cp-primary);
-  animation: girar 0.7s linear infinite;
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-4);
+  padding: var(--cp-space-4) var(--cp-gutter);
+  background: var(--cp-surface);
+  border-bottom: 1px solid var(--cp-border);
+}
+
+.corpo {
+  max-width: var(--cp-container-narrow);
+  margin: 0 auto;
+  padding: var(--cp-space-7) var(--cp-gutter);
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-4);
+}
+
+/**
+ * A peça do esqueleto é um POÇO, não um bloco cinza: na linguagem do sistema, o
+ * que ainda vai receber conteúdo afunda na superfície. É o mesmo vocabulário do
+ * campo de formulário, e por isso o esqueleto não parece um corpo estranho.
+ */
+.linha {
+  /* `<span>` é inline, e caixa inline ignora largura e altura: sem isto o
+     esqueleto inteiro colapsa em nada. */
+  display: block;
+  flex: none;
+  border-radius: var(--cp-radius-sm);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.marca {
+  width: 7.5rem;
+  height: 1.75rem;
+}
+
+.acao {
+  width: 5.5rem;
+  height: 2.25rem;
+  border-radius: var(--cp-radius-pill);
+}
+
+.titulo {
+  width: min(60%, 18rem);
+  height: 2.25rem;
 }
 
 .texto {
-  font-size: var(--cp-step--1);
-  font-weight: 800;
-  color: var(--cp-text-soft);
+  width: min(90%, 32rem);
+  height: 1rem;
 }
 
-@keyframes girar {
-  to {
-    transform: rotate(360deg);
+.bloco {
+  height: 9rem;
+  border-radius: var(--cp-radius-2xl);
+}
+
+/**
+ * O brilho que atravessa as peças diz "isto ainda está vindo"; sem ele o
+ * esqueleto lê como uma página que carregou vazia.
+ *
+ * Sob movimento reduzido ele não vira mais lento, ele SAI: uma varredura
+ * atravessando a tela inteira é justamente o tipo de movimento amplo que a
+ * preferência pede para remover. O `aria-busy` no elemento e o texto para
+ * leitor de tela continuam anunciando a espera, então nada de informação se
+ * perde junto com a animação.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .linha {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .linha::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.55) 50%,
+      transparent 100%
+    );
+    transform: translateX(-100%);
+    animation: varrer 1.4s var(--cp-ease-in-out) infinite;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation-duration: 2s;
+@keyframes varrer {
+  to {
+    transform: translateX(100%);
   }
 }

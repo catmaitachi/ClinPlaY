@@ -40,18 +40,36 @@
     box-shadow var(--cp-dur-base) var(--cp-ease-out);
 }
 
-/* Aba inativa no hover: só um relevo leve. Verde aqui se confundiria com a
-   seleção, que é justamente o que o verde comunica neste controle. */
-.tab:hover:not(.active) {
-  background: var(--cp-bg);
-  color: var(--cp-ink);
-  box-shadow: var(--cp-neu-xs);
-}
-
 /* A ativa sai do poço em cor sólida — o único elemento em relevo do grupo, o
    que a torna legível de relance mesmo sem ler o texto. */
 .tab.active {
   background: var(--cp-primary);
   color: var(--cp-white);
   box-shadow: var(--cp-shadow-primary);
+}
+
+/* ---- Hover só onde existe ponteiro de verdade ----
+   Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
+   outro lugar: o card fica elevado, o botão fica aceso, e nada disso responde a
+   nada. A regra do projeto já dizia que feedback dependente de hover não existe
+   no mobile; este bloco é o CSS finalmente obedecendo. O que precisa de resposta
+   ao toque vive em `:active`, que existe nos dois mundos. */
+@media (hover: hover) and (pointer: fine) {
+  /* Aba inativa no hover: só um relevo leve. Verde aqui se confundiria com a
+     seleção, que é justamente o que o verde comunica neste controle. */
+  .tab:hover:not(.active) {
+    background: var(--cp-bg);
+    color: var(--cp-ink);
+    box-shadow: var(--cp-neu-xs);
+  }
+}
+
+/* ---- Resposta ao pressionar ----
+   A peça afunda no toque e volta ao soltar. Existe nos dois mundos, ponteiro e
+   dedo, e é o que confirma que a interface ouviu: sem isso, a única confirmação
+   de um toque é a tela seguinte aparecer, e até lá o usuário não sabe se acertou
+   o alvo. Rápido de propósito (a resposta é o assunto, não a animação). */
+.tab:active:not(.active) {
+  transform: scale(0.97);
+  transition-duration: var(--cp-dur-fast);
 }

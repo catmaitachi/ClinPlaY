@@ -135,12 +135,6 @@
   .item:nth-child(2) { transition-delay: 320ms; }
   .item:nth-child(3) { transition-delay: 420ms; }
 
-  /* O ícone da etiqueta acompanha o hover da seção inteira. */
-  .secao:hover .icone {
-    transform: translateY(-3px) rotate(-4deg);
-    color: var(--cp-primary-hover);
-  }
-
   .icone {
     transition:
       transform var(--cp-dur-base) var(--cp-ease-spring),
@@ -148,8 +142,14 @@
       box-shadow var(--cp-dur-base) var(--cp-ease-out);
   }
 
-  .secao:hover .icone {
-    box-shadow: var(--cp-neu-hover);
+  /* O ícone da etiqueta acompanha o hover da seção inteira, e só onde existe
+     ponteiro: no toque o realce grudaria na seção tocada. */
+  @media (hover: hover) and (pointer: fine) {
+    .secao:hover .icone {
+      transform: translateY(-3px) rotate(-4deg);
+      color: var(--cp-primary-hover);
+      box-shadow: var(--cp-neu-hover);
+    }
   }
 }
 

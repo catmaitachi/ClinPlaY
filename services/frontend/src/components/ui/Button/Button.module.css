@@ -78,12 +78,6 @@
   transition: transform var(--cp-dur-slower) var(--cp-ease-out), opacity var(--cp-dur-fast);
 }
 
-.primary:hover:not(:disabled)::after,
-.accent:hover:not(:disabled)::after {
-  transform: translateX(120%);
-  opacity: 1;
-}
-
 /* ---- Primário: a tecla verde ---- */
 .primary {
   background: linear-gradient(180deg, var(--cp-primary-bright) 0%, var(--cp-primary) 100%);
@@ -91,14 +85,6 @@
   /* Três camadas: espessura sólida + halo colorido + brilho interno. */
   box-shadow: var(--cp-key-primary), var(--cp-shadow-primary), var(--cp-key-gloss);
   overflow: hidden; /* segura a varredura dentro do raio */
-}
-
-.primary:hover:not(:disabled) {
-  /* Sobe 2px E ganha 2px de espessura: a tecla parece levantar da mesa. */
-  transform: translateY(-2px);
-  box-shadow: var(--cp-key-primary-hover), 0 18px 30px -10px rgba(18, 169, 126, 0.6),
-    var(--cp-key-gloss);
-  filter: brightness(1.04);
 }
 
 .primary:active:not(:disabled) {
@@ -118,13 +104,6 @@
   overflow: hidden;
 }
 
-.accent:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: var(--cp-key-accent-hover), 0 18px 30px -10px rgba(245, 158, 11, 0.55),
-    var(--cp-key-gloss);
-  filter: brightness(1.05);
-}
-
 .accent:active:not(:disabled) {
   transform: translateY(5px);
   box-shadow: var(--cp-key-accent-active), 0 2px 6px -2px rgba(245, 158, 11, 0.5),
@@ -138,12 +117,6 @@
   background: var(--cp-bg);
   color: var(--cp-ink);
   box-shadow: 0 4px 0 var(--cp-border-soft), var(--cp-neu-md);
-}
-
-.neu:hover:not(:disabled) {
-  color: var(--cp-primary-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 0 var(--cp-border-soft), var(--cp-neu-hover);
 }
 
 .neu:active:not(:disabled) {
@@ -161,11 +134,6 @@
     0 0 0 1px var(--cp-border-soft) inset;
 }
 
-.secondary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 0 var(--cp-border-soft), var(--cp-neu-md), 0 0 0 1px var(--cp-border) inset;
-}
-
 .secondary:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--cp-border-soft), var(--cp-neu-pressed);
@@ -178,35 +146,8 @@
   box-shadow: none;
 }
 
-.ghost:hover:not(:disabled) {
-  background: rgba(31, 43, 58, 0.06);
-  color: var(--cp-primary-hover);
-}
-
 .ghost:active:not(:disabled) {
   background: rgba(31, 43, 58, 0.1);
-}
-
-/* ---- Fantasma sobre fundo escuro ----
-   O `ghost` comum escurece o rótulo no hover (`--cp-primary-hover`), o que é
-   certo sobre `--cp-bg` e errado sobre o gradiente da marca: ali o texto
-   escurece na direção do próprio fundo e o botão parece APAGAR justamente
-   quando o usuário aponta para ele. Aqui o hover clareia, com um véu branco no
-   lugar do véu navy.
-
-   Isto é uma variante do sistema, e não um `:hover` remendado na página, porque
-   `.ghost:hover:not(:disabled)` tem especificidade maior que uma classe local:
-   toda tentativa de corrigir a cor do lado de fora perde a disputa em silêncio,
-   e a próxima pessoa refaz o mesmo remendo. */
-.ghostDark {
-  background: transparent;
-  color: var(--cp-white);
-  box-shadow: none;
-}
-
-.ghostDark:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.16);
-  color: var(--cp-white);
 }
 
 .ghostDark:active:not(:disabled) {
@@ -252,15 +193,93 @@
 }
 
 /* Sem movimento: a tecla continua com relevo e espessura (que são informação de
-   affordance, não enfeite), mas some o deslocamento e a varredura de brilho. */
+   affordance, não enfeite), e some o deslocamento e a varredura de brilho.
+
+   O que NÃO some é a resposta ao pressionar. Movimento reduzido pede um
+   equivalente mais suave, não ausência de feedback, e afundar 5px é a única
+   coisa que confirma que a interface ouviu o toque. A versão anterior zerava o
+   `transform` do `:active` junto com o do `:hover` e deixava o botão mudo justo
+   para quem pediu menos movimento. O deslocamento sai, o escurecimento entra:
+   ele responde na mesma hora e não desloca nada na tela. */
 @media (prefers-reduced-motion: reduce) {
   .btn:hover:not(:disabled),
   .btn:active:not(:disabled) {
     transform: none;
   }
 
+  .btn:active:not(:disabled) {
+    filter: brightness(0.93);
+  }
+
   .primary::after,
   .accent::after {
     display: none;
+  }
+}
+
+/* ---- Hover só onde existe ponteiro de verdade ----
+   Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
+   outro lugar: o card fica elevado, o botão fica aceso, e nada disso responde a
+   nada. A regra do projeto já dizia que feedback dependente de hover não existe
+   no mobile; este bloco é o CSS finalmente obedecendo. O que precisa de resposta
+   ao toque vive em `:active`, que existe nos dois mundos. */
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover:not(:disabled)::after,
+  .accent:hover:not(:disabled)::after {
+    transform: translateX(120%);
+    opacity: 1;
+  }
+
+  .primary:hover:not(:disabled) {
+    /* Sobe 2px E ganha 2px de espessura: a tecla parece levantar da mesa. */
+    transform: translateY(-2px);
+    box-shadow: var(--cp-key-primary-hover), 0 18px 30px -10px rgba(18, 169, 126, 0.6),
+      var(--cp-key-gloss);
+    filter: brightness(1.04);
+  }
+
+  .accent:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--cp-key-accent-hover), 0 18px 30px -10px rgba(245, 158, 11, 0.55),
+      var(--cp-key-gloss);
+    filter: brightness(1.05);
+  }
+
+  .neu:hover:not(:disabled) {
+    color: var(--cp-primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--cp-border-soft), var(--cp-neu-hover);
+  }
+
+  .secondary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--cp-border-soft), var(--cp-neu-md), 0 0 0 1px var(--cp-border) inset;
+  }
+
+  .ghost:hover:not(:disabled) {
+    background: rgba(31, 43, 58, 0.06);
+    color: var(--cp-primary-hover);
+  }
+
+  /* ---- Fantasma sobre fundo escuro ----
+     O `ghost` comum escurece o rótulo no hover (`--cp-primary-hover`), o que é
+     certo sobre `--cp-bg` e errado sobre o gradiente da marca: ali o texto
+     escurece na direção do próprio fundo e o botão parece APAGAR justamente
+     quando o usuário aponta para ele. Aqui o hover clareia, com um véu branco no
+     lugar do véu navy.
+  
+     Isto é uma variante do sistema, e não um `:hover` remendado na página, porque
+     `.ghost:hover:not(:disabled)` tem especificidade maior que uma classe local:
+     toda tentativa de corrigir a cor do lado de fora perde a disputa em silêncio,
+     e a próxima pessoa refaz o mesmo remendo. */
+  .ghostDark {
+    background: transparent;
+    color: var(--cp-white);
+    box-shadow: none;
+  }
+
+  .ghostDark:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--cp-white);
   }
 }

@@ -42,10 +42,6 @@
   cursor: pointer;
 }
 
-.sair:hover {
-  color: var(--cp-primary);
-}
-
 .conteudo {
   max-width: 640px;
   margin: 0 auto;
@@ -81,4 +77,16 @@
   font-size: var(--cp-step--1);
   font-weight: 700;
   line-height: 1.45;
+}
+
+/* ---- Hover só onde existe ponteiro de verdade ----
+   Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
+   outro lugar: o card fica elevado, o botão fica aceso, e nada disso responde a
+   nada. A regra do projeto já dizia que feedback dependente de hover não existe
+   no mobile; este bloco é o CSS finalmente obedecendo. O que precisa de resposta
+   ao toque vive em `:active`, que existe nos dois mundos. */
+@media (hover: hover) and (pointer: fine) {
+  .sair:hover {
+    color: var(--cp-primary);
+  }
 }

@@ -54,19 +54,6 @@
     box-shadow var(--cp-dur-base) var(--cp-ease-out);
 }
 
-.interactive:hover {
-  transform: translateY(-4px);
-}
-
-.raised.interactive:hover {
-  box-shadow: var(--cp-neu-hover);
-}
-
-.flat.interactive:hover,
-.glass.interactive:hover {
-  box-shadow: var(--cp-shadow-float);
-}
-
 /* Foco dentro da peça (o link do card, por exemplo) eleva o card junto: o
    teclado passa a ver o mesmo destaque que o mouse. */
 .interactive:focus-within {
@@ -82,4 +69,41 @@
 }
 .pad-lg {
   padding: clamp(28px, 3.4vw, 48px);
+}
+
+/* ---- Hover só onde existe ponteiro de verdade ----
+   Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
+   outro lugar: o card fica elevado, o botão fica aceso, e nada disso responde a
+   nada. A regra do projeto já dizia que feedback dependente de hover não existe
+   no mobile; este bloco é o CSS finalmente obedecendo. O que precisa de resposta
+   ao toque vive em `:active`, que existe nos dois mundos. */
+@media (hover: hover) and (pointer: fine) {
+  .interactive:hover {
+    transform: translateY(-4px);
+  }
+
+  .raised.interactive:hover {
+    box-shadow: var(--cp-neu-hover);
+  }
+
+  .flat.interactive:hover,
+  .glass.interactive:hover {
+    box-shadow: var(--cp-shadow-float);
+  }
+}
+
+/* ---- Resposta ao pressionar ----
+   A peça afunda no toque e volta ao soltar. Existe nos dois mundos, ponteiro e
+   dedo, e é o que confirma que a interface ouviu: sem isso, a única confirmação
+   de um toque é a tela seguinte aparecer, e até lá o usuário não sabe se acertou
+   o alvo. Rápido de propósito (a resposta é o assunto, não a animação). */
+.interactive:active {
+  transform: translateY(-1px);
+  transition-duration: var(--cp-dur-fast);
+}
+
+/* Peça neomórfica afunda de verdade: o relevo vira poço, que é o vocabulário
+   do sistema para "pressionado". */
+.raised.interactive:active {
+  box-shadow: var(--cp-neu-pressed);
 }
