@@ -1,6 +1,6 @@
 import type { ChangeEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { validarAvatar } from '../../../../lib/storage';
+import { validarAvatar } from '../lib/storage';
 
 type UseAvatarPreview = {
   /** Ligado ao `<input type="file">` escondido. */
@@ -22,6 +22,10 @@ type UseAvatarPreview = {
  * `AvatarUpload` desenha dois layouts diferentes, e misturar as ramificações de
  * render com as de validação deixava uma função que ninguém conseguia ler
  * inteira. O outro é a posse da URL, explicada abaixo.
+ *
+ * Está em `hooks/`, e não na pasta do `AvatarUpload`, porque tem dois donos: o
+ * disco do cadastro e o avatar de `/perfil`. A regra de posse abaixo é a mesma
+ * nos dois, e ela é o tipo de coisa que não pode existir em duas cópias.
  *
  * ---- Quem é dono da URL de objeto ----
  *

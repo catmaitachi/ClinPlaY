@@ -6,6 +6,7 @@ import { BadgeIcon, SpecialtyIcon, CouncilIcon } from '../../../../components/ui
 import { PHYSIO_SPECIALTIES } from '../../constants/specialties';
 import { REGISTRO_MAX_LENGTH } from '../../utils/masks';
 import type { Conselho } from '../../types';
+import { rotuloConselho } from '../../utils/conselho';
 import styles from './ProfessionalFields.module.css';
 
 type ProfessionalFieldsProps = {
@@ -19,11 +20,6 @@ type ProfessionalFieldsProps = {
   conselhos: readonly Conselho[];
   carregando?: boolean;
 };
-
-/** Rótulo do conselho como o profissional o reconhece: "CREFITO-4 (MG)". */
-function rotuloConselho(conselho: Conselho) {
-  return `${conselho.nome}-${conselho.numero} (${conselho.uf})`;
-}
 
 /**
  * Bloco de dados profissionais do fisioterapeuta:

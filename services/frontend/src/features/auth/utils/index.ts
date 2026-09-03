@@ -19,3 +19,5 @@ export {
   REQUISITOS_SENHA,
   senhaValida,
 } from './senha';
+
+export { rotuloConselho } from './conselho';

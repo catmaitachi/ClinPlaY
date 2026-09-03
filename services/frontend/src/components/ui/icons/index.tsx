@@ -223,6 +223,20 @@ export const ArrowRightIcon = (p: IconProps) => (
   </Base>
 );
 
+/**
+ * Seta para a esquerda — voltar.
+ *
+ * Existe como ícone próprio em vez de um `rotate(180deg)` no da direita: um
+ * `transform` no SVG entra em conflito com qualquer transição que a peça
+ * hospedeira já aplique (a tecla 3D usa `translateY`), e o giro se soma ao
+ * movimento em vez de ficar parado.
+ */
+export const ArrowLeftIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M20 12H5M11 18l-6-6 6-6" />
+  </Base>
+);
+
 /** Brilho — destaque, novidade. */
 export const SparkIcon = (p: IconProps) => (
   <Base {...p}>

@@ -13,6 +13,12 @@
   display: block;
   width: 100%;
   height: 100%;
+  /* Canvas é camada de composição, e camada de composição nem sempre obedece ao
+     `overflow: hidden` arredondado de um ancestral: o efeito vaza um fio para
+     fora da curva. Já aconteceu com o DotMesh dentro do bloco da chamada final.
+     A correção é dos dois lados — este `inherit` aqui, e `isolation: isolate`
+     no bloco que recorta. */
+  border-radius: inherit;
   /* O canvas é desenhado abaixo da resolução da tela (ver a prop `escala`) e
      esticado aqui. A interpolação do navegador é de graça, e neste efeito ela
      joga a favor: o pontilhado do sombreado chega macio em vez de estalado,

@@ -1,6 +1,6 @@
 import { AVATAR_MAX_BYTES, AVATAR_TIPOS_ACEITOS, formatarMegabytes } from '../../../../lib/storage';
 import { DiscoAvatar } from './DiscoAvatar';
-import { useAvatarPreview } from './useAvatarPreview';
+import { useAvatarPreview } from '../../../../hooks/useAvatarPreview';
 import styles from './AvatarUpload.module.css';
 
 type AvatarUploadProps = {
