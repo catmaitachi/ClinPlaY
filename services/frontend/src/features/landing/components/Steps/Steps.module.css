@@ -1,3 +1,15 @@
+/**
+ * "Como funciona": três passos como SEQUÊNCIA EDITORIAL, não como três cards
+ * iguais lado a lado.
+ *
+ * Os três cards em linha eram o arranjo mais previsível que existe para esta
+ * seção. O problema não é estético: card comunica "peça separada e
+ * equivalente", e passo de um processo é o oposto disso, é o mesmo caminho em
+ * ordem. Uma pilha de linhas numeradas diz isso; o arranjo em colunas não dizia.
+ *
+ * O ganho de sobra é o numeral: solto do card, ele pode ser grande de verdade e
+ * virar o elemento gráfico da seção, em vez de um enfeite no canto de uma caixa.
+ */
 .secao {
   width: 100%;
   max-width: var(--cp-container);
@@ -7,77 +19,91 @@
 
 .cabecalho {
   max-width: var(--cp-container-narrow);
-  margin-bottom: clamp(40px, 4.5vw, 64px);
+  margin-bottom: clamp(2.5rem, 4vw, 4rem);
 }
 
 .titulo {
   margin-top: var(--cp-space-4);
   font-size: var(--cp-step-4);
   font-weight: 700;
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
 }
 
 .subtitulo {
   max-width: 58ch;
   margin-top: var(--cp-space-3);
   font-size: var(--cp-step-1);
+  letter-spacing: var(--cp-tracking-1);
+  line-height: var(--cp-leading-1);
   color: var(--cp-text-soft);
 }
 
 .lista {
-  display: grid;
-  gap: clamp(24px, 2.4vw, 28px);
-  /* `auto-fit` + `minmax`: a grade decide sozinha quantas colunas cabem, sem
-     uma media query por breakpoint. 260px é a largura em que o card ainda
-     comporta o título em duas linhas. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
+/**
+ * Duas colunas: o numeral e o texto. A do numeral tem largura FIXA para os três
+ * títulos começarem na mesma vertical; medida por conteúdo, "01" e "03" teriam
+ * larguras diferentes e a coluna de texto ficaria serrilhada.
+ */
 .passo {
-  position: relative;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: clamp(4.5rem, 8vw, 7.5rem) 1fr;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: baseline;
+  padding-block: clamp(2rem, 3.5vw, 3rem);
 }
 
+/* Fio só ENTRE os passos: acima do primeiro ele separaria a lista do próprio
+   cabeçalho dela, e abaixo do último fecharia uma caixa que não existe. */
+.passo + .passo {
+  border-top: 1px solid var(--cp-border-faint);
+}
+
+/**
+ * O numeral é o elemento gráfico da seção, não um marcador.
+ *
+ * Em contorno, e não preenchido: preenchido ele competiria com o título do
+ * passo, que é quem precisa ser lido primeiro. O contorno dá presença sem dar
+ * peso, que é exatamente o que se quer de um número de ordem grande.
+ */
 .numero {
-  display: block;
   font-family: var(--cp-font-display);
-  font-size: var(--cp-step-4);
+  font-size: var(--cp-step-5);
   font-weight: 700;
-  line-height: 1;
-  /* Número em contorno: presente na composição, silencioso na hierarquia — quem
-     tem de ganhar o olho é o título do passo. */
+  line-height: 0.8;
+  letter-spacing: var(--cp-tracking-5);
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--cp-green-300);
-  margin-bottom: var(--cp-space-4);
-}
-
-.passoTitulo {
-  font-size: var(--cp-step-2);
-  font-weight: 600;
-}
-
-.passoTexto {
-  margin-top: var(--cp-space-3);
-  color: var(--cp-text-soft);
-}
-
-/* ---- Hover ----
-   O CARD não se move, não muda de sombra e não ganha contorno: qualquer uma
-   dessas três coisas promete um clique que não existe, e o passo é texto, não
-   botão. O que responde ao ponteiro é só o número decorativo, que se preenche
-   como se estivesse sendo marcado na lista. */
-.numero {
+  -webkit-text-stroke: 2px var(--cp-green-300);
   transition:
     color var(--cp-dur-base) var(--cp-ease-out),
     -webkit-text-stroke-color var(--cp-dur-base) var(--cp-ease-out);
 }
 
-/* ---- Revelação na rolagem ----
-   Estado inicial só quando o navegador vai animar: se a preferência for por
-   menos movimento, os cards nascem visíveis (nunca escondidos por um estado
-   que a animação cortada não desfaria). */
+.passoTitulo {
+  margin: 0;
+  font-size: var(--cp-step-2);
+  font-weight: 700;
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+}
+
+.passoTexto {
+  margin-top: var(--cp-space-3);
+  max-width: 52ch;
+  color: var(--cp-text-soft);
+}
+
+/* ---- Mobile ----
+   O numeral encolhe e a coluna some: em 360px, uma coluna de 4.5rem come metade
+   da largura útil e o texto passa a quebrar a cada três palavras. */
 @media (max-width: 760px) {
   .cabecalho {
-    margin: 0 auto clamp(40px, 8vw, 56px);
+    margin: 0 auto clamp(2.5rem, 8vw, 3.5rem);
     text-align: center;
   }
 
@@ -86,25 +112,27 @@
     margin-right: auto;
   }
 
-  .lista {
-    gap: var(--cp-space-5);
-  }
-
   .passo {
+    grid-template-columns: 1fr;
+    gap: var(--cp-space-3);
     text-align: center;
+    padding-block: clamp(1.75rem, 7vw, 2.5rem);
   }
 
   .numero {
-    margin-bottom: var(--cp-space-5);
+    font-size: var(--cp-step-3);
+    line-height: 1;
+  }
+
+  .passoTexto {
+    margin-inline: auto;
   }
 }
 
-/* ---- Hover só onde existe ponteiro de verdade ----
-   Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
-   outro lugar: o card fica elevado, o botão fica aceso, e nada disso responde a
-   nada. A regra do projeto já dizia que feedback dependente de hover não existe
-   no mobile; este bloco é o CSS finalmente obedecendo. O que precisa de resposta
-   ao toque vive em `:active`, que existe nos dois mundos. */
+/* ---- Hover ----
+   A LINHA não se move, não muda de fundo e não ganha contorno: qualquer uma
+   dessas coisas promete um clique que não existe, e o passo é texto, não botão.
+   Quem reage é só o numeral, que se preenche como se estivesse sendo marcado. */
 @media (hover: hover) and (pointer: fine) {
   .passo:hover .numero {
     color: var(--cp-primary);

@@ -1,0 +1,61 @@
+/**
+ * Moldura embutida: uma placa apoiada dentro de uma bandeja.
+ *
+ * É a tradução para a linguagem da marca da "nested enclosure" que separa peça
+ * de hardware de retângulo colorido. A bandeja externa é um POÇO (afunda), a
+ * placa interna é RELEVO (sai): exatamente o vocabulário que o projeto já usa
+ * para "recebe conteúdo" e "é manipulável", agora um dentro do outro.
+ *
+ * Por que isto e não uma sombra mais forte: profundidade convincente não vem de
+ * escurecer a sombra, vem de haver DUAS superfícies em alturas diferentes com um
+ * limite visível entre elas. Um card solto sobre o fundo tem uma altura só, e é
+ * por isso que ele lê como adesivo por mais sombra que se coloque.
+ *
+ * ---- A regra dos raios concêntricos ----
+ *
+ * O raio interno é o externo MENOS a espessura da bandeja. Sem isso as duas
+ * curvas não são paralelas: sobra um crescente de bandeja grosso nos cantos e
+ * fino nos lados, e a peça inteira parece mal encaixada. É a diferença entre
+ * uma moldura e duas caixas empilhadas, e o olho percebe sem saber nomear.
+ */
+.bezel {
+  --bezel-raio: var(--cp-radius-2xl);
+  --bezel-borda: var(--cp-space-2);
+
+  position: relative;
+  border-radius: var(--bezel-raio);
+  padding: var(--bezel-borda);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.nucleo {
+  position: relative;
+  height: 100%;
+  /* Concêntrico: ver a nota no cabeçalho. */
+  border-radius: calc(var(--bezel-raio) - var(--bezel-borda));
+  background: var(--cp-surface);
+  /* O fio de luz no topo é o que faz a placa parecer captar luz em vez de estar
+     pintada: é a mesma ideia do brilho interno da tecla 3D, aqui sem a
+     espessura, porque a placa não é um botão. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    var(--cp-neu-sm);
+  overflow: hidden;
+}
+
+/* ---- Bandeja mais funda, para superfície grande ----
+   A espessura da moldura precisa crescer com a peça: 8px de bandeja em volta de
+   uma placa de 600px viram um fio, e o efeito de encaixe se perde. */
+.fundo {
+  --bezel-raio: var(--cp-radius-3xl);
+  --bezel-borda: var(--cp-space-3);
+}
+
+/* ---- Sem recorte ----
+   O núcleo recorta por padrão, que é o que uma placa dentro de uma bandeja faz.
+   Quando o conteúdo tem anel de foco (`box-shadow`, que vive fora da caixa), o
+   recorte o corta rente à borda: aí a placa abre mão dele. */
+.aberto .nucleo {
+  overflow: visible;
+}

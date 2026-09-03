@@ -12,22 +12,49 @@
   display: block;
 }
 
+/**
+ * COLUNA ÚNICA, centralizada: título em cima, cartão embaixo.
+ *
+ * Duas razões, e as duas se somam.
+ *
+ * A de layout: o hero, logo acima, já é texto à esquerda com uma peça à direita.
+ * Repetir o mesmo arranjo na seção seguinte faz as duas primeiras dobras da
+ * página lerem como a mesma tela duas vezes, e a segunda perde o impacto que a
+ * primeira teve. Variar o arranjo é o que dá ritmo a uma página longa.
+ *
+ * A de conteúdo, que é a decisiva: este cartão contém o cadastro COMPLETO, com
+ * avatar, papéis e campos de conselho. A grade dele abre em quatro colunas a
+ * partir de 780px; espremido nos 520px de meia largura ele voltava a uma coluna
+ * e virava uma torre de campos. O formulário precisa da largura, e aqui ele tem.
+ */
 .conteudo {
   display: grid;
-  gap: clamp(36px, 5vw, 72px);
-  align-items: center;
+  justify-items: center;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  text-align: center;
 }
 
 .titulo {
   margin-top: var(--cp-space-4);
   font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
   font-weight: 700;
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 62ch;
 }
 
 .subtitulo {
   max-width: 46ch;
   margin-top: var(--cp-space-4);
   font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
   color: var(--cp-text-soft);
 }
 
@@ -36,6 +63,12 @@
   flex-direction: column;
   gap: var(--cp-space-3);
   margin-top: var(--cp-space-6);
+  /* O BLOCO centraliza; o conteúdo dele continua alinhado à esquerda. Ícone e
+     texto precisam de uma margem comum, senão cada linha começa num lugar e a
+     lista lê como três frases soltas. */
+  width: fit-content;
+  margin-inline: auto;
+  text-align: left;
 }
 
 .vantagem {
@@ -61,24 +94,23 @@
    quando o formulário (carregado por `lazy`) chegar. */
 .esqueleto {
   width: 100%;
-  max-width: 520px;
-  height: 700px;
+  max-width: 54rem;
+  height: 40rem;
   border-radius: var(--cp-radius-2xl);
   background: var(--cp-bg);
   box-shadow: var(--cp-neu-md);
 }
 
-/* Duas colunas só quando as duas cabem: o texto precisa de uma linha de leitura
-   confortável e o cartão tem largura própria de formulário. Abaixo disso,
-   empilha com o texto em cima. */
-@media (min-width: 1000px) {
-  .conteudo {
-    grid-template-columns: 1fr minmax(0, 520px);
-  }
-
-  .cartao {
-    justify-content: flex-end;
-  }
+/* 54rem é onde a grade do cadastro chega às quatro colunas (`@container` de 780px
+   sobre o wrapper mais o padding do cartão). Abaixo disso o formulário desmonta
+   em torre; acima, sobra largura que a linha de leitura não usa. */
+.cartao {
+  width: 100%;
+  max-width: 54rem;
+  /* O `text-align: center` da seção NÃO entra no cartão. Rótulo centralizado
+     sobre campo alinhado à esquerda desalinha os dois, e num formulário o
+     rótulo tem de começar exatamente onde o texto que ele descreve começa. */
+  text-align: left;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -103,10 +135,6 @@
     gap: var(--cp-space-8);
   }
 
-  .titulo,
-  .subtitulo {
-    text-align: center;
-  }
 
   .subtitulo {
     margin-left: auto;

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { LavaLamp } from '../../../../components/background/LavaLamp';
 import { ButtonLink } from '../../../../components/ui/Button/Button';
+import { Bezel } from '../../../../components/ui/Bezel/Bezel';
 import { Surface } from '../../../../components/ui/Surface/Surface';
 import { Tag } from '../../../../components/ui/Tag/Tag';
 import { GamepadIcon, PlayMark, ShieldIcon, StreakIcon } from '../../../../components/ui/icons';
@@ -71,9 +72,13 @@ export function Hero() {
         {/* Composição decorativa: o mesmo conteúdo já está no texto acima e nas
             seções seguintes, então nada aqui precisa ser lido. */}
         <div className={`${styles.composicao} ${styles.entra}`} style={entrada(3)} aria-hidden="true">
-          <Surface variant="glassLg" padding="sm" className={styles.telaPrincipal}>
+          {/* Moldura embutida no lugar do vidro. Vidro claro sobre fundo claro
+              se dissolve: a placa some justamente onde ela deveria ser o
+              contrapeso do título. Bandeja em poço mais placa em relevo dão duas
+              alturas, e duas alturas é o que faz uma peça parecer objeto. */}
+          <Bezel fundo className={styles.telaPrincipal}>
             <Mockup tipo="tratamento" />
-          </Surface>
+          </Bezel>
 
           <Surface variant="raised" padding="sm" className={styles.telaFlutuante}>
             <div className={styles.streak}>

@@ -22,10 +22,9 @@ const VANTAGENS = [
 /**
  * Segunda seção da landing: criar conta ou entrar sem sair da página.
  *
- * Duas colunas no desktop, com o texto à esquerda e o cartão à direita. O
- * formulário tem a largura de um formulário, não a da seção: esticá-lo até a
- * borda deixava os campos enormes e o cartão vazio no meio. O espaço que sobra
- * ao lado é do título, que é o que convence quem ainda não decidiu.
+ * COLUNA ÚNICA centralizada, título em cima e cartão embaixo. Ver o cabeçalho do
+ * CSS para as duas razões: o hero logo acima já é texto à esquerda com peça à
+ * direita, e o cadastro completo não cabe em meia largura sem desmontar em torre.
  */
 export function AuthSection() {
 
@@ -43,8 +42,8 @@ export function AuthSection() {
           </h2>
 
           <p className={styles.subtitulo}>
-            Paciente ou fisioterapeuta, o cadastro é o mesmo. Já usa a ClinPlaY? Entre
-            pela aba ao lado.
+            Paciente ou fisioterapeuta, o cadastro é o mesmo. Já tem conta? Use a aba
+            Entrar.
           </p>
 
           <ul className={styles.vantagens}>

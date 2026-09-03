@@ -1,7 +1,10 @@
 .hero {
   position: relative;
   /* O topo compensa a altura do cabeçalho fixo; o resto é respiro. */
-  padding: clamp(104px, 14vh, 168px) 0 clamp(72px, 10vw, 140px);
+  /* O topo compensa o cabeçalho fixo. Embaixo o valor caiu quase pela metade:
+     o que havia ali não era respiro, era sobra, e sobra grande demais no fim de
+     uma primeira dobra faz a página parecer que acabou. */
+  padding: clamp(6.5rem, 14vh, 10.5rem) 0 clamp(3rem, 5vw, 5rem);
   overflow: hidden;
 }
 
@@ -66,6 +69,8 @@
 .titulo {
   margin-top: var(--cp-space-5);
   font-size: var(--cp-step-6);
+  line-height: var(--cp-leading-6);
+  letter-spacing: var(--cp-tracking-6);
   font-weight: 700;
 }
 
@@ -96,6 +101,8 @@
   max-width: 56ch; /* a linha de leitura confortável, não a largura da coluna */
   margin-top: var(--cp-space-5);
   font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
   color: var(--cp-text);
 }
 
@@ -143,7 +150,7 @@
 
 .telaPrincipal {
   width: 100%;
-  max-width: 460px;
+  max-width: 34rem;
 }
 
 .telaFlutuante {
@@ -167,6 +174,7 @@
 .streakNumero {
   font-family: var(--cp-font-display);
   font-size: var(--cp-step-3);
+  letter-spacing: var(--cp-tracking-3);
   font-weight: 700;
   line-height: 1;
   color: var(--cp-ink);

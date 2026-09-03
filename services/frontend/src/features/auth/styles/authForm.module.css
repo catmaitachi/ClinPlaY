@@ -18,6 +18,7 @@
 
 .title {
   font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
   font-weight: 900;
   color: var(--cp-ink);
   letter-spacing: var(--cp-tracking-2);

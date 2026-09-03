@@ -55,6 +55,7 @@
 .titulo {
   margin: 0;
   font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
   font-weight: 900;
   color: var(--cp-ink);
   letter-spacing: var(--cp-tracking-3);

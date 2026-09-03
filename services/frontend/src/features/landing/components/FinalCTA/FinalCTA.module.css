@@ -34,6 +34,8 @@
 
 .titulo {
   font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
   font-weight: 700;
   color: var(--cp-white);
 }
@@ -42,6 +44,8 @@
   max-width: 48ch;
   margin-top: var(--cp-space-4);
   font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
   color: rgba(255, 255, 255, 0.86);
 }
 

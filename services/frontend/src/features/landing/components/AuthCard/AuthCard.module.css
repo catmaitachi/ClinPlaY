@@ -3,10 +3,20 @@
    em duas colunas, com telefone e nascimento dividindo a linha. O relevo é o
    discreto do sistema: ele é a peça manipulável da seção, não um bloco em
    destaque. */
+/**
+ * 54rem, e a medida é derivada e não escolhida: a grade do cadastro abre em
+ * quatro colunas quando o `@container` sobre `.gradeWrap` passa de 780px, e o
+ * cartão precisa dessa largura mais o próprio padding para chegar lá.
+ *
+ * Em 520px, que era o valor anterior, a grade voltava a UMA coluna e o cadastro
+ * completo (avatar, papéis, campos de conselho, requisitos de senha) virava uma
+ * torre de campos que ninguém rola até o fim. A largura aqui não é estética, é o
+ * que faz o formulário caber em duas linhas de campos em vez de doze.
+ */
 .card {
   width: 100%;
-  max-width: 520px;
-  padding: clamp(20px, 3vw, 32px);
+  max-width: 54rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
   border-radius: var(--cp-radius-2xl);
   background: var(--cp-bg);
   box-shadow: var(--cp-neu-md);
