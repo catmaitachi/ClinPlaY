@@ -1,0 +1,24 @@
+.area {
+  position: absolute;
+  inset: 0;
+  /* Decorativo: nunca captura clique nem toque do conteúdo por cima. É por isso
+     que o ponteiro é lido do `window` e não deste elemento — aqui nenhum evento
+     de ponteiro chega, por definição. */
+  pointer-events: none;
+  overflow: hidden;
+  /* Isola o efeito numa camada própria; sem isso o navegador repinta o conteúdo
+     do bloco junto com cada quadro do canvas. */
+  contain: strict;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* O canvas é uma camada de composição própria, e camada composta nem sempre
+     obedece ao `overflow: hidden` arredondado de um ancestral: o efeito
+     escapava do canto inferior do bloco, aparecendo como uma sobra de fundo
+     fora do raio. Recortar a própria camada resolve na origem — o raio vem do
+     host, que o herda do bloco. */
+  border-radius: inherit;
+}
