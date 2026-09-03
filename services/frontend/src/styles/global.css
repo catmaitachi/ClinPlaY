@@ -33,7 +33,7 @@ body {
   margin: 0;
   font-family: var(--cp-font-body);
   font-size: var(--cp-step-0);
-  line-height: var(--cp-leading-normal);
+  line-height: var(--cp-leading-0);
   color: var(--cp-text);
   background: var(--cp-bg);
   -webkit-font-smoothing: antialiased;
@@ -65,20 +65,37 @@ p {
   margin: 0;
 }
 
+/**
+ * O padrão de título carrega FAMÍLIA e COR, nunca tracking e leading.
+ *
+ * A versão anterior impunha `1.08` de entrelinha e `-0.025em` de letra a todo
+ * `h1..h4`, do título do hero (4.4rem) ao `<h3>` de 15px da zona de risco. Um
+ * par único está errado em algum lugar por definição: o aperto que dá presença a
+ * um display sufoca um subtítulo, e a entrelinha que fecha uma linha de display
+ * estrangula um título que quebra em duas.
+ *
+ * Cada componente escolhe agora o par do mesmo índice do seu `--cp-step-*` (ver
+ * o bloco de tipografia em theme.css). O default abaixo cobre o título que
+ * ninguém dimensionou: nível 3, o meio da escala.
+ */
 h1,
 h2,
 h3,
 h4 {
   font-family: var(--cp-font-display);
   color: var(--cp-ink);
-  line-height: var(--cp-leading-tight);
-  letter-spacing: var(--cp-tracking-tight);
-  /* Evita a "viúva" — uma palavra sozinha na última linha do título. */
+  line-height: var(--cp-leading-3);
+  letter-spacing: var(--cp-tracking-3);
+  /* Evita a "viúva", uma palavra sozinha na última linha do título. */
   text-wrap: balance;
 }
 
 p {
   text-wrap: pretty;
+  /* Linha longa demais faz o olho perder a margem de retorno a cada quebra. 65
+     caracteres é o teto clássico, e vale para todo parágrafo que não tenha uma
+     largura própria decidida pelo layout. */
+  max-width: 65ch;
 }
 
 img,

@@ -2,6 +2,22 @@
  * ClinPlaY — Design Tokens
  * Fonte única de verdade para cor, tipografia, espaço, raio, sombra e movimento.
  *
+ * ---- O arquivo tem DUAS CAMADAS, e a fronteira entre elas é a regra ----
+ *
+ * 1. **Paleta bruta** (`--cp-green-500`, `--cp-navy`, …): os valores literais.
+ *    Nenhum componente lê daqui. Ela existe para a camada 2 escolher.
+ * 2. **Papéis semânticos** (`--cp-primary`, `--cp-text`, `--cp-surface`, …): o que
+ *    os componentes de fato usam. Todo token desta camada responde a uma
+ *    pergunta de FUNÇÃO ("o que é a ação principal?"), nunca de aparência
+ *    ("qual é o verde?").
+ *
+ * Um segundo tema (escuro, alto contraste) redefine **apenas a camada 2** e não
+ * toca em componente nenhum. É por isso que a fronteira é formal: sem ela, cada
+ * componente que lesse `--cp-green-600` direto seria um lugar a mais para
+ * consertar no dia do tema escuro. Não há tema escuro hoje, de propósito: o
+ * relevo neomórfico nasce de uma sombra clara e uma escura sobre um fundo médio,
+ * e no escuro isso vira outro sistema, não uma inversão de tokens.
+ *
  * **Paleta**: a original da marca — verde-esmeralda claro (`#12a97e` e vizinhos),
  * navy nos títulos, amarelo-dourado no acento e neutros frios. A tentativa de
  * paleta musgo/oliva foi revertida: o tom claro e fresco combina com a leveza
@@ -24,10 +40,12 @@
  * e sobre `--cp-surface`. `--cp-text-faint` é a exceção declarada — é decorativo
  * (separadores, ícones inertes) e nunca deve carregar texto.
  */
-:root {
-  /* ================= Paleta bruta =================
-     Escala fechada: nenhum componente inventa cor fora daqui. */
 
+/* =====================================================================
+   CAMADA 1 — PALETA BRUTA
+   Valores literais. Nenhum componente lê desta camada.
+   ===================================================================== */
+:root {
   /* ---- Verde da marca: do claro (300) ao profundo (900) ---- */
   --cp-green-50: #eefaf6;
   --cp-green-100: #d6f3e9;
@@ -56,7 +74,16 @@
   --cp-bg-sunken: #e3ebed; /* poços, trilhos, campos afundados */
   --cp-surface: #ffffff;
 
-  /* ================= Papéis semânticos ================= */
+  /* ---- Sombra: o navy da marca com alfa, nunca preto puro ----
+         Sombra preta sobre um fundo frio suja o matiz e lê como cinza morto. A
+         mesma tinta vale para TODA sombra do app, do relevo neomórfico à
+         projeção de um card flutuante. */
+  --cp-shadow-tint: 31, 43, 58;
+
+  /* =====================================================================
+     CAMADA 2 — PAPÉIS SEMÂNTICOS
+     O que os componentes usam. Um tema novo redefine daqui para baixo.
+     ===================================================================== */
 
   /* ---- Marca / ação ---- */
   --cp-primary: var(--cp-green-600);
@@ -113,8 +140,8 @@
      resto do site e faz cada card gritar. Ao mudar estes valores, mude por
      aqui: são a única fonte do efeito no app inteiro. */
   --cp-neu-light: rgba(255, 255, 255, 0.9);
-  --cp-neu-dark: rgba(31, 43, 58, 0.08);
-  --cp-neu-dark-strong: rgba(31, 43, 58, 0.12);
+  --cp-neu-dark: rgba(var(--cp-shadow-tint), 0.08);
+  --cp-neu-dark-strong: rgba(var(--cp-shadow-tint), 0.12);
 
   --cp-neu-xs: -1px -1px 3px var(--cp-neu-light), 1px 2px 4px var(--cp-neu-dark);
   --cp-neu-sm: -2px -2px 6px var(--cp-neu-light), 3px 4px 8px var(--cp-neu-dark);
@@ -138,15 +165,18 @@
   --cp-key-accent: 0 6px 0 #c47d05;
   --cp-key-accent-hover: 0 8px 0 #c47d05;
   --cp-key-accent-active: 0 1px 0 #c47d05;
-  /* Brilho interno no topo: é o que dá o aspecto de plástico/vidro da tecla. */
+  /* Brilho interno no topo: é o que dá o aspecto de plástico/vidro da tecla. A
+     sombra de baixo é tingida como todas as outras. */
   --cp-key-gloss: inset 0 2px 0 rgba(255, 255, 255, 0.42),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+    inset 0 -2px 6px rgba(var(--cp-shadow-tint), 0.16);
 
-  /* ---- Sombras flat (projeção, para o que paira sobre o conteúdo) ---- */
+  /* ---- Sombras flat (projeção, para o que paira sobre o conteúdo) ----
+         Todas tingidas: as de ação carregam o matiz da própria cor, as neutras
+         carregam o navy. Preto puro sobre fundo frio lê como sujeira. */
   --cp-shadow-primary: 0 12px 24px -10px rgba(18, 169, 126, 0.55);
   --cp-shadow-accent: 0 12px 24px -10px rgba(245, 158, 11, 0.5);
-  --cp-shadow-card: 0 12px 32px -12px rgba(31, 43, 58, 0.22);
-  --cp-shadow-float: 0 24px 60px -20px rgba(31, 43, 58, 0.3);
+  --cp-shadow-card: 0 12px 32px -12px rgba(var(--cp-shadow-tint), 0.22);
+  --cp-shadow-float: 0 24px 60px -20px rgba(var(--cp-shadow-tint), 0.3);
 
   /* ---- Foco: anel próprio, visível sobre claro e sobre escuro ---- */
   --cp-ring-focus: 0 0 0 3px var(--cp-bg), 0 0 0 5px var(--cp-green-600);
@@ -169,6 +199,10 @@
 
   /* Escala fluida: clamp em vez de media query para o texto respirar em qualquer
      largura sem degrau. O piso de cada passo é o tamanho legível no mobile. */
+  /* O degrau mais miúdo existe SÓ para rótulo em caixa alta: sem contraste de
+     altura entre as letras, a caixa alta continua legível onde a caixa baixa já
+     não estaria. Texto corrido nunca desce daqui. */
+  --cp-step--2: clamp(0.7rem, 0.68rem + 0.1vw, 0.76rem);
   --cp-step--1: clamp(0.78rem, 0.76rem + 0.12vw, 0.86rem);
   --cp-step-0: clamp(0.94rem, 0.9rem + 0.2vw, 1.05rem);
   --cp-step-1: clamp(1.06rem, 1rem + 0.3vw, 1.25rem);
@@ -178,39 +212,90 @@
   --cp-step-5: clamp(2.2rem, 1.6rem + 3vw, 4rem);
   --cp-step-6: clamp(2.5rem, 1.75rem + 3.6vw, 4.4rem);
 
-  --cp-leading-tight: 1.08;
-  --cp-leading-snug: 1.28;
-  --cp-leading-normal: 1.62;
-  --cp-tracking-tight: -0.025em;
-  --cp-tracking-wide: 0.08em;
+  /* ---- Tracking e leading, um par POR DEGRAU ----
+     Letra e entrelinha mudam de forma com o tamanho, e um valor único está
+     errado em algum lugar por definição: o mesmo `-0.025em` que aperta bem um
+     título de 4rem sufoca um subtítulo de 15px, e o mesmo `1.08` que serve a uma
+     linha de display estrangula um `<h3>` que quebra em duas.
 
-  /* ================= Espaço ================= */
-  --cp-space-1: 4px;
-  --cp-space-2: 8px;
-  --cp-space-3: 12px;
-  --cp-space-4: 16px;
-  --cp-space-5: 24px;
-  --cp-space-6: 32px;
-  --cp-space-7: 48px;
-  --cp-space-8: 64px;
-  --cp-space-9: 96px;
-  --cp-space-10: 128px;
+     Regra: o tracking fica mais NEGATIVO conforme o tamanho sobe (letras se
+     afastam ao crescer) e volta a positivo no texto miúdo (que precisa de ar
+     para ser legível). O leading anda no sentido inverso.
+
+     Ao escrever um componente, use o par do MESMO índice do `--cp-step-*` que
+     você escolheu. `font-size: var(--cp-step-3)` pede
+     `letter-spacing: var(--cp-tracking-3)` e `line-height: var(--cp-leading-3)`. */
+  --cp-tracking-6: -0.035em;
+  --cp-tracking-5: -0.03em;
+  --cp-tracking-4: -0.026em;
+  --cp-tracking-3: -0.02em;
+  --cp-tracking-2: -0.014em;
+  --cp-tracking-1: -0.008em;
+  --cp-tracking-0: 0em;
+  --cp-tracking--1: 0.008em;
+  /* Caixa alta precisa de MUITO mais ar: sem contraste de altura entre as
+     letras, elas colam. Só para rótulo curto. */
+  --cp-tracking-caps: 0.08em;
+
+  --cp-leading-6: 1.02;
+  --cp-leading-5: 1.06;
+  --cp-leading-4: 1.1;
+  --cp-leading-3: 1.16;
+  --cp-leading-2: 1.26;
+  --cp-leading-1: 1.36;
+  --cp-leading-0: 1.6;
+  --cp-leading--1: 1.5;
+
+  /* ================= Espaço =================
+     Em `rem`, não em px, e isso não é preferência: quem aumenta o tamanho de
+     texto do navegador precisa que a CAIXA cresça junto com a letra. Com espaço
+     em px, o texto estica dentro de um contêiner que não se mexe e o formulário
+     aperta. No ajuste padrão de 16px os valores são idênticos aos antigos. */
+  --cp-space-1: 0.25rem; /* 4px */
+  --cp-space-2: 0.5rem; /* 8px */
+  --cp-space-3: 0.75rem; /* 12px */
+  --cp-space-4: 1rem; /* 16px */
+  --cp-space-5: 1.5rem; /* 24px */
+  --cp-space-6: 2rem; /* 32px */
+  --cp-space-7: 3rem; /* 48px */
+  --cp-space-8: 4rem; /* 64px */
+  --cp-space-9: 6rem; /* 96px */
+  --cp-space-10: 8rem; /* 128px */
   /* Respiro vertical entre seções de página: encolhe sozinho no mobile. */
-  --cp-section-y: clamp(88px, 9vw, 148px);
-  --cp-gutter: clamp(24px, 4.5vw, 56px);
-  --cp-container: 1240px;
-  --cp-container-narrow: 780px;
+  --cp-section-y: clamp(5.5rem, 9vw, 9.25rem);
+  --cp-gutter: clamp(1.5rem, 4.5vw, 3.5rem);
+  --cp-container: 77.5rem; /* 1240px */
+  --cp-container-narrow: 48.75rem; /* 780px */
 
-  /* ================= Raios ================= */
-  --cp-radius-sm: 12px;
-  --cp-radius-md: 14px;
-  --cp-radius-lg: 18px;
-  --cp-radius-xl: 24px;
-  --cp-radius-2xl: 32px;
-  --cp-radius-3xl: 44px;
-  --cp-radius-pill: 999px;
+  /* ================= Raios =================
+     Também em `rem`, pelo mesmo motivo do espaço: com a caixa crescendo e o raio
+     parado, a peça vai ficando visualmente mais quadrada a cada degrau de zoom.
 
-  /* ================= Movimento ================= */
+     A escala tem regra de uso, e a regra faz parte do sistema:
+     - `pill`  → tudo que é interativo e tem rótulo (botão, aba, etiqueta)
+     - `lg`    → campo, poço, item de lista
+     - `xl`    → bloco dentro de um bloco
+     - `2xl`   → cartão e seção
+     - `3xl`   → superfície grande e palco de mídia
+     Misturar raios sem essa regra é o que faz um layout parecer montado por
+     pessoas diferentes. */
+  --cp-radius-sm: 0.75rem; /* 12px */
+  --cp-radius-md: 0.875rem; /* 14px */
+  --cp-radius-lg: 1.125rem; /* 18px */
+  --cp-radius-xl: 1.5rem; /* 24px */
+  --cp-radius-2xl: 2rem; /* 32px */
+  --cp-radius-3xl: 2.75rem; /* 44px */
+  --cp-radius-pill: 62.5rem;
+
+  /* ================= Movimento =================
+     Teto de 300ms para qualquer transição que responda a uma ação do usuário:
+     acima disso a interface passa a parecer que está pensando. `slow` e
+     `slower` são para revelação e ornamento, nunca para resposta.
+
+     As curvas são próprias porque as nativas do CSS são fracas demais para
+     parecerem intencionais. `--cp-ease-spring` ultrapassa e volta, então é
+     reservada a movimento que carregou momento (arremesso, soltura de arrasto);
+     em algo disparado por clique, o quique lê como enfeite. */
   --cp-dur-fast: 120ms;
   --cp-dur-base: 220ms;
   --cp-dur-slow: 420ms;
@@ -227,5 +312,5 @@
   --cp-z-modal: 1000;
 
   /* Alvo mínimo de toque (WCAG 2.2 — 2.5.8 pede 24px; 44px é o confortável). */
-  --cp-touch-target: 44px;
+  --cp-touch-target: 2.75rem; /* 44px */
 }

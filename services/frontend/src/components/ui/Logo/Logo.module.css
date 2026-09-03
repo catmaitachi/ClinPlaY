@@ -1,3 +1,6 @@
+/* O tracking da marca é geometria, não hierarquia: estes dois valores precisam
+   bater exatamente com os do `LogoHorizontal`, senão a mesma palavra tem duas
+   larguras no cabeçalho e no rodapé. Não trocar pelos pares da escala. */
 .logo {
   display: inline-flex;
   flex-direction: column;

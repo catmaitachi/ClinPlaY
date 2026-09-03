@@ -59,7 +59,7 @@
   background: transparent;
   color: var(--cp-text-soft);
   font-family: var(--cp-font-body);
-  font-size: 14px;
+  font-size: var(--cp-step-0);
   font-weight: 800;
   cursor: pointer;
   transition:
@@ -87,7 +87,7 @@
 .rodape {
   margin: 4px 0 0;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--cp-step--1);
   font-weight: 700;
   color: var(--cp-text-soft);
 }

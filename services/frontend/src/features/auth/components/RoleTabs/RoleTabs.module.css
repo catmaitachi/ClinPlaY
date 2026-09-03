@@ -4,7 +4,7 @@
 
 .caption {
   display: block;
-  font-size: 12px;
+  font-size: var(--cp-step--1);
   font-weight: 800;
   color: var(--cp-text);
   margin-bottom: 8px;
@@ -29,7 +29,7 @@
   border: none;
   border-radius: var(--cp-radius-lg);
   font-family: var(--cp-font-body);
-  font-size: 13px;
+  font-size: var(--cp-step--1);
   font-weight: 800;
   cursor: pointer;
   background: transparent;

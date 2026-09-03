@@ -12,10 +12,10 @@
 }
 
 .rotulo {
-  font-size: 12px;
+  font-size: var(--cp-step--1);
   font-weight: 800;
   color: var(--cp-text-soft);
-  letter-spacing: 0.01em;
+  letter-spacing: var(--cp-tracking--1);
   margin: 0 0 6px;
 }
 
@@ -48,7 +48,7 @@
   padding-left: 28px;
   font-size: var(--cp-step--1);
   font-weight: 600;
-  line-height: var(--cp-leading-snug);
+  line-height: var(--cp-leading--1);
   color: var(--cp-text-muted);
 }
 

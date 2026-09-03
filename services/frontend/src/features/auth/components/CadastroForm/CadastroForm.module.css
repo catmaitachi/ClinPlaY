@@ -118,7 +118,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 12px;
+  font-size: var(--cp-step--1);
   font-weight: 800;
   color: var(--cp-text-muted);
 }

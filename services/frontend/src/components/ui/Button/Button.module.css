@@ -35,7 +35,7 @@
   font-size: var(--cp-step-0);
   font-weight: 800;
   line-height: 1.2;
-  letter-spacing: -0.005em;
+  letter-spacing: var(--cp-tracking-0);
   text-align: center;
   cursor: pointer;
   /* Impede a seleção do rótulo no clique repetido — em botão que afunda, o

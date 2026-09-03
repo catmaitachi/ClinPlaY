@@ -20,10 +20,10 @@
 }
 
 .papel {
-  font-size: 11px;
+  font-size: var(--cp-step--2);
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: var(--cp-tracking-caps);
   color: var(--cp-primary);
   background: var(--cp-success-bg);
   border: 1px solid var(--cp-success-border);
@@ -36,7 +36,7 @@
   border: none;
   background: none;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--cp-step--1);
   font-weight: 800;
   color: var(--cp-text-soft);
   cursor: pointer;
@@ -58,15 +58,15 @@
 
 .titulo {
   margin: 0;
-  font-size: 28px;
+  font-size: var(--cp-step-3);
   font-weight: 900;
   color: var(--cp-ink);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--cp-tracking-3);
 }
 
 .subtitulo {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--cp-step-0);
   font-weight: 600;
   color: var(--cp-text-soft);
 }
@@ -78,7 +78,7 @@
   background: var(--cp-warn-bg);
   border: 1px solid var(--cp-warn-border);
   color: var(--cp-warn-text);
-  font-size: 12.5px;
+  font-size: var(--cp-step--1);
   font-weight: 700;
   line-height: 1.45;
 }

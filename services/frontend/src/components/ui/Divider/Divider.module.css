@@ -12,18 +12,18 @@
 }
 
 .label {
-  font-size: 11px;
+  font-size: var(--cp-step--2);
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--cp-tracking-caps);
   color: var(--cp-text-muted);
 }
 
 /* Variante "seção" usada em Dados profissionais (linha + rótulo verde) */
 .section .label {
-  font-size: 11px;
+  font-size: var(--cp-step--2);
   font-weight: 900;
-  letter-spacing: 0.07em;
+  letter-spacing: var(--cp-tracking-caps);
   color: var(--cp-primary);
 }
 .section .line {

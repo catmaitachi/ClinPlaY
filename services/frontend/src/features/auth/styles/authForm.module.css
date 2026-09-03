@@ -17,15 +17,15 @@
 }
 
 .title {
-  font-size: 24px;
+  font-size: var(--cp-step-2);
   font-weight: 900;
   color: var(--cp-ink);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--cp-tracking-2);
 }
 
 .subtitle {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: var(--cp-step--1);
   font-weight: 600;
   color: var(--cp-text-soft);
 }
@@ -36,7 +36,7 @@
 }
 
 .link {
-  font-size: 12.5px;
+  font-size: var(--cp-step--1);
   font-weight: 800;
   color: var(--cp-primary-hover);
 }
@@ -44,7 +44,7 @@
 .footer {
   margin: 4px 0 0;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--cp-step--1);
   font-weight: 700;
   color: var(--cp-text-soft);
 }
@@ -62,7 +62,7 @@
   background: var(--cp-danger-bg);
   border: 1px solid var(--cp-danger-border);
   color: var(--cp-danger-text);
-  font-size: 12.5px;
+  font-size: var(--cp-step--1);
   font-weight: 700;
   line-height: 1.5;
 }
@@ -85,7 +85,7 @@
   background: var(--cp-warn-bg);
   border: 1px solid var(--cp-warn-border);
   color: var(--cp-warn-text);
-  font-size: 12.5px;
+  font-size: var(--cp-step--1);
   font-weight: 700;
 }
 

@@ -5,7 +5,7 @@
 .rotulo {
   display: block;
   margin-bottom: 8px;
-  font-size: 12px;
+  font-size: var(--cp-step--1);
   font-weight: 800;
   color: var(--cp-text);
   text-align: center;
@@ -94,7 +94,7 @@
   border-radius: var(--cp-radius-lg);
   background: var(--cp-bg-sunken);
   box-shadow: var(--cp-neu-inset);
-  font-size: 13px;
+  font-size: var(--cp-step--1);
   font-weight: 700;
   color: var(--cp-text);
   word-break: break-all;

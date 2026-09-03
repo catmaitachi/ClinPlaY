@@ -5,7 +5,7 @@
 
 .label {
   display: block;
-  font-size: 12px;
+  font-size: var(--cp-step--1);
   font-weight: 800;
   color: var(--cp-text);
   margin-bottom: 6px;
@@ -40,7 +40,7 @@
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-radius-lg);
   padding: 13px 14px 13px 46px;
-  font-size: 14px;
+  font-size: var(--cp-step-0);
   font-weight: 600;
   color: var(--cp-ink);
   outline: none;

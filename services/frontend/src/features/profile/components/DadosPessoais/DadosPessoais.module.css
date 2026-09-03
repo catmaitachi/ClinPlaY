@@ -30,7 +30,7 @@
   margin: 0;
   font-size: var(--cp-step-1);
   font-weight: 900;
-  letter-spacing: var(--cp-tracking-tight);
+  letter-spacing: var(--cp-tracking-1);
   color: var(--cp-ink);
 }
 

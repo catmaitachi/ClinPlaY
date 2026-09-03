@@ -107,13 +107,13 @@
 }
 
 .caption {
-  font-size: 12px;
+  font-size: var(--cp-step--1);
   font-weight: 800;
   color: var(--cp-text-soft);
 }
 
 .rowText .title {
-  font-size: 13px;
+  font-size: var(--cp-step--1);
   font-weight: 800;
   color: var(--cp-ink);
 }
@@ -122,7 +122,7 @@
    limite subiria para a linha do título quando coubesse. */
 .hint {
   display: block;
-  font-size: 12px;
+  font-size: var(--cp-step--1);
   font-weight: 600;
   color: var(--cp-text-muted);
   line-height: 1.35;
@@ -131,7 +131,7 @@
 /* Aviso do limite de tamanho quando o arquivo é recusado */
 .erro {
   display: block;
-  font-size: 12px;
+  font-size: var(--cp-step--1);
   font-weight: 700;
   color: var(--cp-danger-text);
   line-height: 1.35;

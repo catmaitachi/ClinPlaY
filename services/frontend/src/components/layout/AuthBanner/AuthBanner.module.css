@@ -33,10 +33,10 @@
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: var(--cp-radius-pill);
   padding: 6px 13px;
-  font-size: 11px;
+  font-size: var(--cp-step--2);
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--cp-tracking-caps);
   color: var(--cp-white);
 }
 
@@ -49,11 +49,11 @@
 
 .title {
   margin: clamp(16px, 1.8vw, 26px) 0 0;
-  font-size: clamp(30px, 3.4vw, 54px);
+  font-size: var(--cp-step-5);
   font-weight: 900;
   line-height: 1.08;
   color: var(--cp-white);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--cp-tracking-5);
   text-wrap: balance;
 }
 
@@ -64,7 +64,7 @@
 
 .subtitle {
   margin: clamp(14px, 1.5vw, 22px) 0 0;
-  font-size: clamp(14px, 1.1vw, 18px);
+  font-size: var(--cp-step-0);
   max-width: 52ch;
   font-weight: 600;
   line-height: 1.5;

@@ -21,7 +21,7 @@
 .rotulo {
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: var(--cp-tracking-wide);
+  letter-spacing: var(--cp-tracking-caps);
   text-transform: uppercase;
   color: var(--cp-text-muted);
 }

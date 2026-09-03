@@ -11,7 +11,7 @@
   font-size: var(--cp-step--1);
   font-weight: 800;
   line-height: 1.4;
-  letter-spacing: var(--cp-tracking-wide);
+  letter-spacing: var(--cp-tracking-caps);
   text-transform: uppercase;
   white-space: nowrap;
 }

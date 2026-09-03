@@ -42,7 +42,7 @@
   margin: 0;
   font-size: var(--cp-step-1);
   font-weight: 900;
-  letter-spacing: var(--cp-tracking-tight);
+  letter-spacing: var(--cp-tracking-1);
   color: var(--cp-danger-text);
 }
 
@@ -50,7 +50,7 @@
   margin: 4px 0 0;
   font-size: var(--cp-step--1);
   font-weight: 600;
-  line-height: var(--cp-leading-snug);
+  line-height: var(--cp-leading--1);
   color: var(--cp-text-soft);
 }
 
@@ -104,7 +104,7 @@
   margin: 4px 0 0;
   font-size: var(--cp-step--1);
   font-weight: 600;
-  line-height: var(--cp-leading-snug);
+  line-height: var(--cp-leading--1);
   color: var(--cp-text-soft);
 }
 
