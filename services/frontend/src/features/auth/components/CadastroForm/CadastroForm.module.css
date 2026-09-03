@@ -1,0 +1,215 @@
+/**
+ * Grade dos campos do cadastro.
+ *
+ * As colunas são decididas pela largura do PRÓPRIO formulário (`@container`), não
+ * da janela: o mesmo componente roda no painel de 40% da tela em `/cadastro` e no
+ * cartão largo da landing, e uma media query de viewport erraria a conta nos dois.
+ *
+ * O desenho em duas colunas, que é a largura de trabalho hoje (o cartão da
+ * landing e o painel de `/cadastro`):
+ *
+ *   ┌───────────────────────────────────────────────┐
+ *   │ Nome completo                                 │
+ *   ├───────────────────────────────────────────────┤
+ *   │ E-mail                                        │
+ *   ├───────────────────────┬───────────────────────┤
+ *   │ Telefone              │ Data de nascimento    │
+ *   ├───────────────────────┴───────────────────────┤
+ *   │ Senha (+ requisitos)                          │
+ *   ├───────────────────────────────────────────────┤
+ *   │ [ Finalizar cadastro ]                        │
+ *   └───────────────────────────────────────────────┘
+ *
+ * A faixa de quatro colunas continua definida abaixo, para quem montar este
+ * formulário num contêiner realmente largo.
+ *
+ * A lógica é o tamanho da entrada, não a ordem dos campos: telefone e nascimento
+ * têm tamanho fixo (15 e 10 caracteres com máscara) e dividem uma linha, em vez
+ * de esticar como um e-mail. Campo curto com largura de campo longo é o que faz
+ * formulário parecer desalinhado.
+ */
+.gradeWrap {
+  container-type: inline-size;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+/* Estreito (painel de autenticação, celular): tudo empilhado. */
+.longo,
+.curto,
+.senha,
+.spanFull,
+.acao {
+  grid-column: 1 / -1;
+}
+
+/* Campo de senha + requisitos como um bloco só (o espaçamento vem do painel) */
+.senha {
+  display: flex;
+  flex-direction: column;
+}
+
+/* O bloco do avatar não estica junto com o cartão: uma foto redonda com duas
+   linhas de texto ao lado não tem o que fazer com 900px de largura. */
+.avatar {
+  max-width: 420px;
+}
+
+/* Médio: duas colunas. Os curtos dividem a linha, os longos ocupam as duas. */
+@container (min-width: 440px) {
+  .fields {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .curto {
+    grid-column: span 1;
+  }
+
+  .longo,
+  .senha,
+  .spanFull,
+  .acao {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Largo (o cartão da landing no desktop): quatro colunas, o formato retangular. */
+@container (min-width: 780px) {
+  .fields {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px 20px;
+    /* Alinha o topo de cada célula: sem isto, o bloco da senha (mais alto por
+       causa dos requisitos) estica os vizinhos e a linha perde o prumo. */
+    align-items: start;
+  }
+
+  .longo,
+  .senha {
+    grid-column: span 2;
+  }
+
+  .curto {
+    grid-column: span 1;
+  }
+
+  .spanFull {
+    grid-column: 1 / -1;
+  }
+
+  /* A ação fecha a última linha na coluna da direita, logo abaixo da senha. */
+  .acao {
+    grid-column: 3 / -1;
+    align-self: end;
+  }
+}
+
+/* ================= Cadastro em etapas (fisioterapeuta) =================
+   Dados pessoais primeiro, dados de conselho depois. Tudo numa tela só daria um
+   formulário longo demais, e a parte profissional só interessa a uma fração de
+   quem se cadastra. */
+.etapas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--cp-text-muted);
+}
+
+/* Uma barra por etapa, como os indicadores do carrossel: a barra da vez fica
+   verde e mais larga. Discos numerados com gradiente e sombra pesavam mais que o
+   formulário inteiro, e o número não dizia nada que o rótulo ao lado não diga. */
+.etapaBarra {
+  flex: 1;
+  height: 5px;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  transition: background var(--cp-dur-base) var(--cp-ease-out);
+}
+
+.etapaBarra[data-feita='true'] {
+  background: linear-gradient(90deg, var(--cp-primary), var(--cp-green-300));
+  box-shadow: none;
+}
+
+.etapaRotulo {
+  flex: none;
+  color: var(--cp-text);
+}
+
+/* Sem recorte de nenhum tipo aqui. O anel de foco dos campos é `box-shadow`, que
+   vive FORA da caixa do input: qualquer `overflow: hidden|clip` no caminho o
+   corta rente à borda do formulário, e era isso que fazia o campo focado parecer
+   cortado na lateral. A folga abaixo dá o espaço que o anel ocupa. */
+/* O painel precisa do MESMO empilhamento que o formulário tinha: ao virar
+   contêiner das etapas, ele passou a ser o pai de perfil, foto e grade, e sem
+   `gap` esses blocos ficaram encostados (a foto colava no campo de nome). */
+.painelEtapa {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 6px;
+  margin: -6px;
+}
+
+.profissionais {
+  padding-top: var(--cp-space-2);
+}
+
+/* ---- Ações ---- */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-3);
+}
+
+/* O botão principal fica por último e ocupa o espaço restante; "Voltar" só
+   toma a largura do próprio rótulo. */
+.acoes > *:last-child {
+  flex: 1 1 200px;
+}
+
+.acoes > *:first-child:not(:last-child) {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .painelEtapa[data-direcao='frente'] {
+    animation: entrarDaDireita var(--cp-dur-slow) var(--cp-ease-out) both;
+  }
+
+  .painelEtapa[data-direcao='tras'] {
+    animation: entrarDaEsquerda var(--cp-dur-slow) var(--cp-ease-out) both;
+  }
+
+  @keyframes entrarDaDireita {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes entrarDaEsquerda {
+    from {
+      opacity: 0;
+      transform: translateX(-28px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}

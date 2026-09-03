@@ -2,7 +2,7 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .header {
@@ -59,9 +59,9 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: var(--cp-radius-sm);
-  background: #fdecec;
-  border: 1px solid #f5c2c2;
-  color: #9b2c2c;
+  background: var(--cp-danger-bg);
+  border: 1px solid var(--cp-danger-border);
+  color: var(--cp-danger-text);
   font-size: 12.5px;
   font-weight: 700;
   line-height: 1.5;
@@ -105,29 +105,7 @@
   cursor: not-allowed;
 }
 
-/* Toast "modo administrador desbloqueado" */
-.toast {
-  position: fixed;
-  left: 50%;
-  top: 24px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #14161a;
-  color: #ffffff;
-  padding: 11px 16px;
-  border-radius: var(--cp-radius-sm);
-  font-size: 12px;
-  font-weight: 800;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
-  z-index: 20;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease;
-}
-
-.toastVisible {
-  opacity: 1;
-}
+/* O aviso do desbloqueio administrativo era um toast `position: fixed` no topo
+   da viewport, e ele passava POR CIMA do formulário. Virou um `Callout` no
+   fluxo, dentro do `<form>` e logo abaixo do cabeçalho, sem estilo próprio: o
+   `gap` de `.form` já dá o respiro, e o `Callout` já traz tom, ícone e caixa. */

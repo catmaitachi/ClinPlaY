@@ -4,7 +4,7 @@ import { SelectField } from '../../../../components/ui/SelectField';
 import { Divider } from '../../../../components/ui/Divider';
 import { BadgeIcon, SpecialtyIcon, CouncilIcon } from '../../../../components/ui/icons';
 import { PHYSIO_SPECIALTIES } from '../../constants/specialties';
-import { REGISTRO_MAX_LENGTH } from '../../utils';
+import { REGISTRO_MAX_LENGTH } from '../../utils/masks';
 import type { Conselho } from '../../types';
 import styles from './ProfessionalFields.module.css';
 

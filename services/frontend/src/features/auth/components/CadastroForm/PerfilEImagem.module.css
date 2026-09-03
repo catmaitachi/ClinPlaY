@@ -1,0 +1,138 @@
+.wrap {
+  container-type: inline-size;
+}
+
+.linha {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* `fieldset` fica em bloco, não em flex: o `<legend>` é renderizado fora do
+   fluxo normal pelo navegador e o `gap` de um contêiner flex não o alcança, e
+   era por isso que o rótulo aparecia colado nas fichas. O respiro vem de uma
+   margem explícita no rótulo. */
+.grupo,
+.bloco {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* Mesmo rótulo dos campos de texto (ver fieldStyles.module.css): os blocos
+   precisam ler como irmãos, não como peças de sistemas diferentes. */
+.rotulo {
+  display: block;
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--cp-text);
+}
+
+/* ---- Fichas de perfil ----
+   Deliberadamente diferentes do switch "Criar conta / Entrar" que fica logo
+   acima: sem trilho afundado, sem peça sólida deslizando. Cada ficha é uma peça
+   solta, em relevo leve, e a escolhida se pinta de verde-claro com contorno e
+   marca de conferido. Duas peças com a mesma aparência a poucos centímetros uma
+   da outra se confundem, mesmo fazendo coisas diferentes. */
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ficha {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: var(--cp-touch-target);
+  padding: 10px 14px;
+  border: 1.5px solid var(--cp-border);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-surface);
+  color: var(--cp-text-soft);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--cp-neu-xs);
+  /* `flex-grow` é numérico, então anima: a ficha escolhida CRESCE e as outras
+     recuam no mesmo movimento, o que dá a leitura de uma peça assumindo o lugar
+     em vez de três botões trocando de cor. */
+  flex: 1 1 auto;
+  transition:
+    flex-grow var(--cp-dur-slow) var(--cp-ease-spring),
+    border-color var(--cp-dur-base) var(--cp-ease-out),
+    background var(--cp-dur-base) var(--cp-ease-out),
+    color var(--cp-dur-base) var(--cp-ease-out),
+    transform var(--cp-dur-base) var(--cp-ease-spring);
+}
+
+.ficha:hover {
+  color: var(--cp-ink);
+  border-color: var(--cp-border-soft);
+  transform: translateY(-1px);
+}
+
+.fichaAtiva {
+  flex-grow: 2.2;
+  background: var(--cp-green-50);
+  border-color: var(--cp-primary);
+  color: var(--cp-green-700);
+  transform: none;
+}
+
+/* O check só aparece depois que a ficha terminou de crescer: entrando junto,
+   ele apertava o rótulo contra a borda no meio da transição. */
+.fichaCheck {
+  animation: surgirCheck var(--cp-dur-base) var(--cp-ease-spring) 120ms both;
+}
+
+@keyframes surgirCheck {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* O rádio real está escondido: o foco do teclado precisa aparecer na ficha. */
+.ficha:focus-within {
+  box-shadow: var(--cp-ring-focus);
+}
+
+.fichaIcone {
+  flex: none;
+  color: currentColor;
+}
+
+.fichaRotulo {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.fichaCheck {
+  flex: none;
+  color: var(--cp-primary);
+}
+
+/* Perfil e foto lado a lado quando há largura para os dois. Abaixo disso a
+   coluna única já vem do `flex-direction: column` de `.linha`. */
+@container (min-width: 620px) {
+  .linha {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 16px;
+  }
+
+  .grupo,
+  .bloco {
+    flex: 1 1 0;
+  }
+}

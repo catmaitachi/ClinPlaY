@@ -4,23 +4,23 @@ import { KONAMI_CODE } from '../constants/roles';
 type AdminUnlock = {
   /** Papel de administrador já está liberado? */
   unlocked: boolean;
-  /** Toast "modo administrador desbloqueado" visível? */
-  toastVisible: boolean;
 };
 
 /**
  * Chave secreta de administrador: digitar o Konami Code
- * (↑ ↑ ↓ ↓ ← → ← → B A) libera o papel `admin` e mostra um toast temporário.
+ * (↑ ↑ ↓ ↓ ← → ← → B A) libera o papel `admin`.
+ *
+ * O hook devolve só o estado do desbloqueio. A visível confirmação dele já foi
+ * um toast temporário, com um segundo estado e um `setTimeout` só para isso;
+ * hoje o aviso é um bloco no fluxo que fica enquanto o desbloqueio durar, e o
+ * temporizador saiu junto.
  */
 export function useAdminUnlock(): AdminUnlock {
   const [unlocked, setUnlocked] = useState(false);
-  const [toastVisible, setToastVisible] = useState(false);
   const progress = useRef(0);
 
   useEffect(() => {
     if (unlocked) return;
-
-    let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
@@ -36,17 +36,12 @@ export function useAdminUnlock(): AdminUnlock {
       if (progress.current === KONAMI_CODE.length) {
         progress.current = 0;
         setUnlocked(true);
-        setToastVisible(true);
-        toastTimer = setTimeout(() => setToastVisible(false), 2800);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      if (toastTimer) clearTimeout(toastTimer);
-    };
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [unlocked]);
 
-  return { unlocked, toastVisible };
+  return { unlocked };
 }

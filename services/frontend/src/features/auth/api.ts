@@ -1,5 +1,6 @@
 import { AuthError, type Session, type User } from '@supabase/supabase-js';
-import { api, supabase } from '../../lib';
+import { api } from '../../lib/api';
+import { supabase } from '../../lib/supabase';
 import type { Conselho, Papel, Perfil, ProvedorSocial } from './types';
 
 /**

@@ -6,14 +6,37 @@
   text-align: center;
 }
 
+/* A linha é um CAMPO como os outros: mesmo fundo, mesma borda, mesmo raio e o
+   mesmo poço neomórfico dos inputs (ver fieldStyles.module.css). Antes ela era
+   uma caixa plana com regras próprias, e destoava de tudo em volta.
+
+   `min-height` casa a altura com a de um input de texto, para a linha não ficar
+   mais alta que o campo ao lado quando os dois dividem a fileira. */
 .row {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 16px;
+  min-height: var(--cp-touch-target);
+  padding: 10px 14px;
   background: var(--cp-field-bg);
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-radius-lg);
+  box-shadow: var(--cp-neu-inset);
+  cursor: pointer;
+  transition:
+    border-color var(--cp-dur-fast) var(--cp-ease-out),
+    box-shadow var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.row:hover {
+  border-color: var(--cp-border-soft);
+}
+
+/* O botão real está dentro; o foco do teclado precisa aparecer na linha toda,
+   como acontece com o anel de foco dos campos de texto. */
+.row:focus-within {
+  border-color: var(--cp-primary);
+  box-shadow: var(--cp-neu-inset), var(--cp-ring-focus);
 }
 
 .trigger {
@@ -25,15 +48,31 @@
   flex: none;
 }
 
+/* Disco tracejado: o tracejado é a affordance de "ainda vazio, clique para
+   preencher". Assim que há imagem, ele vira sólido (`.discCheio`). */
 .disc {
   border-radius: 50%;
-  background: var(--cp-bg-cool);
+  background: var(--cp-surface);
   border: 2px dashed var(--cp-text-faint);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--cp-text-muted);
   overflow: hidden;
+  transition:
+    border-color var(--cp-dur-base) var(--cp-ease-out),
+    color var(--cp-dur-base) var(--cp-ease-out);
+}
+
+.row:hover .disc,
+.stacked:hover .disc {
+  border-color: var(--cp-primary-light);
+  color: var(--cp-primary);
+}
+
+.discCheio {
+  border-style: solid;
+  border-color: var(--cp-border-soft);
 }
 
 .preview {
@@ -43,19 +82,28 @@
   border-radius: 50%;
 }
 
+/* O "+" ganha a espessura da tecla 3D do sistema, na escala de um badge: é uma
+   peça de ação e precisa parecer apertável como os botões do app. */
 .badge {
   position: absolute;
   right: -2px;
   bottom: -2px;
   border-radius: 50%;
-  background: var(--cp-primary);
-  border: 3px solid #ffffff;
+  background: linear-gradient(180deg, var(--cp-primary-bright), var(--cp-primary));
+  border: 2px solid var(--cp-field-bg);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--cp-white);
   font-weight: 900;
   line-height: 1;
+  box-shadow: 0 2px 0 var(--cp-primary-deep);
+  transition: transform var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.trigger:active .badge {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--cp-primary-deep);
 }
 
 .caption {
@@ -66,10 +114,14 @@
 
 .rowText .title {
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 800;
   color: var(--cp-ink);
 }
+/* `display: block` porque os dois layouts usam o MESMO <span> para este recado,
+   e no layout em linha ele fica ao lado de um título block: sem isto o texto de
+   limite subiria para a linha do título quando coubesse. */
 .hint {
+  display: block;
   font-size: 12px;
   font-weight: 600;
   color: var(--cp-text-muted);
@@ -78,13 +130,14 @@
 
 /* Aviso do limite de tamanho quando o arquivo é recusado */
 .erro {
+  display: block;
   font-size: 12px;
   font-weight: 700;
-  color: #9b2c2c;
+  color: var(--cp-danger-text);
   line-height: 1.35;
 }
 
 .comErro {
-  border-color: #f5c2c2;
-  background: #fdecec;
+  border-color: var(--cp-danger-border);
+  background: var(--cp-danger-bg);
 }

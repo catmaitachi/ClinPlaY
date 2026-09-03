@@ -11,49 +11,47 @@
   text-align: center;
 }
 
+/* O trilho é um POÇO e as abas vivem dentro dele: é o padrão neomórfico de
+   seleção. Quem está fora do poço não pertence ao grupo. */
 .tabs {
   display: flex;
-  gap: 8px;
-  background: var(--cp-bg-cool);
-  border-radius: var(--cp-radius-lg);
+  gap: 6px;
+  background: var(--cp-bg-sunken);
+  border-radius: var(--cp-radius-xl);
   padding: 6px;
+  box-shadow: var(--cp-neu-inset);
 }
 
-/* Mesma assinatura neo-brutalista do Button: borda inferior grossa + press. */
 .tab {
   flex: 1;
+  min-height: 40px;
   padding: 11px 6px;
-  border-radius: var(--cp-radius-sm);
+  border: none;
+  border-radius: var(--cp-radius-lg);
   font-family: var(--cp-font-body);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 800;
   cursor: pointer;
-  background: #ffffff;
-  color: var(--cp-text);
-  border: 1px solid var(--cp-border);
-  border-bottom: 4px solid var(--cp-border-soft);
-  box-shadow: 0 2px 6px rgba(31, 43, 58, 0.08);
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease,
-    box-shadow 0.15s ease, transform 0.05s ease, border-bottom-width 0.05s ease;
+  background: transparent;
+  color: var(--cp-text-soft);
+  transition:
+    background var(--cp-dur-base) var(--cp-ease-out),
+    color var(--cp-dur-base) var(--cp-ease-out),
+    box-shadow var(--cp-dur-base) var(--cp-ease-out);
 }
 
-/* Cinza de propósito: verde no hover da aba inativa se confundiria com a seleção, que
-   é justamente o que o verde comunica aqui. */
+/* Aba inativa no hover: só um relevo leve. Verde aqui se confundiria com a
+   seleção, que é justamente o que o verde comunica neste controle. */
 .tab:hover:not(.active) {
-  border-color: var(--cp-text-faint);
-  border-bottom-color: var(--cp-text-muted);
-  box-shadow: 0 3px 8px rgba(31, 43, 58, 0.12);
+  background: var(--cp-bg);
+  color: var(--cp-ink);
+  box-shadow: var(--cp-neu-xs);
 }
 
-.tab:active {
-  transform: translateY(2px);
-  border-bottom-width: 2px;
-}
-
+/* A ativa sai do poço em cor sólida — o único elemento em relevo do grupo, o
+   que a torna legível de relance mesmo sem ler o texto. */
 .tab.active {
   background: var(--cp-primary);
-  color: #ffffff;
-  border-color: var(--cp-primary-deep);
-  border-bottom-color: var(--cp-primary-deep);
+  color: var(--cp-white);
   box-shadow: var(--cp-shadow-primary);
 }

@@ -1,12 +1,6 @@
-import type { ChangeEvent } from 'react';
-import { useEffect, useRef, useState } from 'react';
-import { CameraIcon } from '../../../../components/ui/icons';
-import {
-  AVATAR_MAX_BYTES,
-  AVATAR_TIPOS_ACEITOS,
-  formatarMegabytes,
-  validarAvatar,
-} from '../../../../lib';
+import { AVATAR_MAX_BYTES, AVATAR_TIPOS_ACEITOS, formatarMegabytes } from '../../../../lib/storage';
+import { DiscoAvatar } from './DiscoAvatar';
+import { useAvatarPreview } from './useAvatarPreview';
 import styles from './AvatarUpload.module.css';
 
 type AvatarUploadProps = {
@@ -20,63 +14,13 @@ type AvatarUploadProps = {
 
 /** Upload de avatar com pré-visualização circular. Disco tracejado + badge "+". */
 export function AvatarUpload({ layout = 'stacked', onChange, urlAtual }: AvatarUploadProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [erro, setErro] = useState('');
+  const { inputRef, preview, erro, abrirSeletor, aoEscolherArquivo } = useAvatarPreview(onChange);
 
-  useEffect(() => {
-    return () => {
-      if (preview) URL.revokeObjectURL(preview);
-    };
-  }, [preview]);
-
-  const pick = () => inputRef.current?.click();
-
-  const handleFile = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] ?? null;
-    setErro('');
-
-    // Validar aqui, e não só no envio, evita subir 40 MB para o servidor recusar depois.
-    const problema = file ? validarAvatar(file) : null;
-    if (problema) {
-      setErro(problema);
-      e.target.value = '';
-      setPreview((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return null;
-      });
-      onChange?.(null);
-      return;
-    }
-
-    setPreview((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return file ? URL.createObjectURL(file) : null;
-    });
-    onChange?.(file);
-  };
-
-  const discSize = layout === 'row' ? 56 : 86;
-  const badgeSize = layout === 'row' ? 24 : 30;
+  const emLinha = layout === 'row';
   const imagem = preview ?? urlAtual ?? null;
+  const limite = `JPG, PNG, WEBP ou GIF, até ${formatarMegabytes(AVATAR_MAX_BYTES)}.`;
 
-  const disc = (
-    <button type="button" className={styles.trigger} onClick={pick} aria-label="Adicionar avatar">
-      <span className={styles.disc} style={{ width: discSize, height: discSize }}>
-        {imagem ? (
-          <img src={imagem} alt="Avatar" className={styles.preview} />
-        ) : (
-          <CameraIcon size={layout === 'row' ? 22 : 30} />
-        )}
-      </span>
-      <span
-        className={styles.badge}
-        style={{ width: badgeSize, height: badgeSize, fontSize: layout === 'row' ? 15 : 18 }}
-      >
-        +
-      </span>
-    </button>
-  );
+  const disco = <DiscoAvatar imagem={imagem} emLinha={emLinha} onClick={abrirSeletor} />;
 
   const input = (
     <input
@@ -84,21 +28,38 @@ export function AvatarUpload({ layout = 'stacked', onChange, urlAtual }: AvatarU
       type="file"
       accept={AVATAR_TIPOS_ACEITOS.join(',')}
       hidden
-      onChange={handleFile}
+      onChange={aoEscolherArquivo}
     />
   );
 
-  const limite = `JPG, PNG, WEBP ou GIF, até ${formatarMegabytes(AVATAR_MAX_BYTES)}.`;
+  /* O mesmo par "rótulo + estado" nos dois layouts: quando há erro ele toma o
+     lugar do texto de limite e ganha `role="alert"`, para o leitor de tela
+     anunciar sem o foco sair do campo. */
+  const recado = (
+    <span className={erro ? styles.erro : styles.hint} role={erro ? 'alert' : undefined}>
+      {erro || limite}
+    </span>
+  );
 
-  if (layout === 'row') {
+  if (emLinha) {
     return (
-      <div className={`${styles.row} ${erro ? styles.comErro : ''}`}>
-        {disc}
+      /* A linha inteira aciona o seletor de arquivo: mirar só no disco de 56px é
+         desconfortável, e o texto ao lado descreve a mesma ação. O botão de
+         verdade continua lá dentro, então teclado e leitor de tela seguem tendo
+         um alvo próprio. */
+      <div
+        className={[styles.row, erro && styles.comErro].filter(Boolean).join(' ')}
+        /* O clique no botão interno já chama `abrirSeletor`; sem esta guarda ele
+           subiria até aqui e abriria o seletor de arquivo duas vezes. */
+        onClick={(e) => {
+          if (!(e.target as HTMLElement).closest('button')) abrirSeletor();
+        }}
+        role="presentation"
+      >
+        {disco}
         <div className={styles.rowText}>
           <div className={styles.title}>Adicionar avatar</div>
-          <div className={erro ? styles.erro : styles.hint} role={erro ? 'alert' : undefined}>
-            {erro || limite}
-          </div>
+          {recado}
         </div>
         {input}
       </div>
@@ -107,11 +68,9 @@ export function AvatarUpload({ layout = 'stacked', onChange, urlAtual }: AvatarU
 
   return (
     <div className={styles.stacked}>
-      {disc}
+      {disco}
       <span className={styles.caption}>Adicionar avatar</span>
-      <span className={erro ? styles.erro : styles.hint} role={erro ? 'alert' : undefined}>
-        {erro || limite}
-      </span>
+      {recado}
       {input}
     </div>
   );

@@ -3,12 +3,19 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../../../../components/layout/AuthLayout';
 import { AuthBanner } from '../../../../components/layout/AuthBanner';
-import { Logo, Button } from '../../../../components/ui';
+import { Button } from '../../../../components/ui/Button/Button';
+import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Logo } from '../../../../components/ui/Logo/Logo';
+import { MailSentIcon } from '../../../../components/ui/icons';
 import { useAuth } from '../../useAuth';
 import { reenviarCodigo, verificarCodigo } from '../../api';
 import { lerEmailPendente, limparEmailPendente } from '../../emailPendente';
-import { CODIGO_TAMANHO, SEGUNDOS_PARA_REENVIAR } from '../../constants/verificacao';
-import form from '../authForm.module.css';
+import {
+  CODIGO_PATTERN,
+  CODIGO_TAMANHO,
+  SEGUNDOS_PARA_REENVIAR,
+} from '../../constants/verificacao';
+import form from '../../styles/authForm.module.css';
 import styles from './VerificarEmailPage.module.css';
 
 /**
@@ -97,10 +104,18 @@ export function VerificarEmailPage() {
           <div className={form.heading}>
             <h2 className={form.title}>Verifique seu e-mail</h2>
             <p className={form.subtitle}>
-              Enviamos um código de {CODIGO_TAMANHO} dígitos para <strong>{email}</strong>.
+              Digite o código de {CODIGO_TAMANHO} dígitos que enviamos.
             </p>
           </div>
         </div>
+
+        {/* O endereço sai do subtítulo e ganha bloco próprio: é o que a pessoa
+            confere antes de ir procurar a mensagem, e num parágrafo corrido um
+            e-mail longo quebrava a leitura do texto em volta. */}
+        <p className={styles.destino}>
+          <MailSentIcon size={18} aria-hidden="true" />
+          {email}
+        </p>
 
         <label className={styles.campo} htmlFor="codigo">
           <span className={styles.rotulo}>Código de verificação</span>
@@ -114,19 +129,35 @@ export function VerificarEmailPage() {
             required
             value={codigo}
             onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, CODIGO_TAMANHO))}
-            pattern={String.raw`\d{${CODIGO_TAMANHO}}`}
+            pattern={CODIGO_PATTERN}
             maxLength={CODIGO_TAMANHO}
             title={`Digite os ${CODIGO_TAMANHO} dígitos recebidos por e-mail`}
-            autoFocus
           />
+
+          {/* Progresso do preenchimento, um traço por dígito. */}
+          <span className={styles.marcas} aria-hidden="true">
+            {Array.from({ length: CODIGO_TAMANHO }, (_, i) => (
+              <span
+                key={i}
+                className={[styles.marca, i < codigo.length && styles.marcaPreenchida]
+                  .filter(Boolean)
+                  .join(' ')}
+              />
+            ))}
+          </span>
         </label>
 
         {erro && (
-          <p className={form.erro} role="alert">
+          <Callout tom="erro" role="alert">
             {erro}
-          </p>
+          </Callout>
         )}
-        {aviso && <p className={form.aviso}>{aviso}</p>}
+
+        {aviso && (
+          <Callout tom="sucesso" role="status">
+            {aviso}
+          </Callout>
+        )}
 
         <Button type="submit" compact disabled={enviando || codigo.length < CODIGO_TAMANHO}>
           {enviando ? 'Verificando…' : 'Confirmar'}

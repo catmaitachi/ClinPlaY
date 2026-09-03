@@ -1,0 +1,78 @@
+/**
+ * Grade do login.
+ *
+ * Empilhado o login tem cinco elementos curtos, e num cartão largo isso vira uma
+ * coluna magra no meio de um retângulo vazio. Com espaço, ele se abre em duas
+ * colunas:
+ *
+ *   ┌───────────────────────┬───────────────────────┐
+ *   │ E-mail                │ Senha                 │
+ *   ├───────────────────────┼───────────────────────┤
+ *   │ Esqueci minha senha   │ (erro, quando houver) │
+ *   ├───────────────────────┼───────────────────────┤
+ *   │ [ Entrar ]            │ [ Entrar com Google ] │
+ *   └───────────────────────┴───────────────────────┘
+ *
+ * As colunas vêm de `@container`, não de media query: o mesmo formulário roda no
+ * painel estreito de `/login` e no cartão largo da landing.
+ */
+.wrap {
+  container-type: inline-size;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.campo,
+.linkSenha,
+.erro,
+.acao,
+.social,
+.separador {
+  grid-column: 1 / -1;
+}
+
+.linkSenha {
+  margin-top: -6px;
+  text-align: right;
+}
+
+@container (min-width: 660px) {
+  .grade {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px 20px;
+    align-items: start;
+  }
+
+  .campo,
+  .acao,
+  .social {
+    grid-column: span 1;
+  }
+
+  .linkSenha {
+    grid-column: 1 / 2;
+    text-align: left;
+  }
+
+  .erro {
+    grid-column: 1 / -1;
+  }
+
+  /* Com os dois botões lado a lado, o "ou" perde a função: ele existe para
+     separar o que está empilhado. Some para não virar uma linha solta no meio
+     do retângulo. */
+  .separador {
+    display: none;
+  }
+
+  /* Alinha os dois botões pela base, já que a coluna da esquerda tem o link de
+     senha acima e a da direita não. */
+  .acao,
+  .social {
+    align-self: end;
+  }
+}

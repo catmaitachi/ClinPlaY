@@ -1,9 +1,10 @@
 import { Navigate } from 'react-router-dom';
 import { AuthLayout } from '../../../../components/layout/AuthLayout';
 import { AuthBanner } from '../../../../components/layout/AuthBanner';
-import { Logo, Button } from '../../../../components/ui';
+import { Button } from '../../../../components/ui/Button/Button';
+import { Logo } from '../../../../components/ui/Logo/Logo';
 import { useAuth } from '../../useAuth';
-import form from '../authForm.module.css';
+import form from '../../styles/authForm.module.css';
 
 /**
  * Destino de quem tem perfil mas não tem acesso liberado — hoje, o administrador, que
@@ -43,7 +44,7 @@ export function ContaEmAnalisePage() {
         </div>
 
         <p className={form.aviso}>
-          Assim que for liberado, basta entrar de novo — não é preciso repetir o cadastro.
+          Assim que for liberado, basta entrar de novo, sem precisar repetir o cadastro.
         </p>
 
         <Button type="button" variant="secondary" compact onClick={() => void sair()}>

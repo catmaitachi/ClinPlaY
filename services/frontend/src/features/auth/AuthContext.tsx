@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase, ApiError, enviarAvatar } from '../../lib';
+import { ApiError } from '../../lib/api';
+import { enviarAvatar } from '../../lib/storage';
+import { supabase } from '../../lib/supabase';
 import { AuthContext, type AuthContextValue } from './context';
 import * as auth from './api';
 import { lerAvatarPendente, limparAvatarPendente } from './avatarPendente';
@@ -55,7 +57,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // cobre o carregamento inicial sem precisar de um getSession() separado.
     const { data } = supabase.auth.onAuthStateChange((_evento, novaSessao) => {
       setSession(novaSessao);
-      if (!novaSessao) {
+      if (novaSessao) {
+        /* O sinal de carga acende AQUI, junto da sessão que o motivou, e não no
+           efeito que reage a ela. São a mesma notícia ("a sessão mudou, o perfil
+           que temos em mãos é de outra"), então acendem no mesmo lote e custam
+           um render só; no corpo do efeito seriam dois, com um quadro no meio
+           mostrando o perfil antigo como se fosse o novo. Este callback é o
+           sistema externo avisando, que é o lugar certo para um `setState`
+           vindo de fora do React.
+           `recarregarPerfil`, chamado do meio de um submit, continua sem mexer
+           no sinal: ali a tela precisa seguir de pé, mostrando o botão em
+           estado de envio. */
+        setLoading(true);
+      } else {
         setUsuario(null);
         setErroPerfil('');
         setLoading(false);
@@ -104,7 +118,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!session) return;
-    setLoading(true);
     void carregarPerfil();
   }, [session, carregarPerfil]);
 

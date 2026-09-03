@@ -3,7 +3,10 @@ import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../../../../components/layout/AuthLayout';
 import { AuthBanner } from '../../../../components/layout/AuthBanner';
-import { Logo, TextField, Button } from '../../../../components/ui';
+import { Button } from '../../../../components/ui/Button/Button';
+import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Logo } from '../../../../components/ui/Logo/Logo';
+import { TextField } from '../../../../components/ui/TextField/TextField';
 import { UserIcon, PhoneIcon, CalendarIcon } from '../../../../components/ui/icons';
 import { RoleTabs } from '../../components/RoleTabs';
 import { ProfessionalFields, AdminNotice } from '../../components/ProfessionalFields';
@@ -11,7 +14,8 @@ import { AvatarUpload } from '../../components/AvatarUpload';
 import { useAuth } from '../../useAuth';
 import { useAdminUnlock } from '../../hooks/useAdminUnlock';
 import { useConselhos } from '../../hooks/useConselhos';
-import { ApiError, avatarEmAltaResolucao, enviarAvatar } from '../../../../lib';
+import { ApiError } from '../../../../lib/api';
+import { avatarEmAltaResolucao, enviarAvatar } from '../../../../lib/storage';
 import { PAPEL_POR_ROLE, type Role } from '../../types';
 import {
   formatarTelefone,
@@ -23,9 +27,9 @@ import {
   DATA_NASCIMENTO_PATTERN,
   DATA_NASCIMENTO_MAX_LENGTH,
   NOME_MAX_LENGTH,
-} from '../../utils';
-import form from '../authForm.module.css';
-import styles from '../RegisterPage/RegisterPage.module.css';
+} from '../../utils/masks';
+import form from '../../styles/authForm.module.css';
+import styles from '../../components/CadastroForm/CadastroForm.module.css';
 
 /** Lê o primeiro campo preenchido do `user_metadata`, sem confiar no tipo do que veio. */
 function doMetadata(metadata: Record<string, unknown> | undefined, ...campos: string[]): string {
@@ -48,7 +52,7 @@ function doMetadata(metadata: Record<string, unknown> | undefined, ...campos: st
  */
 export function CompletarPerfilPage() {
   const { session, usuario, loading, erroPerfil, criarPerfil, recarregarPerfil } = useAuth();
-  const { unlocked, toastVisible } = useAdminUnlock();
+  const { unlocked } = useAdminUnlock();
   const navigate = useNavigate();
 
   const metadata = session?.user.user_metadata as Record<string, unknown> | undefined;
@@ -57,36 +61,40 @@ export function CompletarPerfilPage() {
   // O Google devolve `full_name`/`name` e `avatar_url`; reaproveitar poupa digitação e
   // já entrega a foto de perfil.
   const avatarDoProvider = doMetadata(metadata, 'avatar', 'avatar_url', 'picture');
-  const [nome, setNome] = useState('');
-  const [telefone, setTelefone] = useState('');
-  const [nascimento, setNascimento] = useState('');
+  /* Campos "sujos": `null` enquanto ninguém digitou, e o que aparece na tela é o
+     digitado OU o que veio do provedor. O comentário que morava logo abaixo
+     dizia, com razão, que o pré-preenchimento não cabia no `useState`: a sessão
+     é nula no primeiro render e o inicializador só roda uma vez. A conclusão
+     errada era plantar o metadata no estado por um efeito, o que gasta um render
+     inteiro para corrigir um estado que nasceu errado. Derivado aqui, o valor já
+     nasce certo, e o que o usuário digita continua ganhando do provedor. */
+  const [nomeDigitado, setNomeDigitado] = useState<string | null>(null);
+  const [telefoneDigitado, setTelefoneDigitado] = useState<string | null>(null);
+  const [nascimentoDigitado, setNascimentoDigitado] = useState<string | null>(null);
+
+  const nome = nomeDigitado ?? doMetadata(metadata, 'nome', 'full_name', 'name');
+  const telefone = telefoneDigitado ?? formatarTelefone(doMetadata(metadata, 'telefone'));
+  const nascimento = nascimentoDigitado ?? isoParaData(doMetadata(metadata, 'nascimento'));
   const [registro, setRegistro] = useState('');
   const [especialidade, setEspecialidade] = useState('');
   const [conselhoId, setConselhoId] = useState('');
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [avatarEscolhido, setAvatarEscolhido] = useState<File | null>(null);
-  const [tentandoAutomatico, setTentandoAutomatico] = useState(true);
+  /* Só há segunda chance a tentar se, ao montar, ainda não há perfil e a sessão
+     existe. O efeito abaixo roda com deps vazias e enxerga exatamente estes
+     mesmos valores, então decidir aqui é decidir na mesma informação, um render
+     antes. */
+  const [tentandoAutomatico, setTentandoAutomatico] = useState(
+    () => !loading && !usuario && !!session,
+  );
 
   const { conselhos, carregando: carregandoConselhos } = useConselhos(role === 'fisio');
-
-  // O pré-preenchimento não pode ser feito no `useState`: no primeiro render a sessão
-  // ainda é nula e o inicializador só roda uma vez, deixando os campos vazios para
-  // sempre. Aqui preenchemos quando o metadata chega, sem pisar no que já foi digitado.
-  useEffect(() => {
-    if (!metadata) return;
-    setNome((atual) => atual || doMetadata(metadata, 'nome', 'full_name', 'name'));
-    setTelefone((atual) => atual || formatarTelefone(doMetadata(metadata, 'telefone')));
-    setNascimento((atual) => atual || isoParaData(doMetadata(metadata, 'nascimento')));
-  }, [metadata]);
 
   // Uma segunda chance ao provisionamento automático — se os dados do cadastro estão no
   // metadata, não há por que pedir tudo de novo.
   useEffect(() => {
-    if (loading || usuario || !session) {
-      setTentandoAutomatico(false);
-      return;
-    }
+    if (loading || usuario || !session) return;
 
     let cancelado = false;
     void recarregarPerfil().finally(() => {
@@ -167,6 +175,22 @@ export function CompletarPerfilPage() {
           </div>
         </div>
 
+        {/* Aviso do desbloqueio: NO FLUXO, no topo do formulário, e não
+            flutuando por cima dele. Ele explica por que "Administrador" apareceu
+            na escolha de perfil logo abaixo, e aviso que cobre o campo que ele
+            comenta não ajuda ninguém.
+            Vem depois do cabeçalho, e não antes: um recado sobre um campo não
+            pode chegar antes do título que diz em que tela a pessoa está.
+            E fica enquanto o desbloqueio durar, em vez de sumir sozinho: um
+            bloco no fluxo que desaparece derruba o formulário alguns pixels no
+            meio do preenchimento, e essa troca sairia pior que o problema
+            original. O respiro vem do `gap` do próprio `.form`. */}
+        {unlocked && (
+          <Callout tom="sucesso" icone="🔓" role="status" centralizado>
+            Cadastro administrativo desbloqueado.
+          </Callout>
+        )}
+
         {erroPerfil && (
           <p className={form.aviso}>
             Não conseguimos criar seu perfil automaticamente: {erroPerfil}
@@ -181,72 +205,77 @@ export function CompletarPerfilPage() {
 
         <RoleTabs value={role} onChange={setRole} showAdmin={unlocked} caption="Meu perfil é de" />
 
-        <div className={styles.fields}>
-          <div className={styles.spanFull}>
-            <TextField
-              label="Nome completo"
-              name="nome"
-              autoComplete="name"
-              placeholder="Seu nome"
-              icon={<UserIcon />}
-              required
-              maxLength={NOME_MAX_LENGTH}
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
-            />
-          </div>
-
-          <TextField
-            label="Telefone"
-            name="telefone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="(00) 00000-0000"
-            icon={<PhoneIcon />}
-            required
-            value={telefone}
-            onChange={(e) => setTelefone(formatarTelefone(e.target.value))}
-            pattern={TELEFONE_PATTERN}
-            maxLength={TELEFONE_MAX_LENGTH}
-            title="Informe DDD e número: (00) 00000-0000"
-          />
-
-          <TextField
-            label="Data de nascimento"
-            name="nascimento"
-            inputMode="numeric"
-            autoComplete="bday"
-            placeholder="dd/mm/aaaa"
-            icon={<CalendarIcon />}
-            required
-            value={nascimento}
-            onChange={(e) => setNascimento(formatarDataNascimento(e.target.value))}
-            pattern={DATA_NASCIMENTO_PATTERN}
-            maxLength={DATA_NASCIMENTO_MAX_LENGTH}
-            title="Use o formato dd/mm/aaaa"
-          />
-
-          {role === 'fisio' && (
+        {/* `gradeWrap` é o container de consulta da grade: sem ele o
+            `@container` de CadastroForm.module.css nunca casa e os campos ficam
+            todos em uma coluna só. */}
+        <div className={styles.gradeWrap}>
+          <div className={styles.fields}>
             <div className={styles.spanFull}>
-              <ProfessionalFields
-                registro={registro}
-                onRegistroChange={setRegistro}
-                especialidade={especialidade}
-                onEspecialidadeChange={setEspecialidade}
-                conselhoId={conselhoId}
-                onConselhoChange={setConselhoId}
-                conselhos={conselhos}
-                carregando={carregandoConselhos}
+              <TextField
+                label="Nome completo"
+                name="nome"
+                autoComplete="name"
+                placeholder="Seu nome"
+                icon={<UserIcon />}
+                required
+                maxLength={NOME_MAX_LENGTH}
+                value={nome}
+                onChange={(e) => setNomeDigitado(e.target.value)}
               />
             </div>
-          )}
 
-          {role === 'admin' && (
-            <div className={styles.spanFull}>
-              <AdminNotice />
-            </div>
-          )}
+            <TextField
+              label="Telefone"
+              name="telefone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="(00) 00000-0000"
+              icon={<PhoneIcon />}
+              required
+              value={telefone}
+              onChange={(e) => setTelefoneDigitado(formatarTelefone(e.target.value))}
+              pattern={TELEFONE_PATTERN}
+              maxLength={TELEFONE_MAX_LENGTH}
+              title="Informe DDD e número: (00) 00000-0000"
+            />
+
+            <TextField
+              label="Data de nascimento"
+              name="nascimento"
+              inputMode="numeric"
+              autoComplete="bday"
+              placeholder="dd/mm/aaaa"
+              icon={<CalendarIcon />}
+              required
+              value={nascimento}
+              onChange={(e) => setNascimentoDigitado(formatarDataNascimento(e.target.value))}
+              pattern={DATA_NASCIMENTO_PATTERN}
+              maxLength={DATA_NASCIMENTO_MAX_LENGTH}
+              title="Use o formato dd/mm/aaaa"
+            />
+
+            {role === 'fisio' && (
+              <div className={styles.spanFull}>
+                <ProfessionalFields
+                  registro={registro}
+                  onRegistroChange={setRegistro}
+                  especialidade={especialidade}
+                  onEspecialidadeChange={setEspecialidade}
+                  conselhoId={conselhoId}
+                  onConselhoChange={setConselhoId}
+                  conselhos={conselhos}
+                  carregando={carregandoConselhos}
+                />
+              </div>
+            )}
+
+            {role === 'admin' && (
+              <div className={styles.spanFull}>
+                <AdminNotice />
+              </div>
+            )}
+          </div>
         </div>
 
         {erro && (
@@ -259,10 +288,6 @@ export function CompletarPerfilPage() {
           {enviando ? 'Salvando…' : 'Concluir cadastro'}
         </Button>
       </form>
-
-      <div className={`${form.toast} ${toastVisible ? form.toastVisible : ''}`} role="status">
-        🔓 Cadastro administrativo desbloqueado
-      </div>
     </AuthLayout>
   );
 }

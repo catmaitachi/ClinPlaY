@@ -1,4 +1,4 @@
-import { REQUISITOS_SENHA, senhaValida } from '../../utils';
+import { REQUISITOS_SENHA, senhaValida } from '../../utils/senha';
 import styles from './PasswordRequirements.module.css';
 
 type PasswordRequirementsProps = {
