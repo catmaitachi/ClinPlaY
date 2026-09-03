@@ -96,6 +96,17 @@ export const routes: RouteObject[] = [
                 .DashboardPage,
             }),
           },
+          {
+            /* Perfil do PRÓPRIO usuário: sem id na rota, porque o dado vem da
+               sessão. Perfil público de terceiro, quando existir, é outra rota
+               com outro endpoint — telefone e nascimento não saem para quem não
+               é o dono. */
+            path: '/perfil',
+            lazy: async () => ({
+              Component: (await import('../features/profile/pages/PerfilPage/PerfilPage'))
+                .PerfilPage,
+            }),
+          },
         ],
       },
     ],

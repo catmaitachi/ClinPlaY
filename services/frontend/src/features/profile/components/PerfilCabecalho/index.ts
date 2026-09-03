@@ -1,0 +1,1 @@
+export { PerfilCabecalho } from './PerfilCabecalho';

@@ -1,0 +1,58 @@
+/**
+ * Dado do perfil em leitura. Peça FLAT: sem relevo, sem contorno, sem reação ao
+ * ponteiro — ela informa e não se clica.
+ *
+ * `<dt>`/`<dd>` dentro de uma `<dl>`: rótulo e valor são exatamente um par de
+ * termo e definição, e a semântica sai de graça. O `margin` do `<dd>`, que o
+ * navegador aplica sozinho, precisa ser zerado.
+ */
+.campo {
+  display: block;
+  min-width: 0;
+}
+
+.rotulo {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--cp-text-soft);
+  letter-spacing: 0.01em;
+  margin: 0 0 6px;
+}
+
+.valor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--cp-step-0);
+  font-weight: 700;
+  color: var(--cp-ink);
+  /* Nome e e-mail longos não empurram a grade: eles quebram dentro da célula.
+     `min-width: 0` no pai é o que permite isto dentro de um grid. */
+  overflow-wrap: anywhere;
+}
+
+.icone {
+  display: flex;
+  flex: none;
+  color: var(--cp-primary);
+}
+
+.vazio {
+  font-weight: 600;
+  color: var(--cp-text-muted);
+}
+
+.nota {
+  margin: 6px 0 0;
+  padding-left: 28px;
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  line-height: var(--cp-leading-snug);
+  color: var(--cp-text-muted);
+}
+
+/* A grade tem duas colunas; um valor que não caberia nelas ocupa as duas. */
+.largo {
+  grid-column: 1 / -1;
+}

@@ -1,0 +1,35 @@
+/**
+ * Seção do registro profissional. Só leitura, então tudo aqui é flat: nenhum
+ * relevo, nenhum contorno que acenda, nenhuma reação ao ponteiro. Hover não
+ * mente — peça que não leva a lugar nenhum fica parada.
+ *
+ * Sem caixa, como as vizinhas: sobre a página branca quem separa é o fio e o
+ * respiro que `PerfilPage.module.css` desenha entre as seções. A estrutura é
+ * idêntica à de dados pessoais de propósito — as duas são lidas em sequência, e
+ * um espaçamento diferente entre elas apareceria como desalinho.
+ */
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-4);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  font-weight: 900;
+  letter-spacing: var(--cp-tracking-tight);
+  color: var(--cp-ink);
+}
+
+.recado {
+  margin: 0;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--cp-space-4) var(--cp-space-5);
+  margin: 0;
+  align-items: start;
+}

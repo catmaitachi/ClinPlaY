@@ -1,0 +1,86 @@
+/**
+ * Seção de dados pessoais: o mesmo bloco em leitura e em edição.
+ *
+ * Sem caixa. A página é branca de ponta a ponta, e sobre branco um cartão
+ * branco não separa nada; quem separa é o fio claro que a página desenha entre
+ * as seções, mais o respiro. Ver o cabeçalho de `PerfilPage.module.css`.
+ *
+ * NENHUM `overflow: hidden` neste arquivo, e isso não é esquecimento: o anel de
+ * foco dos campos é `box-shadow` e vive fora da caixa do input, então qualquer
+ * recorte de ancestral o corta rente à borda e o campo focado parece serrado na
+ * lateral.
+ */
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-4);
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  /* O botão de editar tem espessura de tecla, que vive fora da caixa; sem folga
+     aqui o vizinho de baixo encostaria nela. */
+  gap: var(--cp-space-4);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  font-weight: 900;
+  letter-spacing: var(--cp-tracking-tight);
+  color: var(--cp-ink);
+}
+
+/**
+ * A grade se resolve sozinha: `auto-fit` com um piso de 220px decide o número
+ * de colunas pela largura disponível, sem uma media query por breakpoint e sem
+ * tamanho de tela "não previsto". Vale para leitura e para edição, e é o que
+ * mantém os dois arranjos alinhados um com o outro.
+ */
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--cp-space-4) var(--cp-space-5);
+  margin: 0;
+  /* `align-items: start` porque a célula do e-mail carrega uma nota de duas
+     linhas: sem isto ela esticaria a vizinha e a linha perderia o prumo. */
+  align-items: start;
+}
+
+/* Nome e e-mail são longos: eles tomam a linha inteira em vez de disputar
+   metade com um campo curto. Campo curto esticado é o que faz formulário
+   parecer desalinhado. */
+.largo {
+  grid-column: 1 / -1;
+}
+
+/* O e-mail em modo de edição continua sendo um par termo/definição, então ele
+   precisa da própria `<dl>` dentro da grade do formulário — `<dt>` e `<dd>`
+   soltos fora de uma lista de definição não são HTML válido. */
+.emailEmEdicao {
+  grid-column: 1 / -1;
+  margin: 0;
+  display: grid;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-4);
+}
+
+.recado {
+  margin: 0;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* 16px é o mínimo em linha de botões: a espessura da tecla fica fora da caixa
+     do elemento e o vizinho encostaria nela. */
+  gap: var(--cp-space-4);
+}

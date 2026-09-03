@@ -1,13 +1,10 @@
-import { Button } from '../../../../components/ui/Button/Button';
+import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
 import { Logo } from '../../../../components/ui/Logo/Logo';
 import { useAuth } from '../../../auth/useAuth';
+/* Os rótulos de papel nasceram aqui e hoje têm dois donos, com o perfil. Fonte
+   única, senão as duas telas passam a chamar a mesma coisa de nomes diferentes. */
+import { ROTULO_PAPEL } from '../../../profile/constants';
 import styles from './DashboardPage.module.css';
-
-const ROTULO_PAPEL = {
-  PACIENTE: 'Paciente',
-  FISIOTERAPEUTA: 'Fisioterapeuta',
-  ADMINISTRADOR: 'Administrador',
-} as const;
 
 /** Destino pós-login. Placeholder até a área logada existir de verdade. */
 export function DashboardPage() {
@@ -21,6 +18,12 @@ export function DashboardPage() {
         <Logo size={28} />
         <div className={styles.acoes}>
           <span className={styles.papel}>{ROTULO_PAPEL[usuario.papel]}</span>
+          {/* Sem esta porta o perfil ficaria inalcançável: nada mais na área
+              logada aponta para ele. Link de verdade, não `onClick` com
+              navigate, que não abre em nova aba nem é anunciado como link. */}
+          <ButtonLink to="/perfil" variant="ghost" size="sm" inline>
+            Meu perfil
+          </ButtonLink>
           <button type="button" className={styles.sair} onClick={() => void sair()}>
             Sair
           </button>

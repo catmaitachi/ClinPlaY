@@ -1,0 +1,1 @@
+export { DadosProfissionais } from './DadosProfissionais';

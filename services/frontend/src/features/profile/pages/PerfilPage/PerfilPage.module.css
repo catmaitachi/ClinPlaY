@@ -1,0 +1,43 @@
+/**
+ * Página de perfil. Branca de ponta a ponta, sem cabeçalho de aplicação: só o
+ * botão de voltar, que vive dentro da faixa.
+ *
+ * Sem o cinza do app por baixo, cartão não separa mais nada — dois brancos
+ * encostados não têm fronteira. Por isso as seções aqui são divididas por um
+ * fio claro e por espaço, e não por caixas: é a separação mais discreta que
+ * ainda deixa claro onde um assunto termina.
+ *
+ * Consequência a respeitar: peça neomórfica NÃO funciona sobre este fundo (a
+ * sombra clara some contra o branco e sobra meia sombra suja). Botão dentro
+ * desta página é `secondary`, que é a peça manipulável desenhada para claro.
+ */
+.pagina {
+  /* A coluna de conteúdo, e também a que o cabeçalho usa para alinhar a faixa
+     por dentro. Uma medida só, num lugar só. */
+  --perfil-largura: 900px;
+
+  min-height: 100dvh;
+  background: var(--cp-surface);
+  padding-bottom: var(--cp-section-y);
+}
+
+.conteudo {
+  /* Menos largo que o container geral do app: o perfil é leitura em duas
+     colunas, e linha longa demais faz o olho perder o retorno. */
+  max-width: var(--perfil-largura);
+  margin: 0 auto;
+  padding: 0 var(--cp-gutter);
+}
+
+/**
+ * Separação sutil: um fio em `--cp-border-faint` e respiro generoso. O fio fica
+ * no topo de cada seção A PARTIR da segunda (`+`), senão a primeira ganharia
+ * uma linha logo abaixo do nome, dividindo a identidade do conteúdo dela.
+ */
+.secoes > * + * {
+  border-top: 1px solid var(--cp-border-faint);
+}
+
+.secoes > * {
+  padding-block: clamp(24px, 3.5vw, 40px);
+}

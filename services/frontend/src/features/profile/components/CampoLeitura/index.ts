@@ -1,0 +1,1 @@
+export { CampoLeitura } from './CampoLeitura';

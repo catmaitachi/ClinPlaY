@@ -1,0 +1,213 @@
+/**
+ * Cabeçalho do perfil: a faixa da lava lamp de borda a borda, e sob ela o
+ * avatar cruzando a divisa, o nome e as etiquetas.
+ *
+ * A faixa é a ÚNICA peça da página que ignora a coluna de conteúdo. É o
+ * contraste entre a largura dela e a coluna estreita do texto que dá a leitura
+ * de capa; um banner da mesma largura do resto seria só mais um bloco. O que
+ * está DENTRO dela, porém, volta para a coluna (`.faixaConteudo`), senão o
+ * botão de voltar flutuaria num alinhamento que nada mais da página respeita.
+ *
+ * `--perfil-largura` vem da página e é a mesma medida da coluna de conteúdo.
+ * Via custom property, e não repetida aqui, porque duas cópias divergiriam no
+ * dia em que alguém ajustasse a largura da coluna.
+ */
+.cabecalho {
+  /* O arranjo da identidade é decidido pela largura do PRÓPRIO cabeçalho, não
+     da janela: `@container` no fim do arquivo. */
+  container-type: inline-size;
+}
+
+/* ---- Faixa: de borda a borda da janela ---- */
+.faixa {
+  position: relative;
+  /* Baixa e larga: capa, não seção. Alta demais, ela empurra o nome para fora
+     da primeira tela num notebook. */
+  height: clamp(150px, 19vw, 230px);
+  background: var(--cp-bg-sunken);
+  overflow: hidden;
+  /* Canvas é camada de composição e nem sempre obedece ao recorte de um
+     ancestral. A outra metade da correção é o `border-radius: inherit` no
+     canvas do LavaLamp. */
+  isolation: isolate;
+}
+
+.lava {
+  /* O efeito passa da borda e some numa máscara suave, senão ele termina numa
+     linha reta dentro da própria faixa. Larga e rasa: nesta proporção, uma
+     máscara fechada como a do hero apagaria as bolhas das duas pontas e
+     sobraria uma mancha central. Ao achar o efeito fraco, desconfie DESTA
+     regra antes de mexer no GLSL. */
+  inset: -14% -4%;
+  -webkit-mask-image: radial-gradient(90% 150% at 50% 35%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(90% 150% at 50% 35%, #000 62%, transparent 100%);
+}
+
+.faixaConteudo {
+  position: relative;
+  z-index: var(--cp-z-raised);
+  max-width: var(--perfil-largura);
+  margin: 0 auto;
+  padding: var(--cp-space-4) var(--cp-gutter);
+}
+
+/* ---- Identidade: avatar à esquerda, nome e etiquetas ao lado ---- */
+.identidade {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(16px, 3vw, 28px);
+  max-width: var(--perfil-largura);
+  margin: 0 auto;
+  padding: 0 var(--cp-gutter) clamp(24px, 3vw, 36px);
+}
+
+.textos {
+  /* Empurra o texto para baixo da linha de corte do avatar, para que o nome
+     comece alinhado ao miolo do disco e não à sua borda superior. */
+  padding-top: clamp(14px, 2.6vw, 24px);
+  min-width: 0;
+  flex: 1;
+}
+
+.nome {
+  margin: 0;
+  font-size: var(--cp-step-3);
+  font-weight: 900;
+  line-height: var(--cp-leading-snug);
+  letter-spacing: var(--cp-tracking-tight);
+  color: var(--cp-ink);
+  overflow-wrap: anywhere;
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-2);
+  margin-top: var(--cp-space-3);
+}
+
+/* ---- Avatar ----
+   A subida sobre a borda da faixa vive no WRAPPER, não no disco: com a margem
+   negativa no próprio disco, o texto de apoio da edição era puxado junto e
+   aparecia por cima da foto. */
+.avatarCampo {
+  --disco: clamp(96px, 15vw, 132px);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cp-space-2);
+  /* Metade do corpo do disco para cima: é isto, e só isto, que faz a peça
+     cruzar a divisa e costurar a capa ao conteúdo. */
+  margin-top: calc(var(--disco) / -2);
+  z-index: var(--cp-z-raised);
+}
+
+/* `--disco` é herdada do wrapper, que é quem precisa dela para a margem. */
+.avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--disco);
+  height: var(--disco);
+  border-radius: 50%;
+  /* SEM `overflow: hidden`: o badge da câmera é filho deste elemento e ficava
+     cortado ao meio pelo recorte circular. Quem precisa do recorte é a foto, e
+     ela o faz sozinha com o próprio raio. */
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text-muted);
+  /* Anel na cor da página: separa o disco da bolha por cima e some contra o
+     branco por baixo, que é o que o faz parecer recortado na página em vez de
+     colado nela. */
+  box-shadow: 0 0 0 6px var(--cp-surface), var(--cp-shadow-card);
+}
+
+.avatarImagem {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+
+.avatarVazio {
+  opacity: 0.8;
+}
+
+/* ---- Avatar em edição: o disco vira campo ---- */
+.avatarBotao {
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  transition:
+    box-shadow var(--cp-dur-base) var(--cp-ease-out),
+    transform var(--cp-dur-base) var(--cp-ease-out);
+}
+
+.avatarBotao:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 6px var(--cp-surface), 0 0 0 8px var(--cp-primary), var(--cp-shadow-float);
+}
+
+.avatarBotao:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus), var(--cp-shadow-card);
+}
+
+/* A câmera com a espessura da tecla 3D, como marca de "isto se troca". Fica no
+   canto inferior direito, abaixo da divisa, onde o disco encosta no branco e
+   não na lava lamp. Encostada na borda do disco, e não dentro dela: o anel a
+   separa do fundo, e o dedo alcança as duas coisas sem mirar. */
+.avatarBadge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--cp-primary-bright) 0%, var(--cp-primary) 100%);
+  color: var(--cp-white);
+  box-shadow: 0 3px 0 var(--cp-primary-deep), var(--cp-key-gloss);
+}
+
+.avatarHint,
+.avatarErro {
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  text-align: center;
+  max-width: 15ch;
+  line-height: var(--cp-leading-snug);
+}
+
+.avatarHint {
+  color: var(--cp-text-muted);
+}
+
+.avatarErro {
+  color: var(--cp-danger-text);
+}
+
+/* ---- Mobile: centralizado, como o resto do app ----
+   Sem largura para as duas colunas, o disco de um lado e o nome do outro viram
+   duas manchas desencontradas. */
+@container (max-width: 560px) {
+  .identidade {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--cp-space-3);
+  }
+
+  .textos {
+    padding-top: 0;
+    width: 100%;
+  }
+
+  .etiquetas {
+    justify-content: center;
+  }
+}
