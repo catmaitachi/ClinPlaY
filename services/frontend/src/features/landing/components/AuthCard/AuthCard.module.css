@@ -123,8 +123,12 @@
     --entrada-x: 14px;
   }
 
+  /* `--cp-ease-out`, não `--cp-ease-spring`: o quique é para movimento que
+     carregou momento (um arremesso, a soltura de um arrasto). Esta pastilha é
+     movida por clique, e ultrapassar o destino para voltar, num objeto que
+     ninguém empurrou, lê como enfeite em vez de física. */
   .pastilha {
-    transition: transform var(--cp-dur-base) var(--cp-ease-spring);
+    transition: transform var(--cp-dur-base) var(--cp-ease-out);
   }
 }
 

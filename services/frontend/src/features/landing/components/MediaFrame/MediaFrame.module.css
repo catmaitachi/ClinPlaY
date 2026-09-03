@@ -89,7 +89,7 @@
    Só `transform`, então roda no compositor. */
 @media (prefers-reduced-motion: no-preference) {
   .frame {
-    animation: flutuarTela 8s var(--cp-ease-in-out) infinite;
+    animation: flutuarTela 4.6s var(--cp-ease-in-out) infinite;
   }
 
   @keyframes flutuarTela {

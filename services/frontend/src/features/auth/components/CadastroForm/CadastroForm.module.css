@@ -184,11 +184,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .painelEtapa[data-direcao='frente'] {
-    animation: entrarDaDireita var(--cp-dur-slow) var(--cp-ease-out) both;
+    animation: entrarDaDireita var(--cp-dur-base) var(--cp-ease-out) both;
   }
 
   .painelEtapa[data-direcao='tras'] {
-    animation: entrarDaEsquerda var(--cp-dur-slow) var(--cp-ease-out) both;
+    animation: entrarDaEsquerda var(--cp-dur-base) var(--cp-ease-out) both;
   }
 
   @keyframes entrarDaDireita {

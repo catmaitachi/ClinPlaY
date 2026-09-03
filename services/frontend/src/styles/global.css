@@ -146,6 +146,49 @@ ol {
    Rolagem suave é conforto, não requisito: quem pediu menos movimento recebe o
    salto instantâneo. Pelo mesmo motivo o corte abaixo zera animação e transição
    em vez de só encurtá-las. */
+/**
+ * ---- Transparência reduzida ----
+ *
+ * Vidro e translucidez são conforto visual para a maioria e ruído para quem tem
+ * baixa visão ou sensibilidade a contraste variável: o texto passa a competir
+ * com o que está atrás dele. Quem liga esta preferência no sistema recebe
+ * superfície opaca, sem desfoque nenhum.
+ *
+ * Alcança pelo atributo em vez de por classe porque as classes são de CSS
+ * modules e chegam aqui com hash; `[class*='glass']` casa com `_glass_ab12` e
+ * com `_glassLg_ab12` sem o módulo precisar exportar nada.
+ */
+@media (prefers-reduced-transparency: reduce) {
+  [class*='glass'],
+  header::before {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--cp-surface) !important;
+  }
+}
+
+/**
+ * ---- Contraste aumentado ----
+ *
+ * Fundo quase sólido e contorno definido. Não é o mesmo pedido da transparência
+ * reduzida: aqui a pessoa quer BORDA, um limite explícito entre uma superfície e
+ * a seguinte, que o relevo neomórfico sozinho não entrega porque ele separa por
+ * sombra e não por linha.
+ */
+@media (prefers-contrast: more) {
+  [class*='glass'],
+  header::before {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--cp-surface) !important;
+    border: 1px solid var(--cp-ink) !important;
+  }
+
+  :focus-visible {
+    box-shadow: 0 0 0 3px var(--cp-surface), 0 0 0 6px var(--cp-ink);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

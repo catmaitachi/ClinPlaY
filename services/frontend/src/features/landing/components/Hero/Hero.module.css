@@ -254,11 +254,11 @@
 
 @media (prefers-reduced-motion: no-preference) and (min-width: 980px) {
   .telaPrincipal {
-    animation: flutuar 7s var(--cp-ease-in-out) infinite;
+    animation: flutuar 4.2s var(--cp-ease-in-out) infinite;
   }
 
   .telaFlutuante {
-    animation: flutuar 7s var(--cp-ease-in-out) 1.6s infinite;
+    animation: flutuar 4.2s var(--cp-ease-in-out) 1.6s infinite;
   }
 
   @keyframes flutuar {
