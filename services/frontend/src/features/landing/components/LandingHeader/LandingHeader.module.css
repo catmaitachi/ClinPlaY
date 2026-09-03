@@ -8,23 +8,55 @@
   left: 0;
   right: 0;
   z-index: var(--cp-z-sticky);
-  transition:
-    background var(--cp-dur-base) var(--cp-ease-out),
-    box-shadow var(--cp-dur-base) var(--cp-ease-out),
-    backdrop-filter var(--cp-dur-base) var(--cp-ease-out);
 }
 
-/* O vidro só entra depois que a página rola: no topo o cabeçalho é
+/**
+ * O material vive num PSEUDO-ELEMENTO, não no `.header`.
+ *
+ * A dissolução da borda de baixo é uma máscara, e máscara aplicada ao cabeçalho
+ * inteiro apagaria também o rótulo dos links junto com o fundo. Separando as
+ * duas camadas, a máscara come só o material e o conteúdo fica intacto.
+ *
+ * A faixa se estende 18px ABAIXO do cabeçalho: é nesse trecho que ela se
+ * dissolve. É o "scroll edge effect" no lugar do fio de 1px que havia aqui, e a
+ * diferença importa porque um fio duro anuncia uma borda que não existe; o que
+ * existe é conteúdo passando por baixo de uma camada flutuante.
+ */
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -18px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--cp-dur-base) var(--cp-ease-out);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0 calc(100% - 18px), transparent 100%);
+}
+
+/* O material só entra depois que a página rola: no topo o cabeçalho é
    transparente e a lava lamp aparece inteira. `backdrop-filter` custa caro por
-   quadro, então também não vale mantê-lo ligado enquanto ninguém o vê. */
+   quadro, então também não vale mantê-lo ligado enquanto ninguém o vê.
+
+   Quase opaco, e não translúcido como antes, porque o mock do hero é uma
+   superfície de VIDRO e passa por baixo daqui na rolagem. Vidro claro sobre
+   vidro claro soma dois desfoques e a legibilidade desaba; o cabeçalho é a
+   camada de cima, então é ele que assume a opacidade. O desfoque menor que
+   sobra ainda dá o movimento de material por trás sem cobrar dois passes. */
+.solido::before {
+  opacity: 1;
+  background: rgba(238, 243, 244, 0.94);
+  backdrop-filter: blur(8px) saturate(1.4);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+}
+
 .solido {
-  background: rgba(238, 243, 244, 0.8);
-  backdrop-filter: blur(16px) saturate(1.5);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  box-shadow: 0 1px 0 var(--cp-border-soft), 0 10px 30px -22px rgba(31, 43, 58, 0.5);
+  box-shadow: 0 10px 30px -22px rgba(var(--cp-shadow-tint), 0.5);
 }
 
 .barra {
+  /* Acima do material, que é `::before` posicionado. */
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: var(--cp-space-5);
@@ -89,8 +121,18 @@
   box-shadow: var(--cp-neu-pressed);
 }
 
-/* ---- Painel mobile ---- */
+/* ---- Painel mobile ----
+   Opaco de propósito, e não de vidro como o cabeçalho que o segura: ele cobre a
+   lava lamp inteira, e uma lista de links translúcida sobre um fundo que se
+   mexe é ilegível na melhor das hipóteses. A regra de "uma peça de chrome, um
+   material" cede aqui para a regra mais forte, que é a de contraste de texto
+   não depender de onde a bolha está.
+
+   `position: relative` porque o material do cabeçalho é um `::before`
+   posicionado, e sem isto o painel ficaria por baixo dele. */
 .painel {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: var(--cp-space-5);
@@ -98,6 +140,32 @@
   background: var(--cp-bg);
   border-top: 1px solid var(--cp-border-soft);
   box-shadow: var(--cp-shadow-card);
+}
+
+/* O painel nasce do botão que o abriu, no canto superior direito, em vez de
+   surgir do nada no meio da tela. A origem é o que torna óbvia a relação entre
+   o controle e o que ele revelou; sem ela o menu parece um segundo cabeçalho
+   que apareceu sozinho.
+
+   Entra de `scale(0.98)`, nunca de `scale(0)`: nada no mundo físico surge do
+   tamanho zero, e a diferença é visível mesmo sem ninguém saber nomeá-la. */
+@media (prefers-reduced-motion: no-preference) {
+  .painel {
+    transform-origin: top right;
+    animation: abrirPainel var(--cp-dur-base) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes abrirPainel {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
  /* `display: flex` de autor vence o `[hidden]` da folha do navegador, então o

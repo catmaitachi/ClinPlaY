@@ -71,7 +71,7 @@ export function Hero() {
         {/* Composição decorativa: o mesmo conteúdo já está no texto acima e nas
             seções seguintes, então nada aqui precisa ser lido. */}
         <div className={`${styles.composicao} ${styles.entra}`} style={entrada(3)} aria-hidden="true">
-          <Surface variant="glass" padding="sm" className={styles.telaPrincipal}>
+          <Surface variant="glassLg" padding="sm" className={styles.telaPrincipal}>
             <Mockup tipo="tratamento" />
           </Surface>
 

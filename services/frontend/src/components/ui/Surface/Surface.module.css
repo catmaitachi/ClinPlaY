@@ -39,6 +39,19 @@
   box-shadow: var(--cp-shadow-card);
 }
 
+/* ---- Vidro espesso: a MESMA receita, calibrada para superfície grande.
+       Material não escala junto com a caixa: o desfoque e a sombra que dão a
+       espessura certa a uma pastilha de 40px somem numa placa de 500px, e ela
+       passa a ler como um retângulo esbranquiçado em vez de vidro. Painel
+       grande usa esta; chip e pastilha continuam na `.glass`. ---- */
+.glassLg {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(30px) saturate(1.5);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: var(--cp-shadow-float);
+}
+
 /* ---- Escuro: musgo, para inverter o contraste de uma seção ---- */
 .moss {
   background: var(--cp-grad-moss);

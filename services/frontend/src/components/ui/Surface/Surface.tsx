@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from 'react';
 import styles from './Surface.module.css';
 
-export type SurfaceVariant = 'raised' | 'sunken' | 'flat' | 'glass' | 'moss';
+export type SurfaceVariant = 'raised' | 'sunken' | 'flat' | 'glass' | 'glassLg' | 'moss';
 
 type Tag = 'div' | 'section' | 'article' | 'aside' | 'li' | 'header' | 'footer';
 
