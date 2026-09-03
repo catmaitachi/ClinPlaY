@@ -139,3 +139,12 @@
     color: var(--cp-primary-hover);
   }
 }
+
+/* Os documentos ficam na linha de base, entre o direito autoral e a assinatura:
+   é onde a pessoa procura, e é onde eles não competem com a navegação do
+   produto logo acima. */
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-4);
+}

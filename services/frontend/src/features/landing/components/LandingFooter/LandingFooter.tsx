@@ -64,6 +64,19 @@ export function LandingFooter() {
 
       <div className={styles.base}>
         <p>© {new Date().getFullYear()} ClinPlaY</p>
+
+        {/* Privacidade e termos são LINK DE VERDADE, não `href="#"`: num produto
+            que trata dado de saúde, a ausência deles é jurídica antes de ser de
+            design, e um link morto no lugar seria pior que a ausência. */}
+        <nav className={styles.legal} aria-label="Documentos">
+          <Link to="/privacidade" className={styles.link}>
+            Privacidade
+          </Link>
+          <Link to="/termos" className={styles.link}>
+            Termos de uso
+          </Link>
+        </nav>
+
         <p>Feito para quem trata e para quem se trata.</p>
       </div>
     </footer>

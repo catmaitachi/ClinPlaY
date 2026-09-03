@@ -129,7 +129,37 @@ ol {
   border-radius: var(--cp-radius-sm);
 }
 
-/* Conteúdo visível só para leitor de tela (skip links, rótulos de contexto). */
+/**
+ * ---- Skip link ----
+ *
+ * Ele NÃO é `.sr-only`: um link permanentemente invisível não serve a ninguém.
+ * Ele fica fora da tela por `transform` (que mantém o elemento focável, ao
+ * contrário de `display: none`) e desliza para dentro ao receber foco, que é o
+ * único momento em que alguém precisa vê-lo.
+ *
+ * É global porque tem quatro donos: a landing, o layout de autenticação, o
+ * perfil e as páginas de texto. Uma implementação por tela viraria quatro
+ * comportamentos ligeiramente diferentes do mesmo atalho.
+ */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: var(--cp-z-modal);
+  padding: 12px 20px;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-primary);
+  color: var(--cp-white);
+  font-weight: 800;
+  transform: translateY(-160%);
+  transition: transform var(--cp-dur-base) var(--cp-ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Conteúdo visível só para leitor de tela (rótulos de contexto, estado). */
 .sr-only {
   position: absolute;
   width: 1px;

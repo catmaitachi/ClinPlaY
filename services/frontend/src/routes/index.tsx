@@ -1,4 +1,4 @@
-import { Navigate, type RouteObject } from 'react-router-dom';
+import type { RouteObject } from 'react-router-dom';
 import { LandingPage } from '../features/landing';
 import { ProtectedRoute } from './ProtectedRoute';
 
@@ -111,7 +111,34 @@ export const routes: RouteObject[] = [
       },
     ],
   },
-  /* Rota desconhecida cai na landing, não no login: quem digitou errado pode
-     nem ter conta, e a apresentação é o que responde "o que é isto?". */
-  { path: '*', element: <Navigate to="/" replace /> },
+  /* Páginas de texto públicas. Fora do `AuthShell` porque ninguém precisa de
+     sessão para ler uma política de privacidade, e é isso que as mantém longe do
+     SDK do Supabase no pacote. */
+  {
+    path: '/privacidade',
+    lazy: async () => ({
+      Component: (await import('../features/institucional/pages/PrivacidadePage/PrivacidadePage'))
+        .PrivacidadePage,
+    }),
+  },
+  {
+    path: '/termos',
+    lazy: async () => ({
+      Component: (await import('../features/institucional/pages/TermosPage/TermosPage')).TermosPage,
+    }),
+  },
+  /* Rota desconhecida ganha TELA, não redirecionamento.
+     A intenção antiga estava certa (quem digitou errado pode nem ter conta, e a
+     apresentação é o que responde "o que é isto?"), mas o `Navigate` mudo fazia
+     a pessoa achar que tinha clicado no link errado, e apagava da barra o
+     endereço digitado antes de ela poder conferir o próprio erro. A tela diz o
+     que aconteceu e oferece os dois caminhos que fazem sentido daqui. */
+  {
+    path: '*',
+    lazy: async () => ({
+      Component: (
+        await import('../features/institucional/pages/NaoEncontradaPage/NaoEncontradaPage')
+      ).NaoEncontradaPage,
+    }),
+  },
 ];

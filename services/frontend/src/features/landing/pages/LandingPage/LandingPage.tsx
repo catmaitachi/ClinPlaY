@@ -24,7 +24,7 @@ import styles from './LandingPage.module.css';
 export function LandingPage() {
   return (
     <div className={styles.pagina}>
-      <a href="#conteudo" className={styles.pular}>
+      <a href="#conteudo" className="skip-link">
         Pular para o conteúdo
       </a>
 

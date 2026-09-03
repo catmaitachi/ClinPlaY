@@ -1,0 +1,95 @@
+/**
+ * Casca das páginas de texto: privacidade, termos e a de rota não encontrada.
+ *
+ * Coluna estreita e nada mais. Estas páginas são LEITURA, e leitura não pede
+ * relevo, cartão nem grade: pede uma medida de linha confortável e hierarquia
+ * clara. O único ornamento é a faixa fina da marca no topo, que serve para a
+ * pessoa saber que continua no mesmo site.
+ */
+.pagina {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--cp-bg);
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-4);
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: var(--cp-space-4) var(--cp-gutter);
+}
+
+.conteudo {
+  flex: 1;
+  width: 100%;
+  /* Mais estreita que a coluna do app: texto corrido longo em linha larga faz o
+     olho perder a margem de retorno a cada quebra. */
+  max-width: var(--cp-container-narrow);
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4.5rem) var(--cp-gutter) var(--cp-section-y);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-4);
+  font-weight: 900;
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  color: var(--cp-ink);
+}
+
+.resumo {
+  margin: var(--cp-space-4) 0 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-text-soft);
+}
+
+.corpo {
+  margin-top: var(--cp-space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-5);
+}
+
+.corpo h2 {
+  margin: var(--cp-space-4) 0 0;
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+}
+
+.corpo p,
+.corpo li {
+  margin: 0;
+  line-height: var(--cp-leading-0);
+  color: var(--cp-text);
+}
+
+.corpo ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-2);
+  padding-left: var(--cp-space-5);
+  list-style: disc;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* A tecla 3D tem espessura fora da caixa; menos que isto e o vizinho encosta. */
+  gap: var(--cp-space-4);
+  margin-top: var(--cp-space-6);
+}
+
+.atualizado {
+  margin-top: var(--cp-space-6);
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-muted);
+}

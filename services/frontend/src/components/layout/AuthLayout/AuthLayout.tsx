@@ -24,8 +24,15 @@ export function AuthLayout({ children, banner, contentWidth = 520 }: AuthLayoutP
 
   return (
     <div className={styles.page} style={style}>
+      {/* Primeiro elemento focável da página: quem navega por teclado cai direto
+          no formulário em vez de tabular pela ilustração do banner, que não tem
+          nada acionável. Mesma peça da landing e das páginas de texto. */}
+      <a href="#formulario" className="skip-link">
+        Pular para o formulário
+      </a>
+
       <div className={styles.card}>
-        <section className={styles.formPanel}>
+        <section id="formulario" className={styles.formPanel}>
           <div className={styles.formInner}>{children}</div>
         </section>
         {banner && <aside className={styles.banner}>{banner}</aside>}

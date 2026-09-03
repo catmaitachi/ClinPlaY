@@ -1,0 +1,1 @@
+export { PaginaDocumento } from './PaginaDocumento';

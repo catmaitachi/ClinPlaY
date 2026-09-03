@@ -49,13 +49,18 @@ function PerfilCarregado({
 
   return (
     <main className={styles.pagina}>
+      {/* Pula a faixa e o avatar, que são identidade e não conteúdo acionável. */}
+      <a href="#dados-do-perfil" className="skip-link">
+        Pular para os dados
+      </a>
+
       <PerfilCabecalho
         usuario={usuario}
         editavel={edicao.editando}
         onAvatarChange={edicao.setAvatarNovo}
       />
 
-      <div className={`${styles.conteudo} ${styles.secoes}`}>
+      <div id="dados-do-perfil" className={`${styles.conteudo} ${styles.secoes}`}>
         <DadosPessoais usuario={usuario} edicao={edicao} />
 
         {/* Presente somente para fisioterapeuta, e é a API que decide pela
