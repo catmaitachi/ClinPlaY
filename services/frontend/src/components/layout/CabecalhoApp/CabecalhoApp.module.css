@@ -1,0 +1,274 @@
+/**
+ * Cabeçalho das telas logadas. Ver o cabeçalho do `.tsx` para as decisões de
+ * produto; aqui fica a geometria.
+ *
+ * ---- A pílula repete a da landing, e os números são os mesmos ----
+ *
+ * Largura do conteúdo, goteira, folga uniforme por dentro e recuo ótico da marca.
+ * Se algum deles mudar lá, muda aqui: são a mesma peça em dois contextos, e duas
+ * pílulas com folgas diferentes leem como dois produtos.
+ *
+ * O que não se repete é o comportamento: esta não se forma na rolagem, porque é a
+ * moldura fixa de uma ferramenta e não chrome sobre uma página de apresentação.
+ */
+.faixa {
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: var(--cp-space-3) var(--cp-gutter);
+  /* A folga da ilha: UM número, usado nos quatro lados da pílula e na correção de
+     posição da marca. É o mesmo valor do cabeçalho da landing. */
+  --ilha-folga: var(--cp-space-2);
+}
+
+/**
+ * A folga é um número nos quatro lados e a ALTURA é derivada dela: a pílula é o
+ * conteúdo mais duas folgas. A peça mais alta aqui é o avatar, com 2.5rem, o que
+ * dá 3.5rem de pílula — mais baixa que a da landing, e com razão: lá dentro mora
+ * uma tecla 3D de 50px de silhueta, que aqui não existe.
+ */
+.pilula {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-4);
+  padding: var(--ilha-folga);
+  border-radius: var(--cp-radius-pill);
+  border: 1px solid var(--cp-border-soft);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-card);
+}
+
+/**
+ * O conteúdo da esquerda leva RECUO PRÓPRIO, pela mesma razão da marca na landing:
+ * a folga uniforme funciona entre duas cápsulas, cujas curvas correm paralelas, e
+ * uma palavra não é cápsula — a 9px da ponta arredondada ela lê como espremida
+ * mesmo medindo o mesmo que o avatar do outro lado. Compensação ótica: a folga se
+ * mede até a FORMA do conteúdo, e conteúdo sem forma pede mais ar.
+ */
+.esquerda {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-4);
+  min-width: 0;
+  padding-inline-start: var(--cp-space-3);
+}
+
+/* ---- O avatar e o menu ---- */
+.area {
+  /* Âncora do painel: ele é absoluto e se pendura na borda de baixo do avatar. */
+  position: relative;
+  flex: none;
+}
+
+/**
+ * O gatilho é o retrato.
+ *
+ * Círculo de 2.5rem, que é o teto do que cabe numa pílula de 3.5rem com a folga
+ * de 8px, e fica abaixo do alvo de toque de 44px — por isso a área clicável é
+ * esticada por um pseudo-elemento, e não pelo tamanho do desenho: crescer o
+ * círculo para 44 obrigaria a pílula inteira a crescer com ele.
+ */
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--cp-border);
+  border-radius: 50%;
+  background: var(--cp-bg-sunken);
+  color: var(--cp-primary-deep);
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step--1);
+  line-height: 1;
+  font-weight: 800;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color var(--cp-dur-fast) var(--cp-ease-out),
+    transform var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+/* O alvo de toque cresce sem o desenho crescer: WCAG 2.5.8 pede 44px, e o
+   pseudo-elemento os entrega sem empurrar o layout. */
+.avatar::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--cp-touch-target) - 2.5rem) / -2);
+}
+
+.foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .avatar:hover {
+    border-color: var(--cp-primary);
+  }
+}
+
+/**
+ * ---- O painel ----
+ *
+ * Ancorado à borda DIREITA do avatar, e não centrado nele: colado na direita ele
+ * nunca escapa da janela, e num cabeçalho o retrato é sempre a última peça da
+ * linha.
+ *
+ * `--cp-shadow-float` e não `--cp-shadow-card`: ele paira SOBRE o conteúdo, e a
+ * sombra é o que o separa do que passa por baixo. Material de quem flutua.
+ */
+.painel {
+  position: absolute;
+  top: calc(100% + var(--cp-space-3));
+  right: 0;
+  z-index: var(--cp-z-overlay);
+  min-width: 14rem;
+  padding: var(--cp-space-3);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+}
+
+/* `display: block` de autor venceria o `[hidden]` da folha do navegador, então o
+   esconder precisa ser dito: senão o menu "fechado" continua na tela e ainda
+   recebe foco por tabulação. */
+.painel[hidden] {
+  display: none;
+}
+
+/**
+ * Ele nasce DO avatar, no canto superior direito, em vez de surgir do nada.
+ *
+ * A origem é o que torna óbvia a relação entre o controle e o que ele revelou; sem
+ * ela o painel parece um segundo cabeçalho que apareceu sozinho. Entra de
+ * `scale(0.96)`, nunca de `scale(0)`: nada no mundo físico surge do tamanho zero,
+ * e a diferença é visível mesmo sem ninguém saber nomeá-la.
+ *
+ * Só `transform` e `opacity`, que rodam no compositor.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .painel {
+    transform-origin: top right;
+    animation: abrirMenu var(--cp-dur-base) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes abrirMenu {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Identidade e ações separadas por fio: quem lê em cima, quem clica embaixo. */
+.identidade {
+  padding: var(--cp-space-2) var(--cp-space-3) var(--cp-space-3);
+  border-bottom: 1px solid var(--cp-border-faint);
+}
+
+.nome {
+  margin: 0;
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  font-weight: 800;
+  color: var(--cp-ink);
+  /* Nome longo não estica o painel nem quebra em três linhas. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.papel {
+  margin: 2px 0 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+}
+
+.itens {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--cp-space-2);
+}
+
+/**
+ * Cada item é uma linha inteira clicável, com o alvo de toque de piso.
+ *
+ * Sem superfície em repouso: um menu de três linhas com fundo em cada uma vira uma
+ * pilha de botões, e o que separa uma opção da outra passa a ser a caixa em vez do
+ * espaço. A superfície entra no hover, que é quando ela informa algo.
+ */
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  width: 100%;
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-3);
+  border: none;
+  border-radius: var(--cp-radius-md);
+  background: none;
+  font: inherit;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--cp-dur-fast) var(--cp-ease-out),
+    color var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.item svg {
+  flex: none;
+  color: var(--cp-text-muted);
+  transition: color var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+/* Sair leva a tinta de perigo, como na zona de risco do perfil: é a única ação do
+   menu que muda o acesso à conta, e a cor é o aviso que o olho recebe antes de a
+   palavra ser lida. */
+.sair,
+.sair svg {
+  color: var(--cp-danger-text);
+}
+
+/* O que se pressiona responde ao toque, e não só ao ponteiro: no celular o
+   `:hover` não existe. */
+.item:active {
+  background: var(--cp-bg-sunken);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    background: var(--cp-bg);
+    color: var(--cp-ink);
+  }
+
+  .item:hover svg {
+    color: var(--cp-primary);
+  }
+
+  .sair:hover {
+    background: var(--cp-danger-bg);
+    color: var(--cp-danger-text);
+  }
+
+  .sair:hover svg {
+    color: var(--cp-danger-text);
+  }
+}

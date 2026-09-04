@@ -11,34 +11,8 @@
   background: var(--cp-bg);
 }
 
-.cabecalho {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--cp-space-4);
-  width: 100%;
-  max-width: var(--cp-container);
-  margin: 0 auto;
-  padding: var(--cp-space-5) var(--cp-gutter);
-}
-
-.acoes {
-  display: flex;
-  align-items: center;
-  gap: var(--cp-space-4);
-}
-
-/* Rótulo de contexto, não etiqueta decorativa: ele diz em qual das duas casas do
-   sistema a pessoa está, que é a única coisa que o cabeçalho não mostra. */
-.papel {
-  font-size: var(--cp-step--2);
-  line-height: var(--cp-leading--2);
-  letter-spacing: var(--cp-tracking-caps);
-  text-transform: uppercase;
-  font-weight: 800;
-  color: var(--cp-text-muted);
-}
+/* O cabeçalho é o `CabecalhoApp`, compartilhado com o painel. O que era escrito
+   aqui — marca, etiqueta de papel e os dois destinos — virou uma peça só. */
 
 /**
  * A coluna de conteúdo, e o CONTÊINER DE CONSULTA da página.
@@ -54,7 +28,9 @@
   width: 100%;
   max-width: var(--cp-container);
   margin: 0 auto;
-  padding: 0 var(--cp-gutter) var(--cp-space-9);
+  /* O respiro de cima é do conteúdo, não do cabeçalho: a pílula tem folga própria
+     e uniforme, e somar padding embaixo dela a desalinharia da folga de cima. */
+  padding: var(--cp-space-6) var(--cp-gutter) var(--cp-space-9);
   container-type: inline-size;
 }
 

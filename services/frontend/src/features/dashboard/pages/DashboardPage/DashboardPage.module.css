@@ -1,46 +1,14 @@
 .page {
   min-height: 100dvh;
-  background: var(--cp-bg-cool);
+  /* `--cp-bg`, e não o legado `--cp-bg-cool`: é o fundo médio em que o relevo do
+     sistema nasce, e o mesmo da administração. Duas telas logadas com fundos
+     diferentes leem como dois produtos. */
+  background: var(--cp-bg);
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 24px;
-  background: var(--cp-surface);
-  border-bottom: 1px solid var(--cp-border);
-}
-
-.acoes {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.papel {
-  font-size: var(--cp-step--2);
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: var(--cp-tracking-caps);
-  color: var(--cp-primary);
-  background: var(--cp-success-bg);
-  border: 1px solid var(--cp-success-border);
-  border-radius: var(--cp-radius-pill);
-  padding: 5px 12px;
-}
-
-.sair {
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  font-size: var(--cp-step--1);
-  font-weight: 800;
-  color: var(--cp-text-soft);
-  cursor: pointer;
-}
+/* O cabeçalho é o `CabecalhoApp`, compartilhado com a administração. A faixa
+   branca com borda que existia aqui, a etiqueta de papel e o "Sair" solto saíram
+   com ele. */
 
 .conteudo {
   max-width: 640px;
