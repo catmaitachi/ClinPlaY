@@ -3,32 +3,62 @@
   background: var(--cp-bg-sunken);
 }
 
+/**
+ * Assinatura à esquerda, as duas colunas de informação à direita.
+ *
+ * `auto` na segunda coluna, e não `1fr`: com duas listas curtas, uma fração
+ * esticaria "Privacidade" e "Termos de uso" por meia tela de espaço vazio. Elas
+ * ocupam o que precisam e encostam na borda direita, e a folga toda vai para o
+ * vão entre a marca e elas, que é onde folga vira respiro em vez de buraco.
+ */
 .conteudo {
   display: grid;
-  gap: clamp(32px, 5vw, 72px);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
   width: 100%;
   max-width: var(--cp-container);
   margin: 0 auto;
-  padding: clamp(40px, 5vw, 72px) var(--cp-gutter);
+  padding: clamp(2.5rem, 5vw, 4.5rem) var(--cp-gutter);
 }
 
-.assinatura {
-  max-width: 40ch;
-  margin-top: var(--cp-space-4);
+@media (min-width: 780px) {
+  .conteudo {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.marca {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cp-space-4);
+}
+
+/* O direito autoral debaixo da marca, que é onde uma assinatura leva a data. Ele
+   tinha uma faixa de base só para si, com borda própria, para carregar oito
+   caracteres. */
+.copyright {
+  margin: 0;
   font-size: var(--cp-step--1);
-  color: var(--cp-text-soft);
+  line-height: var(--cp-leading--1);
+  letter-spacing: var(--cp-tracking--1);
+  color: var(--cp-text-muted);
 }
 
+/* Flex, e não `grid` com `repeat(auto-fit, …)`: o bloco vive numa faixa `auto` da
+   grade de cima, então a largura dele é intrínseca, e `auto-fit` sem largura
+   definida para medir resolve sempre em UMA coluna. As duas listas empilhavam
+   uma sobre a outra num rodapé com meia tela vazia ao lado. */
 .colunas {
-  display: grid;
-  gap: var(--cp-space-6);
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(2rem, 5vw, 4rem);
 }
 
 .coluna {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--cp-space-2);
 }
 
 /* `h2` por semântica (é um título de seção do rodapé), mas com o tamanho de um
@@ -36,6 +66,7 @@
 .colunaTitulo {
   font-family: var(--cp-font-body);
   font-size: var(--cp-step--2);
+  line-height: var(--cp-leading--2);
   font-weight: 800;
   letter-spacing: var(--cp-tracking-caps);
   text-transform: uppercase;
@@ -46,32 +77,13 @@
   /* Alvo confortável mesmo em lista densa de links. */
   padding: 3px 0;
   font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
   font-weight: 600;
   color: var(--cp-text);
   transition: color var(--cp-dur-fast) var(--cp-ease-out);
 }
 
-.base {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--cp-space-3);
-  width: 100%;
-  max-width: var(--cp-container);
-  margin: 0 auto;
-  padding: var(--cp-space-5) var(--cp-gutter);
-  border-top: 1px solid var(--cp-border);
-  font-size: var(--cp-step--1);
-  color: var(--cp-text-muted);
-}
-
-@media (min-width: 780px) {
-  .conteudo {
-    grid-template-columns: 1.2fr 1fr;
-  }
-}
-
-/* Contato leva ícone, os demais links não: aqui o ícone diz o CANAL (escrever ou
+/* Contato leva ícone, os documentos não: aqui o ícone diz o CANAL (escrever ou
    ligar), que é informação, não enfeite. */
 .linkContato {
   display: flex;
@@ -79,6 +91,7 @@
   gap: 9px;
   padding: 3px 0;
   font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
   font-weight: 600;
   color: var(--cp-text);
   transition: color var(--cp-dur-fast) var(--cp-ease-out);
@@ -89,25 +102,27 @@
   flex: none;
 }
 
+/* Toque tem resposta, e ela não pode depender de `:hover`, que no celular gruda
+   até o dedo cair em outro lugar. */
+.link:active,
+.linkContato:active {
+  color: var(--cp-primary-deep);
+}
+
 @media (max-width: 760px) {
   .conteudo {
-    gap: var(--cp-space-8);
+    gap: var(--cp-space-7);
     text-align: center;
   }
 
   .marca {
-    display: flex;
-    flex-direction: column;
     align-items: center;
   }
 
-  .assinatura {
-    margin-left: auto;
-    margin-right: auto;
-  }
-
   .colunas {
-    gap: var(--cp-space-7);
+    flex-direction: column;
+    gap: var(--cp-space-6);
+    align-items: center;
   }
 
   .coluna {
@@ -116,11 +131,6 @@
 
   .linkContato {
     justify-content: center;
-  }
-
-  .base {
-    justify-content: center;
-    text-align: center;
   }
 }
 
@@ -131,20 +141,8 @@
    no mobile; este bloco é o CSS finalmente obedecendo. O que precisa de resposta
    ao toque vive em `:active`, que existe nos dois mundos. */
 @media (hover: hover) and (pointer: fine) {
-  .link:hover {
-    color: var(--cp-primary-hover);
-  }
-
+  .link:hover,
   .linkContato:hover {
     color: var(--cp-primary-hover);
   }
-}
-
-/* Os documentos ficam na linha de base, entre o direito autoral e a assinatura:
-   é onde a pessoa procura, e é onde eles não competem com a navegação do
-   produto logo acima. */
-.legal {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cp-space-4);
 }
