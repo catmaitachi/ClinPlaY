@@ -45,15 +45,26 @@
     a marca tem uma forma só, e um play "parecido" desenhado à mão aqui sairia do
     lugar na primeira vez que o original mudasse.
 
+    Ele é NAVY, o mesmo do "Clin" da logo, e não o degradê do anel. Com os dois na
+    mesma rampa o ícone virava uma mancha de uma cor só em 16px, que é o tamanho
+    em que ele de fato vive na aba; com o triângulo escuro, a forma se separa do
+    anel e continua legível miniaturizada. É também a relação da própria marca,
+    onde "Clin" é navy e "PlaY" é que carrega o degradê.
+
     O path vive num viewBox de 256x512 e ocupa a caixa x[0, 168.6] y[113.2,
-    398.8]. `scale(0.105)` põe a altura em 30, e o translate centraliza — com 1.5
-    a mais no eixo x. Esse empurrão é correção ÓPTICA, não erro de conta: o peso
-    visual de um triângulo apontando para a direita fica no terço da base, então
-    centralizá-lo pela caixa o faz parecer encostado à esquerda dentro do anel.
+    398.8]. `scale(0.082)` põe a altura em 23.4 (era 30, e o triângulo enchia
+    demais o anel), e o translate centraliza — com 1.5 a mais no eixo x. Esse
+    empurrão é correção ÓPTICA, não erro de conta: o peso visual de um triângulo
+    apontando para a direita fica no terço da base, então centralizá-lo pela caixa
+    o faz parecer encostado à esquerda dentro do anel.
+
+    Para recalcular depois de mudar a escala `s`: largura = 168.6s, altura =
+    285.6s; translate x = (64 - 168.6s) / 2 + 1.5; translate y = (64 - 285.6s) / 2
+    - 113.2s.
   -->
-  <g transform="translate(24.65 5.12) scale(0.105)">
+  <g transform="translate(26.59 11.01) scale(0.082)">
     <path
-      fill="url(#cp)"
+      fill="#1f2b3a"
       d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"
     />
   </g>

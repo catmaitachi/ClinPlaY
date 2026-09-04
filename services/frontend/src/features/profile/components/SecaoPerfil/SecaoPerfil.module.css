@@ -20,6 +20,14 @@
   padding-block: clamp(2rem, 4vw, 3.5rem);
 }
 
+/* A PRIMEIRA seção encosta na identidade: o nome e os dados são o mesmo assunto,
+   e somar o respiro da identidade ao desta abria um vão que fazia os dois lerem
+   como telas separadas. Da segunda em diante o respiro é o que separa assuntos
+   de verdade, e fica. */
+.secao:first-child {
+  padding-top: clamp(1rem, 2vw, 1.5rem);
+}
+
 /* Fio só ENTRE seções: acima da primeira ele a separaria da identidade, que é o
    cabeçalho dela, e abaixo da última fecharia uma caixa que não existe. */
 .secao + .secao {

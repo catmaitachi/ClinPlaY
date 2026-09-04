@@ -88,7 +88,21 @@ export function AuthCard() {
           )}
         >
           {criando ? (
-            <CadastroForm seletor="linha" />
+            /* O par do rodapé do login: os dois formulários oferecem o caminho
+               para o outro no mesmo lugar, abaixo do botão de envio. Sem isso,
+               quem já tem conta e caiu no cadastro só tinha a aba lá em cima,
+               longe de onde o olho está quando termina de ler o formulário. */
+            <CadastroForm
+              seletor="linha"
+              rodape={
+                <p className={styles.rodape}>
+                  Já tem uma conta?{' '}
+                  <button type="button" className={styles.link} onClick={() => setModo('entrar')}>
+                    entrar
+                  </button>
+                </p>
+              }
+            />
           ) : (
             <LoginForm
               rodape={

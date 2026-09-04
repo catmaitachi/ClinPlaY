@@ -29,10 +29,7 @@ const VANTAGENS = [
 export function AuthSection() {
 
   return (
-    <section id="comecar" className={styles.secao} aria-labelledby="comecar-titulo">
-      {/* Segunda âncora para o mesmo destino: `#comecar` abre o cartão no
-          cadastro e `#entrar` no login (ver AuthCard). */}
-      <span id="entrar" className={styles.ancora} aria-hidden="true" />
+    <section className={styles.secao} aria-labelledby="comecar-titulo">
       <div className={styles.conteudo}>
         <div className={styles.texto}>
           <Tag dot>Leva um minuto</Tag>
@@ -55,6 +52,15 @@ export function AuthSection() {
             ))}
           </ul>
         </div>
+
+        {/* As duas âncoras ficam AQUI, coladas no cartão, e não na seção.
+            Apontando para a seção, o clique em "Criar conta" parava no título e o
+            formulário ficava abaixo da dobra: a pessoa chegava no lugar certo
+            olhando para o lugar errado. `#comecar` abre o cartão no cadastro e
+            `#entrar` no login (ver AuthCard) — o destino é o mesmo elemento, o
+            que muda é qual aba o cartão lê do hash. */}
+        <span id="comecar" className={styles.ancora} aria-hidden="true" />
+        <span id="entrar" className={styles.ancora} aria-hidden="true" />
 
         <div className={styles.cartao}>
           <Suspense fallback={<div className={styles.esqueleto} aria-hidden="true" />}>

@@ -13,8 +13,16 @@
  * dia em que alguém ajustasse a largura da coluna.
  */
 .cabecalho {
-  /* O arranjo da identidade é decidido pela largura do PRÓPRIO cabeçalho, não
-     da janela: `@container` no fim do arquivo. */
+  /* O arranjo da identidade é decidido pela largura do PRÓPRIO cabeçalho, não da
+     janela: `@container` no fim do arquivo.
+
+     As duas medidas abaixo são as MESMAS de `SecaoPerfil`. Existem como variáveis
+     porque três peças precisam concordar (a coluna do avatar, a do nome e o recuo
+     da marca d'água), e três cópias do mesmo número divergem na primeira vez que
+     alguém ajusta uma delas. */
+  --indice: 17rem;
+  --vao: clamp(1rem, 3vw, 3rem);
+
   container-type: inline-size;
 }
 
@@ -70,11 +78,14 @@
      do corpo tem terminações mais redondas e, num peso mais leve com bastante
      tracking, lê como textura em vez de anúncio. */
   font-family: var(--cp-font-body);
-  font-size: var(--cp-step-6);
+  /* Dois degraus abaixo do que era: em `step-6` a marca d'água tinha o mesmo peso
+     visual do nome, e a capa passava a ter dois assuntos. Marca d'água é textura,
+     e textura não disputa. */
+  font-size: var(--cp-step-4);
   font-weight: 800;
   line-height: 1;
   /* Caixa alta pede ar: sem contraste de altura entre as letras, elas colam. */
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 
   /* Degradê no lugar de uma cor chapada: a palavra nasce visível junto ao nome e
@@ -125,9 +136,10 @@
   gap: var(--cp-space-3);
   max-width: var(--perfil-largura);
   margin: 0 auto;
-  /* Menos respiro embaixo: o nome e os dados são o mesmo assunto, e o vão que
-     havia aqui os fazia ler como duas seções. */
-  padding: 0 var(--cp-gutter) clamp(0.75rem, 1.5vw, 1.25rem);
+  /* Sem respiro embaixo: quem separa a identidade dos dados é o padding da
+     primeira seção, e somar os dois abria um vão que fazia o nome e os dados
+     lerem como duas telas diferentes. */
+  padding: 0 var(--cp-gutter);
 }
 
 .textos {
@@ -344,17 +356,26 @@
        encostada na borda direita do bloco. As duas primeiras têm a mesma medida
        de `SecaoPerfil`, e é isso que põe o nome na mesma vertical de "Nascimento"
        e "Conselho" lá embaixo. */
-    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, var(--indice)) minmax(0, 1fr) auto;
     justify-items: start;
     text-align: left;
-    gap: clamp(1rem, 3vw, 3rem);
+    gap: var(--vao);
   }
 
-  /* Sem o botão, a terceira coluna não tem por que existir: o campo do nome
-     ocupa a horizontal inteira do bloco em vez de parar onde o botão parava. */
-  .identidadeEditando {
-    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  /**
+   * Em edição o bloco de texto abraça da coluna do NOME até o fim da do BOTÃO.
+   *
+   * A grade continua com as três colunas: mudar o número delas moveria o avatar
+   * junto. O campo cresce exatamente sobre o espaço que o botão ocupava, que é o
+   * que sobra quando ele some — começa onde o nome começava e termina onde o
+   * botão terminava, sem invadir a coluna do avatar nem sobrar borda.
+   */
+  .identidadeEditando .textos {
+    grid-column: 2 / -1;
+    justify-self: stretch;
+    width: 100%;
   }
+
 
   .textos {
     /* Desce o texto até o miolo do disco, em vez de alinhá-lo com a borda de
