@@ -51,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Perfil | null>(null);
   const [loading, setLoading] = useState(true);
   const [erroPerfil, setErroPerfil] = useState<string>('');
+  const [semConexao, setSemConexao] = useState(false);
 
   useEffect(() => {
     // `onAuthStateChange` dispara também com a sessão restaurada do storage, então
@@ -72,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setUsuario(null);
         setErroPerfil('');
+        setSemConexao(false);
         setLoading(false);
       }
     });
@@ -95,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     setErroPerfil('');
+    setSemConexao(false);
     try {
       setUsuario(await auth.buscarPerfil());
     } catch (erro) {
@@ -106,10 +109,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch (falha) {
           setUsuario(null);
           setErroPerfil(mensagemDe(falha));
+          setSemConexao(!(falha instanceof ApiError));
         }
       } else {
         setUsuario(null);
         setErroPerfil(mensagemDe(erro));
+        /* `ApiError` significa que o servidor RESPONDEU, ainda que recusando.
+           Qualquer outra coisa (fetch que rejeitou, DNS, timeout) significa que
+           nem chegamos a perguntar, e aí o estado do perfil é desconhecido. */
+        setSemConexao(!(erro instanceof ApiError));
       }
     } finally {
       setLoading(false);
@@ -125,6 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await auth.sair();
     setUsuario(null);
     setErroPerfil('');
+    setSemConexao(false);
   }, []);
 
   const valor = useMemo<AuthContextValue>(
@@ -133,6 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       usuario,
       loading,
       erroPerfil,
+      semConexao,
       emailConfirmado: Boolean(session?.user.email_confirmed_at),
       entrar: auth.entrar,
       cadastrar: auth.cadastrar,
@@ -141,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sair,
       recarregarPerfil: carregarPerfil,
     }),
-    [session, usuario, loading, erroPerfil, sair, carregarPerfil],
+    [session, usuario, loading, erroPerfil, semConexao, sair, carregarPerfil],
   );
 
   return <AuthContext value={valor}>{children}</AuthContext>;

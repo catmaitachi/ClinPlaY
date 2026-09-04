@@ -114,3 +114,52 @@
 .recado {
   margin: 0;
 }
+
+/**
+ * ---- Vermelho de verdade nas ações ----
+ *
+ * O ícone e o botão de cada linha carregam o tom de perigo, e não só a moldura em
+ * volta. A moldura diz "esta ÁREA é sensível"; o ícone e o botão dizem "ESTA
+ * ação é". Com eles neutros, as três linhas liam iguais a qualquer outra parte da
+ * página, e a única pista de risco era um contorno rosado fácil de ignorar.
+ *
+ * O botão continua sendo a peça `secondary` do sistema (superfície branca, para
+ * card claro): o que muda é a tinta do rótulo, da borda e do relevo. Inventar uma
+ * variante vermelha de botão só para três lugares acrescentaria uma peça ao
+ * design system para resolver um caso; recolorir a existente resolve o mesmo sem
+ * aumentar o vocabulário.
+ */
+.acaoTitulo svg {
+  color: var(--cp-danger-text);
+}
+
+.acao button:not(:disabled) {
+  color: var(--cp-danger-text);
+  box-shadow:
+    0 4px 0 var(--cp-danger-border),
+    var(--cp-neu-sm),
+    0 0 0 1px var(--cp-danger-border) inset;
+}
+
+.acao button:disabled {
+  color: var(--cp-danger-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .acao button:not(:disabled):hover {
+    box-shadow:
+      0 6px 0 var(--cp-danger-border),
+      var(--cp-neu-md),
+      0 0 0 1px var(--cp-danger-text) inset;
+  }
+}
+
+.acao button:not(:disabled):active {
+  box-shadow: 0 1px 0 var(--cp-danger-border), var(--cp-neu-pressed);
+}
+
+/* Foco em vermelho também: o anel verde padrão diria "seguro" no meio da única
+   área da tela que não é. */
+.acao button:focus-visible {
+  box-shadow: 0 0 0 3px var(--cp-surface), 0 0 0 5px var(--cp-danger-text);
+}

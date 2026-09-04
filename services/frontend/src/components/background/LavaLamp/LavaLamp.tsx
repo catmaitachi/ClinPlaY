@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion';
 import { NUM_BOLHAS, posicionarBolhas } from './bolhas';
+import { PALETAS, type NomeDaPaleta } from './paletas';
 import { FRAG, VERT } from './shaders';
 import styles from './LavaLamp.module.css';
 
@@ -14,6 +15,16 @@ type LavaLampProps = {
   escala?: number;
   /** Teto de quadros por segundo. */
   fps?: number;
+  /**
+   * Multiplicador do raio das bolhas.
+   *
+   * O padrão 1 é a cobertura calibrada por medição do hero. Suba em faixa baixa e
+   * larga, onde só uma tira do campo aparece: a unidade do shader acompanha o
+   * eixo MENOR, então numa capa curta as bolhas do hero viram bolinhas.
+   */
+  raio?: number;
+  /** Qual jogo de cores pintar. Ver `paletas.ts`. */
+  paleta?: NomeDaPaleta;
 };
 
 /**
@@ -109,7 +120,13 @@ function criarPrograma(gl: WebGLRenderingContext): WebGLProgram | null {
  * próprias, porque contraste de texto não pode depender de onde a bolha está no
  * momento.
  */
-export function LavaLamp({ className, escala = 0.62, fps = 30 }: LavaLampProps) {
+export function LavaLamp({
+  className,
+  escala = 0.62,
+  fps = 30,
+  raio = 1,
+  paleta = 'verde',
+}: LavaLampProps) {
   const areaRef = useRef<HTMLDivElement>(null);
   const reduzirMovimento = usePrefersReducedMotion();
   const [semWebGL, setSemWebGL] = useState(false);
@@ -238,6 +255,14 @@ export function LavaLamp({ className, escala = 0.62, fps = 30 }: LavaLampProps) 
     const uResolucao = gl.getUniformLocation(programa, 'uResolucao');
     const uBolhas = gl.getUniformLocation(programa, 'uBolhas');
 
+    /* A paleta não muda entre quadros: sobe uma vez, na montagem. Trocar de
+       paleta remonta o efeito pela dependência do efeito, que é o certo — são
+       poucas ocorrências e nenhuma acontece durante interação. */
+    const cores = PALETAS[paleta];
+    gl.uniform3fv(gl.getUniformLocation(programa, 'uClaro'), cores.claro);
+    gl.uniform3fv(gl.getUniformLocation(programa, 'uSombra'), cores.sombra);
+    gl.uniform3fv(gl.getUniformLocation(programa, 'uAcento'), cores.acento);
+
     gl.clearColor(0, 0, 0, 0);
 
     /* Reaproveitado a cada quadro: alocar um array 30 vezes por segundo põe o
@@ -282,7 +307,7 @@ export function LavaLamp({ className, escala = 0.62, fps = 30 }: LavaLampProps) 
       /* O eixo menor da tela vale 2 unidades; o maior se estende na mesma
          escala. É daqui que sai a adaptação a qualquer proporção. */
       const menor = Math.min(largura, altura);
-      posicionarBolhas(t, largura / menor, altura / menor, dados);
+      posicionarBolhas(t, largura / menor, altura / menor, dados, raio);
       gl.uniform4fv(uBolhas, dados);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -353,7 +378,7 @@ export function LavaLamp({ className, escala = 0.62, fps = 30 }: LavaLampProps) 
       document.removeEventListener('visibilitychange', aoMudarVisibilidade);
 
     return limpar;
-  }, [escala, fps, reduzirMovimento, geracao]);
+  }, [escala, fps, raio, paleta, reduzirMovimento, geracao]);
 
   return (
     <div

@@ -1,58 +1,58 @@
-import { LavaLamp } from '../../../../components/background/LavaLamp/LavaLamp';
-import { ButtonLink } from '../../../../components/ui/Button/Button';
+import { DotMesh } from '../../../../components/background/DotMesh/DotMesh';
+import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
 import { Tag } from '../../../../components/ui/Tag/Tag';
-import { ArrowLeftIcon, CheckCircleIcon } from '../../../../components/ui/icons';
+import { ArrowLeftIcon, CheckCircleIcon, PencilIcon } from '../../../../components/ui/icons';
 import type { Perfil } from '../../../auth/types';
+import { NOME_MAX_LENGTH } from '../../../auth/utils/masks';
 import { ROTULO_PAPEL, ROTULO_STATUS } from '../../constants';
+import type { EdicaoPerfil } from '../../hooks/useEditarPerfil';
 import { AvatarPerfil } from './AvatarPerfil';
 import styles from './PerfilCabecalho.module.css';
 
 type PerfilCabecalhoProps = {
   usuario: Perfil;
-  /** Em edição o avatar aceita troca de foto. */
-  editavel: boolean;
-  onAvatarChange: (arquivo: File | null) => void;
+  edicao: EdicaoPerfil;
 };
 
 /**
- * Faixa da lava lamp de borda a borda, avatar cruzando a borda de baixo, nome e
- * etiquetas ao lado.
+ * Capa, avatar cruzando a divisa, nome e etiquetas.
  *
- * A faixa é a única peça da página que ignora o container: ela vai de ponta a
- * ponta da janela, e é o contraste entre a largura dela e a coluna estreita do
- * conteúdo que dá a leitura de "capa". O que está DENTRO dela, porém, continua
- * alinhado à mesma coluna do resto (a `.faixaConteudo`), senão o botão de
- * voltar flutuaria em um alinhamento que nada mais da página respeita.
+ * ---- O nome mora AQUI, e só aqui ----
  *
- * O banner NÃO carrega texto, e isso não é arranjo: contraste não pode depender
- * de onde a bolha está no momento. Sobre o efeito fica só o botão de voltar,
- * com superfície branca própria; nome e etiquetas moram abaixo da borda. É a
- * mesma regra que permitiu trocar o fundo do hero duas vezes sem tocar em uma
- * linha de conteúdo.
+ * Ele já era o título da página; repeti-lo como campo "Nome" na seção de dados
+ * dizia a mesma coisa duas vezes na mesma tela, e a segunda sempre parece o dado
+ * de verdade, o que faz duvidar de qual dos dois vale. Editar passou a acontecer
+ * no lugar onde ele aparece: em modo de edição o título vira um campo, no mesmo
+ * tamanho e na mesma posição.
  *
- * O avatar é filho DESTE componente, e não da seção seguinte, porque ele cruza
- * a fronteira entre as duas: posicioná-lo de fora exigiria margem negativa em
- * dois lugares que não sabem um do outro.
+ * ---- A capa é a única superfície colorida da página ----
+ *
+ * Verde da marca com a malha de pontos por cima, o mesmo par do bloco de chamada
+ * final da landing. O resto da página é branco, e é daqui que vem a cor.
  */
-export function PerfilCabecalho({ usuario, editavel, onAvatarChange }: PerfilCabecalhoProps) {
+export function PerfilCabecalho({ usuario, edicao }: PerfilCabecalhoProps) {
   const rotuloStatus = ROTULO_STATUS[usuario.status];
   const profissional = usuario.dadosProfissionais;
+  const { editando } = edicao;
 
   return (
     <header className={styles.cabecalho}>
       <div className={styles.faixa}>
-        {/* A escala de render cai em relação à do hero: o custo do raymarching
-            é linear no número de pixels, e aqui o efeito é capa, não assunto. */}
-        <LavaLamp className={styles.lava} escala={0.5} />
+        {/* A malha de pontos, e não a lava lamp. As bolhas do raymarching são
+            calibradas para uma área alta; numa faixa larga e baixa elas ficam
+            achatadas e ralas por mais que se aumente o raio, porque o eixo MENOR
+            do quadro é que define a unidade do shader. A malha não tem esse
+            problema: ela é um padrão, então uma tira dele continua sendo ele.
+            É o mesmo tratamento do bloco verde da chamada final da landing. */}
+        <DotMesh className={styles.malha} cor="#ffffff" espacamento={26} opacidadeBase={0.14} />
 
         <div className={styles.faixaConteudo}>
-          {/* `secondary`, não `ghost`: o fantasma escurece o rótulo no hover, e
-              sobre uma bolha verde isso apaga o botão justo quando o usuário
-              aponta para ele. O secundário traz superfície branca própria, então
-              o contraste do texto não depende de onde a bolha está. Corrigir a
-              cor do ghost por CSS local não funcionaria:
-              `.ghost:hover:not(:disabled)` ganha de uma classe da página. */}
-          <ButtonLink to="/dashboard" variant="secondary" size="sm" inline>
+          {/* `ghostDark` porque a capa é verde agora. O `secondary` que estava
+              aqui trazia superfície branca com relevo neomórfico, e relevo só
+              funciona sobre `--cp-bg`: sobre o gradiente ele virava um retângulo
+              claro com sombra suja em volta. O fantasma escuro é a variante que
+              existe exatamente para fundo colorido. */}
+          <ButtonLink to="/dashboard" variant="ghostDark" size="sm" inline>
             <ArrowLeftIcon size={17} aria-hidden="true" />
             Voltar
           </ButtonLink>
@@ -60,16 +60,30 @@ export function PerfilCabecalho({ usuario, editavel, onAvatarChange }: PerfilCab
       </div>
 
       <div className={styles.identidade}>
-        <AvatarPerfil url={usuario.avatar} editavel={editavel} onChange={onAvatarChange} />
+        <AvatarPerfil url={usuario.avatar} editavel={editando} onChange={edicao.setAvatarNovo} />
 
         <div className={styles.textos}>
-          <h1 className={styles.nome}>{usuario.nome}</h1>
+          {editando ? (
+            /* Mesmo tamanho e mesma posição do título: a edição acontece no lugar
+               do dado, não numa cópia dele em outro canto da tela. */
+            <input
+              className={styles.nomeCampo}
+              value={edicao.valores.nome}
+              onChange={(e) => edicao.setNome(e.target.value)}
+              maxLength={NOME_MAX_LENGTH}
+              autoComplete="name"
+              aria-label="Nome completo"
+              required
+            />
+          ) : (
+            <h1 className={styles.nome}>{usuario.nome}</h1>
+          )}
 
           <div className={styles.etiquetas}>
             <Tag tone="green">{ROTULO_PAPEL[usuario.papel]}</Tag>
 
-            {/* Só aparece quando há o que dizer: etiquetar o caso normal ensina
-                a ignorar as etiquetas, justo as que precisam ser lidas. */}
+            {/* Só aparece quando há o que dizer: etiquetar o caso normal ensina a
+                ignorar as etiquetas, justo as que precisam ser lidas. */}
             {rotuloStatus && <Tag tone="gold">{rotuloStatus}</Tag>}
 
             {profissional?.verificado && (
@@ -80,6 +94,24 @@ export function PerfilCabecalho({ usuario, editavel, onAvatarChange }: PerfilCab
             )}
           </div>
         </div>
+
+        {/* Terceira coluna da identidade, não um item da linha do nome: assim ele
+            encosta na borda direita do bloco independentemente de o nome ter uma
+            ou três linhas. Dentro da linha, ele se movia junto com o texto e a
+            página perdia a vertical da direita. */}
+        {!editando && (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            inline
+            className={styles.editar}
+            onClick={edicao.abrir}
+          >
+            <PencilIcon size={16} aria-hidden="true" />
+            Editar perfil
+          </Button>
+        )}
       </div>
     </header>
   );

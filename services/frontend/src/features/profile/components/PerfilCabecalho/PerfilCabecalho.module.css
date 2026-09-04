@@ -23,8 +23,10 @@
   position: relative;
   /* Baixa e larga: capa, não seção. Alta demais, ela empurra o nome para fora
      da primeira tela num notebook. */
-  height: clamp(8rem, 15vw, 12rem);
-  background: var(--cp-bg-sunken);
+  height: clamp(8.5rem, 16vw, 13rem);
+  /* O verde da marca é o FUNDO agora, e as bolhas são a luz. É a única superfície
+     colorida da página. */
+  background: var(--cp-grad-banner);
   overflow: hidden;
   /* Canvas é camada de composição e nem sempre obedece ao recorte de um
      ancestral. A outra metade da correção é o `border-radius: inherit` no
@@ -32,15 +34,11 @@
   isolation: isolate;
 }
 
-.lava {
-  /* O efeito passa da borda e some numa máscara suave, senão ele termina numa
-     linha reta dentro da própria faixa. Larga e rasa: nesta proporção, uma
-     máscara fechada como a do hero apagaria as bolhas das duas pontas e
-     sobraria uma mancha central. Ao achar o efeito fraco, desconfie DESTA
-     regra antes de mexer no GLSL. */
-  inset: -14% -4%;
-  -webkit-mask-image: radial-gradient(90% 150% at 50% 35%, #000 62%, transparent 100%);
-  mask-image: radial-gradient(90% 150% at 50% 35%, #000 62%, transparent 100%);
+/* A malha já se posiciona sozinha (`inset: 0`, `pointer-events: none`); aqui só
+   o recorte, que ela precisa herdar porque canvas é camada de composição e nem
+   sempre obedece ao `overflow` de um ancestral. */
+.malha {
+  border-radius: inherit;
 }
 
 .faixaConteudo {
@@ -83,6 +81,47 @@
  * Numa tela de perfil, quem entra procura a pessoa antes de procurar o dado, e a
  * hierarquia tem de dizer isso antes da leitura começar.
  */
+/**
+ * O campo do nome herda a MÉTRICA do título, não a dos outros campos: ele ocupa o
+ * mesmo lugar, no mesmo tamanho, e a troca entre ler e editar não desloca nada na
+ * página. Um input de 16px no lugar de um título de 46px faria a linha inteira
+ * saltar a cada clique em "Editar".
+ */
+.nomeCampo {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-4);
+  font-weight: 900;
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  color: var(--cp-ink);
+  background: var(--cp-field-bg);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-lg);
+  outline: none;
+  box-shadow: var(--cp-neu-inset);
+  transition:
+    border-color var(--cp-dur-fast) var(--cp-ease-out),
+    box-shadow var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.nomeCampo:focus {
+  border-color: var(--cp-primary);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-neu-inset), var(--cp-ring-focus);
+}
+
+/* Encosta no topo da própria coluna, para ficar na altura da primeira linha do
+   nome mesmo quando ele quebra em duas. */
+.editar {
+  justify-self: end;
+  align-self: start;
+  margin-top: clamp(1rem, 2.6vw, 1.75rem);
+}
+
 .nome {
   margin: 0;
   font-size: var(--cp-step-4);
@@ -243,7 +282,11 @@
  */
 @container (min-width: 52rem) {
   .identidade {
-    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    /* Três colunas: o avatar na do índice, o nome na do conteúdo, e a ação
+       encostada na borda direita do bloco. As duas primeiras têm a mesma medida
+       de `SecaoPerfil`, e é isso que põe o nome na mesma vertical de "Nascimento"
+       e "Conselho" lá embaixo. */
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) auto;
     justify-items: start;
     text-align: left;
     gap: clamp(1rem, 3vw, 3rem);
@@ -259,6 +302,7 @@
     justify-content: flex-start;
   }
 }
+
 
 /* ---- Hover só onde existe ponteiro de verdade ----
    Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em

@@ -96,9 +96,17 @@ const MACIEZ = 0.65;
  * contraste AA com ele. `--cp-green-400` dá 6.4:1 com `--cp-navy`, com folga;
  * qualquer tom mais fundo que esse quebraria o texto e está proibido aqui.
  */
-const CLARO = 'vec3(0.839, 0.953, 0.914)'; /* --cp-green-100 #d6f3e9 */
-const SOMBRA = 'vec3(0.169, 0.769, 0.573)'; /* --cp-green-400 #2bc492 */
-const OURO = 'vec3(0.992, 0.933, 0.753)'; /* --cp-gold-200 #fdeec0 */
+/**
+ * As três cores são UNIFORMES, não constantes compiladas.
+ *
+ * O hero pinta bolhas verdes sobre o cinza do app; a capa do perfil pinta bolhas
+ * brancas sobre o verde da marca. É a mesma geometria, a mesma luz e o mesmo
+ * custo por pixel: só o que sai no fim muda. Compilar duas versões do shader por
+ * causa de três `vec3` duplicaria a matemática junto, e a matemática é a parte
+ * cara de manter.
+ *
+ * Os valores ficam em `paletas.ts`, perto de quem escolhe entre elas.
+ */
 
 export const FRAG = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -118,9 +126,6 @@ const float ALFA_LUZ = ${ALFA_LUZ.toFixed(3)};
 const float ALFA_SOMBRA = ${ALFA_SOMBRA.toFixed(3)};
 const float MACIEZ = ${MACIEZ.toFixed(3)};
 
-const vec3 CLARO = ${CLARO};
-const vec3 SOMBRA = ${SOMBRA};
-const vec3 OURO = ${OURO};
 
 /* A luz vem do canto superior esquerdo e um pouco a frente. NAO e gosto: e a
    mesma direcao de todo o neumorfismo do app. Inverter aqui faria as bolhas
@@ -129,6 +134,14 @@ const vec3 LUZ = vec3(-0.474, 0.653, -0.591);
 
 uniform vec2 uResolucao;
 uniform vec4 uBolhas[NUM_BOLHAS];
+
+/* A paleta. uClaro e o lado iluminado, uSombra o lado oposto e uAcento o toque
+   que entra so na parte de cima do quadro.
+   SEM CRASE aqui dentro: este bloco vive num template literal do TypeScript, e
+   uma crase num comentario fecha a string no meio do shader. */
+uniform vec3 uClaro;
+uniform vec3 uSombra;
+uniform vec3 uAcento;
 
 /* Uniao suave (Inigo Quilez): o operador que faz as bolhas derreterem uma na
    outra em vez de se cruzarem com quina. */
@@ -198,7 +211,7 @@ void main() {
 
   /* O acento dourado entra so na parte de cima e so no lado ILUMINADO: um
      chamado dourado por tela, e discreto. */
-  vec3 corClara = mix(CLARO, OURO, smoothstep(0.1, 1.2, uv.y) * 0.5);
+  vec3 corClara = mix(uClaro, uAcento, smoothstep(0.1, 1.2, uv.y) * 0.5);
 
   /* Degrade continuo entre sombra e luz.
      O exemplo que originou este efeito sombreava por PONTILHADO: cada pixel
@@ -208,7 +221,7 @@ void main() {
      sobrevive a interpolacao do upscale, degrade sim). A superficie lisa deixa a
      bolha mais limpa e ainda barateia o quadro. */
   float luz = smoothstep(0.02, 0.98, difuso);
-  vec3 cor = mix(SOMBRA, corClara, luz);
+  vec3 cor = mix(uSombra, corClara, luz);
 
   /* Quanto a superficie encara a camera: 1 no meio da bolha, 0 na silhueta.
      E o que dissolve a borda em vez de corta-la, e sai do mesmo vetor que ja

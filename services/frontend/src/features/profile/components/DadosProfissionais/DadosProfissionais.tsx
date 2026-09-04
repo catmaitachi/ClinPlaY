@@ -23,6 +23,7 @@ export function DadosProfissionais({ dados }: DadosProfissionaisProps) {
   return (
     <SecaoPerfil
       titulo="Registro profissional"
+      icone={<BadgeIcon size={18} />}
       descricao="O que autoriza você a prescrever tratamento na plataforma."
     >
       {/* O mesmo recado que o dashboard dá, e pela mesma razão: a validação é

@@ -1,13 +1,34 @@
+import { useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
+import { Button } from '../components/ui/Button/Button';
+import { Callout } from '../components/ui/Callout/Callout';
 import { useAuth } from '../features/auth/useAuth';
 import styles from './ProtectedRoute.module.css';
 
 /**
  * Porteiro das rotas privadas. A ordem das checagens espelha o funil do cadastro:
  * sessão → e-mail confirmado → perfil provisionado → conta liberada.
+ *
+ * Entre "carregando" e "sem perfil" existe um terceiro estado que a versão
+ * anterior não tinha: **não deu para perguntar**. Sem ele, uma falha de rede caía
+ * na mesma porta que um perfil inexistente, e toda recarga com o backend fora
+ * jogava a pessoa em `/completar-perfil` para preencher um formulário criando
+ * algo que provavelmente já existe. `usuario === null` só quer dizer "não tem
+ * perfil" quando o servidor efetivamente respondeu.
  */
 export function ProtectedRoute() {
-  const { session, usuario, loading, emailConfirmado } = useAuth();
+  const { session, usuario, loading, emailConfirmado, erroPerfil, semConexao, recarregarPerfil } =
+    useAuth();
+  const [tentando, setTentando] = useState(false);
+
+  const tentarDeNovo = async () => {
+    setTentando(true);
+    try {
+      await recarregarPerfil();
+    } finally {
+      setTentando(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -34,6 +55,31 @@ export function ProtectedRoute() {
 
   if (!session) return <Navigate to="/login" replace />;
   if (!emailConfirmado) return <Navigate to="/verificar-email" replace />;
+
+  /* ANTES da checagem de perfil: aqui não se sabe se ele existe, e mandar para o
+     formulário de criação seria pedir para a pessoa refazer um cadastro que
+     provavelmente está lá. A saída é tentar de novo, não seguir em frente. */
+  if (semConexao) {
+    return (
+      <div className={styles.falha} role="alert">
+        <Callout tom="erro" titulo="Não conseguimos falar com o servidor">
+          {erroPerfil || 'Verifique sua conexão e tente de novo.'}
+        </Callout>
+
+        <Button
+          type="button"
+          variant="primary"
+          compact
+          inline
+          onClick={() => void tentarDeNovo()}
+          disabled={tentando}
+        >
+          {tentando ? 'Tentando…' : 'Tentar de novo'}
+        </Button>
+      </div>
+    );
+  }
+
   if (!usuario) return <Navigate to="/completar-perfil" replace />;
   if (usuario.status !== 'ATIVO') return <Navigate to="/conta-em-analise" replace />;
 

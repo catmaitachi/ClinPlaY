@@ -69,3 +69,24 @@
     grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
   }
 }
+
+/**
+ * O ícone do assunto, acima do título e maior que a linha de texto.
+ *
+ * Ele fica num poço arredondado, não solto: no índice a coluna é estreita e um
+ * traço fino de 28px perdido no branco lê como sujeira. A caixa lhe dá peso e
+ * ancora a varredura vertical, que é o trabalho que o índice faz.
+ */
+.icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: var(--cp-space-1);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-primary);
+}

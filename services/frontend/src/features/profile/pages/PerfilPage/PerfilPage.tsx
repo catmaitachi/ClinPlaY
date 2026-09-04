@@ -56,11 +56,7 @@ export function PerfilPageConteudo({
         Pular para os dados
       </a>
 
-      <PerfilCabecalho
-        usuario={usuario}
-        editavel={edicao.editando}
-        onAvatarChange={edicao.setAvatarNovo}
-      />
+      <PerfilCabecalho usuario={usuario} edicao={edicao} />
 
       <div id="dados-do-perfil" className={styles.corpo}>
         <DadosPessoais usuario={usuario} edicao={edicao} />

@@ -102,7 +102,22 @@ export function useEditarPerfil(usuario: Perfil, recarregarPerfil: () => Promise
          para um objeto que já não existe. A função ignora URL de fora do nosso
          bucket, então a foto que veio do Google não é tocada. */
       if (anterior && avatar !== anterior) {
-        await removerAvatarPorUrl(anterior).catch(() => {});
+        /* Falhar aqui não desfaz o salvamento: o perfil já aponta para a foto
+           nova e a antiga vira lixo, o que é ruim mas não quebra nada para quem
+           está na tela.
+           O que NÃO se faz é engolir em silêncio. A remoção depende de uma policy
+           de `delete` em `storage.objects` que é criada à mão no painel (ver as
+           pendências no CLAUDE.md); sem ela isto falha em toda troca de foto e,
+           calado, o bucket cresce por meses sem ninguém descobrir. O aviso no
+           console é o que transforma um vazamento invisível num sintoma. */
+        try {
+          await removerAvatarPorUrl(anterior);
+        } catch (falha) {
+          console.warn(
+            '[perfil] avatar antigo não foi removido do bucket; confira a policy de delete em storage.objects',
+            falha,
+          );
+        }
       }
 
       /* Não acende `loading` no contexto, então a tela não pisca no meio do

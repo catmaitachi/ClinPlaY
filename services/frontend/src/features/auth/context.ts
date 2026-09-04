@@ -11,6 +11,17 @@ export type AuthContextValue = {
   loading: boolean;
   /** Motivo da última falha ao carregar ou provisionar o perfil; vazio se deu certo. */
   erroPerfil: string;
+  /**
+   * `true` quando a última tentativa NÃO chegou a falar com a API (rede caída,
+   * backend fora do ar, DNS). É diferente de `usuario === null`: ali o servidor
+   * respondeu que não existe perfil; aqui não se sabe se existe.
+   *
+   * A distinção não é acadêmica. Sem ela, o porteiro trata uma falha de rede como
+   * "esta conta não tem perfil" e manda a pessoa para `/completar-perfil` a cada
+   * recarga com o backend fora, oferecendo um formulário para criar algo que
+   * provavelmente já existe.
+   */
+  semConexao: boolean;
   emailConfirmado: boolean;
   entrar: typeof auth.entrar;
   cadastrar: typeof auth.cadastrar;

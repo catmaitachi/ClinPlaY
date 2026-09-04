@@ -6,7 +6,6 @@ import type { Perfil } from '../../../auth/types';
 import {
   DATA_NASCIMENTO_MAX_LENGTH,
   DATA_NASCIMENTO_PATTERN,
-  NOME_MAX_LENGTH,
   TELEFONE_MAX_LENGTH,
   TELEFONE_PATTERN,
   formatarDataNascimento,
@@ -52,18 +51,12 @@ export function DadosPessoais({ usuario, edicao }: DadosPessoaisProps) {
   );
 
   return (
+    /* Sem `acao`: o botão de editar mora no cabeçalho, alinhado com o nome, que é
+       o dado mais visível que ele altera. Ver `PerfilCabecalho`. */
     <SecaoPerfil
       titulo="Dados pessoais"
-      descricao="Como você aparece na plataforma e como a gente fala com você."
-      acao={
-        !editando && (
-          /* `secondary`, não `neu`: o neomórfico precisa de `--cp-bg` por baixo, e
-             sobre o branco da página a sombra clara some e sobra meia sombra suja. */
-          <Button type="button" variant="secondary" size="sm" inline onClick={edicao.abrir}>
-            Editar dados
-          </Button>
-        )
-      }
+      icone={<UserIcon size={18} />}
+      descricao="Como a gente fala com você."
     >
       {salvo && !editando && (
         <Callout tom="sucesso" className={styles.recado}>
@@ -76,7 +69,6 @@ export function DadosPessoais({ usuario, edicao }: DadosPessoaisProps) {
            graça. A grade é `auto-fit`, então se resolve sozinha em qualquer
            largura, sem uma media query por breakpoint. */
         <dl className={styles.grade}>
-          <CampoLeitura rotulo="Nome" icone={<UserIcon size={18} />} valor={usuario.nome} largo />
           <CampoLeitura
             rotulo="Nascimento"
             icone={<CalendarIcon size={18} />}
@@ -88,21 +80,6 @@ export function DadosPessoais({ usuario, edicao }: DadosPessoaisProps) {
       ) : (
         <form className={styles.formulario} onSubmit={(e) => void edicao.handleSubmit(e)}>
           <div className={styles.grade}>
-            {/* O wrapper existe para a célula da grade: o `className` do
-                `TextField` desce para o próprio `<input>` e apagaria o estilo do
-                campo. */}
-            <div className={styles.largo}>
-              <TextField
-                label="Nome completo"
-                icon={<UserIcon />}
-                value={valores.nome}
-                onChange={(e) => edicao.setNome(e.target.value)}
-                maxLength={NOME_MAX_LENGTH}
-                autoComplete="name"
-                required
-              />
-            </div>
-
             <TextField
               label="Nascimento"
               icon={<CalendarIcon />}

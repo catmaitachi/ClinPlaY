@@ -40,6 +40,7 @@ export function ZonaDeRisco({ troca }: ZonaDeRiscoProps) {
   return (
     <SecaoPerfil
       titulo="Zona de risco"
+      icone={<AlertIcon size={18} />}
       descricao="Ações que mudam ou encerram seu acesso. Confira antes de confirmar."
     >
       <div className={styles.moldura}>

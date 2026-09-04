@@ -63,12 +63,31 @@ export function avatarEmAltaResolucao(url: string): string {
   return url.replace(/=s\d+-c$/, '=s400-c');
 }
 
-/** Remove um avatar antigo pela URL pública. Falhar aqui não é motivo para quebrar nada. */
+/**
+ * Remove um avatar antigo pela URL pública.
+ *
+ * <p>**`remove()` não lança.** Como quase toda chamada do supabase-js, ela devolve
+ * `{ data, error }` e resolve normalmente mesmo quando a operação foi recusada. A
+ * versão anterior daqui fazia `await` e descartava o retorno inteiro, então uma
+ * policy de `delete` ausente em `storage.objects` (ela é criada à mão no painel,
+ * ver as pendências no CLAUDE.md) fazia toda troca de foto deixar o arquivo
+ * antigo para trás, sem um único sinal em lugar nenhum.
+ *
+ * <p>Um `data` vazio conta como falha pelo mesmo motivo: a RLS filtra a linha em
+ * vez de recusar a chamada, então "removeu zero arquivos" é o que se vê quando
+ * não havia permissão. Quem chama decide o que fazer com o erro; o que não pode
+ * é ele não existir.
+ */
 export async function removerAvatarPorUrl(url: string): Promise<void> {
   const marcador = `/${BUCKET_AVATARES}/`;
   const indice = url.indexOf(marcador);
   if (indice === -1) return;
 
   const caminho = url.slice(indice + marcador.length);
-  await supabase.storage.from(BUCKET_AVATARES).remove([caminho]);
+  const { data, error } = await supabase.storage.from(BUCKET_AVATARES).remove([caminho]);
+
+  if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error(`Nenhum arquivo removido em "${caminho}" (policy de delete ou caminho errado).`);
+  }
 }

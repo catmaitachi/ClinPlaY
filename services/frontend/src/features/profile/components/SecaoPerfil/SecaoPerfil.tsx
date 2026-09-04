@@ -4,6 +4,8 @@ import styles from './SecaoPerfil.module.css';
 
 type SecaoPerfilProps = {
   titulo: string;
+  /** Ícone do assunto, à esquerda do título. Ancora a seção na varredura vertical. */
+  icone: ReactNode;
   /** Uma linha dizendo do que a seção trata. Vira o índice ao lado do conteúdo. */
   descricao: string;
   /** Ação da seção (editar, trocar senha). Fica no índice, junto do assunto. */
@@ -19,15 +21,23 @@ type SecaoPerfilProps = {
  * `aria-labelledby`, com id gerado, para que a lista de landmarks do leitor de
  * tela diga "região Dados pessoais" em vez de "região" três vezes seguidas.
  */
-export function SecaoPerfil({ titulo, descricao, acao, children }: SecaoPerfilProps) {
+export function SecaoPerfil({ titulo, icone, descricao, acao, children }: SecaoPerfilProps) {
   const idTitulo = useId();
 
   return (
     <section className={styles.secao} aria-labelledby={idTitulo}>
       <div className={styles.indice}>
-        <h2 id={idTitulo} className={styles.titulo}>
-          {titulo}
-        </h2>
+      {/* Decorativo: o título já diz o assunto, e anunciá-lo duas vezes só
+          atrapalha quem ouve a página. Acima do título, e não ao lado: no índice
+          vertical o ícone é o que o olho encontra primeiro ao percorrer a coluna,
+          e ao lado do texto ele competia com a palavra em vez de anunciá-la. */}
+      <span className={styles.icone} aria-hidden="true">
+        {icone}
+      </span>
+
+      <h2 id={idTitulo} className={styles.titulo}>
+        {titulo}
+      </h2>
         <p className={styles.descricao}>{descricao}</p>
         {acao}
       </div>

@@ -121,28 +121,38 @@ export function posicionarBolhas(
   limiteX: number,
   limiteY: number,
   saida: Float32Array,
+  escalaRaio = 1,
 ): void {
   for (let i = 0; i < NUM_BOLHAS; i++) {
     const b = BOLHAS[i];
+    /* O raio é escalado AQUI, e não em `RAIO_BASE`, porque a composição é uma só
+       para o app e a cobertura do hero está calibrada por medição.
+
+       O eixo MENOR do quadro mede 2 unidades, então numa faixa larga e baixa a
+       unidade encolhe junto com a altura: com o raio do hero, uma capa de 190px
+       dá bolhas de ~24px, que leem como bolinhas perdidas na fita. Aumentar
+       `RAIO_BASE` estragaria o hero, que está certo. Percurso e velocidade usam
+       o MESMO valor escalado, senão a bolha maior surgiria estalando na borda. */
+    const raio = b.raio * escalaRaio;
 
     /* O percurso vai de uma bolha inteira abaixo do quadro até uma inteira
        acima: ela nasce fora, sobe atravessando e some fora. Sem essa folga, ela
        apareceria e sumiria estalando na borda. */
-    const percurso = 2 * (limiteY + b.raio);
+    const percurso = 2 * (limiteY + raio);
     /* Velocidade derivada do tempo de travessia da tela, não das unidades: assim
        o ritmo percebido é o mesmo num monitor largo e num celular. */
     const velocidade = (2 * limiteY) / b.travessia;
     const avanco = (b.partida * percurso + t * velocidade) % percurso;
 
     const x =
-      b.centroX * limiteX + Math.sin((t / b.periodoX) * Math.PI * 2 + b.faseX) * b.raio * 0.9;
-    const y = avanco - (limiteY + b.raio);
+      b.centroX * limiteX + Math.sin((t / b.periodoX) * Math.PI * 2 + b.faseX) * raio * 0.9;
+    const y = avanco - (limiteY + raio);
     const z = Math.sin((t / b.periodoZ) * Math.PI * 2 + b.faseZ) * AMPLITUDE_Z;
 
     const o = i * 4;
     saida[o] = x;
     saida[o + 1] = y;
     saida[o + 2] = z;
-    saida[o + 3] = b.raio;
+    saida[o + 3] = raio;
   }
 }

@@ -111,3 +111,25 @@
     transform: translateX(100%);
   }
 }
+
+/**
+ * Falha de conexão: uma tela, não um redirecionamento.
+ *
+ * Centralizada e curta de propósito — o assunto é uma frase e um botão, e
+ * qualquer coisa a mais aqui compete com a única ação que resolve.
+ */
+.falha {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cp-space-5);
+  padding: var(--cp-gutter);
+  background: var(--cp-bg-cool);
+  text-align: center;
+}
+
+.falha > :first-child {
+  max-width: 34rem;
+}
