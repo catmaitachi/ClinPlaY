@@ -135,16 +135,35 @@
   -webkit-backdrop-filter: blur(10px) saturate(1.4);
 }
 
-/* O deslocamento mora numa VARIÁVEL porque `transform` é uma propriedade só: o
-   hover e o `:active` da marca precisam repetir o deslize horizontal, senão
-   apontar para a marca com a pílula formada a jogaria 24px para a esquerda. */
+/**
+ * A marca precisa de RECUO PRÓPRIO, e é a única peça da pílula que precisa.
+ *
+ * A folga uniforme funciona entre duas cápsulas: as curvas são paralelas e o vão
+ * se lê igual em toda a volta. A marca não é cápsula, é palavra — não tem forma
+ * própria para acompanhar a curva, e a 9px da ponta arredondada ela lê como
+ * espremida contra a borda, mesmo com a distância medindo exatamente o mesmo que
+ * a do botão do outro lado.
+ *
+ * É compensação ÓTICA, não geométrica, e a Dynamic Island faz o mesmo: a folga se
+ * mede até a FORMA do conteúdo, e conteúdo sem forma pede mais ar. Somados, dão
+ * 21px do glifo até a borda, que é da ordem do recuo interno do ícone do menu
+ * (11px dentro de um alvo de 44) — as duas pontas da pílula ficam com o mesmo ar
+ * visual.
+ *
+ * O deslocamento de saída mora numa VARIÁVEL porque `transform` é uma propriedade
+ * só: o hover e o `:active` precisam repetir a parte horizontal, senão apontar
+ * para a marca com a pílula formada a jogaria para o lado. E ele desconta a folga
+ * MAIS o recuo, senão a marca fora da pílula não pousaria na goteira.
+ */
 .marca {
   grid-column: 1;
   justify-self: start;
   display: inline-flex;
   flex: none;
+  padding-inline: var(--marca-recuo);
   border-radius: var(--cp-radius-sm);
-  --marca-x: calc(-1 * var(--ilha-folga));
+  --marca-recuo: var(--cp-space-3);
+  --marca-x: calc(-1 * (var(--ilha-folga) + var(--marca-recuo)));
   transform: translateX(var(--marca-x));
   transition: transform var(--cp-dur-base) var(--cp-ease-out);
 }
