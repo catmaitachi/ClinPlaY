@@ -68,7 +68,9 @@ function AdminPageConteudo({ usuario }: { usuario: Perfil }) {
         avatar={usuario.avatar}
         onSair={() => void sair()}
       >
-        <LogoHorizontal height={28} />
+        {/* 36, o mesmo da landing: a mesma marca em dois tamanhos lê como dois
+            produtos. */}
+        <LogoHorizontal height={36} />
       </CabecalhoApp>
 
       <main className={styles.conteudo}>
