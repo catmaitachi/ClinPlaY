@@ -46,6 +46,14 @@ export function PerfilCabecalho({ usuario, edicao }: PerfilCabecalhoProps) {
             É o mesmo tratamento do bloco verde da chamada final da landing. */}
         <DotMesh className={styles.malha} cor="#ffffff" espacamento={26} opacidadeBase={0.14} />
 
+        {/* O papel como TIPOGRAFIA da capa, não como etiqueta.
+            Ele fica encostado na base da faixa e a parte de baixo das letras é
+            comida pelo recorte, o que faz a seção branca parecer passar por cima
+            dele. É o mesmo papel semântico de antes (continua sendo o rótulo do
+            tipo de conta), só que grande o bastante para ser identidade em vez de
+            um chip perdido entre outros dois. */}
+        <p className={styles.papel}>{ROTULO_PAPEL[usuario.papel]}</p>
+
         <div className={styles.faixaConteudo}>
           {/* `ghostDark` porque a capa é verde agora. O `secondary` que estava
               aqui trazia superfície branca com relevo neomórfico, e relevo só
@@ -59,7 +67,7 @@ export function PerfilCabecalho({ usuario, edicao }: PerfilCabecalhoProps) {
         </div>
       </div>
 
-      <div className={styles.identidade}>
+      <div className={`${styles.identidade} ${editando ? styles.identidadeEditando : ''}`}>
         <AvatarPerfil url={usuario.avatar} editavel={editando} onChange={edicao.setAvatarNovo} />
 
         <div className={styles.textos}>
@@ -79,11 +87,10 @@ export function PerfilCabecalho({ usuario, edicao }: PerfilCabecalhoProps) {
             <h1 className={styles.nome}>{usuario.nome}</h1>
           )}
 
+          {/* Só o que é EXCEÇÃO fica aqui. O papel subiu para a capa, e etiquetar
+              o caso normal ensina a ignorar as etiquetas, justo as que precisam
+              ser lidas. Quando não há status nem verificação, a linha some. */}
           <div className={styles.etiquetas}>
-            <Tag tone="green">{ROTULO_PAPEL[usuario.papel]}</Tag>
-
-            {/* Só aparece quando há o que dizer: etiquetar o caso normal ensina a
-                ignorar as etiquetas, justo as que precisam ser lidas. */}
             {rotuloStatus && <Tag tone="gold">{rotuloStatus}</Tag>}
 
             {profissional?.verificado && (

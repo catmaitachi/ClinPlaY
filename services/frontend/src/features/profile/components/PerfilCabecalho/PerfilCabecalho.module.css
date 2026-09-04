@@ -41,6 +41,62 @@
   border-radius: inherit;
 }
 
+/**
+ * O papel como marca d'água da capa: à direita, centrado na vertical, em verde
+ * escuro sobre o verde da marca.
+ *
+ * Ele se disfarça no fundo de propósito — é textura de identidade, não rótulo
+ * para ser lido de relance. Por isso fica no lado OPOSTO ao do nome e do avatar:
+ * ocupa o vazio da direita da faixa sem disputar leitura com nada, e o disco não
+ * come as primeiras letras como acontecia quando ele começava à esquerda.
+ *
+ * **Consequência assumida:** neste contraste ele é decorativo. É o único lugar
+ * onde o tipo de conta aparece, então quem só passa o olho pode não registrar.
+ * Se isso incomodar, o caminho é subir o alfa, não mover a peça.
+ */
+.papel {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  margin: 0;
+  max-width: var(--perfil-largura);
+  margin-inline: auto;
+  padding-inline: var(--cp-gutter);
+  left: 0;
+  text-align: right;
+  /* Nunito, não Space Grotesk. A display é geométrica e de traço firme, e em
+     caixa alta a 900 ela vira um bloco duro justamente onde se quer maciez. A
+     do corpo tem terminações mais redondas e, num peso mais leve com bastante
+     tracking, lê como textura em vez de anúncio. */
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step-6);
+  font-weight: 800;
+  line-height: 1;
+  /* Caixa alta pede ar: sem contraste de altura entre as letras, elas colam. */
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  /* Degradê no lugar de uma cor chapada: a palavra nasce visível junto ao nome e
+     se dissolve para fora, na direção da borda. Um alfa único deixava a última
+     letra tão presente quanto a primeira, e o que se lia era um texto fraco em
+     vez de uma marca d'água que some. `background-clip: text` é o que recorta o
+     degradê na forma das letras. */
+  background-image: linear-gradient(
+    100deg,
+    rgba(12, 122, 91, 0.5) 0%,
+    rgba(12, 122, 91, 0.28) 55%,
+    rgba(12, 122, 91, 0.08) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Decorativo no fluxo do ponteiro: nada aqui é clicável, e o texto não pode
+     roubar o clique do botão de voltar. */
+  pointer-events: none;
+  user-select: none;
+}
+
 .faixaConteudo {
   position: relative;
   z-index: var(--cp-z-raised);
@@ -69,7 +125,9 @@
   gap: var(--cp-space-3);
   max-width: var(--perfil-largura);
   margin: 0 auto;
-  padding: 0 var(--cp-gutter) clamp(1.5rem, 3vw, 2.5rem);
+  /* Menos respiro embaixo: o nome e os dados são o mesmo assunto, e o vão que
+     havia aqui os fazia ler como duas seções. */
+  padding: 0 var(--cp-gutter) clamp(0.75rem, 1.5vw, 1.25rem);
 }
 
 .textos {
@@ -290,6 +348,12 @@
     justify-items: start;
     text-align: left;
     gap: clamp(1rem, 3vw, 3rem);
+  }
+
+  /* Sem o botão, a terceira coluna não tem por que existir: o campo do nome
+     ocupa a horizontal inteira do bloco em vez de parar onde o botão parava. */
+  .identidadeEditando {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
   }
 
   .textos {
