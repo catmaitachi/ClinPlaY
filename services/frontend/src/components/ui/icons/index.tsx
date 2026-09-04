@@ -245,6 +245,24 @@ export const ArrowLeftIcon = (p: IconProps) => (
   </Base>
 );
 
+/** Vários usuários — a base de contas, não uma pessoa. */
+export const UsersIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="3.2" />
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+  </Base>
+);
+
+/** Cupom: o bilhete com o entalhe nas laterais, que é o que o diferencia de um cartão. */
+export const TicketIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M3 9V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2.5 2.5 0 0 0 0 5v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2.5 2.5 0 0 0 0-5z" />
+    <path d="M13 7v1M13 11.5v1M13 16v1" />
+  </Base>
+);
+
 /**
  * Sair da sessão: uma porta e a seta indo para FORA dela.
  *

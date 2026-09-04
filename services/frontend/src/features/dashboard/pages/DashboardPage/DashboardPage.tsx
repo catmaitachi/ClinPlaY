@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router-dom';
 import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
 import { Logo } from '../../../../components/ui/Logo/Logo';
 import { useAuth } from '../../../auth/useAuth';
@@ -11,6 +12,13 @@ export function DashboardPage() {
   const { usuario, sair } = useAuth();
 
   if (!usuario) return null;
+
+  /* A home de quem administra é `/admin`, não esta tela: administrador não usa a
+     área de tratamento. O desvio mora AQUI, e não no login, porque quem faz o
+     login não conhece o papel — o `LoginForm` vive fora do `AuthProvider` para
+     poder ser montado na landing, e ensiná-lo a decidir destino por papel
+     obrigaria a puxar o perfil antes de navegar. */
+  if (usuario.papel === 'ADMINISTRADOR') return <Navigate to="/admin" replace />;
 
   return (
     <div className={styles.page}>

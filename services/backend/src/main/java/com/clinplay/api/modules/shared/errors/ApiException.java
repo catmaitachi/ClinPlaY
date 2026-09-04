@@ -32,6 +32,25 @@ public class ApiException extends RuntimeException {
                 "Conselho não encontrado.");
     }
 
+    public static ApiException conselhoDuplicado() {
+        return new ApiException(HttpStatus.CONFLICT, "CONSELHO_DUPLICADO",
+                "Já existe um conselho com esse nome e número.");
+    }
+
+    /**
+     * A mensagem carrega a CONTAGEM, e não só o fato.
+     *
+     * <p>"Não é possível excluir" deixa o administrador sem saber o tamanho do problema:
+     * um vínculo ele resolve movendo o profissional, duzentos ele nem tenta. O número é a
+     * diferença entre um aviso e uma instrução.
+     */
+    public static ApiException conselhoEmUso(long fisioterapeutas) {
+        return new ApiException(HttpStatus.CONFLICT, "CONSELHO_EM_USO",
+                fisioterapeutas == 1
+                        ? "Há 1 fisioterapeuta vinculado a este conselho."
+                        : "Há " + fisioterapeutas + " fisioterapeutas vinculados a este conselho.");
+    }
+
     public static ApiException dadosInvalidos(String mensagem) {
         return new ApiException(HttpStatus.BAD_REQUEST, "DADOS_INVALIDOS", mensagem);
     }

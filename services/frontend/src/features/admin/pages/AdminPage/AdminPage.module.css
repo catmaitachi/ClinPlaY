@@ -1,0 +1,81 @@
+/**
+ * Home do administrador.
+ *
+ * O fundo é `--cp-bg`, e não o branco do perfil, e a escolha não é de gosto: esta
+ * tela é feita de peças MANIPULÁVEIS (cards de área, trilho do gráfico, poços dos
+ * ícones), e o relevo neomórfico do sistema só nasce sobre um fundo médio. Sobre
+ * branco a sombra clara some e sobra meia sombra suja.
+ */
+.pagina {
+  min-height: 100dvh;
+  background: var(--cp-bg);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--cp-space-4);
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: var(--cp-space-5) var(--cp-gutter);
+}
+
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-4);
+}
+
+/* Rótulo de contexto, não etiqueta decorativa: ele diz em qual das duas casas do
+   sistema a pessoa está, que é a única coisa que o cabeçalho não mostra. */
+.papel {
+  font-size: var(--cp-step--2);
+  line-height: var(--cp-leading--2);
+  letter-spacing: var(--cp-tracking-caps);
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--cp-text-muted);
+}
+
+/**
+ * A coluna de conteúdo, e o CONTÊINER DE CONSULTA da página.
+ *
+ * As seções lá dentro decidem o arranjo pela largura DESTA coluna, e não pela da
+ * janela: o dia em que esta tela ganhar uma barra lateral de navegação, o painel
+ * de conselhos vira uma coluna sozinho, sem media query nova.
+ */
+.conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-7);
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: 0 var(--cp-gutter) var(--cp-space-9);
+  container-type: inline-size;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  color: var(--cp-text-soft);
+}

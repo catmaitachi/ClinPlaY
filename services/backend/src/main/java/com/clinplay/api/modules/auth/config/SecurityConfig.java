@@ -48,6 +48,11 @@ public class SecurityConfig {
                         // Ler o próprio estado é o que permite ao app dizer "conta em análise"
                         // em vez de mostrar um 403 sem explicação.
                         .requestMatchers(HttpMethod.GET, "/api/me").authenticated()
+                        /* Tudo o que administra vive sob um prefixo só, e a exigência de
+                           papel é escrita UMA vez. Espalhá-la por endpoint faria o
+                           próximo que alguém acrescentar nascer aberto para qualquer
+                           conta ativa, e ninguém notaria até alguém tentar. */
+                        .requestMatchers("/api/admin/**").hasRole("ADMINISTRADOR")
                         .anyRequest()
                         .hasAnyRole("PACIENTE", "FISIOTERAPEUTA", "ADMINISTRADOR"))
                 .oauth2ResourceServer(oauth2 -> oauth2

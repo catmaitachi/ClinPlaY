@@ -1,0 +1,177 @@
+import type { FormEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { ApiError } from '../../../lib/api';
+import { atualizarConselho, criarConselho, excluirConselho, listarConselhosAdmin } from '../api';
+import type { ConselhoAdmin } from '../types';
+
+const VAZIO = { nome: '', numero: '', uf: '' };
+
+/**
+ * Estado e regras do CRUD de conselhos.
+ *
+ * O que a tela SABE mora aqui e o que ela MOSTRA fica no JSX, mesmo corte do
+ * `useCadastroForm` e do `useEditarPerfil`. A divisão não é só de leitura: o
+ * `try/finally` dos envios é construção que o React Compiler ainda não sabe
+ * compilar, e ele desiste do ARQUIVO inteiro ao encontrá-la. Com os handlers
+ * aqui, quem perde a memoização é o hook, e o JSX da seção segue compilado.
+ *
+ * ---- Um formulário só para criar e editar ----
+ *
+ * `editando` guarda o id em edição, ou `null` para "criando". Dois formulários
+ * separados dariam dois lugares para toda regra de conselho, e a segunda cópia é
+ * sempre a que alguém esquece de abrir — é a mesma razão pela qual o cadastro da
+ * landing não foi duplicado.
+ *
+ * ---- A lista é RELIDA depois de cada escrita ----
+ *
+ * Mexer no array em memória com a resposta do servidor funcionaria, e seria mais
+ * rápido, mas a contagem de fisioterapeutas dos OUTROS conselhos não muda ao
+ * criar um; a ordenação, sim, porque o servidor ordena por nome e UF. Reler é uma
+ * requisição a mais numa tela de administração e elimina a classe inteira de
+ * defeito em que a tela e o banco discordam.
+ */
+export function useConselhosAdmin() {
+  /* `null` é "ainda não respondeu", e é diferente de `[]`, que é "respondeu que
+     não há nenhum". Com um booleano de carregando o segundo caso apareceria como
+     lista vazia por um instante e depois piscaria. */
+  const [lista, setLista] = useState<ConselhoAdmin[] | null>(null);
+  const [erroCarga, setErroCarga] = useState('');
+
+  const [aberto, setAberto] = useState(false);
+  const [editando, setEditando] = useState<string | null>(null);
+  const [campos, setCampos] = useState(VAZIO);
+  const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  /* Qual linha está com a exclusão pendente de confirmação. A confirmação é
+     inline, na própria linha: excluir é irreversível e merece um segundo ato,
+     mas um diálogo modal para uma linha de tabela tira a pessoa do contexto em
+     que ela estava decidindo. */
+  const [confirmando, setConfirmando] = useState<string | null>(null);
+  const [erroExclusao, setErroExclusao] = useState('');
+
+  const carregar = useCallback(async () => {
+    try {
+      setLista(await listarConselhosAdmin());
+      setErroCarga('');
+    } catch {
+      setLista([]);
+      setErroCarga('Não foi possível carregar os conselhos. Tente de novo em instantes.');
+    }
+  }, []);
+
+  useEffect(() => {
+    void carregar();
+  }, [carregar]);
+
+  const fechar = () => {
+    setAberto(false);
+    setEditando(null);
+    setCampos(VAZIO);
+    setErro('');
+  };
+
+  const abrirCriacao = () => {
+    setEditando(null);
+    setCampos(VAZIO);
+    setErro('');
+    setAberto(true);
+  };
+
+  const abrirEdicao = (conselho: ConselhoAdmin) => {
+    setEditando(conselho.id);
+    setCampos({ nome: conselho.nome, numero: conselho.numero, uf: conselho.uf });
+    setErro('');
+    setAberto(true);
+    setConfirmando(null);
+  };
+
+  const handleSubmit = async (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+    setErro('');
+    setEnviando(true);
+
+    const dados = {
+      nome: campos.nome.trim(),
+      numero: campos.numero.trim(),
+      uf: campos.uf.trim().toUpperCase(),
+    };
+
+    try {
+      if (editando) {
+        await atualizarConselho(editando, dados);
+      } else {
+        await criarConselho(dados);
+      }
+
+      await carregar();
+      fechar();
+    } catch (falha) {
+      /* Pelo CÓDIGO, nunca pelo texto: é o contrato que o `ApiExceptionHandler`
+         mantém estável. A duplicidade é o único erro daqui que o administrador
+         resolve sozinho, e merece a frase que diz o que fazer. */
+      setErro(
+        falha instanceof ApiError && falha.codigo === 'CONSELHO_DUPLICADO'
+          ? 'Já existe um conselho com esse nome e número. Confira a sigla e a região.'
+          : 'Não foi possível salvar o conselho. Tente de novo em instantes.',
+      );
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const confirmarExclusao = async (id: string) => {
+    setErroExclusao('');
+    setEnviando(true);
+
+    try {
+      await excluirConselho(id);
+      await carregar();
+      setConfirmando(null);
+    } catch (falha) {
+      /* A mensagem do servidor é usada DE PROPÓSITO neste caso, e é a exceção à
+         regra de traduzir pelo código: ela carrega a contagem de vínculos, que é
+         o dado que transforma o aviso em instrução, e reconstruí-la aqui exigiria
+         devolver o número num campo à parte só para o cliente reescrever a mesma
+         frase. */
+      setErroExclusao(
+        falha instanceof ApiError && falha.codigo === 'CONSELHO_EM_USO'
+          ? `${falha.message} Mova os profissionais antes de excluir.`
+          : 'Não foi possível excluir o conselho. Tente de novo em instantes.',
+      );
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const conselhos = lista ?? [];
+
+  return {
+    conselhos,
+    /* Derivação, não estado: um `carregando` que um efeito acerta logo depois de
+       montar custa um render a mais antes da primeira pintura. */
+    carregando: lista === null,
+    erroCarga,
+    total: conselhos.length,
+    totalFisioterapeutas: conselhos.reduce((soma, c) => soma + c.fisioterapeutas, 0),
+
+    aberto,
+    editando,
+    campos,
+    setCampos,
+    erro,
+    enviando,
+    abrirCriacao,
+    abrirEdicao,
+    fechar,
+    handleSubmit,
+
+    confirmando,
+    setConfirmando,
+    erroExclusao,
+    confirmarExclusao,
+  };
+}
+
+/** O que a seção de conselhos recebe para desenhar tudo. */
+export type AdminConselhos = ReturnType<typeof useConselhosAdmin>;

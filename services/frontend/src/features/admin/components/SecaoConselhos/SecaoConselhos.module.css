@@ -1,0 +1,311 @@
+/**
+ * A área de conselhos. Ver o cabeçalho do `.tsx` para as decisões de produto;
+ * aqui fica o desenho.
+ *
+ * NENHUM `overflow: hidden` no caminho dos campos: o anel de foco é `box-shadow`
+ * e vive fora da caixa do input, então qualquer recorte de ancestral o corta
+ * rente à borda. O único `overflow` deste arquivo é o `auto` da rolagem da
+ * tabela, e ela não guarda campo nenhum.
+ */
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-5);
+  scroll-margin-top: var(--cp-space-7);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cp-space-4);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-primary);
+}
+
+/* `1fr` para o bloco de texto empurrar o botão para a borda direita sem um
+   `margin-left: auto`, que quebraria a linha errada quando a caixa apertasse. */
+.titulos {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.subtitulo {
+  margin: var(--cp-space-1) 0 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+}
+
+/**
+ * O painel de trabalho: estatística e tabela.
+ *
+ * Duas colunas quando há largura, por `@container` e não por media query — a
+ * decisão é da largura da COLUNA de conteúdo, e um dia esta página pode ganhar
+ * uma barra lateral sem que o viewport diga nada sobre isso.
+ *
+ * A estatística tem largura fixa e a tabela fica com o resto: o gráfico é feito
+ * de barras curtas e rótulos curtos, e esticá-lo só afastaria o número da barra.
+ */
+.painel {
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+@container (min-width: 58rem) {
+  .painel {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.estatistica,
+.tabelaBloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-4);
+}
+
+.blocoTitulo {
+  margin: 0;
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step--2);
+  line-height: var(--cp-leading--2);
+  letter-spacing: var(--cp-tracking-caps);
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--cp-text-muted);
+}
+
+/* Os dois números de cabeçalho da estatística. Separados por fio, não por caixa:
+   são duas leituras da mesma medida, não dois cartões. */
+.numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-5);
+}
+
+.numero {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cp-space-2);
+  margin: 0;
+}
+
+.numero strong {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-4);
+  line-height: 1;
+  letter-spacing: var(--cp-tracking-4);
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+.numero span {
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+}
+
+.carregando {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+}
+
+/* ---- Formulário ---- */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-4);
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border-soft);
+}
+
+.formularioTitulo {
+  margin: 0;
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  letter-spacing: var(--cp-tracking-0);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+/* Sigla é o campo longo e leva duas colunas; região e UF são curtos e de tamanho
+   conhecido. Campo curto esticado com largura de campo longo é o que faz
+   formulário parecer desalinhado. */
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--cp-space-4);
+  align-items: start;
+}
+
+.grade > :first-child {
+  grid-column: span 2;
+}
+
+.acoesFormulario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* 16px é o mínimo ao lado de um botão com espessura de tecla: a sombra vive
+     fora da caixa e o vizinho encostaria nela. */
+  gap: var(--cp-space-4);
+}
+
+.recado {
+  margin: 0;
+}
+
+/* ---- Tabela ---- */
+.rolagem {
+  overflow-x: auto;
+  /* A rolagem é do bloco, e o anel de foco dos BOTÕES dentro dela é `box-shadow`.
+     A folga interna é o que impede o recorte de cortá-lo rente. */
+  padding: 2px;
+  margin: -2px;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+}
+
+.tabela th,
+.tabela td {
+  padding: var(--cp-space-3) var(--cp-space-3);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--cp-border-faint);
+}
+
+/* A última coluna encolhe para o conteúdo e as de dado ficam com a folga: com a
+   coluna de ações esticada, "Editar" e o estado ficavam a meia tabela de
+   distância da linha a que pertencem. */
+.tabela th:last-child,
+.tabela td:last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.tabela thead th {
+  font-size: var(--cp-step--2);
+  line-height: var(--cp-leading--2);
+  letter-spacing: var(--cp-tracking-caps);
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--cp-text-muted);
+  white-space: nowrap;
+}
+
+.tabela tbody tr:last-child th,
+.tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.celulaNome {
+  font-weight: 800;
+  color: var(--cp-ink);
+  white-space: nowrap;
+}
+
+/* Números alinhados à direita e tabulares: é assim que se compara uma coluna de
+   contagens sem ler dígito por dígito.
+
+   O seletor precisa do `.tabela` na frente e não é zelo: a regra genérica de
+   célula é `.tabela th, .tabela td`, que tem classe MAIS elemento e portanto
+   ganha de uma classe sozinha. Sem isso o `text-align: right` não pegava e o
+   cabeçalho "Vinculados" ficava numa borda e os números na outra. */
+.tabela .numerico {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* `nowrap`: a coluna de ações encolhe para o conteúdo, então permitir quebra
+   fazia cada linha da tabela virar duas. Quem cede numa tela estreita é a
+   rolagem horizontal do bloco, não a altura de toda linha. */
+.acoesLinha {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  /* Alinhado à ESQUERDA da coluna, e não à direita: a coluna encolhe para o
+     conteúdo mais largo, então empurrar para a direita fazia o "Editar" da linha
+     que também tem "Excluir" cair num x diferente do das outras, e a coluna de
+     botões serrilhava. À esquerda, todos começam na mesma vertical. */
+  justify-content: flex-start;
+  gap: var(--cp-space-2);
+}
+
+.pergunta {
+  font-weight: 700;
+  color: var(--cp-danger-text);
+}
+
+/* A única prosa da tabela, e ela diz o que nenhuma linha diz de si mesma: por que
+   algumas não têm botão de excluir. Vem DEPOIS da tabela, no tom de nota de
+   rodapé — um aviso desse peso acima roubaria a primeira leitura dos dados. */
+.nota {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  font-weight: 600;
+  color: var(--cp-text-soft);
+}
+
+/**
+ * Vermelho nos dois botões de exclusão.
+ *
+ * Eles continuam sendo as peças `secondary` e `ghost` do sistema: o que muda é a
+ * tinta do rótulo, da borda e do relevo. Inventar uma variante vermelha de botão
+ * para dois lugares acrescentaria uma peça ao design system para resolver um
+ * caso; recolorir a existente resolve o mesmo sem aumentar o vocabulário. É a
+ * mesma decisão já tomada na zona de risco do perfil.
+ */
+.perigo:not(:disabled) {
+  color: var(--cp-danger-text);
+  box-shadow:
+    0 3px 0 var(--cp-danger-border),
+    var(--cp-neu-sm),
+    0 0 0 1px var(--cp-danger-border) inset;
+}
+
+.perigoFantasma {
+  color: var(--cp-danger-text);
+}
+
+.perigo:focus-visible,
+.perigoFantasma:focus-visible {
+  box-shadow: 0 0 0 3px var(--cp-bg), 0 0 0 5px var(--cp-danger-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .perigoFantasma:hover:not(:disabled) {
+    background: var(--cp-danger-bg);
+    color: var(--cp-danger-text);
+  }
+}

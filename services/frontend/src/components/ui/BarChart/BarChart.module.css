@@ -1,0 +1,105 @@
+/**
+ * Gráfico de barras horizontais. Ver o cabeçalho do `.tsx` para as decisões de
+ * forma; aqui fica só o desenho.
+ *
+ * Tudo FLAT: é leitura, não interação. Nada aqui reage ao ponteiro, porque hover
+ * não mente e uma barra que se acende promete um clique que não existe.
+ */
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-4);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-2);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--cp-space-4);
+}
+
+.rotulo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cp-space-2);
+  min-width: 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  letter-spacing: var(--cp-tracking--1);
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.detalhe {
+  font-weight: 600;
+  color: var(--cp-text-soft);
+}
+
+/* Tabular para os valores ficarem na mesma vertical de uma linha para a outra:
+   sem isso, o "1" mais estreito que o "8" faz a coluna da direita serrilhar. */
+.valor {
+  flex: none;
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+/* O trilho é POÇO, que é o vocabulário do sistema para área que recebe conteúdo.
+   Ele funciona porque a página do admin é `--cp-bg`: sobre branco a sombra clara
+   do relevo some e sobra meia sombra suja. */
+.trilho {
+  display: block;
+  height: 0.625rem;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  overflow: hidden;
+}
+
+.barra {
+  display: block;
+  height: 100%;
+  width: var(--proporcao, 0%);
+  border-radius: var(--cp-radius-pill);
+  background: linear-gradient(90deg, var(--cp-primary) 0%, var(--cp-primary-bright) 100%);
+}
+
+/**
+ * A barra CRESCE ao aparecer, e só isso.
+ *
+ * A animação parte de zero e vai até a largura medida, o que reforça a leitura de
+ * "isto foi medido" em vez de "isto estava desenhado aqui". Ela é a única
+ * animação do gráfico: escalonar item por item viraria espetáculo numa peça cuja
+ * função é ser lida de relance.
+ *
+ * `width` anima layout, e a regra do projeto é `transform` e `opacity`. A exceção
+ * é declarada: a barra vive dentro de um trilho de largura fixa, então a
+ * remedição não sai dela e não empurra nada; e um `scaleX` a partir da esquerda
+ * esticaria o raio da ponta direita, que ficaria oval em vez de redonda.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .barra {
+    animation: crescerBarra var(--cp-dur-slow) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes crescerBarra {
+  from {
+    width: 0;
+  }
+}
+
+.vazio {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+}

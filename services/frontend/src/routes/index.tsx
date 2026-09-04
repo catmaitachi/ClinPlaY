@@ -98,6 +98,17 @@ export const routes: RouteObject[] = [
             }),
           },
           {
+            /* Home do ADMINISTRADOR. Fica dentro do `ProtectedRoute` como
+               qualquer rota logada, e a checagem de papel é da própria tela: é a
+               única rota com essa regra, e um componente de rota só para ela seria
+               mais peça que problema. Quem protege os DADOS é o `SecurityConfig`,
+               que exige `ROLE_ADMINISTRADOR` em todo `/api/admin/**`. */
+            path: '/admin',
+            lazy: async () => ({
+              Component: (await import('../features/admin/pages/AdminPage/AdminPage')).AdminPage,
+            }),
+          },
+          {
             /* Perfil do PRÓPRIO usuário: sem id na rota, porque o dado vem da
                sessão. Perfil público de terceiro, quando existir, é outra rota
                com outro endpoint — telefone e nascimento não saem para quem não
