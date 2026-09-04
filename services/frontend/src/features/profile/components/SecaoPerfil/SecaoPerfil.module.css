@@ -152,6 +152,16 @@
      gramáticas para a mesma peça. */
   .indice {
     align-content: start;
+    /* O fio se mede a partir DAQUI, e não do `.secao`. Ancorado na seção, as duas
+       pontas dele eram calculadas contra o `padding-block`, e o resultado é que
+       ele atravessava os círculos: começava dentro do ícone desta seção e
+       terminava embaixo do ícone da próxima. Pior, `.secao:first-child` tem
+       padding-top próprio, então a primeira ponta errava por outro tanto.
+
+       O `.indice` é item de grade e por isso vai do topo ao fim do conteúdo da
+       seção; o ícone é a primeira linha dele, então `top` conta a partir do topo
+       do ícone e nenhum padding entra na conta. */
+    position: relative;
   }
 
   /* A listra dá lugar ao fio de ligação: as duas dizem "aqui começa uma seção", e
@@ -169,9 +179,19 @@
    * flutuando ao lado de um texto.
    *
    * Ele nasce do `.indice`, que é item de grade e por isso é esticado até o fim
-   * da seção sem precisar de altura declarada. O `bottom` negativo é exatamente
-   * dois respiros: o de baixo desta seção mais o de cima da próxima, que juntos
-   * são a distância até o próximo ícone. Por isso `--secao-py` é variável.
+   * da seção sem precisar de altura declarada.
+   *
+   * As duas pontas param a `--fio-folga` do círculo, e NÃO encostam nele: um fio
+   * que morre rente à borda de um disco parece continuar por dentro dele, e a
+   * folga é o que separa "ligação entre paradas" de "risco que atravessa".
+   *
+   * - Em cima: 2.5rem do ícone mais a folga, contados do topo do `.indice`, que é
+   *   o topo do próprio ícone.
+   * - Embaixo: o `.indice` termina no fim do conteúdo da seção, e daí até o ícone
+   *   da próxima vão dois respiros (o de baixo desta seção e o de cima da
+   *   próxima). Descontar a folga desses dois é o que faz o fio parar ANTES do
+   *   círculo seguinte, e é por isso que `--secao-py` é variável e não um número
+   *   repetido: uma cópia divergente e o fio passa a furar o ícone de novo.
    *
    * Em degradê nas duas pontas, e não em cor chapada: um fio de opacidade única
    * entre dois ícones lê como borda de tabela. Desvanecendo, lê como ligação.
@@ -179,10 +199,11 @@
   .indice::after {
     content: '';
     position: absolute;
+    --fio-folga: 0.5rem;
     /* Centro do ícone: metade dos 2.5rem dele, menos meia espessura. */
     left: calc(1.25rem - 1px);
-    top: 3rem;
-    bottom: calc(-2 * var(--secao-py));
+    top: calc(2.5rem + var(--fio-folga));
+    bottom: calc(var(--fio-folga) - 2 * var(--secao-py));
     width: 2px;
     border-radius: 999px;
     background: linear-gradient(

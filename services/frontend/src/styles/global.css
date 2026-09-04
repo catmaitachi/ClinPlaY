@@ -18,8 +18,10 @@
 
 html {
   /* `scroll-padding-top` reserva a altura do header fixo: sem isso a âncora
-     clicada pela navegação da landing para atrás da barra. */
-  scroll-padding-top: 96px;
+     clicada pela navegação da landing para atrás das pílulas. São 84px de
+     cabeçalho no desktop (ilha de 60 mais 12 de folga dos dois lados); o resto
+     é respiro, para a seção não encostar por baixo delas. */
+  scroll-padding-top: 6.5rem;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -189,8 +191,10 @@ ol {
  * com `_glassLg_ab12` sem o módulo precisar exportar nada.
  */
 @media (prefers-reduced-transparency: reduce) {
+  /* `pilula` são as três ilhas do cabeçalho da landing; o seletor casa pelo
+     nome local, que o CSS Modules preserva dentro do hash. */
   [class*='glass'],
-  header::before {
+  [class*='pilula'] {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     background: var(--cp-surface) !important;
@@ -206,8 +210,10 @@ ol {
  * sombra e não por linha.
  */
 @media (prefers-contrast: more) {
+  /* `pilula` são as três ilhas do cabeçalho da landing; o seletor casa pelo
+     nome local, que o CSS Modules preserva dentro do hash. */
   [class*='glass'],
-  header::before {
+  [class*='pilula'] {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     background: var(--cp-surface) !important;

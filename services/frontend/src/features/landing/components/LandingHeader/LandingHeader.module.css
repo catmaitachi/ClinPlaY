@@ -8,103 +8,160 @@
   left: 0;
   right: 0;
   z-index: var(--cp-z-sticky);
+  /* A barra inteira não intercepta o ponteiro: só as pílulas o fazem. Sem isto,
+     uma faixa invisível de 76px atravessaria o topo do hero comendo cliques em
+     tudo o que passa por baixo dela, que agora é a maior parte da largura. */
+  pointer-events: none;
 }
 
 /**
- * O material vive em PSEUDO-ELEMENTOS, não no `.header`: máscara ou gradiente
- * aplicados ao cabeçalho inteiro apagariam o rótulo dos links junto com o fundo.
+ * ---- Três ilhas, e não uma faixa ----
  *
- * São DOIS, e a separação é a correção de um erro anterior. A versão que havia
- * aqui punha o desfoque numa camada só, esticada 18px abaixo do cabeçalho e
- * dissolvida por máscara, MAIS uma sombra projetada. Duas coisas davam errado:
+ * O cabeçalho deixou de ser uma barra que materializa na rolagem e passou a ser
+ * três peças de chrome flutuante: a marca, as âncoras de seção e as ações. A
+ * troca resolve um problema que a versão anterior tinha e que o CLAUDE.md já
+ * enunciava em outro lugar: no topo da página o cabeçalho era transparente, e os
+ * links ficavam com o texto DIRETO sobre a lava lamp, cujo contraste muda
+ * conforme a bolha passa. A regra do projeto é que texto se apoia em superfície
+ * própria; a pílula é essa superfície, e agora ela existe desde o primeiro
+ * quadro.
  *
- * 1. A sombra saía da caixa do `.header` (78px), mas o material só terminava 18px
- *    mais abaixo. Ela emanava de uma linha que não era a borda visível, e o que
- *    se via era um borrão atravessando o próprio material.
- * 2. `backdrop-filter` sob uma máscara que desvanece produz uma faixa
- *    PARCIALMENTE desfocada, que o olho lê como sujeira e não como material.
+ * ---- As ilhas se FORMAM na rolagem ----
  *
- * E as duas se contradiziam: a máscara diz "não há borda aqui", a sombra diz
- * "há, e ela projeta". Agora o material tem borda nítida onde ele é material, e
- * abaixo dele vem só uma queda de cor, sem desfoque e sem sombra.
+ * No topo da página não há material nenhum: marca, links e botões ficam soltos
+ * sobre a lava lamp, como na versão anterior. A pílula aparece em volta deles no
+ * primeiro pixel de rolagem, e some quando a página volta ao zero.
+ *
+ * Isso obriga o conteúdo a se mover, porque a pílula tem padding e o que está
+ * dentro dela nasce recuado: sem correção, a marca abriria a página 24px para
+ * dentro da goteira, desalinhada do título do hero, que começa exatamente na
+ * goteira. A correção é `transform`, não `padding`: deslocar a caixa é trabalho
+ * de compositor e não remede o layout, enquanto animar padding remede a linha
+ * inteira a cada quadro da transição. Fora da pílula, a marca fica na goteira; ao
+ * se formar, ela desliza para dentro dela. O deslize É o efeito.
+ *
+ * A pílula do meio não precisa de correção: ela é centrada, então o padding
+ * cresce dos dois lados e os links não saem do lugar.
+ *
+ * O que saiu junto, e não faz falta:
+ *
+ * - As duas camadas (`::before` material e `::after` queda de cor). Elas
+ *   existiam para dissolver a BORDA de uma faixa que ia de ponta a ponta. Uma
+ *   ilha não tem borda inferior a dissolver: ela termina onde termina, e o
+ *   conteúdo passa por fora dela e não por baixo de uma linha. A regra geral
+ *   ("borda dissolvida não projeta sombra") continua valendo para chrome que
+ *   seja faixa; aqui não há mais faixa.
+ *
+ * Grade de três colunas em vez de flex com `margin-left: auto`: com
+ * `1fr auto 1fr` as duas colunas laterais são iguais por definição, então a
+ * pílula do meio fica centrada na JANELA, e não no espaço que sobrou entre uma
+ * marca de 150px e um par de botões de 220px. Centrada no que sobra, ela ficava
+ * visivelmente torta para a esquerda.
  */
-
-/* Camada 1: o material, exatamente sob a barra. Borda inferior nítida. */
-.header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--cp-dur-base) var(--cp-ease-out);
-}
-
-/* Camada 2: a queda de cor abaixo da barra, que é o "scroll edge effect" no
-   lugar do fio de 1px. Sem desfoque: é só cor perdendo alfa, então não existe
-   região meio desfocada. */
-.header::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  height: 1.5rem;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--cp-dur-base) var(--cp-ease-out);
-  background: linear-gradient(to bottom, rgba(238, 243, 244, 0.94), rgba(238, 243, 244, 0));
-}
-
-/* O material só entra depois que a página rola: no topo o cabeçalho é
-   transparente e a lava lamp aparece inteira. `backdrop-filter` custa caro por
-   quadro, então também não vale mantê-lo ligado enquanto ninguém o vê.
-
-   Quase opaco, e não translúcido como antes, porque o mock do hero é uma
-   superfície de VIDRO e passa por baixo daqui na rolagem. Vidro claro sobre
-   vidro claro soma dois desfoques e a legibilidade desaba; o cabeçalho é a
-   camada de cima, então é ele que assume a opacidade. O desfoque menor que
-   sobra ainda dá o movimento de material por trás sem cobrar dois passes. */
-.solido::before {
-  opacity: 1;
-  background: rgba(238, 243, 244, 0.94);
-  backdrop-filter: blur(8px) saturate(1.4);
-  -webkit-backdrop-filter: blur(8px) saturate(1.4);
-}
-
-.solido::after {
-  opacity: 1;
-}
-
 .barra {
-  /* Acima do material, que é `::before` posicionado. */
-  position: relative;
-  z-index: 1;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: var(--cp-space-5);
+  gap: var(--cp-space-3);
   width: 100%;
   max-width: var(--cp-container);
   margin: 0 auto;
-  padding: 14px var(--cp-gutter);
+  padding: var(--cp-space-3) var(--cp-gutter);
 }
 
-.marca {
+/**
+ * O material das três, num lugar só.
+ *
+ * Quase opaco, e não translúcido de verdade, porque o mock do hero é uma
+ * superfície de VIDRO e passa por baixo daqui na rolagem: vidro claro sobre
+ * vidro claro soma dois desfoques e a legibilidade desaba. Quem é a camada de
+ * cima assume a opacidade. O desfoque pequeno que sobra dá o movimento de
+ * material por trás sem cobrar dois passes por quadro.
+ *
+ * Desfoque leve também por TAMANHO: pílula é peça pequena, e o `blur(30px)` de
+ * painel grande, numa peça de 52px de altura, não tem área para se ler como
+ * espessura.
+ *
+ * ---- A altura é ditada pela peça mais alta que a ilha guarda ----
+ *
+ * No mobile ela é 52px, o alvo de toque mais folga. No desktop sobe para 60px, e
+ * o motivo é a tecla 3D do "Criar conta": a espessura dela é `box-shadow` e mora
+ * FORA da caixa do botão, então o objeto visível tem 50px, não 44. Numa ilha de
+ * 52px sobrava 1px de bandeja e a tecla nascia encostada nas duas bordas — foi o
+ * que aconteceu na primeira versão, em que a pílula das ações media 58px de
+ * altura enquanto as outras duas mediam 52 e as três deviam estar na mesma
+ * linha. A altura das três anda junto porque o alinhamento entre elas é o que
+ * faz três peças soltas lerem como um cabeçalho.
+ */
+.pilula {
   display: inline-flex;
+  align-items: center;
+  min-height: var(--pilula-h, 3.25rem);
+  border-radius: var(--cp-radius-pill);
+  /* A borda tem largura SEMPRE, e só a cor entra e sai. Aparecer a largura junto
+     mudaria a caixa em 2px e faria o conteúdo saltar no exato momento em que a
+     transição deveria estar suave. */
+  border: 1px solid transparent;
+  background: rgba(238, 243, 244, 0);
+  /* Mesma geometria da sombra formada, alfa zero: entre duas sombras de mesma
+     estrutura a transição é contínua; entre `none` e uma sombra, ela salta. */
+  box-shadow: 0 12px 32px -12px rgba(var(--cp-shadow-tint), 0);
+  transition:
+    background var(--cp-dur-base) var(--cp-ease-out),
+    border-color var(--cp-dur-base) var(--cp-ease-out),
+    box-shadow var(--cp-dur-base) var(--cp-ease-out),
+    transform var(--cp-dur-base) var(--cp-ease-out);
+  /* Devolve o ponteiro que o `.header` tirou de todo mundo. */
+  pointer-events: auto;
+}
+
+/* O desfoque entra de uma vez, sem transição, e é de propósito: `backdrop-filter`
+   com raio zero já custa uma raiz de composição por quadro, e pagá-la enquanto
+   ninguém a vê, no topo de uma página que roda um shader WebGL, é caro à toa. O
+   salto some atrás do fundo que está aparecendo junto. */
+.formada {
+  border-color: var(--cp-border-soft);
+  background: rgba(238, 243, 244, 0.94);
+  box-shadow: var(--cp-shadow-card);
+  backdrop-filter: blur(10px) saturate(1.4);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+}
+
+/* O deslocamento mora numa VARIÁVEL porque `transform` é uma propriedade só: o
+   hover e o `:active` da marca precisam repetir o deslize horizontal, senão
+   apontar para a marca com a pílula formada a jogaria 24px para a esquerda. */
+.marca {
+  grid-column: 1;
+  justify-self: start;
   flex: none;
-  border-radius: var(--cp-radius-sm);
+  padding-inline: var(--cp-space-5);
+  --marca-x: calc(-1 * var(--cp-space-5));
+  transform: translateX(var(--marca-x));
+}
+
+.marca.formada {
+  --marca-x: 0px;
+}
+
+.marca:active {
+  transform: translateX(var(--marca-x)) scale(0.98);
 }
 
 .navDesktop {
+  grid-column: 2;
   display: none;
-  gap: var(--cp-space-2);
-  /* Empurra nav e ações para a direita, deixando a marca sozinha à esquerda. */
-  margin-left: auto;
+  gap: var(--cp-space-1);
+  /* O trilho é mais apertado que as outras duas: aqui o padding é só a folga
+     entre a borda da pílula e a pastilha de hover do link, que já tem a sua. */
+  padding-inline: var(--cp-space-2);
 }
 
 .link {
-  padding: 9px 14px;
+  padding: 0.5rem 0.875rem;
   border-radius: var(--cp-radius-pill);
   font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  letter-spacing: var(--cp-tracking--1);
   font-weight: 700;
   color: var(--cp-text);
   transition:
@@ -112,10 +169,30 @@
     background var(--cp-dur-fast) var(--cp-ease-out);
 }
 
+/* O que se pressiona responde ao toque, e não só ao ponteiro: no celular o
+   `:hover` não existe, e sem isto o único retorno de um toque no menu seria a
+   página já ter rolado. */
+.link:active {
+  background: rgba(31, 43, 58, 0.1);
+}
+
 .acoes {
+  grid-column: 3;
+  justify-self: end;
   display: none;
-  align-items: center;
   gap: var(--cp-space-2);
+  /* 4px em cima e 4px embaixo do OBJETO, e o objeto tem 50px: a face de 44 mais
+     os 6 de espessura da tecla, que o `margin-bottom: 6px` da variante já
+     reserva. 4 + 50 + 4 + 2 de borda fecham exatamente os 60px da ilha, sem
+     folga sobrando para a tecla escorregar dentro da bandeja. */
+  padding: 0.25rem var(--cp-space-2);
+  /* Mesmo motivo da marca, do outro lado: fora da pílula, o "Criar conta" encosta
+     na goteira; dentro dela, ele recua os 8px do padding. */
+  transform: translateX(var(--cp-space-2));
+}
+
+.acoes.formada {
+  transform: none;
 }
 
 .entrar {
@@ -125,43 +202,44 @@
 
 /* ---- Botão do menu (só no mobile) ---- */
 .botaoMenu {
+  grid-column: 3;
+  justify-self: end;
   display: inline-grid;
   place-items: center;
-  width: var(--cp-touch-target);
-  height: var(--cp-touch-target);
-  margin-left: auto;
-  border: none;
-  border-radius: var(--cp-radius-md);
-  background: var(--cp-bg);
+  width: var(--pilula-h, 3.25rem);
+  height: var(--pilula-h, 3.25rem);
   color: var(--cp-ink);
-  box-shadow: var(--cp-neu-sm);
   cursor: pointer;
-  transition: box-shadow var(--cp-dur-fast) var(--cp-ease-out);
 }
 
 .botaoMenu:active {
-  box-shadow: var(--cp-neu-pressed);
+  transform: scale(0.95);
 }
 
 /* ---- Painel mobile ----
-   Opaco de propósito, e não de vidro como o cabeçalho que o segura: ele cobre a
-   lava lamp inteira, e uma lista de links translúcida sobre um fundo que se
-   mexe é ilegível na melhor das hipóteses. A regra de "uma peça de chrome, um
-   material" cede aqui para a regra mais forte, que é a de contraste de texto
-   não depender de onde a bolha está.
+   Opaco de propósito, e não do material das pílulas que o abriram: ele cobre a
+   lava lamp inteira, e uma lista de links translúcida sobre um fundo que se mexe
+   é ilegível na melhor das hipóteses. A regra de "uma peça de chrome, um
+   material" cede aqui para a regra mais forte, que é a de contraste de texto não
+   depender de onde a bolha está.
 
-   `position: relative` porque o material do cabeçalho é um `::before`
-   posicionado, e sem isto o painel ficaria por baixo dele. */
+   Ele também deixou de ser uma faixa de ponta a ponta e virou um cartão
+   flutuante alinhado à pílula que o abriu: o cabeçalho não tem mais borda
+   inferior de onde um painel pudesse descer coladinho. */
 .painel {
   position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: var(--cp-space-5);
-  padding: var(--cp-space-5) var(--cp-gutter) var(--cp-space-7);
+  width: calc(100% - 2 * var(--cp-gutter));
+  max-width: 30rem;
+  margin-inline: auto var(--cp-gutter);
+  padding: var(--cp-space-5) var(--cp-space-5) var(--cp-space-6);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-2xl);
   background: var(--cp-bg);
-  border-top: 1px solid var(--cp-border-soft);
-  box-shadow: var(--cp-shadow-card);
+  box-shadow: var(--cp-shadow-float);
+  pointer-events: auto;
 }
 
 /* O painel nasce do botão que o abriu, no canto superior direito, em vez de
@@ -221,18 +299,20 @@
 }
 
 @media (min-width: 860px) {
+  /* Aqui entra a tecla 3D, e com ela os 6px de espessura que pedem uma ilha mais
+     alta. No mobile não há tecla no cabeçalho, e 52px bastam. */
+  .barra {
+    --pilula-h: 3.75rem;
+  }
+
   .navDesktop,
   .acoes {
-    display: flex;
+    display: inline-flex;
   }
 
   .botaoMenu,
   .painel {
     display: none;
-  }
-
-  .acoes {
-    margin-left: 0;
   }
 }
 
@@ -246,5 +326,9 @@
   .link:hover {
     color: var(--cp-primary-hover);
     background: rgba(31, 43, 58, 0.06);
+  }
+
+  .marca:hover {
+    transform: translateX(var(--marca-x)) translateY(-1px);
   }
 }

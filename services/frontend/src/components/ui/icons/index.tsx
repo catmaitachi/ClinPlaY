@@ -245,6 +245,21 @@ export const ArrowLeftIcon = (p: IconProps) => (
   </Base>
 );
 
+/**
+ * Sair da sessão: uma porta e a seta indo para FORA dela.
+ *
+ * A seta aponta para a direita, e não para a esquerda como a de voltar: sair é
+ * atravessar uma saída, não desfazer um passo. Trocar o sentido faria o ícone
+ * dizer "entrar", que é a ação oposta.
+ */
+export const LogoutIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M15 4h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2" />
+    <path d="M10 17l5-5-5-5" />
+    <path d="M15 12H3" />
+  </Base>
+);
+
 /** Brilho — destaque, novidade. */
 export const SparkIcon = (p: IconProps) => (
   <Base {...p}>

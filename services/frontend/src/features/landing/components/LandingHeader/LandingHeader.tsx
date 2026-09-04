@@ -8,10 +8,15 @@ import { SECOES_NAV } from '../../content';
 import styles from './LandingHeader.module.css';
 
 /**
- * Cabeçalho da tela de apresentação.
+ * Cabeçalho da tela de apresentação: TRÊS ILHAS, não uma barra.
  *
- * Fica fixo no topo e ganha fundo de vidro assim que a página sai do zero — no
- * topo ele é transparente para não cortar a lava lamp logo na abertura.
+ * A marca, as âncoras de seção e as ações moram em pílulas separadas, flutuando
+ * sobre a página. Elas só se FORMAM depois do primeiro pixel de rolagem: no topo
+ * não há material nenhum e a lava lamp aparece inteira, como antes.
+ *
+ * O menu aberto também as forma, mesmo em `scrollY = 0`. Um painel opaco pendurado
+ * embaixo de uma marca sem caixa parece ter saído do nada; com as ilhas
+ * materializadas, ele desce de um cabeçalho que existe.
  *
  * No mobile a navegação vira um painel. Ele fecha com Esc, com clique em
  * qualquer link e ao voltar para a largura de desktop; sem esse último caso o
@@ -58,14 +63,21 @@ export function LandingHeader() {
     };
   }, [aberto]);
 
+  const formada = rolou || aberto;
+  const pilula = [styles.pilula, formada && styles.formada].filter(Boolean).join(' ');
+
   return (
-    <header className={[styles.header, rolou && styles.solido].filter(Boolean).join(' ')}>
+    <header className={styles.header}>
       <div className={styles.barra}>
-        <Link to="/" className={styles.marca} aria-label="ClinPlaY, início">
-          <LogoHorizontal height={38} />
+        <Link
+          to="/"
+          className={`${pilula} ${styles.marca}`}
+          aria-label="ClinPlaY, início"
+        >
+          <LogoHorizontal height={36} />
         </Link>
 
-        <nav className={styles.navDesktop} aria-label="Seções da página">
+        <nav className={`${pilula} ${styles.navDesktop}`} aria-label="Seções da página">
           {SECOES_NAV.map((secao) => (
             <a key={secao.href} href={secao.href} className={styles.link}>
               {secao.rotulo}
@@ -73,7 +85,7 @@ export function LandingHeader() {
           ))}
         </nav>
 
-        <div className={styles.acoes}>
+        <div className={`${pilula} ${styles.acoes}`}>
           {logado ? (
             <ButtonLink to="/dashboard" variant="primary" size="sm" inline>
               Ir para o painel
@@ -93,7 +105,7 @@ export function LandingHeader() {
 
         <button
           type="button"
-          className={styles.botaoMenu}
+          className={`${pilula} ${styles.botaoMenu}`}
           onClick={() => setAberto((v) => !v)}
           aria-expanded={aberto}
           aria-controls={idPainel}
