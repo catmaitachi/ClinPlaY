@@ -78,7 +78,7 @@ export function LinhaConselho({ conselho, admin }: LinhaConselhoProps) {
             />
           </div>
         </th>
-        <td>
+        <td className={styles.centrado}>
           <input
             form={FORM_EDICAO}
             className={`${styles.campoLinha} ${styles.campoCurto}`}
@@ -92,7 +92,7 @@ export function LinhaConselho({ conselho, admin }: LinhaConselhoProps) {
             onChange={(e) => admin.setCampos({ ...campos, uf: e.target.value.toUpperCase() })}
           />
         </td>
-        <td className={styles.numerico}>{conselho.fisioterapeutas}</td>
+        <td className={`${styles.centrado} ${styles.numerico}`}>{conselho.fisioterapeutas}</td>
         <td>
           <div className={styles.acoesLinha}>
             <Button
@@ -126,15 +126,20 @@ export function LinhaConselho({ conselho, admin }: LinhaConselhoProps) {
       <th scope="row" className={styles.celulaNome}>
         {nome}
       </th>
-      <td>{conselho.uf}</td>
-      <td className={styles.numerico}>{conselho.fisioterapeutas}</td>
+      <td className={styles.centrado}>{conselho.uf}</td>
+      <td className={`${styles.centrado} ${styles.numerico}`}>{conselho.fisioterapeutas}</td>
       <td>
         {confirmando ? (
           /* Excluir é irreversível e merece um segundo ato, mas um diálogo modal
              para uma linha de tabela cobre justamente a contagem que a pessoa
-             estava olhando para decidir. A linha vira a pergunta. */
+             estava olhando para decidir. A linha vira a confirmação.
+
+             Sem frase: "Excluir CREFITO-3?" repetia o nome que já está na primeira
+             célula da MESMA linha, e uma pergunta escrita ali obrigava a coluna de
+             ações a crescer só naquela linha, desalinhando todas as outras. O par
+             de botões, no lugar do par de sempre, já diz que a linha mudou de
+             estado — e o vermelho do "Confirmar" diz o resto. */
           <div className={styles.acoesLinha}>
-            <span className={styles.pergunta}>Excluir {nome}?</span>
             <Button
               type="button"
               variant="secondary"
@@ -144,7 +149,9 @@ export function LinhaConselho({ conselho, admin }: LinhaConselhoProps) {
               onClick={() => void admin.confirmarExclusao(conselho.id)}
               disabled={enviando}
             >
-              Confirmar
+              {/* O nome vai no rótulo acessível: sem a frase visível, quem ouve a
+                  página precisa saber o que está confirmando. */}
+              Confirmar<span className="sr-only"> exclusão de {nome}</span>
             </Button>
             <Button
               type="button"

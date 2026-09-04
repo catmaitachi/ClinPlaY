@@ -43,13 +43,17 @@ export function useConselhosAdmin() {
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  /* Busca e filtro são ESTADO DE TELA, não de dado: eles não vão ao servidor. Com
-     a lista de conselhos na casa das dezenas, filtrar no cliente responde no
-     mesmo quadro da tecla, e um endpoint de busca só acrescentaria latência e uma
-     segunda definição de "casa com" para manter em dia. Se um dia forem milhares,
-     isto vira parâmetro de consulta e o resto da tela não muda. */
+  /* A busca é ESTADO DE TELA, não de dado: ela não vai ao servidor. Com a lista de
+     conselhos na casa das dezenas, filtrar no cliente responde no mesmo quadro da
+     tecla, e um endpoint de busca só acrescentaria latência e uma segunda
+     definição de "casa com" para manter em dia. Se um dia forem milhares, isto
+     vira parâmetro de consulta e o resto da tela não muda.
+
+     Houve um filtro por UF ao lado dela, e ele SAIU: a busca já casa com a UF, e
+     um seletor que só faz o que o campo do lado já fazia é uma segunda maneira de
+     chegar ao mesmo lugar, ocupando espaço numa barra que no mobile disputa a
+     linha com o botão de criar. */
   const [busca, setBusca] = useState('');
-  const [uf, setUf] = useState('');
 
   /* Qual linha está com a exclusão pendente de confirmação. A confirmação é
      inline, na própria linha: excluir é irreversível e merece um segundo ato,
@@ -158,11 +162,10 @@ export function useConselhosAdmin() {
      cada tecla gastaria um render inteiro a mais por caractere digitado, e ainda
      abriria a janela em que a lista mostrada não corresponde ao que está no campo.
 
-     A busca ignora acentos e caixa, e casa com o nome escrito por extenso: quem
-     procura "crefito-3" digita o hífen que a tela mostra, e ele não existe em
-     campo nenhum do dado. */
-  const ufs = [...new Set(conselhos.map((c) => c.uf))].sort();
-
+     A busca ignora acentos e caixa, e casa com o nome escrito por extenso mais a
+     UF: quem procura "crefito-3" digita o hífen que a tela mostra, e ele não
+     existe em campo nenhum do dado; quem digita "SP" acha pela UF, que é o que
+     torna o seletor de UF dispensável. */
   const normal = (texto: string) =>
     texto
       .normalize('NFD')
@@ -175,13 +178,11 @@ export function useConselhosAdmin() {
      mira `Array.includes` dentro de laço, que é busca de pertencimento em O(n²) e
      de fato pede um `Set`. Este `includes` é o de STRING, busca por trecho numa
      string de vinte caracteres, e `Set` não faz busca por trecho. Não troque. */
-  const filtrados = conselhos.filter((c) => {
-    if (uf && c.uf !== uf) return false;
-    if (!termo) return true;
-    return normal(`${c.nome}-${c.numero} ${c.uf}`).includes(termo);
-  });
+  const filtrados = termo
+    ? conselhos.filter((c) => normal(`${c.nome}-${c.numero} ${c.uf}`).includes(termo))
+    : conselhos;
 
-  const filtrando = termo !== '' || uf !== '';
+  const buscando = termo !== '';
 
   return {
     conselhos,
@@ -194,14 +195,8 @@ export function useConselhosAdmin() {
     criando: aberto && editando === null,
     busca,
     setBusca,
-    uf,
-    setUf,
-    ufs,
-    filtrando,
-    limparFiltros: () => {
-      setBusca('');
-      setUf('');
-    },
+    buscando,
+    limparBusca: () => setBusca(''),
     /* Derivação, não estado: um `carregando` que um efeito acerta logo depois de
        montar custa um render a mais antes da primeira pintura. */
     carregando: lista === null,

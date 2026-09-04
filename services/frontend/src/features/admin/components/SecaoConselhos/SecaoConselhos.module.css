@@ -85,14 +85,44 @@
   border: 1px solid var(--cp-border-soft);
 }
 
-/* Título à esquerda e os dois números à direita: eles são a legenda do gráfico,
-   e legenda que desce para baixo dele obriga a subir o olho de volta. */
+/**
+ * Título e resumo, EMPILHADOS, no canto de cima do cartão.
+ *
+ * Eles já dividiram a linha, título à esquerda e dois números à direita, e a
+ * hierarquia saía trocada: o rótulo em caixa alta era pequeno e apagado, os
+ * números eram grandes e escuros, e o que parecia título era a legenda. Um em
+ * cima do outro, cada um lê como o que é.
+ */
 .graficoCabecalho {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--cp-space-4);
+  flex-direction: column;
+  gap: 2px;
+}
+
+.graficoTitulo {
+  margin: 0;
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+/* Uma frase, não dois números soltos: ela se lê inteira e entrega a razão entre
+   os dois, que era o que dois pares lado a lado obrigavam a calcular de cabeça.
+   Os números destacados são o que o olho pega antes de ler a frase. */
+.graficoResumo {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+}
+
+.graficoResumo strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--cp-ink);
 }
 
 .painel {
@@ -128,30 +158,40 @@
    A largura é limitada: busca e filtro são ferramentas da lista, não o assunto
    dela, e esticados até a borda passariam a pesar mais que os dados que
    recortam. */
-/* Ferramentas à esquerda, ação à direita. `flex-end` porque os campos carregam
-   rótulo acima e o botão não: alinhados pelo topo, o botão flutuaria na altura
-   dos rótulos; pela base, ele fica na linha dos campos, que é onde a mão está. */
+/**
+ * Busca à esquerda, botão à direita, na MESMA linha inclusive no mobile.
+ *
+ * `flex-end` porque o campo carrega rótulo acima e o botão não: alinhados pelo
+ * topo, o botão flutuaria na altura do rótulo; pela base, ele fica na linha do
+ * campo, que é onde a mão está.
+ *
+ * Sem `flex-wrap`: com o seletor de UF fora, o par cabe em 360px, e a busca é
+ * quem cede largura. É a ordem de prioridade certa entre um campo que aceita
+ * qualquer largura e um rótulo que não pode encolher sem virar reticências.
+ */
 .barraFiltro {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--cp-space-4);
+  gap: var(--cp-space-3);
 }
 
-/* A largura é limitada: busca e filtro são ferramentas da lista, não o assunto
-   dela, e esticados até a borda passariam a pesar mais que os dados que
-   recortam. O "Limpar" entra numa terceira coluna `auto`, que some com ele. */
+/* A largura é limitada no desktop: a busca é ferramenta da lista, não o assunto
+   dela, e esticada até a borda passaria a pesar mais que os dados que recorta. O
+   "Limpar" entra numa segunda coluna `auto`, que some com ele. */
 .camposFiltro {
   display: grid;
-  /* 9rem na coluna da UF, medido: em 8rem o "Todas" da lista era cortado entre o
-     alfinete e o chevron, e um filtro cuja opção de sair aparece truncada é pior
-     que nenhum filtro. */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 9rem) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  gap: var(--cp-space-3);
-  flex: 1 1 20rem;
-  max-width: 32rem;
+  gap: var(--cp-space-2);
+  flex: 1 1 8rem;
+  min-width: 0;
+  max-width: 26rem;
+}
+
+/* O rótulo do botão não quebra nem encolhe: quem cede é o campo ao lado. */
+.botaoCriar {
+  flex: none;
 }
 
 /* Ele acompanha a base dos campos, não o topo: o rótulo acima deles é que os faz
@@ -180,48 +220,18 @@
   }
 }
 
+/* Título de verdade, e não etiqueta em caixa alta: ele nomeia o bloco que vem
+   abaixo, e o mesmo tratamento do título do gráfico mantém os dois lendo como
+   irmãos. Em caixa alta apagada, o cabeçalho da lista desaparecia ao lado dos
+   campos de busca, que são bem mais pesados. */
 .blocoTitulo {
   margin: 0;
   font-family: var(--cp-font-body);
-  font-size: var(--cp-step--2);
-  line-height: var(--cp-leading--2);
-  letter-spacing: var(--cp-tracking-caps);
-  text-transform: uppercase;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
   font-weight: 800;
-  color: var(--cp-text-muted);
-}
-
-/* Os dois números de cabeçalho da estatística. Separados por fio, não por caixa:
-   são duas leituras da mesma medida, não dois cartões. */
-.numeros {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cp-space-5);
-}
-
-.numero {
-  display: flex;
-  align-items: baseline;
-  gap: var(--cp-space-2);
-  margin: 0;
-}
-
-/* Os dois números são LEGENDA do gráfico, não manchete: em `step-4` eles pesavam
-   mais que as colunas que resumem, e o olho parava neles antes de olhar a
-   distribuição, que é o assunto do cartão. */
-.numero strong {
-  font-family: var(--cp-font-display);
-  font-size: var(--cp-step-2);
-  line-height: 1;
-  letter-spacing: var(--cp-tracking-2);
-  font-variant-numeric: tabular-nums;
   color: var(--cp-ink);
-}
-
-.numero span {
-  font-size: var(--cp-step--1);
-  line-height: var(--cp-leading--1);
-  color: var(--cp-text-soft);
 }
 
 .carregando {
@@ -322,6 +332,17 @@
  * ninguém: ela fica com tudo o que sobrar, e as demais recebem exatamente o que
  * precisam.
  */
+
+/**
+ * Quem absorve a folga da tabela é a PRIMEIRA coluna; as outras ficam do tamanho
+ * do que guardam.
+ *
+ * Já foi tentado dos dois outros jeitos, e os dois falharam de formas diferentes:
+ * com `width: 1%` na coluna de ações, o `1%` é um pedido que o navegador atende
+ * CONTRA o conteúdo, e o "Excluir" transbordava 12px; sem pedido nenhum, a folga
+ * ia toda para a última coluna, que virava 580px de vazio à direita dos botões
+ * enquanto os dados se amontoavam na metade esquerda.
+ */
 .tabela th:first-child,
 .tabela td:first-child {
   width: 100%;
@@ -330,6 +351,10 @@
 .tabela th:last-child,
 .tabela td:last-child {
   white-space: nowrap;
+  /* Um respiro maior antes da coluna de ações: sem ele o número de vinculados
+     encostava no primeiro botão, e a última coisa que se LÊ ficava colada na
+     primeira coisa que se CLICA. */
+  padding-left: var(--cp-space-6);
 }
 
 .tabela thead th {
@@ -360,8 +385,16 @@
    célula é `.tabela th, .tabela td`, que tem classe MAIS elemento e portanto
    ganha de uma classe sozinha. Sem isso o `text-align: right` não pegava e o
    cabeçalho "Vinculados" ficava numa borda e os números na outra. */
+/* Centradas, e o seletor precisa do `.tabela` na frente: a regra genérica de
+   célula é `.tabela th, .tabela td`, que tem classe MAIS elemento e ganha de uma
+   classe sozinha. */
+.tabela .centrado {
+  text-align: center;
+}
+
+/* Tabular para os números ficarem na mesma vertical de uma linha para a outra:
+   sem isso, o "1" mais estreito que o "8" faz a coluna serrilhar. */
 .tabela .numerico {
-  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
@@ -479,11 +512,12 @@
 .acoesLinha > * {
   flex: none;
   margin-bottom: 0;
-}
-
-.pergunta {
-  font-weight: 700;
-  color: var(--cp-danger-text);
+  /* TODOS os botões de linha têm a mesma largura, nos três pares
+     (editar/excluir, salvar/cancelar, confirmar/cancelar). Sem o piso, cada par
+     media o que o rótulo pedia e a coluna de ações mudava de forma conforme o
+     estado da linha, o que lê como a tabela se mexendo sozinha. 7rem é o piso
+     medido: cabe "Confirmar", o mais largo dos seis rótulos. */
+  min-width: 7rem;
 }
 
 /* A única prosa da tabela, e ela diz o que nenhuma linha diz de si mesma: por que

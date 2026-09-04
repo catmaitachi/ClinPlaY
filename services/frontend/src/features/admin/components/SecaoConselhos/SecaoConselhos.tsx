@@ -69,19 +69,26 @@ export function SecaoConselhos({ admin }: SecaoConselhosProps) {
           comparação junto faria a altura das colunas dizer uma coisa diferente a
           cada letra digitada na busca. */}
       <div className={styles.cartaoGrafico}>
-        <div className={styles.graficoCabecalho}>
-          <h3 className={styles.blocoTitulo}>Fisioterapeutas por conselho</h3>
+        {/* Título de verdade e UMA frase de resumo, não um rótulo em caixa alta
+            com dois números soltos ao lado.
 
-          <div className={styles.numeros}>
-            <p className={styles.numero}>
-              <strong>{admin.total}</strong>
-              <span>{admin.total === 1 ? 'conselho' : 'conselhos'}</span>
-            </p>
-            <p className={styles.numero}>
-              <strong>{admin.totalFisioterapeutas}</strong>
-              <span>{admin.totalFisioterapeutas === 1 ? 'fisioterapeuta' : 'fisioterapeutas'}</span>
-            </p>
-          </div>
+            A versão anterior punha "FISIOTERAPEUTAS POR CONSELHO" pequeno e
+            apagado à esquerda e "8 conselhos 119 fisioterapeutas" grande e escuro
+            à direita: o que parecia título era a legenda, o que parecia legenda
+            era o título, e os dois pares de número colavam num amontoado que o
+            olho tinha de separar sozinho.
+
+            Uma frase resolve as duas coisas. Ela se lê inteira, e diz mais que os
+            fragmentos: "119 em 8" é a razão entre os dois, que era justamente o
+            que dois números lado a lado obrigavam a calcular de cabeça. */}
+        <div className={styles.graficoCabecalho}>
+          <h3 className={styles.graficoTitulo}>Fisioterapeutas por conselho</h3>
+
+          <p className={styles.graficoResumo}>
+            <strong>{admin.totalFisioterapeutas}</strong>{' '}
+            {admin.totalFisioterapeutas === 1 ? 'profissional' : 'profissionais'} em{' '}
+            <strong>{admin.total}</strong> {admin.total === 1 ? 'conselho' : 'conselhos'}
+          </p>
         </div>
 
         {carregando ? (

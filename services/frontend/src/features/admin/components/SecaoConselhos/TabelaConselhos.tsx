@@ -1,8 +1,7 @@
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
-import { SelectField } from '../../../../components/ui/SelectField/SelectField';
 import { TextField } from '../../../../components/ui/TextField/TextField';
-import { CloseIcon, MapPinIcon, SearchIcon } from '../../../../components/ui/icons';
+import { CloseIcon, SearchIcon } from '../../../../components/ui/icons';
 import type { AdminConselhos } from '../../hooks/useConselhosAdmin';
 import { FormularioConselho } from './FormularioConselho';
 import { LinhaConselho } from './LinhaConselho';
@@ -30,55 +29,45 @@ export function TabelaConselhos({ admin }: TabelaConselhosProps) {
       <div className={styles.filtros}>
         <h3 className={styles.blocoTitulo}>Todos os conselhos</h3>
 
-        {/* Ferramentas à esquerda, ação à direita, na mesma linha. O "Novo
-            conselho" já esteve no cabeçalho da seção, ao lado do título; desceu
-            para cá porque é uma ação sobre a LISTA, como a busca e o filtro, e
-            não sobre a seção inteira — que também contém o gráfico, onde ele não
-            tem o que fazer. */}
+        {/* Busca à esquerda, ação à direita, na MESMA linha inclusive no mobile: a
+            busca encolhe e o botão mantém a largura, que é a ordem de prioridade
+            certa entre um campo que aceita qualquer largura e um rótulo que não.
+
+            O "Novo conselho" já esteve no cabeçalho da seção, ao lado do título;
+            desceu para cá porque é ação sobre a LISTA, como a busca, e não sobre
+            a seção inteira, que também contém o gráfico. */}
         <div className={styles.barraFiltro}>
-          {/* Busca e filtro só existem quando há o que filtrar: duas ferramentas
-              acima de uma lista de dois itens são mais trabalho que a lista. */}
+          {/* A busca só existe quando há o que buscar: uma ferramenta acima de uma
+              lista de dois itens é mais trabalho que a lista.
+
+              Havia um seletor de UF ao lado, e ele SAIU: a busca já casa com a UF,
+              e um seletor que só faz o que o campo do lado já fazia é uma segunda
+              maneira de chegar ao mesmo lugar, ocupando a linha que no mobile o
+              botão de criar precisa dividir. */}
           {conselhos.length > 1 && (
             <div className={styles.camposFiltro}>
-            <TextField
-              label="Buscar"
-              name="busca"
-              type="search"
-              icon={<SearchIcon />}
-              placeholder="Sigla, região ou UF"
-              value={admin.busca}
-              onChange={(e) => admin.setBusca(e.target.value)}
-            />
+              <TextField
+                label="Buscar"
+                name="busca"
+                type="search"
+                icon={<SearchIcon />}
+                placeholder="Sigla, região ou UF"
+                value={admin.busca}
+                onChange={(e) => admin.setBusca(e.target.value)}
+              />
 
-            {/* "Todas as UFs" é OPÇÃO, não `placeholder`. O placeholder do
-                `SelectField` é `disabled` de propósito: ele é o pedido de escolha
-                de um campo obrigatório, e não um valor. Num filtro, "todas" é uma
-                escolha legítima — como placeholder ela ficava visível e
-                inselecionável, e quem filtrasse uma UF não tinha como voltar. */}
-            <SelectField
-              label="UF"
-              name="filtroUf"
-              icon={<MapPinIcon />}
-              value={admin.uf}
-              onChange={(e) => admin.setUf(e.target.value)}
-              options={[
-                { value: '', label: 'Todas' },
-                ...admin.ufs.map((u) => ({ value: u, label: u })),
-              ]}
-            />
-
-            {/* A saída do filtro fica JUNTO dos campos, e não só na mensagem de
-                lista vazia: filtrar até sobrar uma linha é tão comum quanto
-                filtrar até não sobrar nenhuma, e no primeiro caso não havia
-                nenhum caminho de volta na tela. */}
-            {admin.filtrando && (
+              {/* A saída da busca fica JUNTO do campo, e não só na mensagem de
+                  lista vazia: buscar até sobrar uma linha é tão comum quanto
+                  buscar até não sobrar nenhuma, e no primeiro caso não havia
+                  nenhum caminho de volta na tela. */}
+              {admin.buscando && (
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   inline
                   className={styles.limparFiltro}
-                  onClick={admin.limparFiltros}
+                  onClick={admin.limparBusca}
                 >
                   <CloseIcon size={15} aria-hidden="true" />
                   Limpar
@@ -87,7 +76,14 @@ export function TabelaConselhos({ admin }: TabelaConselhosProps) {
             </div>
           )}
 
-          <Button type="button" variant="primary" size="sm" inline onClick={admin.abrirCriacao}>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            inline
+            className={styles.botaoCriar}
+            onClick={admin.abrirCriacao}
+          >
             Novo conselho
           </Button>
         </div>
@@ -117,8 +113,8 @@ export function TabelaConselhos({ admin }: TabelaConselhosProps) {
       {!carregando && conselhos.length > 0 && filtrados.length === 0 && (
         <p className={styles.carregando}>
           Nenhum conselho corresponde à busca.{' '}
-          <button type="button" className={styles.limpar} onClick={admin.limparFiltros}>
-            Limpar filtros
+          <button type="button" className={styles.limpar} onClick={admin.limparBusca}>
+            Limpar busca
           </button>
         </p>
       )}
@@ -131,8 +127,10 @@ export function TabelaConselhos({ admin }: TabelaConselhosProps) {
             <thead>
               <tr>
                 <th scope="col">Conselho</th>
-                <th scope="col">UF</th>
-                <th scope="col" className={styles.numerico}>
+                <th scope="col" className={styles.centrado}>
+                  UF
+                </th>
+                <th scope="col" className={`${styles.centrado} ${styles.numerico}`}>
                   Vinculados
                 </th>
                 <th scope="col">
