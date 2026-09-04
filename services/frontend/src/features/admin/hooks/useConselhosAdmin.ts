@@ -7,6 +7,15 @@ import type { ConselhoAdmin } from '../types';
 const VAZIO = { nome: '', numero: '', uf: '' };
 
 /**
+ * Itens por página.
+ *
+ * Dez é o que cabe numa tela de laptop sem rolagem junto do gráfico acima, e é
+ * pouco o bastante para o mobile não virar uma coluna infinita. Não é um número
+ * mágico: se a tabela ganhar linhas mais altas, ele desce.
+ */
+const POR_PAGINA = 10;
+
+/**
  * Estado e regras do CRUD de conselhos.
  *
  * O que a tela SABE mora aqui e o que ela MOSTRA fica no JSX, mesmo corte do
@@ -54,6 +63,9 @@ export function useConselhosAdmin() {
      chegar ao mesmo lugar, ocupando espaço numa barra que no mobile disputa a
      linha com o botão de criar. */
   const [busca, setBusca] = useState('');
+
+  /* A página é 1-indexada, como o rótulo que a pessoa lê. */
+  const [pagina, setPagina] = useState(1);
 
   /* Qual linha está com a exclusão pendente de confirmação. A confirmação é
      inline, na própria linha: excluir é irreversível e merece um segundo ato,
@@ -184,6 +196,31 @@ export function useConselhosAdmin() {
 
   const buscando = termo !== '';
 
+  /**
+   * ---- Paginação NO CLIENTE, e é decisão, não preguiça ----
+   *
+   * Ela existe porque a lista pode passar da altura de uma tela; ela não vai ao
+   * servidor porque o volume não justifica: são dezoito regiões no Brasil, e a
+   * resposta inteira é menor que o cabeçalho HTTP de uma segunda requisição.
+   *
+   * O que decide onde paginar é a BUSCA, não o gosto. Paginando no servidor e
+   * buscando no cliente, a busca só encontraria o que estivesse na página aberta —
+   * um defeito que só aparece quando a lista cresce, que é exatamente quando
+   * ninguém está mais olhando. Ou os dois ficam no cliente, ou os dois vão para o
+   * servidor juntos. **Lista que possa passar de algumas centenas nasce com busca
+   * E paginação no servidor**; abaixo disso, os dois aqui.
+   */
+  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA));
+
+  /* A página é CORRIGIDA na leitura, não por um efeito. Buscar reduz a lista, e a
+     página 4 de uma lista que agora tem uma passa a não existir: sem a correção, a
+     tabela apareceria vazia com a busca cheia, que é o pior jeito de dizer
+     "encontrei". Um efeito faria a mesma coisa um render depois, e nesse render a
+     tela mostra o estado errado. */
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const inicio = (paginaAtual - 1) * POR_PAGINA;
+  const daPagina = filtrados.slice(inicio, inicio + POR_PAGINA);
+
   return {
     conselhos,
     filtrados,
@@ -194,9 +231,24 @@ export function useConselhosAdmin() {
        lugares mostrando o mesmo conselho ao mesmo tempo. */
     criando: aberto && editando === null,
     busca,
-    setBusca,
+    /* Toda mudança de recorte volta para a primeira página: continuar na quarta
+       depois de digitar uma busca mostraria o quarto pedaço de um resultado que a
+       pessoa ainda não viu o começo. */
+    setBusca: (valor: string) => {
+      setBusca(valor);
+      setPagina(1);
+    },
     buscando,
-    limparBusca: () => setBusca(''),
+    limparBusca: () => {
+      setBusca('');
+      setPagina(1);
+    },
+
+    daPagina,
+    pagina: paginaAtual,
+    totalPaginas,
+    porPagina: POR_PAGINA,
+    setPagina,
     /* Derivação, não estado: um `carregando` que um efeito acerta logo depois de
        montar custa um render a mais antes da primeira pintura. */
     carregando: lista === null,

@@ -1,5 +1,6 @@
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Paginacao } from '../../../../components/ui/Paginacao/Paginacao';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { CloseIcon, SearchIcon } from '../../../../components/ui/icons';
 import type { AdminConselhos } from '../../hooks/useConselhosAdmin';
@@ -22,7 +23,7 @@ type TabelaConselhosProps = {
  * sem ela, quem não percebeu o filtro ligado não tem como desligá-lo.
  */
 export function TabelaConselhos({ admin }: TabelaConselhosProps) {
-  const { conselhos, filtrados, carregando } = admin;
+  const { conselhos, filtrados, daPagina, carregando } = admin;
 
   return (
     <div className={styles.tabelaBloco}>
@@ -139,7 +140,7 @@ export function TabelaConselhos({ admin }: TabelaConselhosProps) {
               </tr>
             </thead>
             <tbody>
-              {filtrados.map((conselho) => (
+              {daPagina.map((conselho) => (
                 /* A CHAVE muda ao entrar em edição, e isso conserta um bug real,
                    não é zelo. Sem ela, React reconcilia a linha de leitura com a
                    de edição e REAPROVEITA o mesmo elemento `<button>`: o "Editar"
@@ -177,8 +178,19 @@ export function TabelaConselhos({ admin }: TabelaConselhosProps) {
         </Callout>
       )}
 
+      <Paginacao
+        pagina={admin.pagina}
+        totalPaginas={admin.totalPaginas}
+        total={filtrados.length}
+        porPagina={admin.porPagina}
+        unidade="conselhos"
+        onMudar={admin.setPagina}
+      />
+
       {/* A única prosa da tabela, e ela diz o que nenhuma linha diz de si mesma:
-          por que algumas não têm botão de excluir. */}
+          por que algumas não têm botão de excluir. A regra vale para a lista
+          inteira, então ela olha os filtrados e não só a página aberta: some numa
+          página e reaparece na outra seria a mesma nota piscando. */}
       {filtrados.some((c) => c.fisioterapeutas > 0) && (
         <p className={styles.nota}>Conselho com profissionais vinculados não pode ser excluído.</p>
       )}

@@ -1,0 +1,40 @@
+/**
+ * Barra de paginação. Ver o cabeçalho do `.tsx` para as decisões de forma.
+ *
+ * Ela fica ABAIXO da lista, que é onde a pessoa chega quando termina de ler a
+ * página atual. Acima, ela seria a primeira coisa da lista e pediria uma decisão
+ * antes de haver o que decidir.
+ */
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--cp-space-4);
+  padding-top: var(--cp-space-4);
+  border-top: 1px solid var(--cp-border-faint);
+}
+
+.recorte {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-text-soft);
+}
+
+/* 16px é o mínimo entre botões com espessura de tecla: a sombra vive fora da
+   caixa e o vizinho encostaria nela. */
+.botoes {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-4);
+}
+
+/* Mesma largura nos dois, como na coluna de ações da tabela: sem o piso, "Próxima"
+   e "Anterior" dão larguras diferentes e a barra troca de forma ao virar a
+   página. */
+.botoes > * {
+  flex: none;
+  min-width: 7rem;
+}

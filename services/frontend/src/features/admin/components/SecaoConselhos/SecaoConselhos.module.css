@@ -312,7 +312,10 @@
 
 .tabela th,
 .tabela td {
-  padding: var(--cp-space-3) var(--cp-space-3);
+  /* Respiro horizontal maior que o vertical: UF e Vinculados são colunas curtas e
+     centradas, e com 12px de cada lado os dois valores se aproximavam a ponto de
+     ler como uma coluna só de duas partes. */
+  padding: var(--cp-space-3) var(--cp-space-5);
   text-align: left;
   vertical-align: middle;
   border-bottom: 1px solid var(--cp-border-faint);

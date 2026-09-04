@@ -47,7 +47,8 @@ public class ConselhoAdminService {
                 .collect(Collectors.toMap(
                         ContagemPorConselho::conselhoId, ContagemPorConselho::total));
 
-        return conselhos.findAllByOrderByNomeAscUfAsc().stream()
+        return conselhos.findAll().stream()
+                .sorted(Conselho.POR_NOME_E_REGIAO)
                 .map(conselho -> ConselhoAdminResponse.de(
                         conselho, porConselho.getOrDefault(conselho.getId(), 0L)))
                 .toList();

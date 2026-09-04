@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.clinplay.api.modules.councils.dtos.ConselhoResponse;
+import com.clinplay.api.modules.councils.models.Conselho;
 import com.clinplay.api.modules.councils.repositories.ConselhoRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -24,7 +25,8 @@ public class ConselhoController {
 
     @GetMapping
     List<ConselhoResponse> listar() {
-        return conselhos.findAllByOrderByNomeAscUfAsc().stream()
+        return conselhos.findAll().stream()
+                .sorted(Conselho.POR_NOME_E_REGIAO)
                 .map(ConselhoResponse::de)
                 .toList();
     }
