@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { PlayMark } from '../../../../components/ui/icons';
 import { useAuth } from '../../useAuth';
-import styles from '../../../../routes/ProtectedRoute.module.css';
+import styles from './CallbackPage.module.css';
 
 /**
  * Lê o erro que o provider devolve no retorno. O Supabase usa a query no fluxo PKCE e o
@@ -44,8 +45,16 @@ export function CallbackPage() {
   }, [session, loading, navigate]);
 
   return (
-    <div className={styles.carregando} role="status" aria-live="polite">
-      <span className={styles.spinner} aria-hidden />
+    <div className={styles.tela} role="status" aria-live="polite">
+      <span className={styles.marca} aria-hidden="true">
+        <span className={styles.anel}>
+          <span className={styles.peso} />
+        </span>
+        <span className={styles.disco}>
+          <PlayMark size={34} className={styles.play} />
+        </span>
+      </span>
+
       <span className={styles.texto}>Concluindo login…</span>
     </div>
   );
