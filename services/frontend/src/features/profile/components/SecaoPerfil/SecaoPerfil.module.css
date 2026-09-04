@@ -16,8 +16,17 @@
  */
 .secao {
   display: grid;
-  gap: clamp(1rem, 3vw, 3rem);
-  padding-block: clamp(2rem, 4vw, 3.5rem);
+  /* Empilhado, este `gap` é a distância entre o CABEÇALHO da seção e o conteúdo
+     dela, e o mínimo de 1rem colava um no outro: o título ficava mais perto do
+     primeiro dado do que da própria listra. Em duas colunas ele volta a ser o vão
+     horizontal entre índice e conteúdo, e aí 3rem é o teto certo. */
+  gap: clamp(2rem, 3vw, 3rem);
+  /* Como variável porque o fio de ligação do desktop precisa do MESMO número para
+     saber a que distância está o ícone da seção seguinte. Duas cópias divergem na
+     primeira vez que alguém ajusta o respiro. */
+  --secao-py: clamp(2.75rem, 4vw, 3.5rem);
+  padding-block: var(--secao-py);
+  position: relative;
 }
 
 /* A PRIMEIRA seção encosta na identidade: o nome e os dados são o mesmo assunto,
@@ -29,16 +38,80 @@
 }
 
 /* Fio só ENTRE seções: acima da primeira ele a separaria da identidade, que é o
-   cabeçalho dela, e abaixo da última fecharia uma caixa que não existe. */
+   cabeçalho dela, e abaixo da última fecharia uma caixa que não existe.
+   No desktop ele SAI (ver o `@container` adiante): lá quem liga uma seção à
+   outra é o fio vertical do índice, e os dois juntos formariam uma cruz em cada
+   divisa. */
 .secao + .secao {
   border-top: 1px solid var(--cp-border-faint);
 }
 
+/**
+ * ---- Mobile: ícone À ESQUERDA do texto ----
+ *
+ * Empilhado, o índice deixa de ser índice e vira o cabeçalho da seção logo
+ * abaixo. Tentar centralizá-lo não funcionou: o conteúdo que vem em seguida é
+ * alinhado à esquerda (campo, rótulo, valor), e um cabeçalho centrado sobre
+ * conteúdo à esquerda faz cada seção parecer torta.
+ *
+ * Com o ícone ao lado, o cabeçalho começa na mesma margem do conteúdo e o ícone
+ * fica sendo o que marca o começo de cada bloco na rolagem — o mesmo trabalho
+ * que ele faz na coluna do desktop, deitado.
+ *
+ * A grade coloca ícone e título na primeira linha e a descrição embaixo do
+ * título, alinhada com ele e não com o ícone.
+ */
 .indice {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--cp-space-3);
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--cp-space-3);
+  row-gap: var(--cp-space-2);
+}
+
+.indice > .icone {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.indice > .listra {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.indice > .titulo {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* A ação ocupa a linha inteira, abaixo do cabeçalho. */
+.indice > :last-child:not(.icone):not(.listra):not(.titulo) {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: start;
+  margin-top: var(--cp-space-1);
+}
+
+/**
+ * A divisória da seção, de pé, entre o ícone e o nome.
+ *
+ * Ela é o que ancora o cabeçalho no bloco a que pertence agora que há respiro dos
+ * dois lados dele. Em degradê, mais forte em cima: um fio de opacidade única lê
+ * como borda esquecida, e um que desvanece lê como marca proposital.
+ *
+ * Só no mobile. Na coluna do desktop o índice já está separado do conteúdo pelo
+ * vão horizontal, e mais um traço vertical ali seria uma segunda divisória
+ * dizendo a mesma coisa.
+ */
+.listra {
+  width: 2px;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    var(--cp-primary) 0%,
+    color-mix(in srgb, var(--cp-primary) 25%, transparent) 100%
+  );
 }
 
 .titulo {
@@ -50,18 +123,11 @@
   color: var(--cp-ink);
 }
 
-.descricao {
-  margin: 0;
-  font-size: var(--cp-step--1);
-  font-weight: 600;
-  line-height: var(--cp-leading--1);
-  color: var(--cp-text-soft);
-  /* Duas linhas curtas leem melhor que uma longa numa coluna estreita. */
-  max-width: 28ch;
-}
-
 .conteudo {
   min-width: 0;
+  /* Contêiner de consulta para o conteúdo das seções: a zona de risco decide o
+     arranjo das ações pela largura DESTA coluna, não da janela. */
+  container-type: inline-size;
 }
 
 /**
@@ -75,6 +141,62 @@
 @container (min-width: 52rem) {
   .secao {
     grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  }
+
+  .secao + .secao {
+    border-top: none;
+  }
+
+  /* O cabeçalho é o MESMO dos dois lados: ícone e título deitados. Ele já era
+     assim no mobile, e empilhá-lo aqui só porque há espaço criaria duas
+     gramáticas para a mesma peça. */
+  .indice {
+    align-content: start;
+  }
+
+  /* A listra dá lugar ao fio de ligação: as duas dizem "aqui começa uma seção", e
+     duas marcas para a mesma frase é uma a mais. */
+  .listra {
+    display: none;
+  }
+
+  /**
+   * ---- O fio de ligação ----
+   *
+   * Desce do ícone e vai até o ícone da seção SEGUINTE, atravessando o respiro
+   * entre as duas. É ele que transforma uma pilha de blocos numa coluna: o olho
+   * passa a ter por onde descer, e cada ícone vira uma parada, não uma peça solta
+   * flutuando ao lado de um texto.
+   *
+   * Ele nasce do `.indice`, que é item de grade e por isso é esticado até o fim
+   * da seção sem precisar de altura declarada. O `bottom` negativo é exatamente
+   * dois respiros: o de baixo desta seção mais o de cima da próxima, que juntos
+   * são a distância até o próximo ícone. Por isso `--secao-py` é variável.
+   *
+   * Em degradê nas duas pontas, e não em cor chapada: um fio de opacidade única
+   * entre dois ícones lê como borda de tabela. Desvanecendo, lê como ligação.
+   */
+  .indice::after {
+    content: '';
+    position: absolute;
+    /* Centro do ícone: metade dos 2.5rem dele, menos meia espessura. */
+    left: calc(1.25rem - 1px);
+    top: 3rem;
+    bottom: calc(-2 * var(--secao-py));
+    width: 2px;
+    border-radius: 999px;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--cp-primary) 30%, transparent) 0%,
+      var(--cp-border-faint) 22%,
+      var(--cp-border-faint) 78%,
+      color-mix(in srgb, var(--cp-primary) 30%, transparent) 100%
+    );
+  }
+
+  /* Da última seção não sai fio: ele apontaria para uma parada que não existe. */
+  .secao:last-child .indice::after {
+    display: none;
   }
 }
 
@@ -90,9 +212,8 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-bottom: var(--cp-space-1);
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: var(--cp-radius-lg);
   background: var(--cp-bg-sunken);
   box-shadow: var(--cp-neu-inset);

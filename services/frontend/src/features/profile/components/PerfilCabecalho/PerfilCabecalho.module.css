@@ -4,9 +4,7 @@
  *
  * A faixa é a ÚNICA peça da página que ignora a coluna de conteúdo. É o
  * contraste entre a largura dela e a coluna estreita do texto que dá a leitura
- * de capa; um banner da mesma largura do resto seria só mais um bloco. O que
- * está DENTRO dela, porém, volta para a coluna (`.faixaConteudo`), senão o
- * botão de voltar flutuaria num alinhamento que nada mais da página respeita.
+ * de capa; um banner da mesma largura do resto seria só mais um bloco.
  *
  * `--perfil-largura` vem da página e é a mesma medida da coluna de conteúdo.
  * Via custom property, e não repetida aqui, porque duas cópias divergiriam no
@@ -64,9 +62,17 @@
  */
 .papel {
   position: absolute;
-  top: 50%;
+  /* No mobile ele divide a LINHA do botão de voltar: mesmo topo, lado oposto.
+     Quem os alinha é a altura do alvo de toque emprestada como `line-height`, e
+     não um `top` chutado igual nos dois; o botão tem 44px de altura mínima por
+     acessibilidade, então centrar a palavra nesses mesmos 44px acerta a linha de
+     base dos dois sem medir nada.
+
+     `line-height` e não flexbox porque `background-clip: text` recorta o degradê
+     na forma das letras, e trocar a caixa por um contêiner flex tira o texto do
+     fluxo direto do elemento pintado. */
+  top: var(--cp-space-4);
   right: 0;
-  transform: translateY(-50%);
   margin: 0;
   max-width: var(--perfil-largura);
   margin-inline: auto;
@@ -81,9 +87,12 @@
   /* Dois degraus abaixo do que era: em `step-6` a marca d'água tinha o mesmo peso
      visual do nome, e a capa passava a ter dois assuntos. Marca d'água é textura,
      e textura não disputa. */
-  font-size: var(--cp-step-4);
+  /* `step-2` no mobile: em `step-4` a palavra estourava os 390px e as duas
+     pontas saíam do quadro, o que num texto centralizado vira um fragmento sem
+     começo nem fim. */
+  font-size: var(--cp-step-2);
   font-weight: 800;
-  line-height: 1;
+  line-height: var(--cp-touch-target);
   /* Caixa alta pede ar: sem contraste de altura entre as letras, elas colam. */
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -108,12 +117,63 @@
   user-select: none;
 }
 
-.faixaConteudo {
-  position: relative;
-  z-index: var(--cp-z-raised);
-  max-width: var(--perfil-largura);
-  margin: 0 auto;
-  padding: var(--cp-space-4) var(--cp-gutter);
+/**
+ * ---- O botão de voltar é FIXO, e encolhe depois da capa ----
+ *
+ * Fixo porque sair do perfil é a ação que a pessoa pode querer a qualquer altura
+ * da página, e uma tela de conta é longa. Preso na capa, ele exigia rolar de
+ * volta ao topo só para desistir de uma edição.
+ *
+ * Ele vive FORA da faixa, e isso não é arrumação: a faixa tem `overflow: hidden`
+ * para recortar a malha, e um filho fixo lá dentro passa a ser recortado assim
+ * que qualquer ancestral criar um bloco de contenção (um `transform`, um
+ * `filter`, um `will-change`). Aqui fora nada o alcança.
+ *
+ * Ele NÃO está na coluna de conteúdo, e sim colado no gutter da janela: o que
+ * flutua sobre a página se alinha com a janela, não com um bloco que passa
+ * rolando por baixo.
+ */
+.voltar {
+  position: fixed;
+  top: var(--cp-space-4);
+  left: var(--cp-gutter);
+  z-index: var(--cp-z-sticky);
+  transition:
+    padding var(--cp-dur-base) var(--cp-ease-out),
+    background var(--cp-dur-base) var(--cp-ease-out);
+}
+
+/* Sentinela do encolhimento: o FIM da capa, não o começo dela.
+   No começo ela já nasce fora da margem negativa do observador e o botão abriria
+   a página encolhido, que é o oposto do que se quer. No fim, "saiu da tela"
+   significa exatamente "a capa passou por baixo do botão". */
+.sentinela {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/**
+ * Compacto: sobra o ícone, e o MATERIAL troca junto (ver a variante `float` no
+ * `Button`). O rótulo continua no DOM, escondido à moda do `.sr-only`, porque é
+ * ele que dá o nome acessível ao botão: trocar por um `aria-label` seria manter
+ * dois textos dizendo a mesma coisa, e um deles envelhece.
+ */
+.voltarCompacto {
+  padding-inline: 0.7rem;
+}
+
+.voltarCompacto .voltarRotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /**
@@ -186,10 +246,14 @@
 
 /* Encosta no topo da própria coluna, para ficar na altura da primeira linha do
    nome mesmo quando ele quebra em duas. */
+/* No mobile a identidade é uma pilha centralizada, e o botão segue a pilha. O
+   `justify-self: end` que o encosta na direita vale só a partir de 52rem, junto
+   com o resto do arranjo em colunas. */
 .editar {
-  justify-self: end;
-  align-self: start;
-  margin-top: clamp(1rem, 2.6vw, 1.75rem);
+  justify-self: center;
+  /* Colado no nome: os dois são a mesma peça (o dado e a ação sobre ele), e o
+     respiro maior os fazia ler como duas coisas separadas. */
+  margin-top: var(--cp-space-1);
 }
 
 .nome {
@@ -351,6 +415,15 @@
  * largura em que a página teria duas réguas diferentes.
  */
 @container (min-width: 52rem) {
+  /* Com largura, a marca d'água não divide linha com nada: volta ao centro
+     vertical da faixa e cresce dois degraus. */
+  .papel {
+    top: 50%;
+    transform: translateY(-50%);
+    line-height: 1;
+    font-size: var(--cp-step-4);
+  }
+
   .identidade {
     /* Três colunas: o avatar na do índice, o nome na do conteúdo, e a ação
        encostada na borda direita do bloco. As duas primeiras têm a mesma medida
@@ -370,6 +443,12 @@
    * que sobra quando ele some — começa onde o nome começava e termina onde o
    * botão terminava, sem invadir a coluna do avatar nem sobrar borda.
    */
+  .editar {
+    justify-self: end;
+    align-self: start;
+    margin-top: clamp(1rem, 2.6vw, 1.75rem);
+  }
+
   .identidadeEditando .textos {
     grid-column: 2 / -1;
     justify-self: stretch;

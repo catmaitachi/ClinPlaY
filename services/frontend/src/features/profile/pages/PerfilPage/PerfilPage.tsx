@@ -33,13 +33,8 @@ export function PerfilPage() {
   return <PerfilPageConteudo usuario={usuario} recarregarPerfil={recarregarPerfil} />;
 }
 
-/**
- * O perfil já em mãos: daqui para baixo `usuario` nunca é nulo.
- *
- * Exportado para a conferência visual poder montar a página com um perfil fixo,
- * sem sessão. Nenhuma rota o usa direto.
- */
-export function PerfilPageConteudo({
+/** O perfil já em mãos: daqui para baixo `usuario` nunca é nulo. */
+function PerfilPageConteudo({
   usuario,
   recarregarPerfil,
 }: {

@@ -123,3 +123,12 @@
     transform: translateY(4px) scale(0.98);
   }
 }
+
+/* No mobile a seção inteira é uma pilha centralizada (ver `SecaoPerfil`), e a
+   barra de ações acompanha: colada à esquerda ela ficaria desalinhada do título
+   e do subtítulo logo acima. */
+@container (max-width: 32rem) {
+  .acoes {
+    justify-content: center;
+  }
+}

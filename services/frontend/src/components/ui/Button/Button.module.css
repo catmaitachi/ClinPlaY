@@ -159,6 +159,88 @@
   box-shadow: var(--cp-ring-focus-dark);
 }
 
+/* ---- Sobre superfície COLORIDA da marca ----
+   O `ghostDark` não tem superfície própria: ele conta com o fundo ser escuro o
+   bastante para o rótulo branco se sustentar sozinho. Sobre `--cp-grad-banner`
+   isso vale na parte de baixo do gradiente e falha na de cima, que chega a
+   `--cp-green-400`: no mobile, onde a faixa é curta e o botão cai justamente na
+   ponta clara, o rótulo praticamente sumia.
+
+   Esta variante carrega a própria superfície, um véu branco translúcido com
+   contorno. Ela funciona em qualquer ponto do gradiente porque não depende dele,
+   e é a mesma ideia do `Tag.onDark`, que já resolvia isto para etiqueta.
+
+   Ela é variante do SISTEMA, e não um `:hover` remendado na página, pela razão
+   de sempre: `.ghostDark:hover:not(:disabled)` tem especificidade maior que uma
+   classe local, então correção de fora perderia a disputa em silêncio. */
+.onColor {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: var(--cp-white);
+  box-shadow: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .onColor:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: var(--cp-white);
+  }
+}
+
+.onColor:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+/* O anel padrão é verde e sumiria no fundo verde. */
+.onColor:focus-visible {
+  box-shadow: var(--cp-ring-focus-dark);
+}
+
+/**
+ * ---- `float`: chrome flutuante SOBRE conteúdo ----
+ *
+ * O par do `onColor`, para o outro lado da mesma peça. `onColor` é um véu branco
+ * translúcido e funciona sobre cor; sobre o branco da página ele desaparece,
+ * porque branco translúcido sobre branco não contrasta com nada.
+ *
+ * Esta variante é o material de quem paira sobre conteúdo: superfície opaca,
+ * contorno e sombra de flutuação. É a mesma decisão do cabeçalho da landing, que
+ * fica quase opaco quando passa sobre conteúdo, e da regra de material da
+ * `apple-design`: o que separa uma camada da outra é a sombra, não a cor.
+ *
+ * Ela nasce AQUI e não como classe da página porque `.onColor:hover:not(:disabled)`
+ * tem especificidade 0-3-0 e ganharia de qualquer classe local — em silêncio,
+ * como já aconteceu com o `ghost` sobre o gradiente. Trocar de variante em vez de
+ * remendar por fora é o que impede a próxima pessoa de refazer o mesmo remendo.
+ */
+.float {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  color: var(--cp-ink);
+  box-shadow: var(--cp-shadow-float);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .float:hover:not(:disabled) {
+    background: var(--cp-surface);
+    border-color: var(--cp-primary);
+    color: var(--cp-primary-deep);
+    transform: translateY(-1px);
+  }
+}
+
+.float:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--cp-dur-fast);
+}
+
+.float:focus-visible {
+  box-shadow: var(--cp-shadow-float), var(--cp-ring-focus);
+}
+
 /* ---- Respiro da tecla ----
    A espessura 3D vive FORA da caixa do elemento (é `box-shadow`), então o layout
    não a enxerga e o vizinho de baixo encosta nela. Esta margem devolve ao fluxo

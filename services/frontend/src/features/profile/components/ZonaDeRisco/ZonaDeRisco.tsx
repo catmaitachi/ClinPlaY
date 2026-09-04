@@ -25,6 +25,21 @@ type ZonaDeRiscoProps = {
  * quiser mais esta conta como ela está". Ela vem primeiro por ser a única
  * reversível.
  *
+ * ---- Só os botões ----
+ *
+ * Cada ação já teve título, ícone e um parágrafo de apoio, num cartão próprio. O
+ * bloco ficava do tamanho de uma seção inteira para oferecer três cliques, e o
+ * parágrafo repetia o que o rótulo do botão já dizia ("Excluir conta" / "Encerra
+ * a conta"). Texto que parafraseia o botão logo ao lado não informa, atrasa.
+ *
+ * Sobrou o essencial: três botões, cada um com o ícone que diz o peso da ação, e
+ * UMA linha para o que o botão não consegue dizer sozinho, que é o motivo de dois
+ * deles estarem desligados. Uma linha para a zona toda, no lugar de uma por ação.
+ *
+ * O que o parágrafo fazia de útil (avisar que desabilitar é reversível e excluir
+ * não) volta no momento em que importa: no diálogo de confirmação, quando as duas
+ * ações existirem. Aviso lido meses antes do clique não protege ninguém.
+ *
  * O formulário de senha fica FECHADO por padrão. Ninguém abre o perfil para
  * trocar senha; ela está aqui porque é onde a pessoa procura quando decide
  * trocar. Um campo de senha sempre aberto no meio da página convida ao engano e
@@ -41,131 +56,97 @@ export function ZonaDeRisco({ troca }: ZonaDeRiscoProps) {
     <SecaoPerfil
       titulo="Zona de risco"
       icone={<AlertIcon size={18} />}
-      descricao="Ações que mudam ou encerram seu acesso. Confira antes de confirmar."
     >
       <div className={styles.moldura}>
-        <ul className={styles.acoes}>
+        <div className={styles.acoes}>
           {/* Trocar senha primeiro, e não por ser a mais leve: é a única
               reversível das três. */}
-          <li className={styles.acao}>
-            <div className={styles.acaoTexto}>
-              <h3 className={styles.acaoTitulo}>
-                <LockIcon size={17} aria-hidden="true" />
-                Trocar senha
-              </h3>
-              <p className={styles.acaoApoio}>
-                A nova senha vale a partir do próximo acesso. Sua sessão atual continua aberta.
-              </p>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            inline
+            onClick={troca.alternar}
+            aria-expanded={aberto}
+            aria-controls="troca-de-senha"
+          >
+            <LockIcon size={17} aria-hidden="true" />
+            {aberto ? 'Cancelar troca' : 'Trocar senha'}
+          </Button>
+
+          {/* As duas destrutivas ainda não têm endpoint no Spring, e um botão que
+              abre um diálogo para no fim não fazer nada é pior que um botão
+              desligado. Ficam visíveis e inertes: quem chega aqui procurando por
+              elas para de procurar. */}
+          <Button type="button" variant="secondary" size="sm" inline disabled>
+            <ShieldIcon size={17} aria-hidden="true" />
+            Desabilitar conta
+          </Button>
+
+          <Button type="button" variant="secondary" size="sm" inline disabled>
+            <AlertIcon size={17} aria-hidden="true" />
+            Excluir conta
+          </Button>
+        </div>
+
+        {/* A única linha de prosa da zona, e ela diz o que nenhum botão diz de si
+            mesmo: por que dois estão apagados. */}
+        <p className={styles.nota}>Desabilitar e excluir conta chegam em breve.</p>
+
+        {aberto && (
+          <form
+            id="troca-de-senha"
+            className={styles.formulario}
+            onSubmit={(e) => void troca.handleSubmit(e)}
+          >
+            <div className={styles.grade}>
+              <div>
+                <PasswordField
+                  label="Nova senha"
+                  value={senha}
+                  onChange={(e) => troca.setSenha(e.target.value)}
+                  onFocus={() => troca.setSenhaFocada(true)}
+                  onBlur={() => troca.setSenhaFocada(false)}
+                  pattern={SENHA_PATTERN}
+                  maxLength={SENHA_MAX_LENGTH}
+                  autoComplete="new-password"
+                  required
+                />
+                <PasswordRequirements senha={senha} focado={senhaFocada} />
+              </div>
+
+              <PasswordField
+                label="Repita a nova senha"
+                value={confirmacao}
+                onChange={(e) => troca.setConfirmacao(e.target.value)}
+                maxLength={SENHA_MAX_LENGTH}
+                autoComplete="new-password"
+                required
+              />
             </div>
 
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              inline
-              onClick={troca.alternar}
-              aria-expanded={aberto}
-              aria-controls="troca-de-senha"
-            >
-              {aberto ? 'Cancelar' : 'Trocar senha'}
-            </Button>
-          </li>
-
-          {aberto && (
-            <li className={styles.painel}>
-              <form
-                id="troca-de-senha"
-                className={styles.formulario}
-                onSubmit={(e) => void troca.handleSubmit(e)}
-              >
-                <div className={styles.grade}>
-                  <div>
-                    <PasswordField
-                      label="Nova senha"
-                      value={senha}
-                      onChange={(e) => troca.setSenha(e.target.value)}
-                      onFocus={() => troca.setSenhaFocada(true)}
-                      onBlur={() => troca.setSenhaFocada(false)}
-                      pattern={SENHA_PATTERN}
-                      maxLength={SENHA_MAX_LENGTH}
-                      autoComplete="new-password"
-                      required
-                    />
-                    <PasswordRequirements senha={senha} focado={senhaFocada} />
-                  </div>
-
-                  <PasswordField
-                    label="Repita a nova senha"
-                    value={confirmacao}
-                    onChange={(e) => troca.setConfirmacao(e.target.value)}
-                    maxLength={SENHA_MAX_LENGTH}
-                    autoComplete="new-password"
-                    required
-                  />
-                </div>
-
-                {erro && (
-                  <Callout tom="erro" role="alert" className={styles.recado}>
-                    {erro}
-                  </Callout>
-                )}
-
-                {/* O botão vive numa barra própria: num contêiner largo, um
-                    filho direto de coluna flex é esticado para a largura inteira
-                    e vira uma faixa verde. */}
-                <div className={styles.barra}>
-                  <Button type="submit" variant="primary" compact inline disabled={enviando}>
-                    {enviando ? 'Trocando…' : 'Confirmar nova senha'}
-                  </Button>
-                </div>
-              </form>
-            </li>
-          )}
-
-          {trocada && !aberto && (
-            <li>
-              <Callout tom="sucesso" className={styles.recado}>
-                Senha trocada. Ela já vale para o próximo acesso.
+            {erro && (
+              <Callout tom="erro" role="alert" className={styles.recado}>
+                {erro}
               </Callout>
-            </li>
-          )}
+            )}
 
-          {/* As duas ações destrutivas ainda não têm endpoint no Spring, e um
-              botão que abre um diálogo para no fim não fazer nada é pior que um
-              botão desligado. Ficam visíveis e inertes, com o motivo dito em
-              voz alta: quem chega aqui procurando por elas para de procurar. */}
-          <li className={`${styles.acao} ${styles.acaoDestrutiva}`}>
-            <div className={styles.acaoTexto}>
-              <h3 className={styles.acaoTitulo}>
-                <ShieldIcon size={17} aria-hidden="true" />
-                Desabilitar conta
-              </h3>
-              <p className={styles.acaoApoio}>
-                Suspende o acesso e esconde seu perfil, sem apagar nada. Dá para voltar atrás.
-              </p>
+            {/* O botão vive numa barra própria: num contêiner largo, um filho
+                direto de coluna flex é esticado para a largura inteira e vira uma
+                faixa verde. */}
+            <div className={styles.barra}>
+              <Button type="submit" variant="primary" compact inline disabled={enviando}>
+                {enviando ? 'Trocando…' : 'Confirmar nova senha'}
+              </Button>
             </div>
+          </form>
+        )}
 
-            <Button type="button" variant="secondary" size="sm" inline disabled>
-              Em breve
-            </Button>
-          </li>
-
-          <li className={`${styles.acao} ${styles.acaoDestrutiva}`}>
-            <div className={styles.acaoTexto}>
-              <h3 className={styles.acaoTitulo}>
-                <AlertIcon size={17} aria-hidden="true" />
-                Excluir conta
-              </h3>
-              <p className={styles.acaoApoio}>
-                Encerra a conta e o histórico ligado a ela. Não dá para desfazer.
-              </p>
-            </div>
-
-            <Button type="button" variant="secondary" size="sm" inline disabled>
-              Em breve
-            </Button>
-          </li>
-        </ul>
+        {trocada && !aberto && (
+          <Callout tom="sucesso" className={styles.recado}>
+            Senha trocada. Ela já vale para o próximo acesso.
+          </Callout>
+        )}
       </div>
     </SecaoPerfil>
   );

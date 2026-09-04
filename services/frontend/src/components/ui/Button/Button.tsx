@@ -2,7 +2,15 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'reac
 import { Link } from 'react-router-dom';
 import styles from './Button.module.css';
 
-export type ButtonVariant = 'primary' | 'accent' | 'neu' | 'secondary' | 'ghost' | 'ghostDark';
+export type ButtonVariant =
+  | 'primary'
+  | 'accent'
+  | 'neu'
+  | 'secondary'
+  | 'ghost'
+  | 'ghostDark'
+  | 'onColor'
+  | 'float';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 type EstiloProps = {
