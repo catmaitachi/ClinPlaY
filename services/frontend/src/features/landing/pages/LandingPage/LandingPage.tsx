@@ -7,6 +7,7 @@ import { LandingFooter } from '../../components/LandingFooter';
 import { LandingHeader } from '../../components/LandingHeader';
 import { Showcase } from '../../components/Showcase';
 import { Steps } from '../../components/Steps';
+import { useAncoraDeChegada } from '../../hooks/useAncoraDeChegada';
 import styles from './LandingPage.module.css';
 
 /**
@@ -21,6 +22,10 @@ import styles from './LandingPage.module.css';
  * ele, quem navega por teclado atravessa o cabeçalho inteiro a cada visita.
  */
 export function LandingPage() {
+  /* Chegar em `/#entrar` tem de PARAR em `#entrar`. Ver o hook: nem a carga
+     direta nem a navegação do React Router rolam a página sozinhas. */
+  useAncoraDeChegada();
+
   return (
     <div className={styles.pagina}>
       <a href="#conteudo" className="skip-link">

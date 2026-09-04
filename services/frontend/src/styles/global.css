@@ -8,7 +8,6 @@
  * dispara os dois em paralelo.
  */
 @import './theme.css';
-@import './transitions.css';
 
 *,
 *::before,

@@ -31,14 +31,14 @@ export function CallbackPage() {
   useEffect(() => {
     const erro = erroDoRetorno();
     if (erro) {
-      navigate('/login', { replace: true, state: { erro } });
+      navigate('/#entrar', { replace: true, state: { erro } });
       return;
     }
 
     if (loading) return;
 
     // Sem sessão e sem erro explícito: o link expirou ou já foi usado.
-    navigate(session ? '/dashboard' : '/login', {
+    navigate(session ? '/dashboard' : '/#entrar', {
       replace: true,
       ...(session ? {} : { state: { erro: 'O login expirou. Tente novamente.' } }),
     });

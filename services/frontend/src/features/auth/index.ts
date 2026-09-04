@@ -1,5 +1,3 @@
-export { LoginPage } from './pages/LoginPage';
-export { RegisterPage } from './pages/RegisterPage';
 export { VerificarEmailPage } from './pages/VerificarEmailPage';
 export { CompletarPerfilPage } from './pages/CompletarPerfilPage';
 export { ContaEmAnalisePage } from './pages/ContaEmAnalisePage';

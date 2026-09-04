@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router-dom';
+import { Navigate, type RouteObject } from 'react-router-dom';
 import { LandingPage } from '../features/landing';
 import { ProtectedRoute } from './ProtectedRoute';
 
@@ -25,25 +25,26 @@ import { ProtectedRoute } from './ProtectedRoute';
  */
 export const routes: RouteObject[] = [
   { path: '/', element: <LandingPage /> },
+  /* `/login` e `/cadastro` não têm mais tela: o cartão da landing É o cadastro e
+     o login completos, e manter uma segunda cópia da mesma porta significava dois
+     lugares para toda regra de conta nova, sendo que a segunda é sempre a que
+     alguém esquece de abrir.
+
+     Elas continuam existindo como REDIRECIONAMENTO, e isso não é zelo excessivo:
+     o endereço está em favorito de quem testou, em link de e-mail e em qualquer
+     print que já circulou. Devolver "página não encontrada" para um endereço que
+     funcionava ontem é pior que a duplicata que se quis remover.
+
+     Ficam FORA do `AuthShell` de propósito: redirecionar não precisa de sessão, e
+     dentro dele estas duas puxariam o SDK do Supabase só para trocar de URL. */
+  { path: '/login', element: <Navigate to="/#entrar" replace /> },
+  { path: '/cadastro', element: <Navigate to="/#comecar" replace /> },
   {
     /* O próprio layout é `lazy`: importado estaticamente aqui, ele traria o
        `AuthProvider` — e com ele o SDK do Supabase — de volta para o pacote
        inicial, desfazendo toda a separação. */
     lazy: async () => ({ Component: (await import('./AuthShell')).AuthShell }),
     children: [
-      {
-        path: '/login',
-        lazy: async () => ({
-          Component: (await import('../features/auth/pages/LoginPage/LoginPage')).LoginPage,
-        }),
-      },
-      {
-        path: '/cadastro',
-        lazy: async () => ({
-          Component: (await import('../features/auth/pages/RegisterPage/RegisterPage'))
-            .RegisterPage,
-        }),
-      },
       {
         path: '/verificar-email',
         lazy: async () => ({

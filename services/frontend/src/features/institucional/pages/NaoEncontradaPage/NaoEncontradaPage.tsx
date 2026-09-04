@@ -32,7 +32,7 @@ export function NaoEncontradaPage() {
           <PlayMark size={15} aria-hidden="true" />
           Ir para a apresentação
         </ButtonLink>
-        <ButtonLink to="/login" variant="neu" inline>
+        <ButtonLink to="/#entrar" variant="neu" inline>
           Entrar na minha conta
         </ButtonLink>
       </div>

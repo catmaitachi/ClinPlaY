@@ -2,7 +2,6 @@ import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../../../../components/layout/AuthLayout';
-import { AuthBanner } from '../../../../components/layout/AuthBanner';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Logo } from '../../../../components/ui/Logo/Logo';
@@ -44,7 +43,7 @@ export function VerificarEmailPage() {
 
   // Sem e-mail não há o que verificar nem para onde reenviar — o Supabase devolveria 400.
   useEffect(() => {
-    if (!session && !email) navigate('/login', { replace: true });
+    if (!session && !email) navigate('/#entrar', { replace: true });
   }, [session, email, navigate]);
 
   useEffect(() => {
@@ -84,20 +83,9 @@ export function VerificarEmailPage() {
     }
   };
 
-  const banner = (
-    <AuthBanner
-      eyebrow="Falta pouco"
-      title={
-        <>
-          Confirme seu e-mail e <em>comece a jogar</em>.
-        </>
-      }
-      subtitle="É assim que garantimos que só você tem acesso ao seu histórico de recuperação."
-    />
-  );
 
   return (
-    <AuthLayout banner={banner}>
+    <AuthLayout>
       <form className={form.form} onSubmit={handleSubmit}>
         <div className={form.header}>
           <Logo size={40} />

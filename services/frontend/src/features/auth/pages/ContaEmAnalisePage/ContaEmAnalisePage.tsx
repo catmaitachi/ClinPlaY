@@ -1,6 +1,5 @@
 import { Navigate } from 'react-router-dom';
 import { AuthLayout } from '../../../../components/layout/AuthLayout';
-import { AuthBanner } from '../../../../components/layout/AuthBanner';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Logo } from '../../../../components/ui/Logo/Logo';
 import { useAuth } from '../../useAuth';
@@ -14,23 +13,12 @@ export function ContaEmAnalisePage() {
   const { usuario, loading, sair } = useAuth();
 
   if (loading) return null;
-  if (!usuario) return <Navigate to="/login" replace />;
+  if (!usuario) return <Navigate to="/#entrar" replace />;
   if (usuario.status === 'ATIVO') return <Navigate to="/dashboard" replace />;
 
-  const banner = (
-    <AuthBanner
-      eyebrow="Cadastro recebido"
-      title={
-        <>
-          Estamos <em>conferindo</em> seus dados.
-        </>
-      }
-      subtitle="Contas administrativas passam por aprovação interna antes da liberação."
-    />
-  );
 
   return (
-    <AuthLayout banner={banner}>
+    <AuthLayout>
       <div className={form.form}>
         <div className={form.header}>
           <Logo size={40} />

@@ -1,1 +1,0 @@
-export { AuthBanner } from './AuthBanner';

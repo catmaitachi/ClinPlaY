@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { CadastroForm } from '../../../auth/components/CadastroForm';
 import { LoginForm } from '../../../auth/components/LoginForm';
 import styles from './AuthCard.module.css';
@@ -13,10 +14,11 @@ type Modo = 'criar' | 'entrar';
  * porque respondem à mesma pergunta e são os únicos campos que não são texto
  * digitado.
  *
- * Os formulários são exatamente os mesmos das telas `/cadastro` e `/login`
- * (`CadastroForm` e `LoginForm`), com todos os campos, máscaras, validações,
- * requisitos de senha, avatar e campos de conselho. Nada é reimplementado, então
- * nada pode divergir depois.
+ * Os formulários são os mesmos que `/cadastro` e `/login` usavam antes de essas
+ * telas deixarem de existir (`CadastroForm` e `LoginForm`), com todos os campos,
+ * máscaras, validações, requisitos de senha, avatar e campos de conselho. Desde
+ * 04/09/2026 este cartão é a ÚNICA porta de entrada da aplicação; `/login` e
+ * `/cadastro` sobrevivem só como redirecionamento para as âncoras daqui.
  *
  * A troca de aba é animada em duas partes que contam a mesma história: a
  * pastilha verde desliza até a aba escolhida, e o formulário entra pelo lado
@@ -31,13 +33,27 @@ function modoDoHash(): Modo {
 
 export function AuthCard() {
   /* O hash é lido de forma síncrona no primeiro render: começar em "criar" e
-     corrigir depois faria o cartão piscar de um formulário para o outro. */
+     corrigir depois faria o cartão piscar de um formulário para o outro. É isso
+     que faz uma CHEGADA em `/#entrar` (vinda do `ProtectedRoute`, do
+     `/auth/callback` ou de um favorito antigo de `/login`) abrir no login. */
   const [modo, setModo] = useState<Modo>(modoDoHash);
   const idAbas = useId();
 
-  /* Os botões "Entrar" do cabeçalho e do rodapé são âncoras para `#entrar`.
-     Clicar neles com a seção já visível não remonta nada, então a troca de aba
-     precisa vir do evento de hash. */
+  /* O erro que o `/auth/callback` manda junto quando o provedor recusa o login.
+     Ele viajava para a antiga `/login`, que o lia do `state` e passava adiante;
+     com aquela tela removida, quem lê é este cartão. Sem isto, "Login cancelado.
+     Você não autorizou o acesso." simplesmente sumiria. */
+  const erroDoCallback = (useLocation().state as { erro?: string } | null)?.erro ?? '';
+
+  /* Os botões "Entrar" do cabeçalho e do rodapé são âncoras NATIVAS para
+     `#entrar`. Clicar neles com a seção já visível não remonta nada, então a
+     troca de aba precisa vir do evento de hash.
+
+     ATENÇÃO ao acrescentar um link para cá de dentro da própria landing: ele
+     precisa ser `<a href="#entrar">`, e não `<Link to="/#entrar">`. O `Link`
+     navega por `history.pushState`, que não dispara `hashchange`, e a aba ficaria
+     onde estava sem erro nenhum aparecer. `Link`/`Navigate` só servem para vir de
+     OUTRA rota, onde a landing monta do zero e lê o hash no inicializador. */
   useEffect(() => {
     const aoMudarHash = () => setModo(modoDoHash());
     window.addEventListener('hashchange', aoMudarHash);
@@ -105,6 +121,7 @@ export function AuthCard() {
             />
           ) : (
             <LoginForm
+              erroInicial={erroDoCallback}
               rodape={
                 <p className={styles.rodape}>
                   Ainda não tem conta?{' '}
