@@ -43,6 +43,14 @@ export function useConselhosAdmin() {
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
 
+  /* Busca e filtro são ESTADO DE TELA, não de dado: eles não vão ao servidor. Com
+     a lista de conselhos na casa das dezenas, filtrar no cliente responde no
+     mesmo quadro da tecla, e um endpoint de busca só acrescentaria latência e uma
+     segunda definição de "casa com" para manter em dia. Se um dia forem milhares,
+     isto vira parâmetro de consulta e o resto da tela não muda. */
+  const [busca, setBusca] = useState('');
+  const [uf, setUf] = useState('');
+
   /* Qual linha está com a exclusão pendente de confirmação. A confirmação é
      inline, na própria linha: excluir é irreversível e merece um segundo ato,
      mas um diálogo modal para uma linha de tabela tira a pessoa do contexto em
@@ -146,8 +154,48 @@ export function useConselhosAdmin() {
 
   const conselhos = lista ?? [];
 
+  /* Derivações, não estados: um `useEffect` que recalculasse a lista filtrada a
+     cada tecla gastaria um render inteiro a mais por caractere digitado, e ainda
+     abriria a janela em que a lista mostrada não corresponde ao que está no campo.
+
+     A busca ignora acentos e caixa, e casa com o nome escrito por extenso: quem
+     procura "crefito-3" digita o hífen que a tela mostra, e ele não existe em
+     campo nenhum do dado. */
+  const ufs = [...new Set(conselhos.map((c) => c.uf))].sort();
+
+  const normal = (texto: string) =>
+    texto
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase();
+
+  const termo = normal(busca.trim());
+
+  /* O React Doctor aponta `js-set-map-lookups` aqui, e é FALSO POSITIVO: a regra
+     mira `Array.includes` dentro de laço, que é busca de pertencimento em O(n²) e
+     de fato pede um `Set`. Este `includes` é o de STRING, busca por trecho numa
+     string de vinte caracteres, e `Set` não faz busca por trecho. Não troque. */
+  const filtrados = conselhos.filter((c) => {
+    if (uf && c.uf !== uf) return false;
+    if (!termo) return true;
+    return normal(`${c.nome}-${c.numero} ${c.uf}`).includes(termo);
+  });
+
+  const filtrando = termo !== '' || uf !== '';
+
   return {
     conselhos,
+    filtrados,
+    busca,
+    setBusca,
+    uf,
+    setUf,
+    ufs,
+    filtrando,
+    limparFiltros: () => {
+      setBusca('');
+      setUf('');
+    },
     /* Derivação, não estado: um `carregando` que um efeito acerta logo depois de
        montar custa um render a mais antes da primeira pintura. */
     carregando: lista === null,

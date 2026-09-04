@@ -1,52 +1,53 @@
 /**
- * Gráfico de barras horizontais. Ver o cabeçalho do `.tsx` para as decisões de
- * forma; aqui fica só o desenho.
+ * Gráfico de colunas. Ver o cabeçalho do `.tsx` para as decisões de forma; aqui
+ * fica só o desenho.
  *
  * Tudo FLAT: é leitura, não interação. Nada aqui reage ao ponteiro, porque hover
- * não mente e uma barra que se acende promete um clique que não existe.
+ * não mente e uma coluna que se acende promete um clique que não existe.
  */
-.lista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--cp-space-4);
+.area {
+  overflow-x: auto;
+  /* A folga interna existe porque o recorte da rolagem cortaria o relevo do
+     trilho rente à borda. */
+  padding-block: 2px;
 }
 
-.item {
+/**
+ * As colunas.
+ *
+ * `flex-end` no alinhamento: elas crescem do CHÃO para cima, que é a única
+ * direção em que uma coluna significa quantidade. E o `flex: 1 1 0` com teto faz
+ * poucas colunas dividirem a largura sem cada uma virar um bloco de 200px.
+ */
+.colunas {
   display: flex;
-  flex-direction: column;
+  align-items: stretch;
+  /* `safe center`: com poucas colunas o grupo fica centrado no cartão em vez de
+     deixar um terço de largura morta à direita; com muitas, o `safe` desliga a
+     centralização em vez de cortar a primeira coluna fora da área de rolagem,
+     que é o defeito clássico de `center` com `overflow`. */
+  justify-content: safe center;
+  gap: clamp(0.5rem, 2vw, 1.25rem);
+  min-width: min-content;
+  height: 13rem;
+}
+
+.coluna {
+  display: grid;
+  /* Valor em cima, trilho esticado no meio, rótulo embaixo. É o `1fr` do meio que
+     faz todas as colunas partirem da MESMA linha de base, independentemente de o
+     rótulo de uma quebrar em duas linhas. */
+  grid-template-rows: auto 1fr auto;
   gap: var(--cp-space-2);
+  flex: 1 1 0;
+  min-width: 2.75rem;
+  max-width: 6rem;
+  text-align: center;
 }
 
-.cabecalho {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--cp-space-4);
-}
-
-.rotulo {
-  display: flex;
-  align-items: baseline;
-  gap: var(--cp-space-2);
-  min-width: 0;
+.valor {
   font-size: var(--cp-step--1);
   line-height: var(--cp-leading--1);
-  letter-spacing: var(--cp-tracking--1);
-  font-weight: 700;
-  color: var(--cp-ink);
-}
-
-.detalhe {
-  font-weight: 600;
-  color: var(--cp-text-soft);
-}
-
-/* Tabular para os valores ficarem na mesma vertical de uma linha para a outra:
-   sem isso, o "1" mais estreito que o "8" faz a coluna da direita serrilhar. */
-.valor {
-  flex: none;
-  font-size: var(--cp-step-0);
-  line-height: var(--cp-leading-0);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--cp-ink);
@@ -56,9 +57,9 @@
    Ele funciona porque a página do admin é `--cp-bg`: sobre branco a sombra clara
    do relevo some e sobra meia sombra suja. */
 .trilho {
-  display: block;
-  height: 0.625rem;
-  border-radius: var(--cp-radius-pill);
+  display: flex;
+  align-items: flex-end;
+  border-radius: var(--cp-radius-md);
   background: var(--cp-bg-sunken);
   box-shadow: var(--cp-neu-inset);
   overflow: hidden;
@@ -66,34 +67,50 @@
 
 .barra {
   display: block;
-  height: 100%;
-  width: var(--proporcao, 0%);
-  border-radius: var(--cp-radius-pill);
-  background: linear-gradient(90deg, var(--cp-primary) 0%, var(--cp-primary-bright) 100%);
+  width: 100%;
+  height: var(--proporcao, 0%);
+  border-radius: var(--cp-radius-md);
+  background: linear-gradient(180deg, var(--cp-primary-bright) 0%, var(--cp-primary) 100%);
+}
+
+.rotulo {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: var(--cp-step--2);
+  line-height: var(--cp-leading--2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.detalhe {
+  font-weight: 600;
+  letter-spacing: var(--cp-tracking-caps);
+  color: var(--cp-text-soft);
 }
 
 /**
- * A barra CRESCE ao aparecer, e só isso.
+ * A coluna CRESCE ao aparecer, e só isso.
  *
- * A animação parte de zero e vai até a largura medida, o que reforça a leitura de
+ * A animação parte de zero e vai até a altura medida, o que reforça a leitura de
  * "isto foi medido" em vez de "isto estava desenhado aqui". Ela é a única
- * animação do gráfico: escalonar item por item viraria espetáculo numa peça cuja
- * função é ser lida de relance.
+ * animação do gráfico: escalonar coluna por coluna viraria espetáculo numa peça
+ * cuja função é ser lida de relance.
  *
- * `width` anima layout, e a regra do projeto é `transform` e `opacity`. A exceção
- * é declarada: a barra vive dentro de um trilho de largura fixa, então a
- * remedição não sai dela e não empurra nada; e um `scaleX` a partir da esquerda
- * esticaria o raio da ponta direita, que ficaria oval em vez de redonda.
+ * `height` anima layout, e a regra do projeto é `transform` e `opacity`. A
+ * exceção é declarada: a coluna vive dentro de um trilho de altura fixa, então a
+ * remedição não sai dele e não empurra nada; e um `scaleY` a partir da base
+ * esticaria o raio do topo, que ficaria oval em vez de redondo.
  */
 @media (prefers-reduced-motion: no-preference) {
   .barra {
-    animation: crescerBarra var(--cp-dur-slow) var(--cp-ease-out) both;
+    animation: crescerColuna var(--cp-dur-slow) var(--cp-ease-out) both;
   }
 }
 
-@keyframes crescerBarra {
+@keyframes crescerColuna {
   from {
-    width: 0;
+    height: 0;
   }
 }
 

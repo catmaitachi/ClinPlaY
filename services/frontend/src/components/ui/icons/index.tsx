@@ -245,6 +245,22 @@ export const ArrowLeftIcon = (p: IconProps) => (
   </Base>
 );
 
+/** Lupa. Busca em lista, e nada mais: não serve de botão de "ir". */
+export const SearchIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20l-3.6-3.6" />
+  </Base>
+);
+
+/** Alfinete de mapa: recorte por lugar (UF, cidade). */
+export const MapPinIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z" />
+    <circle cx="12" cy="10" r="2.6" />
+  </Base>
+);
+
 /** Vários usuários — a base de contas, não uma pessoa. */
 export const UsersIcon = (p: IconProps) => (
   <Base {...p}>

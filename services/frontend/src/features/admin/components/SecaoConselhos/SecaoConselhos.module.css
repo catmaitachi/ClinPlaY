@@ -57,32 +57,99 @@
 }
 
 /**
- * O painel de trabalho: estatística e tabela.
+ * ---- O gráfico num RETÂNGULO próprio, e a lista embaixo ----
  *
- * Duas colunas quando há largura, por `@container` e não por media query — a
- * decisão é da largura da COLUNA de conteúdo, e um dia esta página pode ganhar
- * uma barra lateral sem que o viewport diga nada sobre isso.
+ * As duas peças já dividiram a mesma linha, estatística à esquerda e tabela à
+ * direita, e a leitura ficava pior nas duas: o gráfico espremido em 22rem e a
+ * tabela com a coluna de ações apertada contra a borda. Empilhados, cada um usa a
+ * largura inteira da coluna de conteúdo, que é o que os dois pedem.
  *
- * A estatística tem largura fixa e a tabela fica com o resto: o gráfico é feito
- * de barras curtas e rótulos curtos, e esticá-lo só afastaria o número da barra.
+ * O cartão é o que separa medida de trabalho: dentro dele se LÊ, fora dele se
+ * MEXE. Sem a caixa, o gráfico e a tabela viravam uma pilha só e o olho não tinha
+ * onde parar entre um assunto e o outro.
+ *
+ * Superfície branca sobre o cinza da página, e não relevo neomórfico: o cartão
+ * não é manipulável, e relevo aqui prometeria um clique. É a mesma regra de
+ * função que decide o estilo de toda peça do sistema.
  */
+.cartaoGrafico {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-5);
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border-soft);
+}
+
+/* Título à esquerda e os dois números à direita: eles são a legenda do gráfico,
+   e legenda que desce para baixo dele obriga a subir o olho de volta. */
+.graficoCabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--cp-space-4);
+}
+
 .painel {
   display: grid;
   gap: var(--cp-space-6);
 }
 
-@container (min-width: 58rem) {
-  .painel {
-    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-    align-items: start;
-  }
-}
-
-.estatistica,
 .tabelaBloco {
   display: flex;
   flex-direction: column;
   gap: var(--cp-space-4);
+}
+
+/**
+ * A barra de filtros.
+ *
+ * O título da lista e os campos dividem a mesma linha quando há largura, e
+ * empilham quando não há. Os campos NÃO ocupam a linha inteira: busca e filtro
+ * são ferramentas da lista, não o assunto dela, e esticados até a borda passariam
+ * a pesar mais que os dados que recortam.
+ */
+.filtros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-3);
+}
+
+/* Empilhados, e não numa linha com o título: os campos carregam rótulo visível,
+   então o grupo é mais alto que o texto ao lado, e alinhar os dois deixava o
+   título órfão à esquerda com um vão morto no meio. Empilhado, o título é
+   cabeçalho do que vem abaixo, que é o que ele é.
+
+   A largura é limitada: busca e filtro são ferramentas da lista, não o assunto
+   dela, e esticados até a borda passariam a pesar mais que os dados que
+   recortam. */
+.camposFiltro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 8rem);
+  gap: var(--cp-space-3);
+  width: 100%;
+  max-width: 26rem;
+}
+
+/* Botão que parece link porque é um: ele desfaz um recorte, não executa uma ação
+   sobre os dados. Peça de botão aqui daria a ele o peso de "Excluir". */
+.limpar {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  color: var(--cp-primary-hover);
+  cursor: pointer;
+  border-radius: var(--cp-radius-sm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .limpar:hover {
+    text-decoration: underline;
+  }
 }
 
 .blocoTitulo {
@@ -111,11 +178,14 @@
   margin: 0;
 }
 
+/* Os dois números são LEGENDA do gráfico, não manchete: em `step-4` eles pesavam
+   mais que as colunas que resumem, e o olho parava neles antes de olhar a
+   distribuição, que é o assunto do cartão. */
 .numero strong {
   font-family: var(--cp-font-display);
-  font-size: var(--cp-step-4);
+  font-size: var(--cp-step-2);
   line-height: 1;
-  letter-spacing: var(--cp-tracking-4);
+  letter-spacing: var(--cp-tracking-2);
   font-variant-numeric: tabular-nums;
   color: var(--cp-ink);
 }
