@@ -2,7 +2,6 @@ import { BarChart } from '../../../../components/ui/BarChart/BarChart';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { CouncilIcon } from '../../../../components/ui/icons';
 import type { AdminConselhos } from '../../hooks/useConselhosAdmin';
-import { FormularioConselho } from './FormularioConselho';
 import { TabelaConselhos } from './TabelaConselhos';
 import { rotuloConselho } from './rotulo';
 import styles from './SecaoConselhos.module.css';
@@ -39,7 +38,7 @@ type SecaoConselhosProps = {
  * quebrado; aqui o objeto único já existe.
  */
 export function SecaoConselhos({ admin }: SecaoConselhosProps) {
-  const { conselhos, carregando, erroCarga, criando } = admin;
+  const { conselhos, carregando, erroCarga } = admin;
 
   return (
     <section id="conselhos" className={styles.secao} aria-labelledby="conselhos-titulo">
@@ -64,10 +63,6 @@ export function SecaoConselhos({ admin }: SecaoConselhosProps) {
           {erroCarga}
         </Callout>
       )}
-
-      {/* O painel só existe para CRIAR: a edição acontece na própria linha, onde
-          a pessoa está olhando quando decide corrigir. */}
-      {criando && <FormularioConselho admin={admin} />}
 
       {/* O RETÂNGULO da estatística. Ele mede TODOS os conselhos, e não os
           filtrados: filtro é recorte de trabalho da lista, e mudar a base de

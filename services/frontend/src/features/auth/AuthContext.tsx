@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { ApiError } from '../../lib/api';
 import { enviarAvatar } from '../../lib/storage';
@@ -53,12 +53,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [erroPerfil, setErroPerfil] = useState<string>('');
   const [semConexao, setSemConexao] = useState(false);
 
+  /* Quem está logado AGORA, para distinguir "a sessão mudou" de "o token foi
+     renovado". Ref e não estado: ninguém desenha a partir dele, ele só existe
+     para o callback comparar com o que chegou. */
+  const idDaSessao = useRef<string | null>(null);
+
   useEffect(() => {
     // `onAuthStateChange` dispara também com a sessão restaurada do storage, então
     // cobre o carregamento inicial sem precisar de um getSession() separado.
     const { data } = supabase.auth.onAuthStateChange((_evento, novaSessao) => {
+      /* O supabase-js renova o token sozinho, e renova ao VOLTAR PARA A ABA. Cada
+         renovação dispara este callback com uma sessão nova — mesmo usuário, token
+         novo, objeto novo. Tratar isso como troca de sessão fazia o app inteiro
+         voltar para o esqueleto de carregamento e refazer o `GET /api/me` toda vez
+         que a pessoa trocava de aba e voltava, e o efeito na tela era
+         indistinguível de um recarregamento da página.
+         Só é troca de sessão quando muda QUEM está logado. */
+      const novoId = novaSessao?.user.id ?? null;
+      const trocouDeUsuario = novoId !== idDaSessao.current;
+      idDaSessao.current = novoId;
+
       setSession(novaSessao);
       if (novaSessao) {
+        if (!trocouDeUsuario) return;
+
         /* O sinal de carga acende AQUI, junto da sessão que o motivou, e não no
            efeito que reage a ela. São a mesma notícia ("a sessão mudou, o perfil
            que temos em mãos é de outra"), então acendem no mesmo lote e custam
@@ -124,10 +142,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  /* O efeito depende do ID, não do objeto de sessão: o objeto é novo a cada
+     renovação de token, e com ele na lista de dependências o perfil era rebuscado
+     toda vez que a aba voltava ao foco. O id só muda quando muda quem está
+     logado, que é a única razão para reler o perfil sem alguém pedir.
+
+     Isso não afrouxa nada: papel e status são verificados pelo servidor a cada
+     requisição, e não pelo que o cliente guardou. */
+  const idDoUsuario = session?.user.id ?? null;
+
   useEffect(() => {
-    if (!session) return;
+    if (!idDoUsuario) return;
     void carregarPerfil();
-  }, [session, carregarPerfil]);
+  }, [idDoUsuario, carregarPerfil]);
 
   const sair = useCallback(async () => {
     await auth.sair();

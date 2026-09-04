@@ -285,8 +285,12 @@
      dentro dela é `box-shadow`, que vive fora da caixa do elemento. A folga
      interna é o que impede o recorte de cortá-lo rente, e ela é do tamanho do
      anel (5px) e não de um par de pixels. */
-  padding: 6px;
-  margin: -6px;
+  /* Assimétrico: 6px de cada lado para o anel de foco, mais 9px à ESQUERDA para
+     o recuo negativo dos campos da linha em edição caber dentro da caixa. Sem
+     essa folga, o campo sangrava para fora da área rolável e o bloco ganhava uma
+     barra de rolagem horizontal com 12px de nada para rolar. */
+  padding: 6px 6px 6px 15px;
+  margin: -6px -6px -6px -15px;
 }
 
 .tabela {
@@ -304,12 +308,27 @@
   border-bottom: 1px solid var(--cp-border-faint);
 }
 
-/* A última coluna encolhe para o conteúdo e as de dado ficam com a folga: com a
-   coluna de ações esticada, "Editar" e o estado ficavam a meia tabela de
-   distância da linha a que pertencem. */
+/**
+ * Quem absorve a folga é a PRIMEIRA coluna; as outras ficam do tamanho do que
+ * guardam.
+ *
+ * A versão anterior fazia o contrário — `width: 1%` na coluna de ações para ela
+ * encolher — e o resultado foi o botão "Excluir" transbordando 12px para fora da
+ * área rolável, com uma barra de rolagem aparecendo para 12px de nada. O `1%` é um
+ * pedido de largura mínima, e o navegador o atendeu contra o conteúdo assim que os
+ * botões deixaram de poder encolher.
+ *
+ * Com `width: 100%` na coluna do nome, o pedido é o oposto e não briga com
+ * ninguém: ela fica com tudo o que sobrar, e as demais recebem exatamente o que
+ * precisam.
+ */
+.tabela th:first-child,
+.tabela td:first-child {
+  width: 100%;
+}
+
 .tabela th:last-child,
 .tabela td:last-child {
-  width: 1%;
   white-space: nowrap;
 }
 
@@ -363,7 +382,13 @@
 .campoLinha {
   width: 100%;
   min-width: 0;
-  padding: 0.4rem 0.65rem;
+  /* O recuo negativo é o que mantém o TEXTO onde ele estava em leitura. O campo
+     tem padding e borda próprios, então sem ele a mesma palavra aparecia 11px à
+     direita ao entrar em edição, e a coluna inteira dava um passo lateral. A
+     caixa do campo passa a sangrar para dentro do padding da célula, que é
+     exatamente a aparência de edição no lugar. */
+  margin-inline-start: calc(-0.5rem - 1px);
+  padding: 0.4rem 0.5rem;
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-radius-md);
   background: var(--cp-field-bg);
@@ -429,6 +454,31 @@
      botões serrilhava. À esquerda, todos começam na mesma vertical. */
   justify-content: flex-start;
   gap: var(--cp-space-2);
+  /* `max-content` e não `auto`: dentro de uma célula de tabela, o navegador
+     calculava a largura mínima deste contêiner como a do MAIOR item, e não como a
+     soma deles, e a coluna nascia estreita demais — o "Excluir" transbordava 12px
+     e o bloco ganhava barra de rolagem para 12px de nada. Pedindo `max-content`, a
+     largura que a tabela reserva passa a ser a que os botões realmente ocupam. */
+  width: max-content;
+}
+
+/**
+ * Duas correções que mantêm a coluna de ações IGUAL em toda linha.
+ *
+ * `flex: none` — a coluna encolhe para o conteúdo, e numa linha com dois botões
+ * eles não cabiam: o flex os espremia, e o mesmo "Editar" media 95px numa linha e
+ * 80px na outra. Larguras diferentes para o mesmo botão leem como desalinhamento
+ * antes de lerem como qualquer outra coisa.
+ *
+ * `margin-bottom: 0` — a tecla 3D reserva 6px embaixo para a espessura dela, e
+ * numa célula centrada verticalmente isso empurra a FACE do botão 3px para cima.
+ * O "Salvar" ficava mais alto que o "Editar" da linha de baixo. Aqui a espessura
+ * pode desenhar sobre o respiro da célula, que tem 12px de sobra, e o centro do
+ * botão volta a ser o centro da linha.
+ */
+.acoesLinha > * {
+  flex: none;
+  margin-bottom: 0;
 }
 
 .pergunta {
