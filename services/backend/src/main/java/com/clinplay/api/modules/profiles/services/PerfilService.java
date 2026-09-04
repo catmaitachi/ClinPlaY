@@ -21,7 +21,9 @@ import com.clinplay.api.modules.profiles.repositories.UsuarioRepository;
 import com.clinplay.api.modules.shared.errors.ApiException;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PerfilService {
@@ -43,16 +45,24 @@ public class PerfilService {
                 .orElseGet(() -> PerfilResponse.de(usuarios.save(montar(id, email, requisicao))));
     }
 
-    @Transactional(readOnly = true)
-    public PerfilResponse buscar(UUID id) {
-        return usuarios.findById(id)
-                .map(PerfilResponse::de)
-                .orElseThrow(ApiException::perfilNaoEncontrado);
+    /**
+     * Perfil do próprio usuário, com o e-mail reconciliado a partir do token.
+     *
+     * <p>Não é {@code readOnly}, e a razão é a linha abaixo: quem manda no e-mail é o
+     * GoTrue, e {@code clinplay.usuarios.email} é um espelho dele. Ver
+     * {@link #sincronizarEmail}.
+     */
+    @Transactional
+    public PerfilResponse buscar(UUID id, String emailDoToken) {
+        Usuario usuario = usuarios.findById(id).orElseThrow(ApiException::perfilNaoEncontrado);
+        sincronizarEmail(usuario, emailDoToken);
+        return PerfilResponse.de(usuario);
     }
 
     @Transactional
-    public PerfilResponse atualizar(UUID id, AtualizarPerfilRequest requisicao) {
+    public PerfilResponse atualizar(UUID id, String emailDoToken, AtualizarPerfilRequest requisicao) {
         Usuario usuario = usuarios.findById(id).orElseThrow(ApiException::perfilNaoEncontrado);
+        sincronizarEmail(usuario, emailDoToken);
 
         usuario.setNome(requisicao.nome());
         usuario.setTelefone(requisicao.telefone());
@@ -114,6 +124,49 @@ public class PerfilService {
             fisio.setConselho(conselhos.findById(dados.conselhoId())
                     .orElseThrow(ApiException::conselhoNaoEncontrado));
         }
+    }
+
+    /**
+     * Alinha o e-mail da nossa linha com o claim do token.
+     *
+     * <p>O e-mail é CREDENCIAL, e a credencial mora no GoTrue: a coluna daqui é um
+     * espelho dele, guardado porque é útil listar e buscar por e-mail sem consultar o
+     * schema {@code auth}. Espelho que ninguém atualiza mente, e este mentia em dois
+     * casos que já existem hoje, antes mesmo de a tela de trocar e-mail existir:
+     *
+     * <ul>
+     *   <li>alguém troca o endereço pelo painel do Supabase, e o {@code GET /api/me}
+     *       passa a devolver o antigo para sempre;
+     *   <li>e, pior, o endereço antigo continua OCUPANDO a coluna única daqui, então o
+     *       dia em que alguém se cadastrar com ele o provisionamento falha com
+     *       {@code duplicate key}. É a mesma família de armadilha do perfil órfão que o
+     *       CLAUDE.md já registra.
+     * </ul>
+     *
+     * <p>Reconciliar na leitura é o que torna isso auto-curável: não depende de a pessoa
+     * abrir o perfil nem de um endpoint novo, e não coloca objeto SQL nosso dentro do
+     * schema {@code auth}, o que este projeto não faz.
+     *
+     * <p>A colisão é checada ANTES de escrever, e quando existe a gravação é abandonada
+     * com aviso no log em vez de estourar. Deixar a violação de unicidade chegar ao flush
+     * marcaria a transação como rollback-only e transformaria o {@code GET /api/me} num
+     * 409: a pessoa ficaria fora do aplicativo por causa de uma linha que não é dela.
+     * E-mail desatualizado numa leitura é bem menos grave que isso.
+     */
+    private void sincronizarEmail(Usuario usuario, String emailDoToken) {
+        if (emailDoToken == null || emailDoToken.isBlank()
+                || emailDoToken.equalsIgnoreCase(usuario.getEmail())) {
+            return;
+        }
+
+        if (usuarios.existsByEmailIgnoreCaseAndIdNot(emailDoToken, usuario.getId())) {
+            log.warn("E-mail do token ja pertence a outra linha de clinplay.usuarios; "
+                    + "perfil {} segue com o endereco antigo", usuario.getId());
+            return;
+        }
+
+        log.info("E-mail do perfil {} reconciliado com o claim do token", usuario.getId());
+        usuario.setEmail(emailDoToken);
     }
 
     private Usuario montar(UUID id, String email, CriarPerfilRequest requisicao) {
