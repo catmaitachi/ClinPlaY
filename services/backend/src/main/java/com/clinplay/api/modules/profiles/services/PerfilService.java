@@ -59,7 +59,61 @@ public class PerfilService {
         usuario.setNascimento(requisicao.nascimento());
         usuario.setAvatar(requisicao.avatar());
 
+        if (requisicao.dadosProfissionais() != null) {
+            if (!(usuario instanceof Fisioterapeuta fisio)) {
+                throw ApiException.dadosInvalidos(
+                        "Dados profissionais só existem para fisioterapeuta.");
+            }
+            atualizarDadosProfissionais(fisio, requisicao.dadosProfissionais());
+        }
+
         return PerfilResponse.de(usuario);
+    }
+
+    /**
+     * Corrige os dados de conselho do próprio profissional.
+     *
+     * <p>A especialidade é sempre editável: ela é declaração de atuação, muda com a
+     * carreira e não é verificada por ninguém.
+     *
+     * <p>Registro e conselho travam depois que o CPF chega da validação via .GOV. Até lá
+     * eles são o que o profissional digitou no cadastro, e erro de digitação precisa de
+     * conserto; depois, eles são a credencial que FOI verificada, e deixar trocar o número
+     * mantendo o selo de verificado transformaria a verificação em enfeite. Quem precisar
+     * mudar após a verificação passa por revisão, que ainda não existe: por isso é um erro
+     * explícito, e não um campo escondido no formulário, que só protegeria o cliente bem
+     * comportado.
+     */
+    private void atualizarDadosProfissionais(
+            Fisioterapeuta fisio, AtualizarPerfilRequest.DadosProfissionaisRequest dados) {
+
+        fisio.setEspecialidade(dados.especialidade());
+
+        boolean mudouRegistro = !dados.registro().equals(fisio.getRegistro());
+        boolean mudouConselho = !dados.conselhoId().equals(fisio.getConselho().getId());
+
+        if (!mudouRegistro && !mudouConselho) {
+            return;
+        }
+
+        if (fisio.isVerificado()) {
+            throw ApiException.dadosInvalidos(
+                    "Registro já verificado não pode ser alterado por aqui.");
+        }
+
+        if (mudouRegistro) {
+            // Exclui a própria linha: sem isso, reenviar o mesmo registro acusaria
+            // conflito consigo mesmo e travaria a edição da especialidade.
+            if (fisioterapeutas.existsByRegistroAndIdNot(dados.registro(), fisio.getId())) {
+                throw ApiException.registroEmUso();
+            }
+            fisio.setRegistro(dados.registro());
+        }
+
+        if (mudouConselho) {
+            fisio.setConselho(conselhos.findById(dados.conselhoId())
+                    .orElseThrow(ApiException::conselhoNaoEncontrado));
+        }
     }
 
     private Usuario montar(UUID id, String email, CriarPerfilRequest requisicao) {

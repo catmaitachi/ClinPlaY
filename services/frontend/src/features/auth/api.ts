@@ -173,6 +173,21 @@ export type AtualizarPerfilRequest = {
   telefone: string;
   nascimento: string;
   avatar?: string;
+  /**
+   * Bloco do fisioterapeuta, e o único campo opcional do corpo.
+   *
+   * Os quatro de cima seguem a regra do endpoint, que SUBSTITUI e não faz merge:
+   * mandam-se os quatro sempre. Este é bloco à parte porque registro,
+   * especialidade e conselho são `not null` no banco (ausente não pode significar
+   * apagar) e porque exigi-los em todo PUT obrigaria um paciente a mandar campos
+   * que ele não tem. Presente substitui os três de uma vez; ausente não toca em
+   * nada.
+   */
+  dadosProfissionais?: {
+    registro: string;
+    especialidade: string;
+    conselhoId: string;
+  };
 };
 
 export function atualizarPerfil(dados: AtualizarPerfilRequest) {

@@ -2,9 +2,9 @@
  * Conteúdo da seção do registro profissional. O arranjo de rótulo e conteúdo é
  * do `SecaoPerfil`; aqui fica só a grade.
  *
- * Tudo flat: é leitura, então nenhum relevo, nenhum contorno que acenda, nenhuma
- * reação ao ponteiro. Hover não mente, e peça que não leva a lugar nenhum fica
- * parada.
+ * NENHUM `overflow: hidden` neste arquivo, e não é esquecimento: o anel de foco
+ * dos campos é `box-shadow` e vive fora da caixa do input, então qualquer
+ * recorte de ancestral o corta rente à borda.
  */
 .grade {
   display: grid;
@@ -14,6 +14,93 @@
   align-items: start;
 }
 
+/* Especialidade toma a linha inteira: ela é a única entrada longa das três, e um
+   campo curto esticado ao lado de um longo é o que faz formulário parecer
+   desalinhado. */
+.largo {
+  grid-column: 1 / -1;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-5);
+}
+
 .recado {
   margin: 0 0 var(--cp-space-5);
+}
+
+/* O botão de editar da seção, no índice. `secondary` e não `neu`: a página é
+   branca de ponta a ponta, e sobre branco a sombra clara do relevo neomórfico
+   some e sobra meia sombra suja. */
+.acao {
+  justify-self: start;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* 16px é o mínimo em linha de botões: a espessura da tecla fica fora da caixa
+     do elemento e o vizinho encostaria nela. */
+  gap: var(--cp-space-4);
+}
+
+/**
+ * ---- A troca entre ler e editar ----
+ *
+ * Mesmo desenho da seção de dados pessoais, e de propósito: as duas fazem a mesma
+ * troca e precisam responder igual. O conteúdo é REMONTADO quando o modo vira (a
+ * leitura é uma `<dl>`, a edição é um `<form>`), então o que anima é a entrada do
+ * que chega, não uma interpolação entre os dois — interpolar exigiria os dois
+ * montados ao mesmo tempo e recorte para esconder um, e recorte come o anel de
+ * foco dos campos.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .grade > *,
+  .formulario > * {
+    animation: entrarCampoProf var(--cp-dur-base) var(--cp-ease-out) both;
+  }
+
+  .grade > *:nth-child(2),
+  .formulario > *:nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  .grade > *:nth-child(n + 3),
+  .formulario > *:nth-child(n + 3) {
+    animation-delay: 80ms;
+  }
+
+  /* Os botões chegam por último e por um caminho próprio: eles não são mais um
+     campo da lista, são a saída dela. */
+  .acoes {
+    animation: surgirAcoesProf var(--cp-dur-base) var(--cp-ease-out) 120ms both;
+  }
+}
+
+@keyframes entrarCampoProf {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* De `scale(0.98)`, nunca de `scale(0)`: nada no mundo físico surge do tamanho
+   zero, e a diferença aparece mesmo sem ninguém saber nomeá-la. */
+@keyframes surgirAcoesProf {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+/* No mobile a seção inteira é uma pilha centralizada (ver `SecaoPerfil`), e a
+   barra de ações acompanha: colada à esquerda ela ficaria desalinhada do
+   cabeçalho logo acima. */
+@container (max-width: 32rem) {
+  .acoes {
+    justify-content: center;
+  }
 }

@@ -5,6 +5,7 @@ import { DadosProfissionais } from '../../components/DadosProfissionais/DadosPro
 import { PerfilCabecalho } from '../../components/PerfilCabecalho/PerfilCabecalho';
 import { ZonaDeRisco } from '../../components/ZonaDeRisco/ZonaDeRisco';
 import { useEditarPerfil } from '../../hooks/useEditarPerfil';
+import { useEditarProfissional } from '../../hooks/useEditarProfissional';
 import { useTrocarSenha } from '../../hooks/useTrocarSenha';
 import styles from './PerfilPage.module.css';
 
@@ -42,6 +43,10 @@ function PerfilPageConteudo({
   recarregarPerfil: () => Promise<void>;
 }) {
   const edicao = useEditarPerfil(usuario, recarregarPerfil);
+  /* Chamado sempre, inclusive para paciente: regra dos hooks. Ele não busca nada
+     enquanto a edição não abre, então para quem não é fisioterapeuta ele custa
+     três `useState` ociosos. */
+  const edicaoProfissional = useEditarProfissional(usuario, recarregarPerfil);
   const troca = useTrocarSenha();
 
   return (
@@ -58,7 +63,9 @@ function PerfilPageConteudo({
 
         {/* Presente somente para fisioterapeuta, e é a API que decide pela
             ausência do campo, não a tela pelo papel. */}
-        {usuario.dadosProfissionais && <DadosProfissionais dados={usuario.dadosProfissionais} />}
+        {usuario.dadosProfissionais && (
+          <DadosProfissionais dados={usuario.dadosProfissionais} edicao={edicaoProfissional} />
+        )}
 
         {/* Por último, e é o lugar certo: aqui moram as ações que a pessoa não
             deve encontrar por acidente enquanto confere o telefone. */}
