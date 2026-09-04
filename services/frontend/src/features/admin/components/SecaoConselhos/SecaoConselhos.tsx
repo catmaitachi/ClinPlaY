@@ -1,5 +1,4 @@
 import { BarChart } from '../../../../components/ui/BarChart/BarChart';
-import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { CouncilIcon } from '../../../../components/ui/icons';
 import type { AdminConselhos } from '../../hooks/useConselhosAdmin';
@@ -25,7 +24,7 @@ type SecaoConselhosProps = {
  *
  * ---- Esta função só COMPÕE ----
  *
- * O formulário, a tabela e a linha da tabela viraram componentes próprios depois
+ * O formulário de criação, a tabela e a linha viraram componentes próprios depois
  * de o React Doctor apontar complexidade de fluxo e tamanho aqui. Eles não são
  * fatias arbitrárias de tela: cada um SOME COM RAMIFICAÇÕES — o formulário está
  * atrás de um `aberto`, a tabela carrega os três estados de "não há tabela"
@@ -40,7 +39,7 @@ type SecaoConselhosProps = {
  * quebrado; aqui o objeto único já existe.
  */
 export function SecaoConselhos({ admin }: SecaoConselhosProps) {
-  const { conselhos, carregando, erroCarga, aberto } = admin;
+  const { conselhos, carregando, erroCarga, criando } = admin;
 
   return (
     <section id="conselhos" className={styles.secao} aria-labelledby="conselhos-titulo">
@@ -58,9 +57,6 @@ export function SecaoConselhos({ admin }: SecaoConselhosProps) {
           </p>
         </div>
 
-        <Button type="button" variant="primary" size="sm" inline onClick={admin.abrirCriacao}>
-          Novo conselho
-        </Button>
       </header>
 
       {erroCarga && (
@@ -69,7 +65,9 @@ export function SecaoConselhos({ admin }: SecaoConselhosProps) {
         </Callout>
       )}
 
-      {aberto && <FormularioConselho admin={admin} />}
+      {/* O painel só existe para CRIAR: a edição acontece na própria linha, onde
+          a pessoa está olhando quando decide corrigir. */}
+      {criando && <FormularioConselho admin={admin} />}
 
       {/* O RETÂNGULO da estatística. Ele mede TODOS os conselhos, e não os
           filtrados: filtro é recorte de trabalho da lista, e mudar a base de

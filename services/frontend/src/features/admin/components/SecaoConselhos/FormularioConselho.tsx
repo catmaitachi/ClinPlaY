@@ -10,7 +10,13 @@ type FormularioConselhoProps = {
 };
 
 /**
- * O formulário de criar e de editar, que é o mesmo.
+ * O painel de CRIAÇÃO.
+ *
+ * Ele já serviu também à edição, e deixou de servir: editar acontece na própria
+ * linha da tabela, onde a pessoa está olhando quando decide corrigir. Criar não
+ * tem linha para acontecer, então precisa de um lugar próprio, e o lugar é acima
+ * da lista — abaixo dela, num painel que só aparece depois de rolar a tabela
+ * inteira, ninguém acha.
  *
  * Componente interno da seção, e por isso mora na pasta dela e divide o CSS
  * module dela: ninguém fora daqui vai usar um formulário de conselho. No design
@@ -22,13 +28,11 @@ type FormularioConselhoProps = {
  * quebrado em fatias de tela, e é por isso que aqui pode ser.
  */
 export function FormularioConselho({ admin }: FormularioConselhoProps) {
-  const { editando, campos, enviando } = admin;
+  const { campos, enviando } = admin;
 
   return (
     <form className={styles.formulario} onSubmit={(e) => void admin.handleSubmit(e)}>
-      <h3 className={styles.formularioTitulo}>
-        {editando ? 'Editar conselho' : 'Novo conselho'}
-      </h3>
+      <h3 className={styles.formularioTitulo}>Novo conselho</h3>
 
       <div className={styles.grade}>
         <TextField
@@ -76,7 +80,7 @@ export function FormularioConselho({ admin }: FormularioConselhoProps) {
 
       <div className={styles.acoesFormulario}>
         <Button type="submit" variant="primary" compact inline disabled={enviando}>
-          {enviando ? 'Salvando…' : editando ? 'Salvar alterações' : 'Criar conselho'}
+          {enviando ? 'Salvando…' : 'Criar conselho'}
         </Button>
         <Button
           type="button"
