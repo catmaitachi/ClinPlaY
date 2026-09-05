@@ -15,6 +15,10 @@ export function ContaEmAnalisePage() {
 
   if (loading) return null;
   if (!usuario) return <Navigate to="/login" replace />;
+  /* Conta desabilitada pelo próprio dono também é `INATIVO`, e cai aqui se
+     alguém digitar o endereço. Esta tela diria a ela que há uma aprovação em
+     curso, o que não é verdade — o destino dela é a de reativar. */
+  if (usuario.desabilitadoEm) return <Navigate to="/conta-desabilitada" replace />;
   if (usuario.status === 'ATIVO') return <Navigate to="/dashboard" replace />;
 
   const banner = (

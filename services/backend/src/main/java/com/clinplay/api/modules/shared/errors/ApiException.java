@@ -46,4 +46,24 @@ public class ApiException extends RuntimeException {
                 "Este número de registro já está cadastrado.");
     }
 
+    public static ApiException contaJaDesabilitada() {
+        return new ApiException(HttpStatus.CONFLICT, "CONTA_JA_DESABILITADA",
+                "Esta conta já está desabilitada.");
+    }
+
+    public static ApiException contaNaoDesabilitada() {
+        return new ApiException(HttpStatus.CONFLICT, "CONTA_NAO_DESABILITADA",
+                "Esta conta está em uso e não precisa ser reativada.");
+    }
+
+    /**
+     * Desabilitar exige conta em uso. Quem está bloqueado ou à espera de aprovação não
+     * tem o que desativar, e deixar passar gravaria uma data de exclusão numa conta que
+     * nunca chegou a existir para o usuário.
+     */
+    public static ApiException contaNaoEstaAtiva() {
+        return new ApiException(HttpStatus.CONFLICT, "CONTA_NAO_ESTA_ATIVA",
+                "Só uma conta ativa pode ser desabilitada.");
+    }
+
 }

@@ -1,0 +1,1 @@
+export { PreferenciasSecao } from './PreferenciasSecao';

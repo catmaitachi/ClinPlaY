@@ -5,11 +5,14 @@ import { AlertIcon, LockIcon, ShieldIcon } from '../../../../components/ui/icons
 import { SecaoPerfil } from '../SecaoPerfil/SecaoPerfil';
 import { PasswordRequirements } from '../../../auth/components/PasswordRequirements/PasswordRequirements';
 import { SENHA_MAX_LENGTH, SENHA_PATTERN } from '../../../auth/utils/senha';
+import { RETENCAO_ANOS } from '../../constants';
+import type { DesabilitacaoDeConta } from '../../hooks/useDesabilitarConta';
 import type { useTrocarSenha } from '../../hooks/useTrocarSenha';
 import styles from './ZonaDeRisco.module.css';
 
 type ZonaDeRiscoProps = {
   troca: ReturnType<typeof useTrocarSenha>;
+  desabilitacao: DesabilitacaoDeConta;
 };
 
 /**
@@ -20,10 +23,14 @@ type ZonaDeRiscoProps = {
  * ele é o aviso que o olho recebe antes de a frase ser lida, e por isso nada
  * fora daqui pode usá-lo.
  *
- * A troca de senha divide o bloco com as ações destrutivas por parentesco de
- * consequência, não de assunto: as três respondem à pergunta "e se eu não
- * quiser mais esta conta como ela está". Ela vem primeiro por ser a única
- * reversível.
+ * A troca de senha divide o bloco com o desabilitar por parentesco de
+ * consequência, não de assunto: as duas respondem à pergunta "e se eu não
+ * quiser mais esta conta como ela está".
+ *
+ * A ordem é a da REVERSIBILIDADE, do barato para o caro: trocar senha se desfaz
+ * trocando outra vez; desabilitar se desfaz entrando de novo, mas só até o
+ * coletor apagar a conta no fim do prazo de retenção. Excluir não está aqui
+ * porque não existe: o usuário não exclui a própria conta neste produto.
  *
  * O formulário de senha fica FECHADO por padrão. Ninguém abre o perfil para
  * trocar senha; ela está aqui porque é onde a pessoa procura quando decide
@@ -34,7 +41,7 @@ type ZonaDeRiscoProps = {
  * protege aqui é a sessão. A confirmação existe contra erro de digitação, que
  * num campo mascarado é o engano provável.
  */
-export function ZonaDeRisco({ troca }: ZonaDeRiscoProps) {
+export function ZonaDeRisco({ troca, desabilitacao }: ZonaDeRiscoProps) {
   const { aberto, senha, confirmacao, senhaFocada, erro, trocada, enviando } = troca;
 
   return (
@@ -130,10 +137,14 @@ export function ZonaDeRisco({ troca }: ZonaDeRiscoProps) {
             </li>
           )}
 
-          {/* As duas ações destrutivas ainda não têm endpoint no Spring, e um
-              botão que abre um diálogo para no fim não fazer nada é pior que um
-              botão desligado. Ficam visíveis e inertes, com o motivo dito em
-              voz alta: quem chega aqui procurando por elas para de procurar. */}
+          {/* Desabilitar é a ÚNICA saída oferecida, e "Excluir conta" saiu daqui:
+              por decisão de produto o usuário não exclui a própria conta. Quem
+              apaga é o coletor, sozinho, depois do prazo de retenção. Manter o
+              botão de excluir seria prometer um ato que o produto decidiu não
+              ter — pior que o "Em breve" que ele exibia, porque aquele ao menos
+              não mentia sobre a intenção. O que a exclusão precisava dizer
+              (que o fim é definitivo) passou para o texto daqui, onde ele é
+              verdade e chega no momento em que importa. */}
           <li className={`${styles.acao} ${styles.acaoDestrutiva}`}>
             <div className={styles.acaoTexto}>
               <h3 className={styles.acaoTitulo}>
@@ -141,30 +152,68 @@ export function ZonaDeRisco({ troca }: ZonaDeRiscoProps) {
                 Desabilitar conta
               </h3>
               <p className={styles.acaoApoio}>
-                Suspende o acesso e esconde seu perfil, sem apagar nada. Dá para voltar atrás.
+                Encerra seu acesso sem apagar nada agora. Dá para reativar entrando de novo,
+                e depois de {RETENCAO_ANOS} anos desabilitada a conta e o histórico são
+                apagados.
               </p>
             </div>
 
-            <Button type="button" variant="secondary" size="sm" inline disabled>
-              Em breve
-            </Button>
+            {/* Os dois botões da confirmação ocupam o lugar do único de antes, e a
+                troca no MESMO ponto é o que diz que a linha mudou de estado —
+                sem uma frase repetindo o nome que já está no título ao lado, que
+                é a mesma economia da confirmação inline descrita no CLAUDE.md.
+
+                Os dois são a peça `secondary`, e nenhum é "o vermelho": o CSS
+                desta pasta já tinge de vermelho tudo que é botão aqui dentro, de
+                propósito, porque a moldura promete que TUDO nela mexe no acesso
+                à conta. Um "Cancelar" neutro no meio abriria uma segunda regra
+                para explicar dentro de um bloco cuja força vem de ter uma só. O
+                que separa os dois é a ordem e o rótulo: a saída primeiro, o ato
+                por último. */}
+            {desabilitacao.confirmando ? (
+              <div className={styles.confirmacao}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  inline
+                  onClick={desabilitacao.cancelar}
+                  disabled={desabilitacao.enviando}
+                >
+                  Cancelar
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  inline
+                  onClick={() => void desabilitacao.confirmar()}
+                  disabled={desabilitacao.enviando}
+                >
+                  {desabilitacao.enviando ? 'Desabilitando…' : 'Sim, desabilitar'}
+                </Button>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                inline
+                onClick={desabilitacao.pedirConfirmacao}
+              >
+                Desabilitar conta
+              </Button>
+            )}
           </li>
 
-          <li className={`${styles.acao} ${styles.acaoDestrutiva}`}>
-            <div className={styles.acaoTexto}>
-              <h3 className={styles.acaoTitulo}>
-                <AlertIcon size={17} aria-hidden="true" />
-                Excluir conta
-              </h3>
-              <p className={styles.acaoApoio}>
-                Encerra a conta e o histórico ligado a ela. Não dá para desfazer.
-              </p>
-            </div>
-
-            <Button type="button" variant="secondary" size="sm" inline disabled>
-              Em breve
-            </Button>
-          </li>
+          {desabilitacao.erro && (
+            <li>
+              <Callout tom="erro" role="alert" className={styles.recado}>
+                {desabilitacao.erro}
+              </Callout>
+            </li>
+          )}
         </ul>
       </div>
     </SecaoPerfil>

@@ -1,7 +1,7 @@
 import { AuthError, type Session, type User } from '@supabase/supabase-js';
 import { api } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
-import type { Conselho, Papel, Perfil, ProvedorSocial } from './types';
+import type { Conselho, Papel, Perfil, Preferencias, ProvedorSocial } from './types';
 
 /**
  * Todas as chamadas ao Supabase Auth ficam isoladas aqui — nenhum componente importa
@@ -177,4 +177,32 @@ export type AtualizarPerfilRequest = {
 
 export function atualizarPerfil(dados: AtualizarPerfilRequest) {
   return api<Perfil>('/api/me', { method: 'PUT', body: dados });
+}
+
+/**
+ * Desabilita a própria conta. Não é exclusão, e o verbo diz isso: `POST`, porque a conta
+ * continua existindo e reativável até o coletor apagá-la no fim do prazo de retenção.
+ *
+ * Quem chama é responsável por encerrar a sessão em seguida — a resposta apenas confirma
+ * o novo estado, e uma sessão aberta de conta desabilitada contradiz o ato que a pessoa
+ * acabou de praticar.
+ */
+export function desabilitarConta() {
+  return api<Perfil>('/api/me/desabilitar', { method: 'POST' });
+}
+
+/** Volta atrás enquanto o prazo de retenção não venceu. */
+export function reativarConta() {
+  return api<Perfil>('/api/me/reativar', { method: 'POST' });
+}
+
+/**
+ * Troca o conjunto INTEIRO de preferências: os quatro campos são obrigatórios.
+ *
+ * Endpoint próprio, e não um bloco no `PUT /api/me`, porque preferência se aplica no
+ * clique e não ao fim de um formulário — e porque aquele endpoint declara
+ * `dadosProfissionais` como o único campo opcional dele.
+ */
+export function atualizarPreferencias(preferencias: Preferencias) {
+  return api<Preferencias>('/api/me/preferencias', { method: 'PUT', body: preferencias });
 }

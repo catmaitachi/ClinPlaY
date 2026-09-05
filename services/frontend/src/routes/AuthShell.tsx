@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { AuthProvider } from '../features/auth/AuthContext';
+import { AplicarPreferencias } from '../features/auth/components/AplicarPreferencias/AplicarPreferencias';
 
 /**
  * Layout route que monta o `AuthProvider` em volta de tudo que depende de
@@ -16,6 +17,9 @@ import { AuthProvider } from '../features/auth/AuthContext';
 export function AuthShell() {
   return (
     <AuthProvider>
+      {/* Dentro do provider e fora das páginas: a preferência vale para todas, e
+          um hook chamado em cada uma seria esquecido na próxima que nascesse. */}
+      <AplicarPreferencias />
       <Outlet />
     </AuthProvider>
   );

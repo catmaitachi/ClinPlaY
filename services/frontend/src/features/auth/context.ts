@@ -1,7 +1,7 @@
 import { createContext } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type * as auth from './api';
-import type { Perfil } from './types';
+import type { Perfil, Preferencias } from './types';
 
 export type AuthContextValue = {
   session: Session | null;
@@ -30,6 +30,11 @@ export type AuthContextValue = {
   sair: () => Promise<void>;
   /** Recarrega `GET /api/me` — útil após criar ou atualizar o perfil. */
   recarregarPerfil: () => Promise<void>;
+  /**
+   * Costura no perfil em memória as preferências devolvidas pelo `PUT`, sem um `GET` a
+   * mais. É o que faz a escolha valer no mesmo quadro do clique.
+   */
+  aplicarPreferencias: (preferencias: Preferencias) => void;
 };
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

@@ -1,0 +1,1 @@
+export { ContaDesabilitadaPage } from './ContaDesabilitadaPage';

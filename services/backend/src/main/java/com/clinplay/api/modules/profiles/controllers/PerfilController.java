@@ -15,6 +15,7 @@ import com.clinplay.api.modules.auth.UsuarioAutenticado;
 import com.clinplay.api.modules.profiles.dtos.AtualizarPerfilRequest;
 import com.clinplay.api.modules.profiles.dtos.CriarPerfilRequest;
 import com.clinplay.api.modules.profiles.dtos.PerfilResponse;
+import com.clinplay.api.modules.profiles.dtos.PreferenciasDto;
 import com.clinplay.api.modules.profiles.services.PerfilService;
 
 import jakarta.validation.Valid;
@@ -50,6 +51,36 @@ public class PerfilController {
             @Valid @RequestBody AtualizarPerfilRequest requisicao) {
 
         return perfis.atualizar(UsuarioAutenticado.id(jwt), requisicao);
+    }
+
+    /**
+     * Troca as preferências de apresentação. Substitui o conjunto inteiro, como o
+     * {@code PUT /api/me} faz com o perfil.
+     */
+    @PutMapping("/me/preferencias")
+    PreferenciasDto atualizarPreferencias(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody PreferenciasDto requisicao) {
+
+        return perfis.atualizarPreferencias(UsuarioAutenticado.id(jwt), requisicao);
+    }
+
+    /**
+     * Desabilita a própria conta. Não é exclusão: o usuário não exclui a conta dele neste
+     * produto, e o que apaga de verdade é o coletor, depois do prazo de retenção.
+     *
+     * <p>É {@code POST} e não {@code DELETE} justamente por isso — o verbo diria que a
+     * coisa deixou de existir, e ela continua lá, reativável.
+     */
+    @PostMapping("/me/desabilitar")
+    PerfilResponse desabilitar(@AuthenticationPrincipal Jwt jwt) {
+        return perfis.desabilitar(UsuarioAutenticado.id(jwt));
+    }
+
+    /** Volta atrás enquanto o prazo não venceu. Alcançável por {@code ROLE_INATIVO}. */
+    @PostMapping("/me/reativar")
+    PerfilResponse reativar(@AuthenticationPrincipal Jwt jwt) {
+        return perfis.reativar(UsuarioAutenticado.id(jwt));
     }
 
 }

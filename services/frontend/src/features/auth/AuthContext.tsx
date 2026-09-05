@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase';
 import { AuthContext, type AuthContextValue } from './context';
 import * as auth from './api';
 import { lerAvatarPendente, limparAvatarPendente } from './avatarPendente';
-import type { Perfil } from './types';
+import type { Perfil, Preferencias } from './types';
 
 /**
  * Cria o perfil a partir do que foi gravado no signup. Roda sozinho na primeira vez que
@@ -136,6 +136,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSemConexao(false);
   }, []);
 
+  /**
+   * Costura no perfil em memória as preferências que o `PUT` acabou de devolver.
+   *
+   * Existe para a escolha valer no MESMO quadro do clique, com uma requisição só. A
+   * alternativa seria `recarregarPerfil()` depois de cada troca, e aí um `GET` inteiro
+   * separaria o clique do efeito — numa peça como a escala tipográfica, em que a resposta
+   * é a página crescer, esse intervalo lê como o controle não ter funcionado.
+   *
+   * O que ele NÃO faz é virar uma segunda fonte de verdade: o valor gravado é o que o
+   * servidor respondeu, não o que a tela pediu, então uma normalização feita lá chega
+   * aqui igual.
+   */
+  const aplicarPreferencias = useCallback((preferencias: Preferencias) => {
+    setUsuario((atual) => (atual ? { ...atual, preferencias } : atual));
+  }, []);
+
   const valor = useMemo<AuthContextValue>(
     () => ({
       session,
@@ -150,8 +166,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       criarPerfil: auth.criarPerfil,
       sair,
       recarregarPerfil: carregarPerfil,
+      aplicarPreferencias,
     }),
-    [session, usuario, loading, erroPerfil, semConexao, sair, carregarPerfil],
+    [session, usuario, loading, erroPerfil, semConexao, sair, carregarPerfil, aplicarPreferencias],
   );
 
   return <AuthContext value={valor}>{children}</AuthContext>;

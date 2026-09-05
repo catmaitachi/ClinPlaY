@@ -1,10 +1,13 @@
-import type { Perfil } from '../../../auth/types';
+import type { Perfil, Preferencias } from '../../../auth/types';
 import { useAuth } from '../../../auth/useAuth';
 import { DadosPessoais } from '../../components/DadosPessoais/DadosPessoais';
 import { DadosProfissionais } from '../../components/DadosProfissionais/DadosProfissionais';
 import { PerfilCabecalho } from '../../components/PerfilCabecalho/PerfilCabecalho';
+import { PreferenciasSecao } from '../../components/PreferenciasSecao/PreferenciasSecao';
 import { ZonaDeRisco } from '../../components/ZonaDeRisco/ZonaDeRisco';
+import { useDesabilitarConta } from '../../hooks/useDesabilitarConta';
 import { useEditarPerfil } from '../../hooks/useEditarPerfil';
+import { usePreferencias } from '../../hooks/usePreferencias';
 import { useTrocarSenha } from '../../hooks/useTrocarSenha';
 import styles from './PerfilPage.module.css';
 
@@ -21,7 +24,7 @@ import styles from './PerfilPage.module.css';
  * confirmado, perfil provisionado e conta liberada.
  */
 export function PerfilPage() {
-  const { usuario, recarregarPerfil } = useAuth();
+  const { usuario, recarregarPerfil, aplicarPreferencias } = useAuth();
 
   /* A guarda fica AQUI e o conteúdo num componente próprio, porque
      `useEditarPerfil` precisa do perfil para calcular os campos sujos. Com tudo
@@ -30,7 +33,13 @@ export function PerfilPage() {
      tipo. Dividir em dois resolve as duas coisas sem inventar dado nenhum. */
   if (!usuario) return null;
 
-  return <PerfilPageConteudo usuario={usuario} recarregarPerfil={recarregarPerfil} />;
+  return (
+    <PerfilPageConteudo
+      usuario={usuario}
+      recarregarPerfil={recarregarPerfil}
+      aplicarPreferencias={aplicarPreferencias}
+    />
+  );
 }
 
 /**
@@ -42,12 +51,22 @@ export function PerfilPage() {
 export function PerfilPageConteudo({
   usuario,
   recarregarPerfil,
+  aplicarPreferencias,
 }: {
   usuario: Perfil;
   recarregarPerfil: () => Promise<void>;
+  aplicarPreferencias: (preferencias: Preferencias) => void;
 }) {
   const edicao = useEditarPerfil(usuario, recarregarPerfil);
   const troca = useTrocarSenha();
+  /* Não recebe `recarregarPerfil`: desabilitar encerra a sessão, e recarregar um
+     perfil que a sessão acabou de perder pediria uma requisição que só pode
+     falhar. Ver o comentário do hook. */
+  const desabilitacao = useDesabilitarConta();
+  /* Recebe o aplicador do contexto em vez de `recarregarPerfil`: a preferência
+     precisa valer no mesmo quadro do clique, e um GET inteiro entre o clique e o
+     efeito leria como o controle não ter funcionado. */
+  const preferencias = usePreferencias(usuario.preferencias, aplicarPreferencias);
 
   return (
     <main className={styles.pagina}>
@@ -65,9 +84,14 @@ export function PerfilPageConteudo({
             ausência do campo, não a tela pelo papel. */}
         {usuario.dadosProfissionais && <DadosProfissionais dados={usuario.dadosProfissionais} />}
 
+        {/* Depois dos dados e antes da zona de risco: preferência é ajuste de uso
+            corrente, e quem vem mexer nela não deve passar pelas ações que
+            encerram a conta para chegar lá. */}
+        <PreferenciasSecao preferencias={preferencias} />
+
         {/* Por último, e é o lugar certo: aqui moram as ações que a pessoa não
             deve encontrar por acidente enquanto confere o telefone. */}
-        <ZonaDeRisco troca={troca} />
+        <ZonaDeRisco troca={troca} desabilitacao={desabilitacao} />
       </div>
     </main>
   );

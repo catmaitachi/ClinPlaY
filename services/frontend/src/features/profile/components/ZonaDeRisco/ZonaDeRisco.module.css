@@ -49,11 +49,21 @@
   border: 1px solid var(--cp-danger-border);
 }
 
-/* Nem toda ação da zona pesa igual: a de senha é reversível, as outras duas
-   não. A borda mais firme é o que separa as duas famílias sem precisar de mais
-   uma cor. */
+/* Nem toda ação da zona pesa igual: trocar senha se desfaz trocando outra vez,
+   desabilitar tem prazo para ser desfeito e depois é definitivo. A borda mais
+   firme é o que separa as duas famílias sem precisar de mais uma cor. */
 .acaoDestrutiva {
   border-color: color-mix(in srgb, var(--cp-danger-text) 35%, var(--cp-danger-border));
+}
+
+/* O par da confirmação ocupa o mesmo lugar do botão único que substituiu.
+   `flex-wrap` e não grade: os dois rótulos têm larguras muito diferentes, e numa
+   grade de colunas iguais o "Cancelar" ficaria com folga esticada dos lados. */
+.confirmacao {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cp-space-4);
 }
 
 .acaoTexto {

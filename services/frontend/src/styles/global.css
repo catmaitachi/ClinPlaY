@@ -219,8 +219,76 @@ ol {
   }
 }
 
+/**
+ * ---- As mesmas três preferências, agora escolhidas DENTRO do produto ----
+ *
+ * Os blocos abaixo repetem o corpo das media queries acima, e a duplicação é
+ * deliberada: CSS não sabe dizer "media query OU seletor", e o que se quer aqui é
+ * exatamente a UNIÃO das duas condições. Substituir a media query pelo atributo
+ * ligaria o efeito só para quem o marcou no perfil, e desligaria para quem já
+ * havia pedido no sistema operacional — que é a pessoa com a necessidade mais
+ * bem estabelecida das duas.
+ *
+ * O atributo é a via de quem não sabe mexer na configuração do SO, e nunca uma
+ * forma de DESLIGAR o que o sistema pediu: não existe `data-reduzir-movimento`
+ * com valor falso desfazendo a media query, e não pode existir.
+ *
+ * Ao mexer em qualquer um dos três acima, mexa no par daqui. É o preço de não
+ * ter pré-processador, e ele é menor que o de uma pessoa receber movimento que
+ * pediu para não receber.
+ */
+[data-reduzir-transparencia='true'] [class*='glass'],
+[data-reduzir-transparencia='true'] header::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--cp-surface) !important;
+}
+
+[data-alto-contraste='true'] [class*='glass'],
+[data-alto-contraste='true'] header::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--cp-surface) !important;
+  border: 1px solid var(--cp-ink) !important;
+}
+
+[data-alto-contraste='true'] :focus-visible {
+  box-shadow: 0 0 0 3px var(--cp-surface), 0 0 0 6px var(--cp-ink);
+}
+
+[data-reduzir-movimento='true'],
+[data-reduzir-movimento='true'] *,
+[data-reduzir-movimento='true'] *::before,
+[data-reduzir-movimento='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/**
+ * ---- Escala tipográfica da conta ----
+ *
+ * Mexe no `font-size` da RAIZ, e é só isso que precisa mexer: nenhum tamanho do
+ * projeto é pixel e espaço, raio e alvo de toque estão em `rem`, então a caixa
+ * inteira cresce junto com a letra em vez de apertar o texto contra a borda.
+ * Alterar `body` no lugar de `html` não teria o mesmo efeito — `rem` se mede
+ * pela raiz.
+ *
+ * A porcentagem mora aqui e não no enum do backend: aquele é o contrato entre
+ * cliente e servidor, e traduzir nome em medida é decisão de apresentação.
+ */
+html[data-tamanho-fonte='GRANDE'] {
+  font-size: 112.5%;
+}
+
+html[data-tamanho-fonte='MAIOR'] {
+  font-size: 125%;
+}
+
+/* A rolagem suave sai quando QUALQUER uma das duas vias pede menos movimento. */
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html:not([data-reduzir-movimento='true']) {
     scroll-behavior: smooth;
   }
 }

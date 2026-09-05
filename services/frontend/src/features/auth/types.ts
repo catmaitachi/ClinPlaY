@@ -10,6 +10,23 @@ export type Papel = 'PACIENTE' | 'FISIOTERAPEUTA' | 'ADMINISTRADOR';
 /** Estado da conta decidido pelo servidor. */
 export type StatusConta = 'INATIVO' | 'ATIVO' | 'BLOQUEADO';
 
+/** Escala tipográfica da raiz. Três degraus, não um número livre — ver o enum no backend. */
+export type TamanhoFonte = 'PADRAO' | 'GRANDE' | 'MAIOR';
+
+/**
+ * Preferências de apresentação da conta.
+ *
+ * As três de acessibilidade SOMAM com o que o sistema operacional já pede, nunca
+ * substituem: quem configurou menos movimento no SO continua recebendo menos movimento
+ * com o campo daqui em falso. Elas existem para quem não sabe mexer naquela configuração.
+ */
+export type Preferencias = {
+  tamanhoFonte: TamanhoFonte;
+  reduzirMovimento: boolean;
+  altoContraste: boolean;
+  reduzirTransparencia: boolean;
+};
+
 export type Conselho = {
   id: string;
   nome: string;
@@ -35,6 +52,17 @@ export type Perfil = {
   avatar?: string;
   papel: Papel;
   status: StatusConta;
+  /**
+   * Dia em que o próprio dono desabilitou a conta. Ausente enquanto ela está em uso.
+   *
+   * É a presença deste campo, e não o status, que separa "o dono desativou" de "nunca foi
+   * liberada": as duas situações compartilham `INATIVO`, e sem ele a tela de reativar e a
+   * de conta em análise seriam o mesmo destino.
+   */
+  desabilitadoEm?: string;
+  /** Dia em que o coletor pode apagar a conta. Vem calculado do servidor, nunca daqui. */
+  exclusaoPrevistaEm?: string;
+  preferencias: Preferencias;
   dadosProfissionais?: DadosProfissionais;
 };
 

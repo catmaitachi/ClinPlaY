@@ -48,6 +48,11 @@ public class SecurityConfig {
                         // Ler o próprio estado é o que permite ao app dizer "conta em análise"
                         // em vez de mostrar um 403 sem explicação.
                         .requestMatchers(HttpMethod.GET, "/api/me").authenticated()
+                        // Reativar é a ÚNICA escrita que uma conta desabilitada alcança, e
+                        // precisa de regra própria: ela carrega ROLE_INATIVO, que o
+                        // `anyRequest` abaixo recusa. Sem esta linha o botão de reativar
+                        // responde 403 e a conta fica presa fora do produto.
+                        .requestMatchers(HttpMethod.POST, "/api/me/reativar").hasRole("INATIVO")
                         .anyRequest()
                         .hasAnyRole("PACIENTE", "FISIOTERAPEUTA", "ADMINISTRADOR"))
                 .oauth2ResourceServer(oauth2 -> oauth2

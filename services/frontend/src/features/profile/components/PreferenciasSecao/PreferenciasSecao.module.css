@@ -1,0 +1,160 @@
+/**
+ * Preferências de apresentação.
+ *
+ * As fichas repetem a física das do seletor de perfil no cadastro
+ * (`PerfilEImagem.module.css`): peça solta em relevo leve, escolhida se pintando
+ * de verde-claro com contorno e marca de conferido. A repetição é proposital —
+ * são o mesmo gesto ("escolha uma destas") e precisam ler igual. O que NÃO se
+ * repete é o `flex-grow` animado de lá: ali a ficha escolhida cresce porque as
+ * três dividem uma linha curta; aqui os ajustes têm texto de apoio e crescer um
+ * deles reflui os outros dois a cada clique.
+ */
+.blocos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-5);
+}
+
+.grupo {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+
+/* Mesmo rótulo dos campos de texto: os blocos precisam ler como irmãos. */
+.rotulo {
+  display: block;
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  letter-spacing: var(--cp-tracking--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text);
+}
+
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ficha {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: var(--cp-touch-target);
+  padding: 10px 14px;
+  border: 1.5px solid var(--cp-border);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-surface);
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--cp-neu-xs);
+  transition:
+    border-color var(--cp-dur-base) var(--cp-ease-out),
+    background var(--cp-dur-base) var(--cp-ease-out),
+    color var(--cp-dur-base) var(--cp-ease-out),
+    transform var(--cp-dur-base) var(--cp-ease-spring);
+}
+
+/* Os ajustes ocupam a linha inteira: o texto de apoio não cabe ao lado de outro
+   igual, e três blocos de duas linhas lado a lado viram uma mancha. */
+.fichaAjuste {
+  flex: 1 1 100%;
+}
+
+.fichaAtiva {
+  background: var(--cp-green-50);
+  border-color: var(--cp-primary);
+  color: var(--cp-green-700);
+}
+
+/* O controle real está escondido com `.sr-only`: o foco do teclado precisa
+   aparecer na ficha, senão quem navega por Tab não vê onde está. */
+.ficha:focus-within {
+  box-shadow: var(--cp-ring-focus);
+}
+
+/* Estado de envio: a ficha continua legível e para de responder. Não sai da
+   tela nem muda de tamanho — o campo salva em milissegundos, e um controle que
+   pisca a cada clique chama mais atenção que a preferência que ele aplica. */
+.ficha:has(:disabled) {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.ajusteTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.fichaRotulo {
+  flex: 1;
+}
+
+.fichaApoio {
+  font-size: var(--cp-step--2);
+  font-weight: 600;
+  letter-spacing: var(--cp-tracking--2);
+  line-height: var(--cp-leading--2);
+  color: var(--cp-text-soft);
+  text-transform: none;
+}
+
+.fichaCheck {
+  flex: none;
+  color: var(--cp-primary);
+  animation: surgirCheck var(--cp-dur-base) var(--cp-ease-spring) both;
+}
+
+@keyframes surgirCheck {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---- A amostra ----
+   Cada ficha de tamanho é lida NA escala que aplica, então a escolha se confere
+   antes do clique e não depois. Os fatores são os mesmos do `font-size` da raiz
+   em `global.css`: se um mudar lá, muda aqui.
+
+   É `em` e não `rem` de propósito. `rem` se mede pela raiz, que é justamente o
+   que a preferência altera: com ele, depois de escolher "Maior" as três amostras
+   cresceriam juntas e as fichas voltariam a parecer iguais. */
+.amostra_PADRAO {
+  font-size: 1em;
+}
+
+.amostra_GRANDE {
+  font-size: 1.125em;
+}
+
+.amostra_MAIOR {
+  font-size: 1.25em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ficha:hover:not(:has(:disabled)) {
+    color: var(--cp-ink);
+    border-color: var(--cp-border-soft);
+    transform: translateY(-1px);
+  }
+}
+
+.ficha:active:not(.fichaAtiva):not(:has(:disabled)) {
+  transform: scale(0.98);
+  transition-duration: var(--cp-dur-fast);
+}

@@ -67,6 +67,19 @@ export const routes: RouteObject[] = [
         }),
       },
       {
+        /* Irmã de `/conta-em-analise`, e separada dela de propósito: as duas
+           contas estão em `INATIVO`, mas uma espera aprovação e a outra espera
+           uma decisão do próprio dono. Fica fora do `ProtectedRoute` pelo mesmo
+           motivo das demais telas do funil — é destino de redirecionamento dele,
+           e protegê-la criaria um laço. */
+        path: '/conta-desabilitada',
+        lazy: async () => ({
+          Component: (
+            await import('../features/auth/pages/ContaDesabilitadaPage/ContaDesabilitadaPage')
+          ).ContaDesabilitadaPage,
+        }),
+      },
+      {
         path: '/esqueci-senha',
         lazy: async () => ({
           Component: (await import('../features/auth/pages/EsqueciSenhaPage/EsqueciSenhaPage'))

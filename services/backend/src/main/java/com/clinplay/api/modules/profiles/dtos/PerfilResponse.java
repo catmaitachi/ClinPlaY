@@ -24,6 +24,16 @@ public record PerfilResponse(
         String avatar,
         Role papel,
         StatusConta status,
+        /* Os dois só aparecem na conta desabilitada, e é a presença deles que separa
+           "o dono desativou" de "nunca foi liberada" — as duas situações compartilham
+           o status INATIVO, e sem isto a tela de reativar e a de conta em análise
+           seriam o mesmo destino. */
+        LocalDate desabilitadoEm,
+        LocalDate exclusaoPrevistaEm,
+        /* Viaja junto do perfil, e não num GET próprio: a tela precisa delas no mesmo
+           instante em que sabe quem é o usuário, e uma segunda requisição só atrasaria
+           a aplicação, que já acontece depois da primeira pintura. */
+        PreferenciasDto preferencias,
         DadosProfissionaisResponse dadosProfissionais) {
 
     /** Presente apenas quando o usuário é fisioterapeuta. */
@@ -44,6 +54,9 @@ public record PerfilResponse(
                 usuario.getAvatar(),
                 usuario.getPapel(),
                 usuario.getStatus(),
+                usuario.getDesabilitadoEm(),
+                usuario.getExclusaoPrevistaEm(),
+                PreferenciasDto.de(usuario.getPreferencias()),
                 usuario instanceof Fisioterapeuta fisio ? dadosDe(fisio) : null);
     }
 

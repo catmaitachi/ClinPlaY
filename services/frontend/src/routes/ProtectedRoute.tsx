@@ -81,6 +81,14 @@ export function ProtectedRoute() {
   }
 
   if (!usuario) return <Navigate to="/completar-perfil" replace />;
+
+  /* ANTES da checagem de status, e a ordem é o ponto: a conta desabilitada
+     TAMBÉM está fora de `ATIVO`, e a linha de baixo a mandaria para "conta em
+     análise" — que promete uma aprovação que ninguém está fazendo, para alguém
+     que só precisa de um botão de voltar atrás. Quem separa os dois casos é o
+     `desabilitadoEm`, não o status, porque o status dos dois é `INATIVO`. */
+  if (usuario.desabilitadoEm) return <Navigate to="/conta-desabilitada" replace />;
+
   if (usuario.status !== 'ATIVO') return <Navigate to="/conta-em-analise" replace />;
 
   return <Outlet />;
