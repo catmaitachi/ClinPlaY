@@ -326,6 +326,21 @@ que é a mitigação decidida acima.
 | `react-hooks-js/set-state-in-effect` ×1 | `AuthContext` | falso positivo: o efeito só chama uma função cujo `setState` vem DEPOIS de um `await`, então nada ali é síncrono. O detector não modela `await` |
 | `artifact-baas-authority-surface` | `dist/` | falso positivo: o termo que casa é `providerId`, do SDK do Supabase, não do nosso modelo. O cliente não faz `.from()` em lugar nenhum. Ver "O schema `clinplay` precisa negar por padrão" para o que é risco de verdade |
 
+**Os testes de integração terminam em `IT`, e isso decide QUANDO eles rodam.** O
+Surefire só pega `*Test`/`*Tests`, então `SchemaContaIT` e `CicloDaContaIT` ficam
+de fora do `mvn test` e são chamados por `-Dtest=`. É de propósito: eles precisam
+de `docker/.env` apontando para um Supabase de pé, e quem clonar sem credencial não
+deve ver a suíte quebrar por causa deles. O `CicloDaContaIT` é `@Transactional` e
+não deixa rastro — verificado depois de rodar: nenhuma linha nova, nenhum
+`desabilitado_em`, nenhum e-mail de teste.
+
+Uma armadilha que ele custou a achar, e que vale para qualquer teste que escreva
+nestas entidades: **o PK aqui é ATRIBUÍDO** (é o `sub` do JWT), então o Spring Data
+não considera a entidade nova e o `save` chama `merge`, que devolve uma CÓPIA
+gerenciada e deixa a original destacada. Mutar a original não chega ao banco, e o
+teste falha dizendo que o valor não persistiu quando na verdade nunca foi escrito.
+Use sempre o RETORNO do `save`.
+
 O `AplicarPreferencias` NÃO gerou achado, e vale dizer por quê: escrever atributo
 no `document.documentElement` dentro de um efeito é efeito colateral sobre sistema
 externo, que é exatamente o que um efeito deve fazer — diferente de `setState` no
@@ -2303,6 +2318,11 @@ reaproveita a foto do Google, sem passar pelo nosso bucket.
 - *SQL Editor*: rodar o bloco de **negação por padrão do schema `clinplay`** (revoke +
   RLS forçada). Enquanto ele não rodar, o que separa a chave publicável, que vai no
   bundle, da tabela de usuários é só a caixa *Exposed schemas* do painel.
+  **CONFIRMADO PENDENTE em 05/09/2026**, medido no projeto `bokklkmvkttclmbzzsme`:
+  `select relrowsecurity from pg_class where oid = 'clinplay.usuarios'::regclass`
+  devolve `false`. É a pendência mais urgente desta lista, porque a única barreira
+  hoje é uma caixa marcada num painel, e desmarcá-la por engano ou para depurar
+  abre `clinplay.usuarios` inteira em `GET /rest/v1/usuarios`.
 - **SMTP**: o servidor de e-mail embutido do Supabase só entrega para membros da
   organização e tem rate limit baixo — cadastrar qualquer outro endereço falha com
   `Error sending confirmation email`. Para o cadastro funcionar de verdade, configurar
