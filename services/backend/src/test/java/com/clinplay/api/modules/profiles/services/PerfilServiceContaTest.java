@@ -22,6 +22,7 @@ import com.clinplay.api.modules.profiles.models.Paciente;
 import com.clinplay.api.modules.profiles.models.Usuario;
 import com.clinplay.api.modules.profiles.models.enums.StatusConta;
 import com.clinplay.api.modules.profiles.models.enums.TamanhoFonte;
+import com.clinplay.api.modules.profiles.models.enums.Tema;
 import com.clinplay.api.modules.profiles.repositories.FisioterapeutaRepository;
 import com.clinplay.api.modules.profiles.repositories.UsuarioRepository;
 import com.clinplay.api.modules.shared.errors.ApiException;
@@ -182,6 +183,9 @@ class PerfilServiceContaTest {
         assertThat(usuario.getPreferencias()).isNotNull();
         assertThat(usuario.getPreferencias().getTamanhoFonte()).isEqualTo(TamanhoFonte.PADRAO);
         assertThat(usuario.getPreferencias().isReduzirMovimento()).isFalse();
+        /* O padrão do tema é SISTEMA, e não CLARO: conta nova não impõe cor nenhuma,
+           ela obedece ao `prefers-color-scheme` do aparelho até alguém discordar. */
+        assertThat(usuario.getPreferencias().getTema()).isEqualTo(Tema.SISTEMA);
     }
 
     @Test
@@ -192,9 +196,10 @@ class PerfilServiceContaTest {
         when(usuarios.findById(ID)).thenReturn(Optional.of(usuario));
 
         PreferenciasDto resposta = perfis.atualizarPreferencias(
-                ID, new PreferenciasDto(TamanhoFonte.MAIOR, true, false, false));
+                ID, new PreferenciasDto(TamanhoFonte.MAIOR, Tema.ESCURO, true, false, false));
 
         assertThat(resposta.tamanhoFonte()).isEqualTo(TamanhoFonte.MAIOR);
+        assertThat(resposta.tema()).isEqualTo(Tema.ESCURO);
         assertThat(resposta.reduzirMovimento()).isTrue();
         /* O que não veio marcado é DESLIGADO, não preservado: o endpoint substitui. */
         assertThat(resposta.altoContraste()).isFalse();

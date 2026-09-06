@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { definirTema } from '../../../../lib/tema';
 import { useAuth } from '../../useAuth';
 
 /**
@@ -21,6 +22,13 @@ import { useAuth } from '../../useAuth';
  *
  * A limpeza no desmonte não é zelo: sem ela, sair da conta deixaria a fonte grande e o
  * alto contraste ligados na landing, para o visitante seguinte da mesma aba.
+ *
+ * **O TEMA é a exceção a tudo acima, nos dois sentidos.** Ele não pisca, porque o script
+ * inline do `index.html` já o pintou antes do primeiro quadro a partir do `localStorage`;
+ * e ele NÃO é limpo no logout, porque o cache do navegador continua valendo — apagá-lo
+ * faria a tela clarear de repente no instante em que a pessoa sai da conta, que é o
+ * oposto do que ela pediu. Quem manda nele é o `lib/tema.ts`, e aqui só se entrega o que
+ * o servidor respondeu, que vence o cache quando os dois divergem.
  */
 export function AplicarPreferencias() {
   const { usuario } = useAuth();
@@ -28,6 +36,11 @@ export function AplicarPreferencias() {
 
   useEffect(() => {
     const raiz = document.documentElement;
+
+    /* Fora do `if`: o tema vale com perfil e sem ele. Sem perfil, quem já estava
+       aplicado continua, e é por isso que esta linha não entra no bloco de limpeza
+       abaixo. */
+    if (preferencias) definirTema(preferencias.tema);
 
     if (!preferencias) {
       /* Sem perfil não há preferência a aplicar, e o que estava aplicado tem de sair:

@@ -14,6 +14,16 @@ export type StatusConta = 'INATIVO' | 'ATIVO' | 'BLOQUEADO';
 export type TamanhoFonte = 'PADRAO' | 'GRANDE' | 'MAIOR';
 
 /**
+ * Tema de cor. TRI-ESTADO, e é o que o separa das três preferências de acessibilidade.
+ *
+ * Aquelas três só LIGAM: a media query do sistema é um piso que o produto não rebaixa,
+ * porque quem a configurou tem uma necessidade estabelecida. `prefers-color-scheme` não é
+ * isso — é gosto, e ter o sistema no escuro e este produto no claro é escolha legítima.
+ * Daí existir `SISTEMA`, e ele ser o padrão de toda conta nova.
+ */
+export type Tema = 'SISTEMA' | 'CLARO' | 'ESCURO';
+
+/**
  * Preferências de apresentação da conta.
  *
  * As três de acessibilidade SOMAM com o que o sistema operacional já pede, nunca
@@ -22,6 +32,7 @@ export type TamanhoFonte = 'PADRAO' | 'GRANDE' | 'MAIOR';
  */
 export type Preferencias = {
   tamanhoFonte: TamanhoFonte;
+  tema: Tema;
   reduzirMovimento: boolean;
   altoContraste: boolean;
   reduzirTransparencia: boolean;

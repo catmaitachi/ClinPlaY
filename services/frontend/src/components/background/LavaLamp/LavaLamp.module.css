@@ -29,9 +29,13 @@
    Mesma paleta, mesma composição de manchas, sem movimento. Quem cai aqui não
    vê "a página quebrada"; vê uma versão calma da mesma tela. */
 .fallback {
+  /* As quatro manchas saem de tokens, e não de cor crua, pelo mesmo motivo que o
+     shader tem uma paleta escura própria: no tema escuro elas precisam DESCER a
+     escala, senão viram quatro faróis claros debaixo de um título quase branco.
+     A composição, as posições e os alfas são os mesmos nos dois temas. */
   background:
-    radial-gradient(38% 30% at 18% 22%, rgba(110, 216, 184, 0.55), transparent 70%),
-    radial-gradient(32% 26% at 76% 30%, rgba(252, 211, 77, 0.34), transparent 70%),
-    radial-gradient(44% 34% at 62% 74%, rgba(43, 196, 146, 0.42), transparent 72%),
-    radial-gradient(30% 24% at 30% 82%, rgba(31, 43, 58, 0.16), transparent 70%);
+    radial-gradient(38% 30% at 18% 22%, var(--cp-lava-1), transparent 70%),
+    radial-gradient(32% 26% at 76% 30%, var(--cp-lava-2), transparent 70%),
+    radial-gradient(44% 34% at 62% 74%, var(--cp-lava-3), transparent 72%),
+    radial-gradient(30% 24% at 30% 82%, var(--cp-lava-4), transparent 70%);
 }

@@ -270,7 +270,7 @@
   /* A placa sai da bandeja: relevo discreto e um fio de luz no topo, como a
      `Bezel`. */
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 1px 0 var(--cp-highlight-inset),
     var(--cp-neu-sm);
 }
 

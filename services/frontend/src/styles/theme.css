@@ -118,7 +118,66 @@
   --cp-bg-cool: var(--cp-bg); /* legado: as telas de auth herdam a base */
   --cp-field-bg: #f5f8fa;
 
+  /* ---- O fundo em componentes, para degradê que desvanece ATÉ ele ----
+     Três lugares precisam do fundo com alfa (a queda do cabeçalho, a aura da
+     landing, o véu do hero), e `color-mix` com transparente não serve num
+     `linear-gradient` de várias paradas sem repetir a conta em cada uma. Eles
+     escreviam `rgba(238, 243, 244, …)`, que É o `--cp-bg` copiado à mão: no
+     escuro a peça continuaria clara e apareceria como uma faixa acesa. */
+  --cp-bg-rgb: 238, 243, 244;
+  /* O lavado que marca uma faixa de seção sem usar linha. É verde-50 no claro, e
+     no escuro precisa ser mais claro que o fundo pela mesma razão: a faixa
+     LEVANTA, não afunda. */
+  --cp-band-rgb: 238, 250, 246;
+
+  /* ---- Material de vidro ----
+     Vira superfície escura translúcida no tema escuro. Um véu BRANCO sobre
+     conteúdo escuro não lê como vidro, lê como névoa. */
+  --cp-glass-bg: rgba(255, 255, 255, 0.72);
+  --cp-glass-border: rgba(255, 255, 255, 0.6);
+  --cp-glass-strong-bg: rgba(255, 255, 255, 0.68);
+  --cp-glass-strong-border: rgba(255, 255, 255, 0.65);
+
+  /* ---- Véu de estado sobre superfície (hover e press do botão fantasma) ----
+     No claro é tinta escurecendo; no escuro é luz clareando. É a mesma ideia
+     ("aproxime esta peça do observador") com o sinal invertido, e sem a troca o
+     hover de um botão fantasma no escuro simplesmente some. */
+  --cp-veil-strong: rgba(var(--cp-shadow-tint), 0.1);
+  --cp-veil-soft: rgba(var(--cp-shadow-tint), 0.06);
+
+  /* ---- Fio de luz interno, no alto de peças com volume (Bezel, retrato) ----
+     No claro ele é quase branco puro; no escuro precisa cair para um sopro, ou
+     vira um risco de giz na borda de cada peça. */
+  --cp-highlight-inset: rgba(255, 255, 255, 0.9);
+
+  /* ---- As quatro manchas do fundo SEM WebGL (fallback da lava lamp) ----
+     Elas espelham a paleta do shader, e por isso são token: quando o tema muda,
+     o shader troca de paleta em `paletas.ts` e estas precisam trocar junto. */
+  --cp-lava-1: rgba(110, 216, 184, 0.55);
+  --cp-lava-2: rgba(252, 211, 77, 0.34);
+  --cp-lava-3: rgba(43, 196, 146, 0.42);
+  --cp-lava-4: rgba(31, 43, 58, 0.16);
+
+  /* ---- Brilho que atravessa o esqueleto de carregamento ---- */
+  --cp-shimmer: rgba(255, 255, 255, 0.55);
+
+  /* ---- Pastilha da marca (etiqueta que informa) ---- */
+  --cp-tag-bg: var(--cp-green-100);
+  --cp-tag-text: var(--cp-green-700);
+  --cp-tag-accent-bg: var(--cp-gold-100);
+
+  /* ---- Opção ESCOLHIDA (ficha de preferência, perfil no cadastro) ----
+     Papel diferente da etiqueta, apesar de hoje partirem do mesmo verde: uma diz
+     "isto é uma informação", a outra diz "isto é o que você escolheu". Elas
+     podem divergir, e num tema com menos tinta disponível provavelmente vão. */
+  --cp-selected-bg: var(--cp-green-50);
+  --cp-selected-border: var(--cp-primary);
+  --cp-selected-text: var(--cp-green-700);
+
   /* ---- Estado ---- */
+  --cp-info-bg: var(--cp-green-50);
+  --cp-info-border: var(--cp-green-200);
+  --cp-info-text: var(--cp-green-700);
   --cp-warn-bg: var(--cp-gold-100);
   --cp-warn-border: #f6d8a8;
   --cp-warn-text: #8a6212;
@@ -190,6 +249,14 @@
     var(--cp-green-400) 100%
   );
   --cp-grad-logo: linear-gradient(135deg, #59b89c 10%, var(--cp-gold-400) 95%);
+  /* O alfa do triângulo da marca, e ele é TEMA e não constante: o triângulo é um
+     sussurro ao lado do logotipo, e o alfa que produz um sussurro depende da
+     direção do contraste. Sobre claro, 30% de `--cp-accent-deep` dá um dourado
+     suave; sobre escuro, o MESMO 30% compõe com o fundo e vira marrom apagado —
+     o símbolo da marca simplesmente some. Ele mora aqui porque tem dois donos,
+     o `Logo` (CSS) e o `LogoHorizontal` (SVG), e um valor cravado nos dois
+     diverge na primeira vez que alguém ajustar um. */
+  --cp-logo-mark-alfa: 0.3;
   --cp-grad-accent: linear-gradient(135deg, var(--cp-gold-300) 0%, var(--cp-gold-500) 100%);
   --cp-grad-moss: linear-gradient(150deg, var(--cp-navy) 0%, #17384a 100%);
 
@@ -313,4 +380,178 @@
 
   /* Alvo mínimo de toque (WCAG 2.2 — 2.5.8 pede 24px; 44px é o confortável). */
   --cp-touch-target: 2.75rem; /* 44px */
+}
+
+/* =====================================================================
+   O TEMA ESCURO — a CAMADA 2 recalibrada, e nada mais
+
+   Nenhum componente sabe que este bloco existe. É a fronteira do começo do
+   arquivo cobrando o investimento: um segundo tema inteiro cabe aqui porque
+   nenhum componente lê `--cp-green-600` direto.
+
+   ---- Ele NÃO é uma inversão, é uma segunda calibragem ----
+
+   O `CLAUDE.md` recusou o tema escuro por anos com um argumento certo: o relevo
+   neomórfico nasce de uma sombra clara MAIS uma escura sobre um fundo MÉDIO, e
+   inverter tokens não produz isso. O que ele produz é uma página preta com
+   sombras brancas. A saída é recalibrar, e a recalibragem tem uma regra:
+
+   **no claro a luz é forte e a sombra é fraca; no escuro é o contrário.**
+
+   Branco a 90% sobre fundo escuro vira um risco de giz na quina de cada peça, e
+   uma sombra a 8% sobre escuro não existe. Os oito compostos `--cp-neu-*` não
+   são reescritos aqui: eles referenciam `var(--cp-neu-light)` e
+   `var(--cp-neu-dark)`, e `var()` resolve no USO, não na declaração. Trocar as
+   três cores abaixo reescreve os oito sozinho, com a mesma geometria.
+
+   ---- O fundo é NAVY dessaturado, nunca preto ----
+
+   Três razões, e todas independentes: o neumorfismo precisa de fundo médio, e
+   sobre preto não há para onde a sombra escurecer; preto puro com o verde da
+   marca dá um contraste vibrante que cansa em sessão longa; e cinza neutro
+   brigaria com os neutros frios do resto do sistema, que são todos puxados para
+   o azul.
+
+   ---- Contraste MEDIDO, não estimado ----
+
+   Os tokens de texto abaixo foram calibrados para repetir o RITMO do claro, e
+   não para maximizar contraste — texto branco puro sobre fundo escuro é
+   desconfortável e é o erro mais comum de tema escuro caseiro. Medido sobre
+   `--cp-bg` / `--cp-surface`:
+
+   | token             | escuro      | o claro, para comparar |
+   |-------------------|-------------|------------------------|
+   | `--cp-ink`        | 12.6 / 10.9 | 12.8 / 14.3            |
+   | `--cp-text`       |  6.9 /  6.0 |  6.2 /  6.9            |
+   | `--cp-text-soft`  |  6.0 /  5.2 |  4.9 /  5.5            |
+   | `--cp-text-muted` |  5.3 /  4.6 |  4.7 /  5.2            |
+
+   `--cp-text-faint` continua sendo a exceção declarada: 1.9:1, decorativo, e
+   nunca carrega texto.
+
+   ---- A troca NÃO é animada, e é decisão ----
+
+   Uma transição global de `background-color` e `color` obrigaria TODO elemento da
+   página a repintar por 200ms, e o único jeito de escrevê-la é um seletor `*`, que
+   é o pior tipo de regra que existe. Animar só o fundo do `body` seria pior ainda:
+   a página faria fade enquanto cada card virava de uma vez, e o resultado lê como
+   defeito de renderização em vez de transição. A troca acontece uma ou duas vezes
+   na vida de uma conta; o corte seco é honesto e custa zero.
+
+   ---- Verificado ----
+
+   36 tokens de cor NÃO têm valor escuro, e os 36 estão certos: são a paleta bruta
+   (camada 1, que tema nenhum toca), a cor da marca e os gradientes dela, a tecla 3D
+   e o que já era "sobre escuro". Se um token de PAPEL aparecer nessa lista um dia,
+   é porque falta o valor escuro dele.
+   ===================================================================== */
+
+:root {
+  color-scheme: light;
+}
+
+[data-tema='escuro'] {
+  /* Faz o navegador acompanhar: barra de rolagem, seletor de data, autofill e
+     todo controle nativo que o CSS não alcança. Sem isto, um `<select>` aberto
+     aparece branco no meio da página escura. */
+  color-scheme: dark;
+
+  /* ---- Superfícies ----
+     A ORDEM se inverte e isso é o essencial: no claro o `--cp-surface` (branco)
+     está ACIMA do `--cp-bg` (cinza); no escuro ele continua acima, e por isso é
+     mais CLARO que o fundo. Quem sobe, clareia. O poço continua sendo o mais
+     fundo dos três nos dois temas. */
+  --cp-bg: #212b36;
+  --cp-bg-sunken: #1a222c;
+  --cp-surface: #2a3541;
+  --cp-field-bg: #1e2732;
+  --cp-bg-rgb: 33, 43, 54;
+  --cp-band-rgb: 42, 57, 61;
+
+  /* ---- Texto ---- */
+  --cp-ink: #eaf1f6;
+  --cp-text: #a8b6c4;
+  --cp-text-soft: #9aa9b8;
+  --cp-text-muted: #909fae;
+  --cp-text-faint: #4a5764;
+
+  /* ---- Bordas: mais claras que o fundo, e não mais escuras ---- */
+  --cp-border: #38434f;
+  --cp-border-soft: #313c47;
+  --cp-border-faint: #2b3641;
+
+  /* ---- Marca ----
+     O verde do PREENCHIMENTO não muda: ele é a marca, e uma marca que troca de
+     cor com o tema deixa de ser marca. O que muda é o `--cp-primary-hover`, que
+     apesar do nome é usado APENAS como cor de texto de ênfase (12 ocorrências,
+     nenhuma `background`): no claro ele escurece para se destacar do fundo, no
+     escuro ele precisa CLAREAR. O nome mente, e foi o tema escuro que expôs
+     isso. */
+  --cp-primary-hover: var(--cp-green-300);
+  --cp-accent-text: var(--cp-gold-300);
+
+  /* ---- Estado: fundo tingido escuro, texto claro da mesma família ---- */
+  --cp-info-bg: #17302b;
+  --cp-info-border: #245043;
+  --cp-info-text: var(--cp-green-300);
+  --cp-warn-bg: #332a1a;
+  --cp-warn-border: #4d3d21;
+  --cp-warn-text: #f0c775;
+  --cp-danger-bg: #3a2323;
+  --cp-danger-border: #52302f;
+  --cp-danger-text: #f5a3a3;
+  --cp-success-bg: #16302a;
+  --cp-success-border: #1e4438;
+  --cp-success-text: #7fdcb9;
+
+  /* ---- Sombra: PRETA, e não mais o navy ----
+     O navy existe para a sombra não sujar o matiz de um fundo frio e CLARO.
+     Sobre fundo escuro ele não tem o que fazer, e o que falta ali é densidade,
+     que só o preto dá. Isto é papel semântico, mesmo estando declarado acima da
+     divisa lá em cima: ele responde "de que cor é uma sombra". */
+  --cp-shadow-tint: 0, 0, 0;
+  --cp-shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  --cp-shadow-float: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+
+  /* ---- Neumorfismo: a inversão de proporção descrita acima ---- */
+  --cp-neu-light: rgba(255, 255, 255, 0.045);
+  --cp-neu-dark: rgba(0, 0, 0, 0.5);
+  --cp-neu-dark-strong: rgba(0, 0, 0, 0.65);
+
+  /* ---- Materiais e véus ---- */
+  --cp-glass-bg: rgba(42, 53, 65, 0.72);
+  --cp-glass-border: rgba(255, 255, 255, 0.09);
+  --cp-glass-strong-bg: rgba(42, 53, 65, 0.78);
+  --cp-glass-strong-border: rgba(255, 255, 255, 0.12);
+  --cp-veil-strong: rgba(255, 255, 255, 0.12);
+  --cp-veil-soft: rgba(255, 255, 255, 0.07);
+  --cp-highlight-inset: rgba(255, 255, 255, 0.06);
+  --cp-shimmer: rgba(255, 255, 255, 0.07);
+
+  /* Mesma composição, escala descida: ver o comentário de `verdeEscuro`. */
+  --cp-lava-1: rgba(18, 169, 126, 0.45);
+  --cp-lava-2: rgba(168, 103, 7, 0.3);
+  --cp-lava-3: rgba(12, 122, 91, 0.5);
+  --cp-lava-4: rgba(0, 0, 0, 0.25);
+
+  /* ---- Pastilha e opção escolhida ----
+     Fundo TINGIDO com o próprio verde em alfa baixo, e não um tom sólido da
+     escala: sobre um fundo escuro o alfa deixa a peça pertencer à superfície em
+     que ela está, enquanto um sólido a faz flutuar como adesivo. */
+  --cp-tag-bg: rgba(18, 169, 126, 0.2);
+  --cp-tag-text: var(--cp-green-300);
+  --cp-tag-accent-bg: rgba(245, 158, 11, 0.18);
+  --cp-selected-bg: rgba(18, 169, 126, 0.18);
+  --cp-selected-border: var(--cp-green-400);
+  --cp-selected-text: var(--cp-green-300);
+
+  /* ---- Foco: o anel externo precisa CLAREAR para existir sobre o fundo ---- */
+  --cp-ring-focus: 0 0 0 3px var(--cp-bg), 0 0 0 5px var(--cp-green-400);
+
+  /* Ver o comentário do token: sobre escuro o triângulo precisa de mais alfa para
+     ler como o mesmo sussurro que ele é sobre claro. */
+  --cp-logo-mark-alfa: 0.72;
+
+  /* ---- O gradiente navy some contra um fundo navy: sobe um degrau ---- */
+  --cp-grad-moss: linear-gradient(150deg, #2b3846 0%, #1d3f4f 100%);
 }

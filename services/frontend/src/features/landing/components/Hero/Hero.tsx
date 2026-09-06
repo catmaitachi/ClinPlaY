@@ -5,6 +5,7 @@ import { Bezel } from '../../../../components/ui/Bezel/Bezel';
 import { Surface } from '../../../../components/ui/Surface/Surface';
 import { Tag } from '../../../../components/ui/Tag/Tag';
 import { GamepadIcon, PlayMark, ShieldIcon, StreakIcon } from '../../../../components/ui/icons';
+import { useTemaAtivo } from '../../../../lib/tema';
 import { Mockup } from '../Mockups';
 import styles from './Hero.module.css';
 
@@ -27,9 +28,14 @@ const entrada = (passo: number) => ({ '--passo': `${passo * 90}ms` }) as CSSProp
  * contraste de texto não pode depender de onde a bolha está no momento.
  */
 export function Hero() {
+  /* A ÚNICA leitura de tema em componente do projeto, e ela é justificada: as cores do
+     shader são uniformes numéricos, e nenhum `var(--cp-*)` chega até lá. Todo o resto
+     desta página troca de cor sozinho, sem render nenhum. Ver `useTemaAtivo`. */
+  const tema = useTemaAtivo();
+
   return (
     <section id="hero" className={styles.hero} aria-labelledby="hero-titulo">
-      <LavaLamp className={styles.lava} />
+      <LavaLamp className={styles.lava} paleta={tema === 'escuro' ? 'verdeEscuro' : 'verde'} />
 
       <div className={styles.conteudo}>
         <div className={styles.texto}>

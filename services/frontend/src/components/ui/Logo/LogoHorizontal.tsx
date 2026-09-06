@@ -122,7 +122,9 @@ export function LogoHorizontal({ height = 34, className }: LogoHorizontalProps) 
 
       <g
         transform={`translate(${markX.toFixed(2)} ${MARK_TOPO.toFixed(2)}) scale(${MARK_ESCALA.toFixed(5)})`}
-        opacity="0.3"
+        /* Mesmo valor do `Logo` empilhado, e por isso vem de token: as duas
+           formas da marca têm de carregar os MESMOS valores. */
+        style={{ opacity: 'var(--cp-logo-mark-alfa)' }}
       >
         <path
           d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"

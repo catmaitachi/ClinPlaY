@@ -25,12 +25,12 @@
 }
 
 .green {
-  background: var(--cp-green-100);
-  color: var(--cp-green-700);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
 }
 
 .gold {
-  background: var(--cp-gold-100);
+  background: var(--cp-tag-accent-bg);
   color: var(--cp-accent-text);
 }
 

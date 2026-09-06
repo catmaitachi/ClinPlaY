@@ -43,13 +43,18 @@
   font-weight: 800;
 }
 
+/* Os chips do mock usam o MESMO papel da `Tag` de verdade, e não o tom bruto da
+   escala: o mock desenha uma tela do produto, e uma tela do produto no tema
+   escuro tem chip escuro. Sem isto, duas pastilhas claras ficariam acesas dentro
+   de uma tela escura, que é o defeito que denuncia tema escuro feito pela
+   metade. */
 .chip {
-  background: var(--cp-green-100);
-  color: var(--cp-green-700);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
 }
 
 .chipDourado {
-  background: var(--cp-gold-100);
+  background: var(--cp-tag-accent-bg);
   color: var(--cp-accent-text);
 }
 

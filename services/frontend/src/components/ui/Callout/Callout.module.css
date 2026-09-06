@@ -55,9 +55,9 @@
 }
 
 .info {
-  background: var(--cp-green-50);
-  border-color: var(--cp-green-200);
-  color: var(--cp-green-700);
+  background: var(--cp-info-bg);
+  border-color: var(--cp-info-border);
+  color: var(--cp-info-text);
 }
 
 .sucesso {

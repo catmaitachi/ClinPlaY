@@ -52,7 +52,11 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--cp-dur-base) var(--cp-ease-out);
-  background: linear-gradient(to bottom, rgba(238, 243, 244, 0.94), rgba(238, 243, 244, 0));
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--cp-bg-rgb), 0.94),
+    rgba(var(--cp-bg-rgb), 0)
+  );
 }
 
 /* O material só entra depois que a página rola: no topo o cabeçalho é
@@ -66,7 +70,7 @@
    sobra ainda dá o movimento de material por trás sem cobrar dois passes. */
 .solido::before {
   opacity: 1;
-  background: rgba(238, 243, 244, 0.94);
+  background: rgba(var(--cp-bg-rgb), 0.94);
   backdrop-filter: blur(8px) saturate(1.4);
   -webkit-backdrop-filter: blur(8px) saturate(1.4);
 }
@@ -245,6 +249,6 @@
 @media (hover: hover) and (pointer: fine) {
   .link:hover {
     color: var(--cp-primary-hover);
-    background: rgba(31, 43, 58, 0.06);
+    background: var(--cp-veil-soft);
   }
 }

@@ -39,7 +39,7 @@ class SchemaContaIT {
     }
 
     @Test
-    @DisplayName("as cinco colunas da task existem")
+    @DisplayName("as seis colunas de conta e preferência existem")
     void colunasCriadas() {
         List<String> nomes = colunas().stream().map(linha -> (String) linha[0]).toList();
 
@@ -48,7 +48,8 @@ class SchemaContaIT {
                 "pref_alto_contraste",
                 "pref_reduzir_movimento",
                 "pref_reduzir_transparencia",
-                "pref_tamanho_fonte");
+                "pref_tamanho_fonte",
+                "pref_tema");
     }
 
     @Test
@@ -64,13 +65,13 @@ class SchemaContaIT {
     }
 
     @Test
-    @DisplayName("as quatro de preferência nasceram NOT NULL COM default")
+    @DisplayName("as cinco de preferência nasceram NOT NULL COM default")
     void preferenciasComDefault() {
         List<Object[]> prefs = colunas().stream()
                 .filter(linha -> ((String) linha[0]).startsWith("pref_"))
                 .toList();
 
-        assertThat(prefs).hasSize(4);
+        assertThat(prefs).hasSize(5);
         /* O default em SQL é o que permite adicionar coluna `not null` a uma tabela que
            já tem linhas. Sem ele o Postgres recusa o ALTER e o backend não sobe — o
            risco que esta task carregava e que só o banco real podia confirmar. */

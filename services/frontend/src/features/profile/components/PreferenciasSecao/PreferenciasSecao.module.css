@@ -69,9 +69,9 @@
 }
 
 .fichaAtiva {
-  background: var(--cp-green-50);
-  border-color: var(--cp-primary);
-  color: var(--cp-green-700);
+  background: var(--cp-selected-bg);
+  border-color: var(--cp-selected-border);
+  color: var(--cp-selected-text);
 }
 
 /* O controle real está escondido com `.sr-only`: o foco do teclado precisa
@@ -144,6 +144,45 @@
 
 .amostra_MAIOR {
   font-size: 1.25em;
+}
+
+/* ---- O disco do seletor de tema ----
+   A ficha de tema NÃO consegue ser lida na aparência que aplica, ao contrário da
+   de tamanho: repintar a página inteira para mostrar uma opção não faz sentido.
+   O disco é a amostra possível — metade clara, metade escura, cortadas na
+   diagonal —, e o ícone dentro dele diz qual metade manda.
+
+   O "Automático" mostra as DUAS metades porque é literalmente o que ele faz, e o
+   ícone dele é o sol: no claro é o que se vê, e a metade escura ao lado já conta
+   a outra possibilidade sem precisar de um terceiro símbolo. */
+.amostraTema {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--cp-border-soft);
+  /* Cores CRUAS, e é a exceção declarada desta folha: o disco é uma AMOSTRA dos
+     dois temas, então ele precisa mostrar os dois ao mesmo tempo. Um token
+     mudaria com o tema e a amostra deixaria de amostrar. */
+  color: #1a222c;
+  background: linear-gradient(135deg, #eef3f4 0%, #eef3f4 50%, #212b36 50%, #212b36 100%);
+}
+
+.disco_CLARO {
+  color: #1a222c;
+  background: #eef3f4;
+}
+
+.disco_ESCURO {
+  color: #eaf1f6;
+  background: #212b36;
+}
+
+.fichaTema {
+  align-items: center;
 }
 
 @media (hover: hover) and (pointer: fine) {

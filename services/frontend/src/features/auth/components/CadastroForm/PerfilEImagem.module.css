@@ -73,9 +73,9 @@
 
 .fichaAtiva {
   flex-grow: 2.2;
-  background: var(--cp-green-50);
-  border-color: var(--cp-primary);
-  color: var(--cp-green-700);
+  background: var(--cp-selected-bg);
+  border-color: var(--cp-selected-border);
+  color: var(--cp-selected-text);
   transform: none;
 }
 

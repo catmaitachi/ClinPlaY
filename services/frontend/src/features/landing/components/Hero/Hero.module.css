@@ -45,7 +45,7 @@
   right: 0;
   bottom: 0;
   height: 26%;
-  background: linear-gradient(to bottom, rgba(238, 243, 244, 0) 0%, var(--cp-bg) 88%);
+  background: linear-gradient(to bottom, rgba(var(--cp-bg-rgb), 0) 0%, var(--cp-bg) 88%);
   pointer-events: none;
 }
 

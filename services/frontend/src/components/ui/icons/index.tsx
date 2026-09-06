@@ -31,6 +31,23 @@ export const UserIcon = (p: IconProps) => (
   </Base>
 );
 
+/* Sol e lua: as duas metades do seletor de tema. O sol é o mesmo traço dos
+   demais (círculo mais raios); a lua é UM caminho crescente, e não um círculo com
+   outro recortado por cima, porque o recorte por sobreposição precisa de fundo
+   opaco e este ícone é desenhado sobre superfície translúcida. */
+export const SunIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </Base>
+);
+
+export const MoonIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z" />
+  </Base>
+);
+
 export const IdCardIcon = (p: IconProps) => (
   <Base {...p}>
     <rect x="2" y="4" width="20" height="16" rx="2" />

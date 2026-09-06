@@ -21,6 +21,28 @@ export const PALETAS = {
   },
 
   /**
+   * A mesma bolha do hero, no TEMA ESCURO, e ela não é a `verde` com os tons
+   * invertidos: é a mesma restrição resolvida de novo com outro fundo.
+   *
+   * No claro o título é navy e o perigo é o efeito ficar ESCURO demais debaixo
+   * dele; no escuro o título é quase branco (`--cp-ink`, #eaf1f6) e o perigo se
+   * inverte — o perigo agora é o efeito ficar CLARO demais. Por isso a paleta
+   * desce a escala inteira em vez de espelhá-la.
+   *
+   * Medido, e é o número que manda aqui: o ponto MAIS CLARO que o shader
+   * consegue pintar é `claro` misturado a meio caminho de `acento`, com
+   * `ALFA_LUZ` de 0.5 sobre `--cp-bg` — dá #3f5a3c, e **6.7:1 com o título**.
+   * O lado sombreado fica em 2.3:1 contra o fundo, que é o mínimo para a bolha
+   * ainda se ler como bolha. Clarear `claro` um degrau derruba o título; escurecer
+   * `sombra` um degrau apaga o efeito.
+   */
+  verdeEscuro: {
+    claro: [0.071, 0.663, 0.494], // --cp-green-600 #12a97e
+    sombra: [0.047, 0.478, 0.357], // --cp-green-800 #0c7a5b
+    acento: [0.659, 0.404, 0.027], // --cp-gold-600 #a86707
+  },
+
+  /**
    * Bolha branca sobre o verde da marca. É a da capa do perfil, onde a relação
    * se inverte: o fundo é o gradiente verde e as bolhas são a luz.
    *

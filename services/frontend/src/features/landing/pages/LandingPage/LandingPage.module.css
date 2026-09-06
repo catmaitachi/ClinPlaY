@@ -9,13 +9,16 @@
 }
 /* ---- Faixa de recursos ---- */
 .recursos {
-  /* Faixa levemente afundada: separa o miolo do produto do resto da página sem
-     precisar de linha divisória. */
+  /* Faixa de tom levemente diferente: separa o miolo do produto do resto da
+     página sem precisar de linha divisória. O tom NÃO é o do fundo — é o lavado
+     verde de `--cp-band-rgb`, e por isso ele tem token próprio: no claro ele
+     LEVANTA um passo a partir do fundo, no escuro ele levanta a partir de um
+     fundo escuro, e a conta de qual tom faz isso é diferente nos dois. */
   background: linear-gradient(
     180deg,
-    rgba(238, 243, 244, 0) 0%,
-    rgba(238, 250, 246, 0.75) 22%,
-    rgba(238, 243, 244, 0) 100%
+    rgba(var(--cp-band-rgb), 0) 0%,
+    rgba(var(--cp-band-rgb), 0.75) 22%,
+    rgba(var(--cp-band-rgb), 0) 100%
   );
   padding-block: var(--cp-section-y) 0;
 }

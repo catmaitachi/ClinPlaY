@@ -37,7 +37,7 @@
   top: 45%;
   transform: translateY(15%);
   color: var(--cp-accent-deep);
-  opacity: 0.3;
+  opacity: var(--cp-logo-mark-alfa);
 }
 
 /* Variante clicável (chave secreta de admin no cadastro) */

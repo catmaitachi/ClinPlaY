@@ -4,8 +4,43 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f2f6f1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#eef3f4" />
+
+    <!--
+      Pinta o tema ANTES do primeiro quadro.
+
+      Ele existe porque as outras preferências podem piscar e esta não pode: um quadro
+      branco antes de escurecer é o defeito mais notado que um tema escuro tem, e ele
+      acontece justamente com quem abre o produto de madrugada. Módulo nenhum roda a
+      tempo, então o script é inline e síncrono, no <head>, antes de o CSS pintar.
+
+      Ele só PINTA. Não escuta a troca de tema do sistema e não decide nada além do
+      primeiro quadro: quem assume dali em diante é o `lib/tema.ts`, chamado do
+      `main.tsx`. A chave e a regra de resolução estão duplicadas ali, e não há como
+      evitar — ao mexer numa, mexa na outra.
+
+      O `localStorage` é CACHE DE PINTURA. A fonte da verdade é o servidor, e o perfil
+      corrige isto quando chega. Visitante sem conta cai no `prefers-color-scheme`, que
+      é o que dá tema à landing, onde perfil nunca vai existir.
+    -->
+    <script>
+      (function () {
+        var escolha = 'SISTEMA';
+        try {
+          escolha = localStorage.getItem('clinplay:tema') || 'SISTEMA';
+        } catch (e) {
+          /* `localStorage` lança em aba anônima de alguns navegadores. */
+        }
+        var escuro =
+          escolha === 'ESCURO' ||
+          (escolha !== 'CLARO' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro';
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute('content', escuro ? '#212b36' : '#eef3f4');
+      })();
+    </script>
 
     <title>ClinPlaY - Fisioterapia Gamificada</title>
     <meta

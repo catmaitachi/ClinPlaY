@@ -1,6 +1,6 @@
 import { Callout } from '../../../../components/ui/Callout/Callout';
-import { CheckCircleIcon, EyeIcon } from '../../../../components/ui/icons';
-import type { Preferencias, TamanhoFonte } from '../../../auth/types';
+import { CheckCircleIcon, EyeIcon, MoonIcon, SunIcon } from '../../../../components/ui/icons';
+import type { Preferencias, TamanhoFonte, Tema } from '../../../auth/types';
 import type { EdicaoPreferencias } from '../../hooks/usePreferencias';
 import { SecaoPerfil } from '../SecaoPerfil/SecaoPerfil';
 import styles from './PreferenciasSecao.module.css';
@@ -13,6 +13,20 @@ const TAMANHOS: { valor: TamanhoFonte; rotulo: string }[] = [
   { valor: 'PADRAO', rotulo: 'Padrão' },
   { valor: 'GRANDE', rotulo: 'Grande' },
   { valor: 'MAIOR', rotulo: 'Maior' },
+];
+
+/**
+ * O tema é TRI-ESTADO, e é o que o separa dos três ajustes abaixo.
+ *
+ * Aqueles só ligam: a media query do sistema é um piso que o produto não rebaixa, porque
+ * quem a configurou tem uma necessidade estabelecida. `prefers-color-scheme` não é isso,
+ * é gosto — ter o aparelho no escuro e este produto no claro é escolha legítima. Daí
+ * "Automático" existir, e ser o padrão.
+ */
+const TEMAS: { valor: Tema; rotulo: string; apoio: string }[] = [
+  { valor: 'SISTEMA', rotulo: 'Automático', apoio: 'Segue o aparelho.' },
+  { valor: 'CLARO', rotulo: 'Claro', apoio: 'Sempre claro.' },
+  { valor: 'ESCURO', rotulo: 'Escuro', apoio: 'Sempre escuro.' },
 ];
 
 /** As três que somam com o que o sistema operacional já pede. */
@@ -91,6 +105,57 @@ export function PreferenciasSecao({ preferencias }: PreferenciasSecaoProps) {
                       conferida antes do clique e não depois. */}
                   <span className={`${styles.fichaRotulo} ${styles[`amostra_${valor}`]}`}>
                     {rotulo}
+                  </span>
+                  {ativa && (
+                    <CheckCircleIcon size={17} className={styles.fichaCheck} aria-hidden="true" />
+                  )}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <fieldset className={styles.grupo}>
+          <legend className={styles.rotulo}>Tema</legend>
+
+          <div className={styles.fichas}>
+            {TEMAS.map(({ valor, rotulo, apoio }) => {
+              const ativa = valores.tema === valor;
+
+              return (
+                <label
+                  key={valor}
+                  className={[styles.ficha, styles.fichaTema, ativa && styles.fichaAtiva]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  <input
+                    type="radio"
+                    name="tema"
+                    value={valor}
+                    checked={ativa}
+                    disabled={salvando === 'tema'}
+                    onChange={() => void trocar('tema', valor)}
+                    className="sr-only"
+                  />
+                  {/* A amostra é um disco meio claro e meio escuro, e ela existe
+                      porque o rótulo sozinho não mostra o resultado: aqui, ao
+                      contrário da escala de fonte, a ficha não pode ser lida NA
+                      aparência que aplica sem repintar a página inteira. */}
+                  <span
+                    /* `SISTEMA` não tem classe própria: ele É o disco de base, com as
+                       duas metades. Filtrar em vez de interpolar direto evita a classe
+                       literal "undefined" no DOM. */
+                    className={[styles.amostraTema, styles[`disco_${valor}`]]
+                      .filter(Boolean)
+                      .join(' ')}
+                    aria-hidden="true"
+                  >
+                    {valor === 'ESCURO' ? <MoonIcon size={15} /> : <SunIcon size={15} />}
+                  </span>
+                  <span className={styles.ajusteTexto}>
+                    <span className={styles.fichaRotulo}>{rotulo}</span>
+                    <span className={styles.fichaApoio}>{apoio}</span>
                   </span>
                   {ativa && (
                     <CheckCircleIcon size={17} className={styles.fichaCheck} aria-hidden="true" />

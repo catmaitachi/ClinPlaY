@@ -1,6 +1,7 @@
 package com.clinplay.api.modules.profiles.models;
 
 import com.clinplay.api.modules.profiles.models.enums.TamanhoFonte;
+import com.clinplay.api.modules.profiles.models.enums.Tema;
 
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
@@ -18,7 +19,7 @@ import lombok.Setter;
  *
  * <p>É {@code @Embeddable} e não entidade à parte porque não tem vida própria: nasce e
  * morre com o usuário, é sempre lida junto dele e nunca é consultada sozinha. Uma tabela
- * separada custaria um join em toda leitura de perfil para guardar quatro colunas.
+ * separada custaria um join em toda leitura de perfil para guardar cinco colunas.
  *
  * <p><b>As três opções de acessibilidade sobrepõem o que o sistema operacional já diz</b>
  * ({@code prefers-reduced-motion}, {@code prefers-contrast},
@@ -45,6 +46,16 @@ public class Preferencias {
     @Column(name = "pref_tamanho_fonte", nullable = false,
             columnDefinition = "varchar(16) not null default 'PADRAO'")
     private TamanhoFonte tamanhoFonte = TamanhoFonte.PADRAO;
+
+    /**
+     * Tema de cor. Tri-estado, ao contrário dos três campos booleanos abaixo: ver
+     * {@link Tema} para por que "siga o sistema" precisa existir aqui e não lá.
+     */
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "pref_tema", nullable = false,
+            columnDefinition = "varchar(16) not null default 'SISTEMA'")
+    private Tema tema = Tema.SISTEMA;
 
     @Builder.Default
     @Column(name = "pref_reduzir_movimento", nullable = false,
