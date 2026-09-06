@@ -5,7 +5,7 @@ const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 if (!url || !publishableKey) {
   throw new Error(
-    'Defina VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY em services/frontend/.env.local',
+    'Defina VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY em docker/.env (veja docker/.env.example).',
   );
 }
 
