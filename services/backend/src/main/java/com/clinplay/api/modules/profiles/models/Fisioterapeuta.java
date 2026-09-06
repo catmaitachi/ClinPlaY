@@ -26,7 +26,17 @@ import lombok.experimental.SuperBuilder;
 @DiscriminatorValue("FISIOTERAPEUTA")
 public class Fisioterapeuta extends Usuario {
 
-    @Column(nullable = false, unique = true)
+    /**
+     * Limite do número de registro, espelhado na validação do DTO e no {@code maxLength}
+     * do formulário ({@code REGISTRO_MAX_LENGTH}, no front).
+     *
+     * <p>A coluna já existe como {@code varchar(255)} nos bancos em uso, e o
+     * {@code ddl-auto=update} não altera coluna: declarar o comprimento aqui só vale para
+     * um banco criado do zero. A barreira que de fato roda hoje é a do {@code @Size}.
+     */
+    public static final int REGISTRO_TAMANHO_MAXIMO = 30;
+
+    @Column(nullable = false, unique = true, length = REGISTRO_TAMANHO_MAXIMO)
     private String registro;
 
     /**

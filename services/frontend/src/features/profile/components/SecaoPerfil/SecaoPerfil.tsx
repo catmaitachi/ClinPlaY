@@ -39,7 +39,7 @@ export function SecaoPerfil({ titulo, icone, descricao, acao, children }: SecaoP
         {titulo}
       </h2>
         <p className={styles.descricao}>{descricao}</p>
-        {acao}
+        {acao && <div className={styles.acao}>{acao}</div>}
       </div>
 
       <div className={styles.conteudo}>{children}</div>

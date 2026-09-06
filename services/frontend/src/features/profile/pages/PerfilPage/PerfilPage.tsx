@@ -7,6 +7,7 @@ import { PreferenciasSecao } from '../../components/PreferenciasSecao/Preferenci
 import { ZonaDeRisco } from '../../components/ZonaDeRisco/ZonaDeRisco';
 import { useDesabilitarConta } from '../../hooks/useDesabilitarConta';
 import { useEditarPerfil } from '../../hooks/useEditarPerfil';
+import { useEditarProfissional } from '../../hooks/useEditarProfissional';
 import { usePreferencias } from '../../hooks/usePreferencias';
 import { useTrocarSenha } from '../../hooks/useTrocarSenha';
 import styles from './PerfilPage.module.css';
@@ -58,6 +59,10 @@ export function PerfilPageConteudo({
   aplicarPreferencias: (preferencias: Preferencias) => void;
 }) {
   const edicao = useEditarPerfil(usuario, recarregarPerfil);
+  /* Chamado sem condição, inclusive para paciente e administrador: pô-lo atrás do
+     `usuario.dadosProfissionais` quebraria a regra dos hooks. Sem dados profissionais
+     ele nunca abre, e é `editando` que segura a lista de conselhos parada. */
+  const edicaoProfissional = useEditarProfissional(usuario, recarregarPerfil);
   const troca = useTrocarSenha();
   /* Não recebe `recarregarPerfil`: desabilitar encerra a sessão, e recarregar um
      perfil que a sessão acabou de perder pediria uma requisição que só pode
@@ -82,7 +87,9 @@ export function PerfilPageConteudo({
 
         {/* Presente somente para fisioterapeuta, e é a API que decide pela
             ausência do campo, não a tela pelo papel. */}
-        {usuario.dadosProfissionais && <DadosProfissionais dados={usuario.dadosProfissionais} />}
+        {usuario.dadosProfissionais && (
+          <DadosProfissionais dados={usuario.dadosProfissionais} edicao={edicaoProfissional} />
+        )}
 
         {/* Depois dos dados e antes da zona de risco: preferência é ajuste de uso
             corrente, e quem vem mexer nela não deve passar pelas ações que

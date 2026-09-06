@@ -60,6 +60,19 @@
   max-width: 28ch;
 }
 
+/**
+ * A AÇÃO da seção, no índice e não flutuando no canto do conteúdo: proximidade é
+ * o que diz a que ela se aplica.
+ *
+ * O recuo desconta os 6px que a tecla 3D reserva embaixo para a espessura — ela
+ * mora fora da caixa do botão, e sem o desconto a ação fica visivelmente mais
+ * longe da descrição do que a descrição está do título, num índice em que todo o
+ * resto respira igual.
+ */
+.acao {
+  margin-top: calc(var(--cp-space-2) - 6px);
+}
+
 .conteudo {
   min-width: 0;
 }

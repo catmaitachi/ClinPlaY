@@ -46,6 +46,19 @@ public class ApiException extends RuntimeException {
                 "Este número de registro já está cadastrado.");
     }
 
+    /**
+     * Registro e conselho travam quando a verificação por CPF chega: eles passam a ser o
+     * que o conselho confirmou, e não o que a pessoa digitou.
+     *
+     * <p>A tela nem oferece os campos nesse estado, então quem chega aqui veio por fora
+     * dela — mesma família de {@code CONTA_JA_DESABILITADA}. Recusar em voz alta é melhor
+     * que ignorar em silêncio: ignorado, o cliente acharia que gravou.
+     */
+    public static ApiException registroVerificado() {
+        return new ApiException(HttpStatus.CONFLICT, "REGISTRO_VERIFICADO",
+                "Registro e conselho já foram verificados e não podem mais ser alterados.");
+    }
+
     public static ApiException contaJaDesabilitada() {
         return new ApiException(HttpStatus.CONFLICT, "CONTA_JA_DESABILITADA",
                 "Esta conta já está desabilitada.");

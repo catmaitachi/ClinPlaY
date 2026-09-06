@@ -168,11 +168,28 @@ export function dadosPerfilDoMetadata(metadata: Record<string, unknown>): DadosP
   };
 }
 
+/** Registro profissional do fisioterapeuta. Os três andam juntos: ver o campo abaixo. */
+export type DadosProfissionaisRequest = {
+  registro: string;
+  especialidade: string;
+  conselhoId: string;
+};
+
 export type AtualizarPerfilRequest = {
   nome: string;
   telefone: string;
   nascimento: string;
   avatar?: string;
+  /**
+   * O ÚNICO campo opcional do endpoint, e a exceção declarada à regra de que ele
+   * substitui e não faz merge: presente, troca os três de uma vez; ausente, não toca em
+   * nada.
+   *
+   * É o que mantém os dois modos de edição do perfil independentes — salvar o telefone
+   * não pode mexer na credencial profissional, e salvar a credencial não pode desfazer um
+   * telefone que a pessoa acabou de digitar e ainda não salvou.
+   */
+  dadosProfissionais?: DadosProfissionaisRequest;
 };
 
 export function atualizarPerfil(dados: AtualizarPerfilRequest) {

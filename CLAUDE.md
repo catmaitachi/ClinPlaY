@@ -310,18 +310,19 @@ reproduza-o num projeto mínimo (um `package.json` com `react` nas dependências
 um arquivo) e vá cortando. Foi assim que se descobriu que reatribuir a variável
 do teardown (`removerVisibilidade = null`) cegava o `effect-needs-cleanup`.
 
-**Linha de base MEDIDA: 16 achados, e os 16 são decisões tomadas** (05/09/2026,
+**Linha de base MEDIDA: 17 achados, e os 17 são decisões tomadas** (06/09/2026,
 `npm run doctor` sobre o código que existe de fato nesta árvore). Achado novo
 significa código novo, e merece atenção — mas atenção é ler a QUAL família ele
 pertence, não somar um ao contador. Os três que entraram com a task de manter a
-conta (`useDesabilitarConta`, `useReativarConta`, `usePreferencias`) são todos
-membros novos da família `try/finally`, e os três já nasceram DENTRO de um hook,
-que é a mitigação decidida acima.
+conta (`useDesabilitarConta`, `useReativarConta`, `usePreferencias`) e o
+`useEditarProfissional`, que entrou com a edição do registro, são todos membros
+novos da família `try/finally`, e os quatro já nasceram DENTRO de um hook, que é a
+mitigação decidida acima.
 
 | Achado | Onde | Por que fica |
 |---|---|---|
 | `react-hooks-js/todo` ×7 | handlers de envio da auth (`AuthContext`, `useCadastroForm`, `LoginForm`, `CompletarPerfilPage`, `EsqueciSenhaPage`, `RedefinirSenhaPage`, `VerificarEmailPage`) | `try/finally`, decidido acima |
-| `react-hooks-js/todo` ×6 | `useEditarPerfil`, `useTrocarSenha`, `useDesabilitarConta`, `useReativarConta`, `usePreferencias`, `ProtectedRoute` | mesmo `try/finally`, e todos contidos menos o último: o envio mora em hook, então o JSX das telas segue compilado |
+| `react-hooks-js/todo` ×7 | `useEditarPerfil`, `useEditarProfissional`, `useTrocarSenha`, `useDesabilitarConta`, `useReativarConta`, `usePreferencias`, `ProtectedRoute` | mesmo `try/finally`, e todos contidos menos o último: o envio mora em hook, então o JSX das telas segue compilado |
 | `react-hooks-js/todo` ×1 | `useSessaoExistente` | `import()` que segura o SDK fora do pacote inicial |
 | `react-hooks-js/set-state-in-effect` ×1 | `AuthContext` | falso positivo: o efeito só chama uma função cujo `setState` vem DEPOIS de um `await`, então nada ali é síncrono. O detector não modela `await` |
 | `artifact-baas-authority-surface` | `dist/` | falso positivo: o termo que casa é `providerId`, do SDK do Supabase, não do nosso modelo. O cliente não faz `.from()` em lugar nenhum. Ver "O schema `clinplay` precisa negar por padrão" para o que é risco de verdade |
@@ -895,7 +896,7 @@ no mesmo lugar nos dois: ele é a credencial de acesso, e escondê-lo em ediçã
 faria a pessoa procurar o campo que acabou de ver.
 
 **O registro profissional virou editável, e a justificativa antiga venceu**
-(04/09/2026). A seção era só leitura e mandava falar com o suporte. Os dois
+(06/09/2026). A seção era só leitura e mandava falar com o suporte. Os dois
 motivos escritos ali eram bons, e hoje estão resolvidos em outro lugar:
 
 - *"editar esvaziaria a verificação do .GOV"*: registro e conselho agora TRAVAM
@@ -912,23 +913,69 @@ O que sobrava era um erro de digitação condenando a pessoa a abrir um chamado.
 **Mandar falar com o suporte é aceitável quando o sistema não pode permitir a
 mudança, não quando ele apenas não a implementou.**
 
-Três decisões de implementação:
+Cinco decisões de implementação:
 
 1. **É um modo de edição SEPARADO do de dados pessoais**, e a ação dele mora na
    fenda `acao` do `SecaoPerfil` — a primeira seção a usá-la, e o caso de uso para
    o qual ela foi feita. Nome, telefone e foto são identidade; registro e conselho
    são credencial. Num formulário só, quem quisesse trocar o telefone entraria em
    modo de edição de credencial.
-2. **`dadosProfissionais` é o único campo OPCIONAL de `PUT /api/me`**, e é a
+
+   A fenda existia sem CSS desde que foi criada, e ganhou o dela agora. O recuo
+   DESCONTA os 6px que a tecla 3D reserva embaixo para a espessura, que mora fora
+   da caixa do botão: sem o desconto, a ação fica visivelmente mais longe da
+   descrição do que a descrição está do título, num índice em que todo o resto
+   respira igual. **Toda peça com relevo posta numa pilha de `gap` uniforme paga
+   esse desconto**, senão a régua vertical mente por 6px.
+2. **Os dois modos podem ficar abertos ao mesmo tempo, e isso é assumido.** O
+   envio de um manda os campos do outro como estão SALVOS, não como estão
+   digitados. É o comportamento correto (o que não foi salvo não foi salvo) e é
+   exatamente para isso que o bloco profissional é opcional: salvar o telefone não
+   pode mexer na credencial, e salvar a credencial não pode desfazer um telefone
+   recém-digitado.
+3. **`dadosProfissionais` é o único campo OPCIONAL de `PUT /api/me`**, e é a
    exceção declarada à regra de que o endpoint substitui e não faz merge. Os três
    campos são `not null` no banco, então "ausente significa apagar" nem é
    possível; e exigi-los em todo PUT obrigaria um paciente a mandar campos que ele
    não tem. Bloco presente substitui os três de uma vez; ausente não toca em nada.
    O envio manda o perfil inteiro junto, porque o resto do corpo continua
-   substituindo.
-3. **`existsByRegistroAndIdNot`**, e não `existsByRegistro`. Sem excluir a própria
+   substituindo. Dentro do bloco os três são obrigatórios, pela mesma razão que os
+   quatro campos de preferências são: dois aparelhos gravando metade cada um fazem
+   um valor voltar sozinho, sem nada na tela explicando.
+4. **`existsByRegistroAndIdNot`**, e não `existsByRegistro`. Sem excluir a própria
    linha, reenviar o mesmo registro acusaria conflito consigo mesmo e travaria a
-   edição da especialidade.
+   edição da especialidade — que é justamente o caminho que precisa continuar
+   funcionando na conta verificada.
+5. **A trava tem código próprio, `REGISTRO_VERIFICADO`.** A tela nem oferece os
+   campos nesse estado, então quem chega lá veio por fora dela: mesma família de
+   `CONTA_JA_DESABILITADA`. Recusar em voz alta é melhor que ignorar em silêncio,
+   porque ignorado o cliente acharia que gravou. São três os códigos que a seção
+   traduz, com `CONSELHO_NAO_ENCONTRADO`.
+
+   Na conta verificada, registro e conselho continuam VISÍVEIS em edição, como
+   leitura, com a nota no lugar em que o campo estaria. Sumir com os dois faria
+   parecer que a edição os apagou, e eles são a resposta à pergunta que a seção faz.
+
+**A seção se divide entre o que COMPÕE e o que RAMIFICA**, e a divisão saiu de um
+achado de complexidade do React Doctor (`no-high-complexity-react-function`), não
+de gosto. `Leitura` não tem uma ramificação sequer; `Formulario` carrega TODAS —
+a trava, a lista de conselhos que ainda não chegou, o erro do servidor e o envio.
+O dono ficou com um `?:`. É o mesmo teste que `LinhaConselho` passou e que uma
+quebra em `<Cabecalho />` e `<Corpo />` não passaria, e os dois recebem o hook
+inteiro em vez de uma dúzia de `value`/`onChange` — que é o que torna a divisão
+vantajosa em vez de piorar o fluxo de dados.
+
+**A comparação da trava é por valor, e o registro não é trimado** — de propósito,
+para ficar simétrico com o provisionamento, que também não trima. Trimar só de um
+lado faria um registro gravado com espaço no cadastro nunca casar consigo mesmo, e
+o dono ficaria preso fora da própria especialidade.
+
+**A lista de conselhos só é pedida quando a edição abre** (`useConselhos(editando)`).
+Quem entra no perfil para conferir o telefone não deve pagar uma requisição por uma
+lista que não vai ver. Custo medido, antes e depois: o pacote de ENTRADA não mudou
+(JS 80,70 kB gzip, CSS 10,22 kB), porque tudo caiu no pedaço do perfil — ele foi de
+7,81 para 8,68 kB gzip de JS e de 3,12 para 3,24 kB de CSS. O módulo de
+`useConselhos` já era pedaço próprio, dividido com o cadastro.
 
 **Os campos de edição são os mesmos do cadastro**, com as mesmas máscaras e os
 mesmos `pattern` de `features/auth/utils/masks`. O `rotuloConselho`, que estava

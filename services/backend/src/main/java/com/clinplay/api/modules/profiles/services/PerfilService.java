@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.clinplay.api.modules.councils.models.Conselho;
 import com.clinplay.api.modules.councils.repositories.ConselhoRepository;
 import com.clinplay.api.modules.profiles.dtos.AtualizarPerfilRequest;
+import com.clinplay.api.modules.profiles.dtos.AtualizarPerfilRequest.DadosProfissionaisRequest;
 import com.clinplay.api.modules.profiles.dtos.CriarPerfilRequest;
 import com.clinplay.api.modules.profiles.dtos.PerfilResponse;
 import com.clinplay.api.modules.profiles.dtos.PreferenciasDto;
@@ -52,6 +53,14 @@ public class PerfilService {
                 .orElseThrow(ApiException::perfilNaoEncontrado);
     }
 
+    /**
+     * Substitui o perfil. O corpo é o estado final, não um conjunto de mudanças.
+     *
+     * <p>A única exceção é {@code dadosProfissionais}, que é opcional: presente, substitui
+     * os três campos de uma vez; ausente, não toca em nada. É o que mantém os dois modos
+     * de edição do perfil independentes — salvar o telefone não pode mexer na credencial
+     * profissional, e salvar a credencial não pode desfazer um telefone recém-digitado.
+     */
     @Transactional
     public PerfilResponse atualizar(UUID id, AtualizarPerfilRequest requisicao) {
         Usuario usuario = usuarios.findById(id).orElseThrow(ApiException::perfilNaoEncontrado);
@@ -61,7 +70,60 @@ public class PerfilService {
         usuario.setNascimento(requisicao.nascimento());
         usuario.setAvatar(requisicao.avatar());
 
+        if (requisicao.dadosProfissionais() != null) {
+            aplicarDadosProfissionais(usuario, requisicao.dadosProfissionais());
+        }
+
         return PerfilResponse.de(usuario);
+    }
+
+    /**
+     * Troca o registro profissional, com a trava da verificação.
+     *
+     * <p><b>A trava mora aqui, e não num campo desabilitado no formulário.</b> Enquanto o
+     * CPF não chega da validação via .GOV, registro e conselho são o que a pessoa digitou
+     * no cadastro, e digitação errada precisa de conserto; a partir dela, os dois passam a
+     * ser o que o conselho confirmou, e mudá-los esvaziaria a verificação. Campo escondido
+     * protegeria só o cliente bem comportado — esta regra vale para o app Flutter e para
+     * um {@code curl} igualmente.
+     *
+     * <p>A especialidade é editável nos DOIS casos: ela é declaração de atuação, não
+     * credencial. É o que dá sentido a manter a seção editável numa conta já verificada.
+     *
+     * <p>A comparação da trava é por valor e sem {@code trim}, de propósito: {@code criar}
+     * também não trima, e trimar só de um lado faria um registro gravado com espaço no
+     * cadastro nunca casar consigo mesmo, prendendo o dono fora da própria especialidade.
+     */
+    private void aplicarDadosProfissionais(Usuario usuario, DadosProfissionaisRequest dados) {
+        if (!(usuario instanceof Fisioterapeuta fisio)) {
+            throw ApiException.dadosInvalidos(
+                    "Só o perfil de fisioterapeuta tem registro profissional.");
+        }
+
+        boolean mudouCredencial = !dados.registro().equals(fisio.getRegistro())
+                || !dados.conselhoId().equals(fisio.getConselho().getId());
+
+        if (fisio.isVerificado()) {
+            if (mudouCredencial) {
+                throw ApiException.registroVerificado();
+            }
+            fisio.setEspecialidade(dados.especialidade());
+            return;
+        }
+
+        /* `AndIdNot` porque a própria linha já tem este registro: sem excluí-la, reenviar
+           o mesmo número acusaria conflito consigo mesmo e travaria a troca da
+           especialidade, que é o caminho mais comum desta tela. */
+        if (fisioterapeutas.existsByRegistroAndIdNot(dados.registro(), fisio.getId())) {
+            throw ApiException.registroEmUso();
+        }
+
+        Conselho conselho = conselhos.findById(dados.conselhoId())
+                .orElseThrow(ApiException::conselhoNaoEncontrado);
+
+        fisio.setRegistro(dados.registro());
+        fisio.setEspecialidade(dados.especialidade());
+        fisio.setConselho(conselho);
     }
 
     /**
