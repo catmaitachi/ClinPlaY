@@ -1,6 +1,7 @@
 import { AVATAR_MAX_BYTES, AVATAR_TIPOS_ACEITOS, formatarMegabytes } from '../../../../lib/storage';
 import { useAvatarPreview } from '../../../../hooks/useAvatarPreview';
 import { CameraIcon, UserIcon } from '../../../../components/ui/icons';
+import { RecorteAvatarSobDemanda } from '../../../../components/ui/RecorteAvatar/RecorteAvatarSobDemanda';
 import styles from './PerfilCabecalho.module.css';
 
 type AvatarPerfilProps = {
@@ -31,7 +32,8 @@ type AvatarPerfilProps = {
  * continuam tendo o alvo que sempre tiveram.
  */
 export function AvatarPerfil({ url, editavel, onChange }: AvatarPerfilProps) {
-  const { inputRef, preview, erro, abrirSeletor, aoEscolherArquivo } = useAvatarPreview(onChange);
+  const { inputRef, preview, erro, abrirSeletor, aoEscolherArquivo, recorte, confirmarRecorte, cancelarRecorte } =
+    useAvatarPreview(onChange);
   const imagem = preview ?? url ?? null;
 
   const conteudo = imagem ? (
@@ -85,6 +87,18 @@ export function AvatarPerfil({ url, editavel, onChange }: AvatarPerfilProps) {
       <span className={erro ? styles.avatarErro : styles.avatarHint} role={erro ? 'alert' : undefined}>
         {erro || `Até ${formatarMegabytes(AVATAR_MAX_BYTES)}`}
       </span>
+
+      {/* Montado só enquanto há foto esperando recorte. O `<dialog>` se põe na
+          camada superior sozinho, então o lugar dele no JSX não importa para o
+          empilhamento — e aqui ele fica junto do campo a que pertence. */}
+      {recorte && (
+        <RecorteAvatarSobDemanda
+          url={recorte.url}
+          nome={recorte.nome}
+          onConcluir={confirmarRecorte}
+          onCancelar={cancelarRecorte}
+        />
+      )}
     </div>
   );
 }

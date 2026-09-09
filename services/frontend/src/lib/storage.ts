@@ -12,7 +12,20 @@ export const BUCKET_AVATARES = 'Avatares';
 /** Teto de 15 MB por avatar, o mesmo configurado no bucket. */
 export const AVATAR_MAX_BYTES = 15 * 1024 * 1024;
 
-export const AVATAR_TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+/**
+ * GIF ficou de fora, e a ausência é decisão.
+ *
+ * <p>Todo avatar passa pelo recorte, que desenha num canvas e grava um quadro só
+ * — um GIF animado entraria mexendo e sairia parado, sem nada na tela explicando
+ * o que aconteceu com a animação. As saídas eram aceitar o formato e achatá-lo em
+ * silêncio, ou abrir uma exceção no fluxo só para ele. Recusar na porta é mais
+ * honesto que as duas: a pessoa descobre no instante da escolha, e não depois de
+ * o avatar já estar salvo.
+ *
+ * <p>Precisa bater com os *Allowed MIME types* do bucket no painel do Supabase,
+ * senão o arquivo passa aqui e é recusado lá, com um erro que não diz nada.
+ */
+export const AVATAR_TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp'];
 
 export function formatarMegabytes(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -21,7 +34,7 @@ export function formatarMegabytes(bytes: number): string {
 /** Motivo pelo qual o arquivo não serve, ou `null` se estiver tudo certo. */
 export function validarAvatar(arquivo: File): string | null {
   if (!AVATAR_TIPOS_ACEITOS.includes(arquivo.type)) {
-    return 'Formato não aceito. Use JPG, PNG, WEBP ou GIF.';
+    return 'Formato não aceito. Use JPG, PNG ou WEBP.';
   }
   if (arquivo.size > AVATAR_MAX_BYTES) {
     return `A imagem tem ${formatarMegabytes(arquivo.size)} e o limite é ${formatarMegabytes(AVATAR_MAX_BYTES)}.`;

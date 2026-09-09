@@ -1,6 +1,7 @@
 import { AVATAR_MAX_BYTES, AVATAR_TIPOS_ACEITOS, formatarMegabytes } from '../../../../lib/storage';
 import { DiscoAvatar } from './DiscoAvatar';
 import { useAvatarPreview } from '../../../../hooks/useAvatarPreview';
+import { RecorteAvatarSobDemanda } from '../../../../components/ui/RecorteAvatar/RecorteAvatarSobDemanda';
 import styles from './AvatarUpload.module.css';
 
 type AvatarUploadProps = {
@@ -14,13 +15,26 @@ type AvatarUploadProps = {
 
 /** Upload de avatar com pré-visualização circular. Disco tracejado + badge "+". */
 export function AvatarUpload({ layout = 'stacked', onChange, urlAtual }: AvatarUploadProps) {
-  const { inputRef, preview, erro, abrirSeletor, aoEscolherArquivo } = useAvatarPreview(onChange);
+  const { inputRef, preview, erro, abrirSeletor, aoEscolherArquivo, recorte, confirmarRecorte, cancelarRecorte } =
+    useAvatarPreview(onChange);
 
   const emLinha = layout === 'row';
   const imagem = preview ?? urlAtual ?? null;
-  const limite = `JPG, PNG, WEBP ou GIF, até ${formatarMegabytes(AVATAR_MAX_BYTES)}.`;
+  const limite = `JPG, PNG ou WEBP, até ${formatarMegabytes(AVATAR_MAX_BYTES)}.`;
 
   const disco = <DiscoAvatar imagem={imagem} emLinha={emLinha} onClick={abrirSeletor} />;
+
+  /* Vai nos dois layouts porque a escolha acontece nos dois. O `<dialog>` sobe
+     para a camada superior sozinho, então onde ele está no JSX não muda nada
+     visualmente — o que importa é ele existir enquanto houver recorte pendente. */
+  const dialogoDeRecorte = recorte && (
+    <RecorteAvatarSobDemanda
+      url={recorte.url}
+      nome={recorte.nome}
+      onConcluir={confirmarRecorte}
+      onCancelar={cancelarRecorte}
+    />
+  );
 
   const input = (
     <input
@@ -62,6 +76,7 @@ export function AvatarUpload({ layout = 'stacked', onChange, urlAtual }: AvatarU
           {recado}
         </div>
         {input}
+        {dialogoDeRecorte}
       </div>
     );
   }
@@ -72,6 +87,7 @@ export function AvatarUpload({ layout = 'stacked', onChange, urlAtual }: AvatarU
       <span className={styles.caption}>Adicionar avatar</span>
       {recado}
       {input}
+      {dialogoDeRecorte}
     </div>
   );
 }

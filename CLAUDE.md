@@ -458,6 +458,59 @@ tracejado enquanto está vazio e sólido quando há imagem, e o "+" tem a espess
 da tecla 3D. Antes era uma caixa plana com regras próprias e destoava de tudo em
 volta.
 
+**O avatar é RECORTADO por quem o escolhe** (09/09/2026). Antes o arquivo subia
+inteiro e quem cortava era o `object-fit: cover` de quem o mostrava: o navegador
+pegava o centro geométrico e descartava o resto. Numa foto em pé, ou em qualquer
+uma em que a pessoa não esteja no meio, o avatar saía cortado no lugar errado e
+não havia nada na tela para corrigir. **O corte é decisão de quem está na foto.**
+
+O `RecorteAvatar` é um `<dialog>` NATIVO, e a escolha não é de gosto: ele dá
+camada superior, armadilha de foco, devolução do foco ao fechar e Esc sem uma
+linha nossa. As três primeiras são exatamente o que uma sobreposição caseira erra,
+e erra em silêncio — a tela parece certa e o teclado escapa para trás dela.
+
+Cinco decisões que não são detalhe:
+
+1. **O círculo é GUIA; o arquivo gravado é QUADRADO.** Quem arredonda é o
+   `border-radius` de cada tela, como já era. Gravar o círculo com cantos
+   transparentes amarraria o arquivo a UMA apresentação: o dia em que um avatar
+   quadrado for preciso (uma lista densa, um e-mail), ele teria buracos nos cantos.
+2. **A janela do recorte é MEDIDA, não uma constante repetida.** Ela é `clamp()` e
+   muda com a largura da tela; o JS lê a caixa por `ResizeObserver`. Duas cópias do
+   número divergiriam na primeira vez que alguém ajustasse o CSS, e o sintoma seria
+   gravar um pedaço diferente do que o círculo mostrou — o pior defeito possível
+   aqui, porque esta tela existe para prometer o contrário.
+3. **A conta mora em `lib/imagem.ts`, sem React.** O componente cuida do gesto e da
+   tela; o limite do arrasto, a área gravada e o desenho no canvas são funções
+   puras, conferíveis sem montar árvore nenhuma.
+4. **A saída é normalizada em WEBP, com teto de 512px** (`AVATAR_LADO`). WEBP porque
+   preserva transparência (um PNG recortado em JPEG viraria quadrado com fundo
+   preto) e comprime melhor que PNG para foto. **512 é TETO, não meta: o recorte
+   nunca AMPLIA** — esticar um retrato de 200px geraria um arquivo maior que o
+   original e mais borrado. Medido: um PNG de 400×1200 sai em 896 bytes.
+5. **`touch-action: none` na janela é obrigatório.** Sem ele o arrasto do dedo vira
+   rolagem da página e a foto não sai do lugar no celular, que é justamente onde
+   mais se usa isto.
+
+**GIF saiu da lista de formatos**, e a ausência é decisão. Todo avatar passa pelo
+canvas, e um GIF animado entraria mexendo e sairia parado. As saídas eram achatá-lo
+em silêncio ou abrir uma exceção no fluxo só para ele; recusar na porta é mais
+honesto que as duas, porque a pessoa descobre no instante da escolha e não depois
+de o avatar estar salvo. **A lista do cliente precisa bater com os *Allowed MIME
+types* do bucket** — desalinhadas, o arquivo passa aqui e é recusado lá, com um erro
+que não diz nada.
+
+**O diálogo é carregado SOB DEMANDA** (`RecorteAvatarSobDemanda`). Ele custa 3,3 kB
+gzip de JS mais 0,9 de CSS, e não existe até alguém escolher um arquivo — um ato
+deliberado que a maior parte de quem abre o cadastro não pratica. Importado direto,
+ele caía no pedaço compartilhado entre o cartão da landing e o perfil. Medido: com o
+`lazy`, a entrada não se move (81,73 kB gzip, o mesmo de antes da funcionalidade).
+
+**Agora são DUAS URLs de objeto, com vidas diferentes**, e confundi-las vaza
+justamente o arquivo grande: a do ORIGINAL (a foto de 8 MB) morre quando o recorte
+termina ou é cancelado; a do RECORTADO (poucos kB) vive até a próxima troca ou o
+desmonte. Vale a mesma regra de posse do parágrafo abaixo.
+
 **A URL de objeto do preview tem UM dono, e ele é uma ref** (03/09/2026).
 `URL.createObjectURL` segura o arquivo inteiro na memória até alguém revogar, e
 nada o coleta sozinho. A versão anterior criava e revogava DENTRO do updater do
@@ -2426,7 +2479,8 @@ permite à política dizer "cada um escreve só na própria pasta".
 **Passo a passo no painel** (uma vez por projeto):
 
 1. *Storage → New bucket*: nome `Avatares`, marcar **Public bucket**, *File size limit*
-   `15 MB`, *Allowed MIME types* `image/jpeg, image/png, image/webp, image/gif` — nunca
+   `15 MB`, *Allowed MIME types* `image/jpeg, image/png, image/webp` — sem GIF (ver
+   "O avatar é RECORTADO"), e nunca
    `image/*`, que aceitaria SVG com script num bucket de leitura pública.
 2. *Storage → Policies → avatares → New policy*, três políticas sobre `storage.objects`:
 
@@ -2500,6 +2554,10 @@ O provisionamento automático devolve `null` e o `ProtectedRoute` leva a
 `/completar-perfil` — que é justamente o caso de uso da tela. Ela pré-preenche o nome e
 reaproveita a foto do Google, sem passar pelo nosso bucket.
 - *Storage*: criar o bucket `avatares` com as políticas da seção acima.
+- *Storage → Avatares → Allowed MIME types*: **tirar `image/gif`**, que ficou de fora
+  do cliente em 09/09/2026 (ver "O avatar é RECORTADO"). Enquanto as duas listas
+  estiverem desalinhadas nada quebra — o cliente é o mais restritivo dos dois —, mas
+  o bucket segue aceitando por uma porta que a interface não abre mais.
 - *SQL Editor*: rodar o bloco de **negação por padrão do schema `clinplay`** (revoke +
   RLS forçada). Enquanto ele não rodar, o que separa a chave publicável, que vai no
   bundle, da tabela de usuários é só a caixa *Exposed schemas* do painel.

@@ -1,0 +1,207 @@
+/**
+ * Tela de recorte do avatar.
+ *
+ * Nenhuma cor crua: o diálogo aparece sobre o app inteiro, inclusive no tema
+ * escuro, e um branco cravado aqui seria uma placa acesa no meio de uma tela
+ * escura. Tudo sai da camada 2 do `theme.css`.
+ */
+
+.dialogo {
+  padding: 0;
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+  color: var(--cp-text);
+  /* `<dialog>` nasce com largura de conteúdo e pode estourar em tela estreita. */
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+}
+
+/* O escurecimento do fundo é do próprio elemento, sem um `<div>` de véu. */
+.dialogo::backdrop {
+  background: rgba(var(--cp-shadow-tint), 0.55);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-5);
+  padding: clamp(20px, 4vw, 28px);
+}
+
+.cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  font-weight: 800;
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+  color: var(--cp-ink);
+}
+
+.apoio {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+}
+
+.recado {
+  margin: 0;
+}
+
+/**
+ * A janela do recorte.
+ *
+ * Quadrada por `aspect-ratio`, e a largura em `clamp()` para caber tanto num
+ * celular de 320px quanto sobrar respiro no desktop. O JS MEDE esta caixa em vez
+ * de repetir o número — ver o comentário do `ResizeObserver` no componente.
+ *
+ * `touch-action: none` é obrigatório, não preferência: sem ele o arrasto do dedo
+ * vira rolagem da página e a foto não sai do lugar no celular, que é justamente
+ * onde a pessoa mais vai usar isto.
+ */
+.janela {
+  position: relative;
+  width: min(17.5rem, 72vw);
+  aspect-ratio: 1;
+  align-self: center;
+  overflow: hidden;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.janela:active {
+  cursor: grabbing;
+}
+
+.janela:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+.foto {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  transform-origin: center;
+  /* O arrasto é do contêiner: a imagem não pode roubar o gesto nem oferecer o
+     "arrastar imagem" nativo do navegador. */
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/**
+ * O véu com o furo redondo.
+ *
+ * O furo é feito por UMA sombra projetada para dentro, com raio zero e
+ * espalhamento grande: ela pinta tudo fora do círculo e nada dentro dele. Com
+ * dois elementos empilhados (um véu e um recorte por cima) aparecia um fio do
+ * fundo na junta, porque as bordas arredondadas não coincidem no subpixel.
+ */
+.veu {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 100vmax rgba(var(--cp-shadow-tint), 0.5);
+  /* O anel branco marca a borda do que vai ser gravado; sem ele o limite do
+     furo some sobre uma foto clara. */
+  outline: 2px solid var(--cp-white);
+  outline-offset: -2px;
+  pointer-events: none;
+}
+
+.zoom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-2);
+}
+
+.zoomRotulo {
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+/**
+ * O trilho é um poço e o polegar é uma peça em relevo — o mesmo vocabulário dos
+ * campos e dos botões. Precisa das duas grafias: `-webkit-slider-thumb` não casa
+ * com `-moz-range-thumb` num seletor só, e uma lista com um seletor inválido é
+ * descartada inteira pelo navegador.
+ */
+.zoomControle {
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zoomControle:focus-visible {
+  outline: none;
+}
+
+.zoomControle::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.zoomControle::-moz-range-track {
+  height: 0.5rem;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.zoomControle::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: -0.375rem;
+  border-radius: 50%;
+  background: var(--cp-primary);
+  box-shadow: 0 2px 0 var(--cp-primary-deep);
+}
+
+.zoomControle::-moz-range-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: none;
+  border-radius: 50%;
+  background: var(--cp-primary);
+  box-shadow: 0 2px 0 var(--cp-primary-deep);
+}
+
+.zoomControle:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 2px 0 var(--cp-primary-deep), var(--cp-ring-focus);
+}
+
+.zoomControle:focus-visible::-moz-range-thumb {
+  box-shadow: 0 2px 0 var(--cp-primary-deep), var(--cp-ring-focus);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* 16px é o mínimo ao lado de um botão com espessura de tecla: a sombra vive
+     fora da caixa e o vizinho encostaria nela. */
+  gap: var(--cp-space-4);
+}
