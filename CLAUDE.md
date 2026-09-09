@@ -1324,6 +1324,29 @@ com folga (8,3, 10,0 e 8,6). **Não foram corrigidos aqui**: mexer neles muda a 
 de todo link do produto no tema claro, e isso é decisão do dono, não efeito
 colateral de uma task de tema escuro.
 
+**A TECLA PRIMÁRIA também não passa AA, e ela é a peça mais usada do produto**
+(09/09/2026, medido em pixel sobre captura da tela de administração). A face do
+botão verde é `#15b587` e o rótulo é branco: **2,60:1**, contra o piso de 4,5:1 de
+texto normal. A espessura embaixo (`--cp-primary-deep`, `#0c7a5b`) dá 5,32:1, mas
+ela é sombra e quase não fica atrás de glifo. São 16 usos de `variant="primary"`, e
+o mesmo vale para "Criar conta" na landing, "Reativar minha conta" e o botão de
+confirmar do recorte de avatar. **Não muda com o tema**: a marca é a mesma nos dois,
+e o número medido no claro e no escuro é idêntico.
+
+**Não foi corrigido**, pelo mesmo motivo dos três acima: as saídas são escurecer o
+verde da marca ou trocar o rótulo para navy, e as duas mexem na identidade em toda
+tela do produto. Vale notar que **a tecla dourada já resolve isso do segundo jeito**
+— este arquivo registra que "em botão cheio ele leva texto em navy" —, então o
+precedente existe dentro do próprio sistema. É decisão do dono.
+
+Uma armadilha de MEDIÇÃO que apareceu junto, e que vale para qualquer varredura de
+contraste futura: um detector que lê `background-color` **não enxerga a tecla**,
+porque o material dela é `background-image` (gradiente). Ele atravessa o botão e
+compara o rótulo contra o fundo da PÁGINA, o que deu um falso 1,12:1 no claro e
+nenhum achado no escuro para o mesmo botão. **Falha que aparece num tema e some no
+outro, na mesma peça, é sintoma de detector e não de defeito** — confira em pixel
+antes de acreditar.
+
 **`--cp-primary-hover` é um nome que mente, e o escuro expôs isso.** Suas 12
 ocorrências são todas `color:`, nenhuma é `background:` — ele é a cor de ÊNFASE de
 texto da marca, não o verde do hover de um botão. No escuro ele precisa CLAREAR
@@ -1331,6 +1354,18 @@ texto da marca, não o verde do hover de um botão. No escuro ele precisa CLAREA
 Renomear é outro commit, mecânico.
 
 ### Home do administrador (`features/admin`)
+
+**A tela foi conferida no tema ESCURO em 09/09/2026, e passou sem uma correção.**
+Ela nasceu na branch `feat/auth-supabase`, que não tinha tema escuro, e só o
+encontrou no merge — o teste existia justamente para descobrir o que quebraria.
+Não quebrou nada: cartões, gráfico, tabela, busca e o cabeçalho adaptaram sozinhos,
+porque **nenhum arquivo da feature escreve cor crua**, tudo sai da camada 2. É a
+fronteira do `theme.css` pagando o investimento pela terceira vez.
+
+Medido: **uma** falha AA nos dois temas, e é o `.skip-link` (branco sobre o verde da
+marca, 3,00:1), que é global e igual em toda tela do produto. A tecla "Novo
+conselho" aparece na varredura do tema claro com 1,12:1, e é falso positivo do
+detector — ver a armadilha de medição na seção "Tema escuro".
 
 Rota `/admin`, dentro do `ProtectedRoute`. Ela é a HOME de quem administra, e não
 uma sub-área do painel: o `DashboardPage` desvia o administrador para cá, porque
