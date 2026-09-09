@@ -106,7 +106,7 @@
    até o dedo cair em outro lugar. */
 .link:active,
 .linkContato:active {
-  color: var(--cp-primary-deep);
+  color: var(--cp-primary-text);
 }
 
 @media (max-width: 760px) {

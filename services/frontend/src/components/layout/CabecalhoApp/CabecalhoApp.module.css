@@ -104,7 +104,7 @@
   border-radius: 50%;
   background: var(--cp-surface);
   box-shadow: var(--cp-shadow-float);
-  color: var(--cp-primary-deep);
+  color: var(--cp-primary-text);
   font-family: var(--cp-font-body);
   font-size: var(--cp-step--1);
   line-height: 1;

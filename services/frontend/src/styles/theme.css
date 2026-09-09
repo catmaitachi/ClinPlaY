@@ -92,6 +92,13 @@
   --cp-primary-deep: var(--cp-green-800);
   --cp-primary-light: var(--cp-green-400);
 
+  /* Texto da marca sobre superfície, e o único verde que passa AA nos DOIS temas.
+     `--cp-primary-deep` não serve para isto: ele é a ESPESSURA da tecla 3D, um
+     verde fundo que existe para ser sombra, e por isso não tem valor escuro — sobre
+     fundo escuro ele dá 2,35:1. `--cp-primary` dá 3,0:1 no claro. Este papel é
+     medido: 5,3:1 no claro e 7,2:1 no escuro, sobre `--cp-surface`. */
+  --cp-primary-text: var(--cp-green-800);
+
   /* ---- Acento ---- */
   --cp-accent: var(--cp-gold-400);
   --cp-accent-bright: var(--cp-gold-300);
@@ -488,6 +495,7 @@
      escuro ele precisa CLAREAR. O nome mente, e foi o tema escuro que expôs
      isso. */
   --cp-primary-hover: var(--cp-green-300);
+  --cp-primary-text: var(--cp-green-300);
   --cp-accent-text: var(--cp-gold-300);
 
   /* ---- Estado: fundo tingido escuro, texto claro da mesma família ---- */

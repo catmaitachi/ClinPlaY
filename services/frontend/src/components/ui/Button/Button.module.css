@@ -227,7 +227,7 @@
   .float:hover:not(:disabled) {
     background: var(--cp-surface);
     border-color: var(--cp-primary);
-    color: var(--cp-primary-deep);
+    color: var(--cp-primary-text);
     transform: translateY(-1px);
   }
 }
