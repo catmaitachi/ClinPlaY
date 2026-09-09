@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { ApiError } from '../../lib/api';
 import { enviarAvatar } from '../../lib/storage';
@@ -53,24 +53,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [erroPerfil, setErroPerfil] = useState<string>('');
   const [semConexao, setSemConexao] = useState(false);
 
+  /* Quem é o dono da sessão que já foi carregada. Serve para separar "o token foi
+     renovado" de "entrou outra pessoa" — ver o callback abaixo. */
+  const usuarioIdRef = useRef<string | null>(null);
+
   useEffect(() => {
     // `onAuthStateChange` dispara também com a sessão restaurada do storage, então
     // cobre o carregamento inicial sem precisar de um getSession() separado.
     const { data } = supabase.auth.onAuthStateChange((_evento, novaSessao) => {
       setSession(novaSessao);
       if (novaSessao) {
-        /* O sinal de carga acende AQUI, junto da sessão que o motivou, e não no
-           efeito que reage a ela. São a mesma notícia ("a sessão mudou, o perfil
-           que temos em mãos é de outra"), então acendem no mesmo lote e custam
-           um render só; no corpo do efeito seriam dois, com um quadro no meio
-           mostrando o perfil antigo como se fosse o novo. Este callback é o
-           sistema externo avisando, que é o lugar certo para um `setState`
-           vindo de fora do React.
+        /* RENOVAÇÃO DE TOKEN NÃO É TROCA DE SESSÃO, e é isto que a comparação
+           com a ref decide. O supabase-js renova o token sozinho, e renova ao
+           VOLTAR PARA A ABA: cada renovação chama este callback com uma sessão
+           NOVA — mesmo usuário, token novo, objeto novo. Acender `loading` aqui
+           sem comparar tratava as duas coisas como a mesma, e o efeito era o
+           `ProtectedRoute` trocar o `<Outlet />` pelo esqueleto a cada volta
+           para a aba: a árvore inteira DESMONTAVA, e quem estava com o nome
+           meio editado no perfil perdia o que tinha digitado. Na tela isso é
+           indistinguível de a página ter recarregado sozinha.
+
+           A ref, e não estado: ela é lida e escrita dentro do callback de um
+           sistema externo, e um estado aqui daria um render a mais só para
+           guardar o que já sabemos.
+
+           O sinal continua acendendo AQUI quando o usuário muda de verdade,
+           junto da sessão que o motivou, e não no efeito que reage a ela: são a
+           mesma notícia ("a sessão é de outra pessoa, o perfil em mãos não vale
+           mais"), então acendem no mesmo lote e custam um render só.
            `recarregarPerfil`, chamado do meio de um submit, continua sem mexer
            no sinal: ali a tela precisa seguir de pé, mostrando o botão em
            estado de envio. */
-        setLoading(true);
+        if (usuarioIdRef.current !== novaSessao.user.id) {
+          usuarioIdRef.current = novaSessao.user.id;
+          setLoading(true);
+        }
       } else {
+        usuarioIdRef.current = null;
         setUsuario(null);
         setErroPerfil('');
         setSemConexao(false);
@@ -124,10 +143,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  /* A METADE do par acima, e sem ela a outra não resolve nada: o efeito depende do
+     ID, nunca do objeto `session`. O objeto é NOVO a cada renovação de token, então
+     com ele na lista de dependências o `GET /api/me` era refeito toda vez que a
+     pessoa voltava para a aba — e a resposta chegava sobrescrevendo o perfil em
+     memória, desfazendo em silêncio o que `aplicarPreferencias` tinha costurado.
+     Pelo id, o efeito só roda quando muda quem está logado.
+
+     Isto não afrouxa nada: papel e status são verificados pelo servidor a cada
+     requisição, e não pelo que o cliente guardou. */
+  const usuarioId = session?.user.id ?? null;
+
   useEffect(() => {
-    if (!session) return;
+    if (!usuarioId) return;
     void carregarPerfil();
-  }, [session, carregarPerfil]);
+  }, [usuarioId, carregarPerfil]);
 
   const sair = useCallback(async () => {
     await auth.sair();
