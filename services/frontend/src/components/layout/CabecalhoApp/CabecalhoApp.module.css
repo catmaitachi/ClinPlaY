@@ -1,0 +1,287 @@
+/**
+ * Cabeçalho das telas logadas. Ver o cabeçalho do `.tsx` para as decisões de
+ * produto; aqui fica a geometria.
+ *
+ * ---- A marca fica na goteira, e no tamanho da landing ----
+ *
+ * Sem pílula, não há padding de casca para compensar: a marca começa exatamente
+ * onde começa o título da página logo abaixo, que é a mesma régua da landing
+ * quando a pílula dela ainda não se formou. E o tamanho é o mesmo dos dois lados
+ * do sistema — a mesma marca em dois tamanhos lê como dois produtos.
+ */
+.faixa {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: var(--cp-space-4) var(--cp-gutter);
+  /* Reserva a altura do retrato flutuante: sem ela, o conteúdo da página começaria
+     debaixo dele em telas curtas. É o mesmo papel do `padding-top` do hero em
+     relação ao cabeçalho fixo da landing. */
+  min-height: calc(var(--avatar-tamanho) + 2 * var(--cp-space-4));
+  /* Espaço para o retrato: ele é fixo, então não ocupa lugar no fluxo, e sem esta
+     reserva um conteúdo longo à esquerda passaria por baixo dele. */
+  padding-inline-end: calc(var(--cp-gutter) + var(--avatar-tamanho) + var(--cp-space-5));
+}
+
+/* O tamanho do retrato numa declaração só, para os DOIS trilhos: a faixa em fluxo
+   precisa dele para reservar altura e a folga da direita, e o trilho fixo para
+   desenhá-lo. São subárvores irmãs, então a variável não pode nascer numa e ser
+   herdada pela outra — o `:where` as cobre sem somar especificidade. */
+:where(.faixa, .trilho) {
+  --avatar-tamanho: 3rem;
+}
+
+.esquerda {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-4);
+  min-width: 0;
+}
+
+/**
+ * ---- O trilho do retrato ----
+ *
+ * `sticky`, e não `fixed`. Ver o cabeçalho do `.tsx`: com `fixed`, a largura vem
+ * do bloco de contenção inicial, e qualquer contêiner de rolagem horizontal na
+ * página o infla — no mobile o gráfico de colunas fazia esse bloco medir 647px
+ * numa janela de 390, e o retrato ia parar fora da tela. Sticky é layout de fluxo
+ * normal: a largura vem do pai, como em qualquer bloco.
+ *
+ * `height: 0` para não empurrar nada: ele é uma camada, não uma linha do
+ * documento. O retrato transborda para baixo e é isso mesmo.
+ *
+ * `pointer-events: none`: sem isso, uma tira invisível atravessaria o topo da
+ * página comendo cliques em tudo o que passa por baixo. Só o retrato devolve o
+ * ponteiro.
+ */
+.trilhoFixo {
+  position: sticky;
+  top: 0;
+  z-index: var(--cp-z-sticky);
+  height: 0;
+  pointer-events: none;
+}
+
+.trilho {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: var(--cp-space-4) var(--cp-gutter);
+}
+
+.area {
+  /* Âncora do painel: ele é absoluto e se pendura na borda de baixo do retrato. */
+  position: relative;
+  flex: none;
+  pointer-events: auto;
+}
+
+/**
+ * ---- O retrato ----
+ *
+ * 3rem, acima do piso de alvo de toque da WCAG: como ele flutua sozinho sobre o
+ * conteúdo, não há pílula que o limite, e o tamanho maior é o que o faz ler como
+ * objeto e não como enfeite do canto. Por passar dos 44px, ele dispensa o truque
+ * de esticar o alvo por pseudo-elemento que a versão dentro da pílula precisava.
+ *
+ * Material de quem PAIRA sobre conteúdo: superfície opaca, contorno e sombra de
+ * flutuação. É a mesma escolha da variante `float` do botão de voltar do perfil, e
+ * pela mesma razão — um véu translúcido desapareceria sobre o branco de um cartão
+ * que passasse por baixo.
+ */
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--avatar-tamanho, 3rem);
+  height: var(--avatar-tamanho, 3rem);
+  padding: 0;
+  border: 1px solid var(--cp-border);
+  border-radius: 50%;
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+  color: var(--cp-primary-deep);
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step--1);
+  line-height: 1;
+  font-weight: 800;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color var(--cp-dur-fast) var(--cp-ease-out),
+    transform var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .avatar:hover {
+    border-color: var(--cp-primary);
+  }
+}
+
+/**
+ * ---- O painel ----
+ *
+ * Ancorado à borda DIREITA do retrato, e não centrado nele: colado na direita ele
+ * nunca escapa da janela, e o retrato é sempre a última peça da linha.
+ */
+.painel {
+  position: absolute;
+  top: calc(100% + var(--cp-space-3));
+  right: 0;
+  z-index: var(--cp-z-overlay);
+  min-width: 14rem;
+  padding: var(--cp-space-3);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+}
+
+/* `display: block` de autor venceria o `[hidden]` da folha do navegador, então o
+   esconder precisa ser dito: senão o menu "fechado" continua na tela e ainda
+   recebe foco por tabulação. */
+.painel[hidden] {
+  display: none;
+}
+
+/**
+ * Ele nasce DO retrato, no canto superior direito, em vez de surgir do nada.
+ *
+ * A origem é o que torna óbvia a relação entre o controle e o que ele revelou; sem
+ * ela o painel parece um segundo cabeçalho que apareceu sozinho. Entra de
+ * `scale(0.96)`, nunca de `scale(0)`: nada no mundo físico surge do tamanho zero,
+ * e a diferença é visível mesmo sem ninguém saber nomeá-la.
+ *
+ * Só `transform` e `opacity`, que rodam no compositor.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .painel {
+    transform-origin: top right;
+    animation: abrirMenu var(--cp-dur-base) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes abrirMenu {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Identidade e ações separadas por fio: quem lê em cima, quem clica embaixo. */
+.identidade {
+  padding: var(--cp-space-2) var(--cp-space-3) var(--cp-space-3);
+  border-bottom: 1px solid var(--cp-border-faint);
+}
+
+.nome {
+  margin: 0;
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  font-weight: 800;
+  color: var(--cp-ink);
+  /* Nome longo não estica o painel nem quebra em três linhas. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.papel {
+  margin: 2px 0 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+}
+
+.itens {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--cp-space-2);
+}
+
+/**
+ * Cada item é uma linha inteira clicável, com o alvo de toque de piso.
+ *
+ * Sem superfície em repouso: um menu de três linhas com fundo em cada uma vira uma
+ * pilha de botões, e o que separa uma opção da outra passa a ser a caixa em vez do
+ * espaço. A superfície entra no hover, que é quando ela informa algo.
+ */
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  width: 100%;
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-3);
+  border: none;
+  border-radius: var(--cp-radius-md);
+  background: none;
+  font: inherit;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--cp-dur-fast) var(--cp-ease-out),
+    color var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.item svg {
+  flex: none;
+  color: var(--cp-text-muted);
+  transition: color var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+/* Sair leva a tinta de perigo, como na zona de risco do perfil: é a única ação do
+   menu que muda o acesso à conta, e a cor é o aviso que o olho recebe antes de a
+   palavra ser lida. */
+.sair,
+.sair svg {
+  color: var(--cp-danger-text);
+}
+
+/* O que se pressiona responde ao toque, e não só ao ponteiro: no celular o
+   `:hover` não existe. */
+.item:active {
+  background: var(--cp-bg-sunken);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    background: var(--cp-bg);
+    color: var(--cp-ink);
+  }
+
+  .item:hover svg {
+    color: var(--cp-primary);
+  }
+
+  .sair:hover {
+    background: var(--cp-danger-bg);
+    color: var(--cp-danger-text);
+  }
+
+  .sair:hover svg {
+    color: var(--cp-danger-text);
+  }
+}

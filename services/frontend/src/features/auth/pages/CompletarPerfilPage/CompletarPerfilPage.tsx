@@ -2,7 +2,6 @@ import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../../../../components/layout/AuthLayout';
-import { AuthBanner } from '../../../../components/layout/AuthBanner';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Logo } from '../../../../components/ui/Logo/Logo';
@@ -149,23 +148,12 @@ export function CompletarPerfilPage() {
   };
 
   if (loading || tentandoAutomatico) return null;
-  if (!session) return <Navigate to="/login" replace />;
+  if (!session) return <Navigate to="/#entrar" replace />;
   if (usuario) return <Navigate to="/dashboard" replace />;
 
-  const banner = (
-    <AuthBanner
-      eyebrow="Último passo"
-      title={
-        <>
-          Só faltam <em>seus dados</em> para começar.
-        </>
-      }
-      subtitle="Sua conta já existe; agora montamos seu perfil dentro do ClinPlaY."
-    />
-  );
 
   return (
-    <AuthLayout banner={banner}>
+    <AuthLayout>
       <form className={form.form} onSubmit={handleSubmit}>
         <div className={form.header}>
           <Logo size={40} />

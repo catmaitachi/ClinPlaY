@@ -53,7 +53,7 @@ export function ProtectedRoute() {
     );
   }
 
-  if (!session) return <Navigate to="/login" replace />;
+  if (!session) return <Navigate to="/#entrar" replace />;
   if (!emailConfirmado) return <Navigate to="/verificar-email" replace />;
 
   /* ANTES da checagem de perfil: aqui não se sabe se ele existe, e mandar para o

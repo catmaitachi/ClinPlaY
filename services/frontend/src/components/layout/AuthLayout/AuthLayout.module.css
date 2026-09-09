@@ -1,89 +1,32 @@
+/**
+ * Coluna única centrada. Ver o cabeçalho do `AuthLayout.tsx` para o porquê da
+ * troca: as telas que sobraram são etapas de um funil já iniciado, e etapa de
+ * funil não vende, executa.
+ */
 .page {
-  position: relative;
-  min-height: 100vh;
-  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--cp-bg-cool);
-  padding: 24px;
-  overflow: hidden;
+  min-height: 100dvh;
+  /* Folga vertical maior que a horizontal: a coluna é estreita e o que aperta
+     numa tela baixa é o topo, não os lados. */
+  padding: var(--cp-space-7) var(--cp-gutter);
+  background: var(--cp-bg);
 }
 
-
-.card {
-  position: relative;
-  z-index: 1;
+/**
+ * A medida é de LEITURA e de formulário ao mesmo tempo: 32rem cabe a linha de um
+ * parágrafo de apoio sem passar dos 65 caracteres e ainda deixa dois campos
+ * curtos lado a lado no `auto-fit` de quem tiver grade. Acima disso os campos
+ * esticam e o rótulo fica longe do próprio conteúdo.
+ *
+ * `align-self: center` no pai já resolve a vertical, mas a coluna precisa poder
+ * crescer além da tela em formulários altos (completar perfil de fisioterapeuta):
+ * por isso o pai é `flex` com `align-items: center` e não `place-items` numa
+ * grade de altura fixa — assim, quando o conteúdo passa da altura da janela, ele
+ * empurra a página e ganha rolagem em vez de ser cortado nas duas pontas.
+ */
+.coluna {
   width: 100%;
-  max-width: 1040px;
-  display: flex;
-  background: transparent;
-}
-
-.formPanel {
-  flex: none;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 32px 26px 40px;
-  display: flex;
-  flex-direction: column;
-  /* No mobile o formulário NÃO recebe `view-transition-name`: como login e
-     cadastro têm alturas bem diferentes, o grupo interpolaria a altura e
-     causaria um movimento vertical feio. Sem nome, a troca cai no cross-fade
-     padrão de página. O deslize horizontal só é nomeado no desktop (abaixo). */
-}
-
-.formInner {
-  width: 100%;
-}
-
-.banner {
-  display: none;
-}
-
-/* ---- Desktop: tela cheia, formulário 40% e banner 60% ----
-   O split só entra a 1100px. Abaixo disso as duas colunas se espremem: o banner fica
-   estreito demais e o título cai em cima da ilustração. */
-@media (min-width: 1100px) {
-  .page {
-    padding: 0;
-    align-items: stretch;
-  }
-
-  /* Altura fixa, não `min-height`: com min-height o card cresceria junto com um
-     formulário alto (cadastro de fisioterapeuta) e o banner esticaria além da tela. */
-  .card {
-    max-width: none;
-    width: 100vw;
-    height: 100dvh;
-  }
-
-  .formPanel {
-    /* 40% da tela; `min-width: 0` impede que um campo largo estufe a coluna. */
-    flex: 0 0 40%;
-    width: auto;
-    min-width: 0;
-    padding: 48px clamp(32px, 3vw, 64px);
-    background: var(--cp-surface);
-    justify-content: safe center;
-    /* Formulário rola por dentro; o banner permanece fixo. `min-height: 0` é o que
-       permite o item flex encolher abaixo do conteúdo e ativar o scroll. */
-    min-height: 0;
-    overflow-y: auto;
-    /* Proporção fixa entre as telas (sem morph vertical): aqui o deslize fica bom. */
-    view-transition-name: auth-form;
-  }
-
-  /* Limita a linha de leitura: 40% de um monitor largo daria campos gigantes. */
-  .formInner {
-    width: 100%;
-    max-width: var(--content-width, 520px);
-    margin: 0 auto;
-  }
-
-  .banner {
-    display: flex;
-    flex: 1 1 60%;
-    min-width: 0;
-  }
+  max-width: 32rem;
 }

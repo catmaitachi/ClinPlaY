@@ -40,7 +40,6 @@ export function DadosProfissionais({ dados, edicao }: DadosProfissionaisProps) {
     <SecaoPerfil
       titulo="Registro profissional"
       icone={<BadgeIcon size={18} />}
-      descricao="O que autoriza você a prescrever tratamento na plataforma."
       acao={
         !edicao.editando && (
           <Button type="button" variant="secondary" size="sm" inline onClick={edicao.abrir}>

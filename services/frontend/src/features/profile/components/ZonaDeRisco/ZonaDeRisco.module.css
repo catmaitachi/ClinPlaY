@@ -21,44 +21,31 @@
   padding: clamp(18px, 2.4vw, 28px);
 }
 
-
-
-
-
-/* ---- Lista de ações ---- */
+/**
+ * ---- A barra de ações ----
+ *
+ * Três botões numa linha, e nada mais. Foram três cartões com título, ícone e
+ * parágrafo; ver o porquê da poda no `ZonaDeRisco.tsx`.
+ *
+ * `wrap` e não grade: os rótulos têm larguras muito diferentes ("Trocar senha"
+ * contra "Desabilitar conta"), e numa grade de colunas iguais os dois curtos
+ * ficariam com folga esticada dos lados. Em `wrap` cada um tem a largura do que
+ * diz, e a linha quebra sozinha quando a coluna encolhe.
+ *
+ * `gap` de 16px é o mínimo ao lado de um botão com espessura de tecla: a sombra
+ * vive fora da caixa e o vizinho encostaria nela.
+ */
 .acoes {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
-  flex-direction: column;
-  gap: var(--cp-space-4);
-}
-
-.acao {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  /* 16px é o mínimo ao lado de um botão com espessura de tecla: a sombra vive
-     fora da caixa e o vizinho encostaria nela. */
+  align-items: center;
   gap: var(--cp-space-4);
-  padding: var(--cp-space-4);
-  border-radius: var(--cp-radius-lg);
-  background: var(--cp-surface);
-  border: 1px solid var(--cp-danger-border);
 }
 
-/* Nem toda ação da zona pesa igual: trocar senha se desfaz trocando outra vez,
-   desabilitar tem prazo para ser desfeito e depois é definitivo. A borda mais
-   firme é o que separa as duas famílias sem precisar de mais uma cor. */
-.acaoDestrutiva {
-  border-color: color-mix(in srgb, var(--cp-danger-text) 35%, var(--cp-danger-border));
-}
-
-/* O par da confirmação ocupa o mesmo lugar do botão único que substituiu.
-   `flex-wrap` e não grade: os dois rótulos têm larguras muito diferentes, e numa
-   grade de colunas iguais o "Cancelar" ficaria com folga esticada dos lados. */
+/* O par da confirmação do desabilitar ocupa o mesmo lugar do botão único que
+   substituiu, dentro da mesma barra. `flex-wrap` e não grade: os dois rótulos
+   têm larguras muito diferentes, e numa grade de colunas iguais o "Cancelar"
+   ficaria com folga esticada dos lados. */
 .confirmacao {
   display: flex;
   align-items: center;
@@ -66,43 +53,18 @@
   gap: var(--cp-space-4);
 }
 
-.acaoTexto {
-  min-width: 0;
-  flex: 1 1 260px;
-}
-
-.acaoTitulo {
-  display: flex;
-  align-items: center;
-  gap: var(--cp-space-2);
-  margin: 0;
-  font-size: var(--cp-step-0);
-  font-weight: 800;
-  color: var(--cp-ink);
-}
-
-.acaoApoio {
-  margin: 4px 0 0;
-  font-size: var(--cp-step--1);
-  font-weight: 600;
-  line-height: var(--cp-leading--1);
-  color: var(--cp-text-soft);
-}
-
 /* ---- Painel da troca de senha ----
    Nada de `overflow` recortando: o anel de foco dos campos é `box-shadow` e
    vive fora da caixa do input. */
-.painel {
-  padding: var(--cp-space-4);
-  border-radius: var(--cp-radius-lg);
-  background: var(--cp-surface);
-  border: 1px solid var(--cp-border-soft);
-}
-
 .formulario {
   display: flex;
   flex-direction: column;
   gap: var(--cp-space-4);
+  margin-top: var(--cp-space-5);
+  padding: var(--cp-space-4);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border-soft);
 }
 
 .grade {
@@ -122,28 +84,28 @@
 }
 
 .recado {
-  margin: 0;
+  margin: var(--cp-space-5) 0 0;
 }
 
 /**
  * ---- Vermelho de verdade nas ações ----
  *
- * O ícone e o botão de cada linha carregam o tom de perigo, e não só a moldura em
- * volta. A moldura diz "esta ÁREA é sensível"; o ícone e o botão dizem "ESTA
- * ação é". Com eles neutros, as três linhas liam iguais a qualquer outra parte da
- * página, e a única pista de risco era um contorno rosado fácil de ignorar.
+ * Os botões carregam o tom de perigo, e não só a moldura em volta. A moldura diz
+ * "esta ÁREA é sensível"; o botão diz "ESTA ação é". Com eles neutros, as três
+ * peças liam iguais a qualquer outra parte da página, e a única pista de risco
+ * era um contorno rosado fácil de ignorar.
  *
  * O botão continua sendo a peça `secondary` do sistema (superfície branca, para
  * card claro): o que muda é a tinta do rótulo, da borda e do relevo. Inventar uma
  * variante vermelha de botão só para três lugares acrescentaria uma peça ao
  * design system para resolver um caso; recolorir a existente resolve o mesmo sem
  * aumentar o vocabulário.
+ *
+ * O seletor é `.acoes button`, e não `.acoes > button`: o par de confirmação do
+ * desabilitar mora um nível mais fundo, dentro de `.confirmacao`, e continua
+ * precisando da mesma tinta.
  */
-.acaoTitulo svg {
-  color: var(--cp-danger-text);
-}
-
-.acao button:not(:disabled) {
+.acoes button:not(:disabled) {
   color: var(--cp-danger-text);
   box-shadow:
     0 4px 0 var(--cp-danger-border),
@@ -151,12 +113,12 @@
     0 0 0 1px var(--cp-danger-border) inset;
 }
 
-.acao button:disabled {
+.acoes button:disabled {
   color: var(--cp-danger-text);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .acao button:not(:disabled):hover {
+  .acoes button:not(:disabled):hover {
     box-shadow:
       0 6px 0 var(--cp-danger-border),
       var(--cp-neu-md),
@@ -164,12 +126,26 @@
   }
 }
 
-.acao button:not(:disabled):active {
+.acoes button:not(:disabled):active {
   box-shadow: 0 1px 0 var(--cp-danger-border), var(--cp-neu-pressed);
 }
 
 /* Foco em vermelho também: o anel verde padrão diria "seguro" no meio da única
    área da tela que não é. */
-.acao button:focus-visible {
+.acoes button:focus-visible {
   box-shadow: 0 0 0 3px var(--cp-surface), 0 0 0 5px var(--cp-danger-text);
+}
+
+/**
+ * ---- Mobile: os botões encostam à direita ----
+ *
+ * Empilhados e colados à esquerda, eles ficavam na mesma vertical do ícone e do
+ * título da seção logo acima, e a coluna toda virava uma pilha única sem
+ * separação entre o que se lê e o que se clica. Na direita eles se destacam do
+ * cabeçalho e caem onde o polegar alcança.
+ */
+@container (max-width: 32rem) {
+  .acoes {
+    justify-content: flex-end;
+  }
 }

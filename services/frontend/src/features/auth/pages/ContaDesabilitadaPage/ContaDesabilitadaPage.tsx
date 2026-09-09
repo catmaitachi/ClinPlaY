@@ -1,6 +1,5 @@
 import { Navigate } from 'react-router-dom';
 import { AuthLayout } from '../../../../components/layout/AuthLayout';
-import { AuthBanner } from '../../../../components/layout/AuthBanner';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Logo } from '../../../../components/ui/Logo/Logo';
@@ -27,7 +26,7 @@ export function ContaDesabilitadaPage() {
   const { erro, enviando, reativar } = useReativarConta(recarregarPerfil);
 
   if (loading) return null;
-  if (!usuario) return <Navigate to="/login" replace />;
+  if (!usuario) return <Navigate to="/#entrar" replace />;
 
   /* Conta em uso não tem o que reativar. Cobre os dois caminhos de saída: quem
      digitou o endereço à toa, e quem acabou de reativar — o `recarregarPerfil`
@@ -37,20 +36,8 @@ export function ContaDesabilitadaPage() {
     return <Navigate to={usuario.status === 'ATIVO' ? '/dashboard' : '/conta-em-analise'} replace />;
   }
 
-  const banner = (
-    <AuthBanner
-      eyebrow="Conta desabilitada"
-      title={
-        <>
-          Seus dados <em>continuam aqui</em>.
-        </>
-      }
-      subtitle="Nada foi apagado. Reativar devolve o acesso exatamente como estava."
-    />
-  );
-
   return (
-    <AuthLayout banner={banner}>
+    <AuthLayout>
       <div className={form.form}>
         <div className={form.header}>
           <Logo size={40} />

@@ -56,7 +56,6 @@ export function DadosPessoais({ usuario, edicao }: DadosPessoaisProps) {
     <SecaoPerfil
       titulo="Dados pessoais"
       icone={<UserIcon size={18} />}
-      descricao="Como a gente fala com você."
     >
       {salvo && !editando && (
         <Callout tom="sucesso" className={styles.recado}>

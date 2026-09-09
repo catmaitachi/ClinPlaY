@@ -2,7 +2,6 @@ import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthLayout } from '../../../../components/layout/AuthLayout';
-import { AuthBanner } from '../../../../components/layout/AuthBanner';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Logo } from '../../../../components/ui/Logo/Logo';
@@ -55,20 +54,9 @@ export function EsqueciSenhaPage() {
     void enviar();
   };
 
-  const banner = (
-    <AuthBanner
-      eyebrow="Sem estresse"
-      title={
-        <>
-          Sua sequência <em>continua</em> te esperando.
-        </>
-      }
-      subtitle="Redefina a senha em um minuto e volte de onde parou."
-    />
-  );
 
   return (
-    <AuthLayout banner={banner}>
+    <AuthLayout>
       <form className={form.form} onSubmit={handleSubmit}>
         <div className={form.header}>
           <Logo size={40} />
@@ -137,7 +125,7 @@ export function EsqueciSenhaPage() {
         )}
 
         <p className={form.footer}>
-          Lembrou a senha? <Link to="/login">Entrar</Link>
+          Lembrou a senha? <Link to="/#entrar">Entrar</Link>
         </p>
       </form>
     </AuthLayout>

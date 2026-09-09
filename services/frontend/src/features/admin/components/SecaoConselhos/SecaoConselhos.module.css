@@ -1,0 +1,568 @@
+/**
+ * A área de conselhos. Ver o cabeçalho do `.tsx` para as decisões de produto;
+ * aqui fica o desenho.
+ *
+ * NENHUM `overflow: hidden` no caminho dos campos: o anel de foco é `box-shadow`
+ * e vive fora da caixa do input, então qualquer recorte de ancestral o corta
+ * rente à borda. O único `overflow` deste arquivo é o `auto` da rolagem da
+ * tabela, e ela não guarda campo nenhum.
+ */
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-5);
+  scroll-margin-top: var(--cp-space-7);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cp-space-4);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-primary);
+}
+
+/* `1fr` para o bloco de texto empurrar o botão para a borda direita sem um
+   `margin-left: auto`, que quebraria a linha errada quando a caixa apertasse. */
+.titulos {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.subtitulo {
+  margin: var(--cp-space-1) 0 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+}
+
+/**
+ * ---- O gráfico num RETÂNGULO próprio, e a lista embaixo ----
+ *
+ * As duas peças já dividiram a mesma linha, estatística à esquerda e tabela à
+ * direita, e a leitura ficava pior nas duas: o gráfico espremido em 22rem e a
+ * tabela com a coluna de ações apertada contra a borda. Empilhados, cada um usa a
+ * largura inteira da coluna de conteúdo, que é o que os dois pedem.
+ *
+ * O cartão é o que separa medida de trabalho: dentro dele se LÊ, fora dele se
+ * MEXE. Sem a caixa, o gráfico e a tabela viravam uma pilha só e o olho não tinha
+ * onde parar entre um assunto e o outro.
+ *
+ * Superfície branca sobre o cinza da página, e não relevo neomórfico: o cartão
+ * não é manipulável, e relevo aqui prometeria um clique. É a mesma regra de
+ * função que decide o estilo de toda peça do sistema.
+ */
+.cartaoGrafico {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-4);
+  /* Menos folga em CIMA que nos outros lados, e é ótica: o cabeçalho é um rótulo
+     em caixa alta de 12px, e a caixa dele é bem mais alta que os glifos. Com
+     padding igual dos quatro lados, o topo lia como o dobro do resto. */
+  padding: var(--cp-space-4) var(--cp-space-5) var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border-soft);
+}
+
+/**
+ * Título e resumo, EMPILHADOS, no canto de cima do cartão.
+ *
+ * Eles já dividiram a linha, título à esquerda e dois números à direita, e a
+ * hierarquia saía trocada: o rótulo em caixa alta era pequeno e apagado, os
+ * números eram grandes e escuros, e o que parecia título era a legenda. Um em
+ * cima do outro, cada um lê como o que é.
+ */
+.graficoCabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.graficoTitulo {
+  margin: 0;
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+/* Uma frase, não dois números soltos: ela se lê inteira e entrega a razão entre
+   os dois, que era o que dois pares lado a lado obrigavam a calcular de cabeça.
+   Os números destacados são o que o olho pega antes de ler a frase. */
+.graficoResumo {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+}
+
+.graficoResumo strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.painel {
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+.tabelaBloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-4);
+}
+
+/**
+ * A barra de filtros.
+ *
+ * O título da lista e os campos dividem a mesma linha quando há largura, e
+ * empilham quando não há. Os campos NÃO ocupam a linha inteira: busca e filtro
+ * são ferramentas da lista, não o assunto dela, e esticados até a borda passariam
+ * a pesar mais que os dados que recortam.
+ */
+.filtros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-3);
+}
+
+/* Empilhados, e não numa linha com o título: os campos carregam rótulo visível,
+   então o grupo é mais alto que o texto ao lado, e alinhar os dois deixava o
+   título órfão à esquerda com um vão morto no meio. Empilhado, o título é
+   cabeçalho do que vem abaixo, que é o que ele é.
+
+   A largura é limitada: busca e filtro são ferramentas da lista, não o assunto
+   dela, e esticados até a borda passariam a pesar mais que os dados que
+   recortam. */
+/**
+ * Busca à esquerda, botão à direita, na MESMA linha inclusive no mobile.
+ *
+ * `flex-end` porque o campo carrega rótulo acima e o botão não: alinhados pelo
+ * topo, o botão flutuaria na altura do rótulo; pela base, ele fica na linha do
+ * campo, que é onde a mão está.
+ *
+ * Sem `flex-wrap`: com o seletor de UF fora, o par cabe em 360px, e a busca é
+ * quem cede largura. É a ordem de prioridade certa entre um campo que aceita
+ * qualquer largura e um rótulo que não pode encolher sem virar reticências.
+ */
+.barraFiltro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--cp-space-3);
+}
+
+/* A largura é limitada no desktop: a busca é ferramenta da lista, não o assunto
+   dela, e esticada até a borda passaria a pesar mais que os dados que recorta. O
+   "Limpar" entra numa segunda coluna `auto`, que some com ele. */
+.camposFiltro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--cp-space-2);
+  flex: 1 1 8rem;
+  min-width: 0;
+  max-width: 26rem;
+}
+
+/* O rótulo do botão não quebra nem encolhe: quem cede é o campo ao lado. */
+.botaoCriar {
+  flex: none;
+}
+
+/* Ele acompanha a base dos campos, não o topo: o rótulo acima deles é que os faz
+   mais altos, e o botão não tem rótulo para acompanhar. */
+.limparFiltro {
+  margin-bottom: 0.35rem;
+  color: var(--cp-text-soft);
+}
+
+/* Botão que parece link porque é um: ele desfaz um recorte, não executa uma ação
+   sobre os dados. Peça de botão aqui daria a ele o peso de "Excluir". */
+.limpar {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  color: var(--cp-primary-hover);
+  cursor: pointer;
+  border-radius: var(--cp-radius-sm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .limpar:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Título de verdade, e não etiqueta em caixa alta: ele nomeia o bloco que vem
+   abaixo, e o mesmo tratamento do título do gráfico mantém os dois lendo como
+   irmãos. Em caixa alta apagada, o cabeçalho da lista desaparecia ao lado dos
+   campos de busca, que são bem mais pesados. */
+.blocoTitulo {
+  margin: 0;
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.carregando {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+}
+
+/* ---- Formulário ---- */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-4);
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border-soft);
+}
+
+.formularioTitulo {
+  margin: 0;
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  letter-spacing: var(--cp-tracking-0);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+/* Sigla é o campo longo e leva duas colunas; região e UF são curtos e de tamanho
+   conhecido. Campo curto esticado com largura de campo longo é o que faz
+   formulário parecer desalinhado. */
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--cp-space-4);
+  align-items: start;
+}
+
+.grade > :first-child {
+  grid-column: span 2;
+}
+
+.acoesFormulario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* 16px é o mínimo ao lado de um botão com espessura de tecla: a sombra vive
+     fora da caixa e o vizinho encostaria nela. */
+  gap: var(--cp-space-4);
+}
+
+.recado {
+  margin: 0;
+}
+
+/* ---- Tabela ---- */
+.rolagem {
+  overflow-x: auto;
+  /* A rolagem é do bloco, e o anel de foco dos BOTÕES e dos CAMPOS de edição
+     dentro dela é `box-shadow`, que vive fora da caixa do elemento. A folga
+     interna é o que impede o recorte de cortá-lo rente, e ela é do tamanho do
+     anel (5px) e não de um par de pixels. */
+  /* Assimétrico: 6px de cada lado para o anel de foco, mais 9px à ESQUERDA para
+     o recuo negativo dos campos da linha em edição caber dentro da caixa. Sem
+     essa folga, o campo sangrava para fora da área rolável e o bloco ganhava uma
+     barra de rolagem horizontal com 12px de nada para rolar. */
+  padding: 6px 6px 6px 15px;
+  margin: -6px -6px -6px -15px;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+}
+
+.tabela th,
+.tabela td {
+  /* Respiro horizontal maior que o vertical: UF e Vinculados são colunas curtas e
+     centradas, e com 12px de cada lado os dois valores se aproximavam a ponto de
+     ler como uma coluna só de duas partes. */
+  padding: var(--cp-space-3) var(--cp-space-5);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--cp-border-faint);
+}
+
+/**
+ * Quem absorve a folga é a PRIMEIRA coluna; as outras ficam do tamanho do que
+ * guardam.
+ *
+ * A versão anterior fazia o contrário — `width: 1%` na coluna de ações para ela
+ * encolher — e o resultado foi o botão "Excluir" transbordando 12px para fora da
+ * área rolável, com uma barra de rolagem aparecendo para 12px de nada. O `1%` é um
+ * pedido de largura mínima, e o navegador o atendeu contra o conteúdo assim que os
+ * botões deixaram de poder encolher.
+ *
+ * Com `width: 100%` na coluna do nome, o pedido é o oposto e não briga com
+ * ninguém: ela fica com tudo o que sobrar, e as demais recebem exatamente o que
+ * precisam.
+ */
+
+/**
+ * Quem absorve a folga da tabela é a PRIMEIRA coluna; as outras ficam do tamanho
+ * do que guardam.
+ *
+ * Já foi tentado dos dois outros jeitos, e os dois falharam de formas diferentes:
+ * com `width: 1%` na coluna de ações, o `1%` é um pedido que o navegador atende
+ * CONTRA o conteúdo, e o "Excluir" transbordava 12px; sem pedido nenhum, a folga
+ * ia toda para a última coluna, que virava 580px de vazio à direita dos botões
+ * enquanto os dados se amontoavam na metade esquerda.
+ */
+.tabela th:first-child,
+.tabela td:first-child {
+  width: 100%;
+}
+
+.tabela th:last-child,
+.tabela td:last-child {
+  white-space: nowrap;
+  /* Um respiro maior antes da coluna de ações: sem ele o número de vinculados
+     encostava no primeiro botão, e a última coisa que se LÊ ficava colada na
+     primeira coisa que se CLICA. */
+  padding-left: var(--cp-space-6);
+}
+
+.tabela thead th {
+  font-size: var(--cp-step--2);
+  line-height: var(--cp-leading--2);
+  letter-spacing: var(--cp-tracking-caps);
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--cp-text-muted);
+  white-space: nowrap;
+}
+
+.tabela tbody tr:last-child th,
+.tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.celulaNome {
+  font-weight: 800;
+  color: var(--cp-ink);
+  white-space: nowrap;
+}
+
+/* Números alinhados à direita e tabulares: é assim que se compara uma coluna de
+   contagens sem ler dígito por dígito.
+
+   O seletor precisa do `.tabela` na frente e não é zelo: a regra genérica de
+   célula é `.tabela th, .tabela td`, que tem classe MAIS elemento e portanto
+   ganha de uma classe sozinha. Sem isso o `text-align: right` não pegava e o
+   cabeçalho "Vinculados" ficava numa borda e os números na outra. */
+/* Centradas, e o seletor precisa do `.tabela` na frente: a regra genérica de
+   célula é `.tabela th, .tabela td`, que tem classe MAIS elemento e ganha de uma
+   classe sozinha. */
+.tabela .centrado {
+  text-align: center;
+}
+
+/* Tabular para os números ficarem na mesma vertical de uma linha para a outra:
+   sem isso, o "1" mais estreito que o "8" faz a coluna serrilhar. */
+.tabela .numerico {
+  font-variant-numeric: tabular-nums;
+}
+
+/* `nowrap`: a coluna de ações encolhe para o conteúdo, então permitir quebra
+   fazia cada linha da tabela virar duas. Quem cede numa tela estreita é a
+   rolagem horizontal do bloco, não a altura de toda linha. */
+/**
+ * ---- Os campos da linha em edição ----
+ *
+ * Mesmo material dos campos do sistema (poço sobre fundo médio, borda, raio), em
+ * versão compacta: dentro de uma célula de tabela não cabe a altura de um campo
+ * de formulário, e a linha inteira saltaria de altura ao entrar em edição.
+ *
+ * Sem rótulo visível de propósito — quem rotula é o cabeçalho da coluna. O rótulo
+ * acessível vive no `aria-label`, que é a exceção certa aqui: repetir "Sigla"
+ * dentro de vinte linhas de uma coluna chamada "Conselho" seria ruído.
+ */
+.campoLinha {
+  width: 100%;
+  min-width: 0;
+  /* O recuo negativo é o que mantém o TEXTO onde ele estava em leitura. O campo
+     tem padding e borda próprios, então sem ele a mesma palavra aparecia 11px à
+     direita ao entrar em edição, e a coluna inteira dava um passo lateral. A
+     caixa do campo passa a sangrar para dentro do padding da célula, que é
+     exatamente a aparência de edição no lugar. */
+  margin-inline-start: calc(-0.5rem - 1px);
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-md);
+  background: var(--cp-field-bg);
+  box-shadow: var(--cp-neu-inset);
+  font: inherit;
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.campoLinha:focus-visible {
+  border-color: var(--cp-primary);
+  background: var(--cp-surface);
+  /* O anel SOMADO ao poço: substituí-lo apagaria o relevo do campo justo no
+     estado em que ele está sendo usado. */
+  box-shadow: var(--cp-neu-inset), var(--cp-ring-focus);
+}
+
+/* Sigla e região dividem a célula "Conselho", porque juntas é que formam o nome
+   que a coluna mostra em leitura. Separá-las em duas colunas da tabela mudaria o
+   cabeçalho só por causa do modo de edição. */
+.camposNome {
+  display: flex;
+  gap: var(--cp-space-2);
+  min-width: 14rem;
+}
+
+/* A sigla não estica até a borda da célula: a coluna "Conselho" é a mais larga da
+   tabela porque guarda o nome inteiro em leitura, e um campo de 300px para
+   escrever "CREFITO" faz a linha em edição parecer outra tabela. */
+.camposNome > .campoLinha:first-child {
+  flex: 0 1 10rem;
+}
+
+.campoCurto {
+  width: 4.5rem;
+  flex: none;
+}
+
+/* A linha em edição se destaca do resto da tabela: sem isso, com vinte linhas
+   iguais, não se sabe qual delas está aberta ao rolar. */
+.linhaEditando th,
+.linhaEditando td {
+  background: var(--cp-bg-sunken);
+}
+
+.linhaEditando th:first-child {
+  border-start-start-radius: var(--cp-radius-md);
+  border-end-start-radius: var(--cp-radius-md);
+}
+
+.linhaEditando td:last-child {
+  border-start-end-radius: var(--cp-radius-md);
+  border-end-end-radius: var(--cp-radius-md);
+}
+
+.acoesLinha {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  /* Alinhado à ESQUERDA da coluna, e não à direita: a coluna encolhe para o
+     conteúdo mais largo, então empurrar para a direita fazia o "Editar" da linha
+     que também tem "Excluir" cair num x diferente do das outras, e a coluna de
+     botões serrilhava. À esquerda, todos começam na mesma vertical. */
+  justify-content: flex-start;
+  gap: var(--cp-space-2);
+  /* `max-content` e não `auto`: dentro de uma célula de tabela, o navegador
+     calculava a largura mínima deste contêiner como a do MAIOR item, e não como a
+     soma deles, e a coluna nascia estreita demais — o "Excluir" transbordava 12px
+     e o bloco ganhava barra de rolagem para 12px de nada. Pedindo `max-content`, a
+     largura que a tabela reserva passa a ser a que os botões realmente ocupam. */
+  width: max-content;
+}
+
+/**
+ * Duas correções que mantêm a coluna de ações IGUAL em toda linha.
+ *
+ * `flex: none` — a coluna encolhe para o conteúdo, e numa linha com dois botões
+ * eles não cabiam: o flex os espremia, e o mesmo "Editar" media 95px numa linha e
+ * 80px na outra. Larguras diferentes para o mesmo botão leem como desalinhamento
+ * antes de lerem como qualquer outra coisa.
+ *
+ * `margin-bottom: 0` — a tecla 3D reserva 6px embaixo para a espessura dela, e
+ * numa célula centrada verticalmente isso empurra a FACE do botão 3px para cima.
+ * O "Salvar" ficava mais alto que o "Editar" da linha de baixo. Aqui a espessura
+ * pode desenhar sobre o respiro da célula, que tem 12px de sobra, e o centro do
+ * botão volta a ser o centro da linha.
+ */
+.acoesLinha > * {
+  flex: none;
+  margin-bottom: 0;
+  /* TODOS os botões de linha têm a mesma largura, nos três pares
+     (editar/excluir, salvar/cancelar, confirmar/cancelar). Sem o piso, cada par
+     media o que o rótulo pedia e a coluna de ações mudava de forma conforme o
+     estado da linha, o que lê como a tabela se mexendo sozinha. 7rem é o piso
+     medido: cabe "Confirmar", o mais largo dos seis rótulos. */
+  min-width: 7rem;
+}
+
+/* A única prosa da tabela, e ela diz o que nenhuma linha diz de si mesma: por que
+   algumas não têm botão de excluir. Vem DEPOIS da tabela, no tom de nota de
+   rodapé — um aviso desse peso acima roubaria a primeira leitura dos dados. */
+.nota {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  font-weight: 600;
+  color: var(--cp-text-soft);
+}
+
+/**
+ * Vermelho nos dois botões de exclusão.
+ *
+ * Eles continuam sendo as peças `secondary` e `ghost` do sistema: o que muda é a
+ * tinta do rótulo, da borda e do relevo. Inventar uma variante vermelha de botão
+ * para dois lugares acrescentaria uma peça ao design system para resolver um
+ * caso; recolorir a existente resolve o mesmo sem aumentar o vocabulário. É a
+ * mesma decisão já tomada na zona de risco do perfil.
+ */
+.perigo:not(:disabled) {
+  color: var(--cp-danger-text);
+  box-shadow:
+    0 3px 0 var(--cp-danger-border),
+    var(--cp-neu-sm),
+    0 0 0 1px var(--cp-danger-border) inset;
+}
+
+.perigoFantasma {
+  color: var(--cp-danger-text);
+}
+
+.perigo:focus-visible,
+.perigoFantasma:focus-visible {
+  box-shadow: 0 0 0 3px var(--cp-bg), 0 0 0 5px var(--cp-danger-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .perigoFantasma:hover:not(:disabled) {
+    background: var(--cp-danger-bg);
+    color: var(--cp-danger-text);
+  }
+}

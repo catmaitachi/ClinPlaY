@@ -2,7 +2,6 @@ import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../../../../components/layout/AuthLayout';
-import { AuthBanner } from '../../../../components/layout/AuthBanner';
 import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Logo } from '../../../../components/ui/Logo/Logo';
@@ -59,17 +58,6 @@ export function RedefinirSenhaPage() {
     }
   };
 
-  const banner = (
-    <AuthBanner
-      eyebrow="Quase lá"
-      title={
-        <>
-          Uma senha nova, <em>a mesma jornada</em>.
-        </>
-      }
-      subtitle="Escolha algo que só você saiba e siga com sua recuperação."
-    />
-  );
 
   const cabecalho = (
     <div className={form.header}>
@@ -87,7 +75,7 @@ export function RedefinirSenhaPage() {
 
   if (linkInvalido) {
     return (
-      <AuthLayout banner={banner}>
+      <AuthLayout>
         <div className={form.form}>
           {cabecalho}
 
@@ -101,7 +89,7 @@ export function RedefinirSenhaPage() {
           </ButtonLink>
 
           <p className={form.footer}>
-            Lembrou a senha? <Link to="/login">Entrar</Link>
+            Lembrou a senha? <Link to="/#entrar">Entrar</Link>
           </p>
         </div>
       </AuthLayout>
@@ -109,7 +97,7 @@ export function RedefinirSenhaPage() {
   }
 
   return (
-    <AuthLayout banner={banner}>
+    <AuthLayout>
       <form className={form.form} onSubmit={handleSubmit}>
         {cabecalho}
 

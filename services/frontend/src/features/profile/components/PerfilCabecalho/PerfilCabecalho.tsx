@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { DotMesh } from '../../../../components/background/DotMesh/DotMesh';
 import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
 import { Tag } from '../../../../components/ui/Tag/Tag';
@@ -31,12 +32,53 @@ type PerfilCabecalhoProps = {
  * final da landing. O resto da página é branco, e é daqui que vem a cor.
  */
 export function PerfilCabecalho({ usuario, edicao }: PerfilCabecalhoProps) {
+  const sentinelaRef = useRef<HTMLSpanElement>(null);
+  const [compacto, setCompacto] = useState(false);
+
+  /* O botão encolhe quando a capa passa por baixo dele. A sentinela marca o FIM
+     da faixa, e a margem negativa desconta a altura do próprio botão: a troca
+     acontece no instante em que a capa deixa de estar atrás dele, e não com a
+     sentinela já escondida embaixo. */
+  useEffect(() => {
+    const alvo = sentinelaRef.current;
+    if (!alvo || typeof IntersectionObserver === 'undefined') return;
+
+    const observador = new IntersectionObserver(
+      ([entrada]) => setCompacto(!entrada.isIntersecting),
+      /* 60px = o `top` do botão (16) mais o alvo de toque (44). */
+      { rootMargin: '-60px 0px 0px 0px' },
+    );
+    observador.observe(alvo);
+    return () => observador.disconnect();
+  }, []);
+
   const rotuloStatus = ROTULO_STATUS[usuario.status];
   const profissional = usuario.dadosProfissionais;
   const { editando } = edicao;
 
   return (
     <header className={styles.cabecalho}>
+      {/* O botão de voltar vive FORA da faixa, e isso não é arrumação: a faixa tem
+          `overflow: hidden` para recortar a malha, e um filho fixo dentro dela
+          fica sujeito ao recorte assim que qualquer ancestral criar um bloco de
+          contenção. Aqui fora ele é fixo em relação à janela e nada o alcança. */}
+      {/* A VARIANTE troca junto com o tamanho, e é o mais importante dos dois.
+          Expandido ele está sobre a capa verde, onde `onColor` (véu branco
+          translúcido) é a peça certa; compacto ele está sobre o branco da página,
+          onde o mesmo véu some. `float` é a versão opaca com sombra, que lê como
+          camada flutuante. Trocar `variant` em vez de remendar por CSS local é o
+          que impede a disputa de especificidade com `.onColor:hover`. */}
+      <ButtonLink
+        to="/dashboard"
+        variant={compacto ? 'float' : 'onColor'}
+        size="sm"
+        inline
+        className={[styles.voltar, compacto && styles.voltarCompacto].filter(Boolean).join(' ')}
+      >
+        <ArrowLeftIcon size={17} aria-hidden="true" />
+        <span className={styles.voltarRotulo}>Voltar</span>
+      </ButtonLink>
+
       <div className={styles.faixa}>
         {/* A malha de pontos, e não a lava lamp. As bolhas do raymarching são
             calibradas para uma área alta; numa faixa larga e baixa elas ficam
@@ -54,17 +96,11 @@ export function PerfilCabecalho({ usuario, edicao }: PerfilCabecalhoProps) {
             um chip perdido entre outros dois. */}
         <p className={styles.papel}>{ROTULO_PAPEL[usuario.papel]}</p>
 
-        <div className={styles.faixaConteudo}>
-          {/* `ghostDark` porque a capa é verde agora. O `secondary` que estava
-              aqui trazia superfície branca com relevo neomórfico, e relevo só
-              funciona sobre `--cp-bg`: sobre o gradiente ele virava um retângulo
-              claro com sombra suja em volta. O fantasma escuro é a variante que
-              existe exatamente para fundo colorido. */}
-          <ButtonLink to="/dashboard" variant="ghostDark" size="sm" inline>
-            <ArrowLeftIcon size={17} aria-hidden="true" />
-            Voltar
-          </ButtonLink>
-        </div>
+        {/* Sentinela do encolhimento, encostada na base da faixa. É
+            `IntersectionObserver` e não listener de rolagem, que dispararia a
+            cada quadro para responder a uma pergunta de sim ou não. */}
+        <span ref={sentinelaRef} className={styles.sentinela} aria-hidden="true" />
+
       </div>
 
       <div className={`${styles.identidade} ${editando ? styles.identidadeEditando : ''}`}>

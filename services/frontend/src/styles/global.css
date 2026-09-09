@@ -8,7 +8,6 @@
  * dispara os dois em paralelo.
  */
 @import './theme.css';
-@import './transitions.css';
 
 *,
 *::before,
@@ -18,8 +17,11 @@
 
 html {
   /* `scroll-padding-top` reserva a altura do header fixo: sem isso a âncora
-     clicada pela navegação da landing para atrás da barra. */
-  scroll-padding-top: 96px;
+     clicada pela navegação da landing para atrás da pílula. São 92px de cabeçalho
+     no desktop (a pílula de 68, que é a tecla de 50 mais duas folgas de 8 e a
+     borda, mais 12 de respiro dos dois lados); o resto é folga, para a seção não
+     encostar por baixo dela. */
+  scroll-padding-top: 7rem;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -187,10 +189,17 @@ ol {
  * Alcança pelo atributo em vez de por classe porque as classes são de CSS
  * modules e chegam aqui com hash; `[class*='glass']` casa com `_glass_ab12` e
  * com `_glassLg_ab12` sem o módulo precisar exportar nada.
+ *
+ * CUIDADO ao acrescentar um seletor desses: ele casa por SUBSTRING no nome inteiro
+ * da classe. Um `[class*='tag']` escrito assim pega `.vantagem` junto, e o defeito
+ * aparece longe daqui, numa lista que ninguém relacionou com este arquivo. Nome
+ * curto pede a âncora que o CSS Modules dá de graça: `[class*='_tag_']`.
  */
 @media (prefers-reduced-transparency: reduce) {
+  /* `pilula` são as três ilhas do cabeçalho da landing; o seletor casa pelo
+     nome local, que o CSS Modules preserva dentro do hash. */
   [class*='glass'],
-  header::before {
+  [class*='pilula'] {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     background: var(--cp-surface) !important;
@@ -206,8 +215,10 @@ ol {
  * sombra e não por linha.
  */
 @media (prefers-contrast: more) {
+  /* `pilula` são as três ilhas do cabeçalho da landing; o seletor casa pelo
+     nome local, que o CSS Modules preserva dentro do hash. */
   [class*='glass'],
-  header::before {
+  [class*='pilula'] {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     background: var(--cp-surface) !important;

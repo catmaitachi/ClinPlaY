@@ -73,11 +73,7 @@ export function PreferenciasSecao({ preferencias }: PreferenciasSecaoProps) {
   const { valores, erro, salvando, trocar } = preferencias;
 
   return (
-    <SecaoPerfil
-      titulo="Preferências"
-      icone={<EyeIcon size={18} />}
-      descricao="Valem em qualquer aparelho em que você entrar."
-    >
+    <SecaoPerfil titulo="Preferências" icone={<EyeIcon size={18} />}>
       <div className={styles.blocos}>
         <fieldset className={styles.grupo}>
           <legend className={styles.rotulo}>Tamanho da fonte</legend>

@@ -59,6 +59,19 @@ class PerfilServiceProfissionalTest {
     private static final UUID CREFITO_4 = UUID.fromString("44444444-4444-4444-4444-444444444444");
     private static final UUID CREFITO_3 = UUID.fromString("33333333-3333-3333-3333-333333333333");
 
+    /**
+     * O e-mail que o token traria, e é DE PROPÓSITO o mesmo que está na linha dublê.
+     *
+     * <p>O {@code atualizar} reconcilia o espelho do e-mail antes de mexer no perfil
+     * (ver {@code PerfilService#sincronizarEmail}). Passando o endereço que a entidade
+     * já tem, a reconciliação sai no primeiro {@code if} e não chama o repositório —
+     * então estes testes seguem provando só a regra do registro profissional, que é o
+     * recorte declarado da classe. Passar um endereço diferente aqui mediria a
+     * reconciliação de carona, e ela tem lugar próprio.
+     */
+    private static final String EMAIL_FISIO = "fisio@exemplo.com";
+    private static final String EMAIL_PACIENTE = "paciente@exemplo.com";
+
     private static Conselho conselho(UUID id, String numero, String uf) {
         return new Conselho(id, "CREFITO", numero, uf);
     }
@@ -66,7 +79,7 @@ class PerfilServiceProfissionalTest {
     private Fisioterapeuta fisioterapeuta(String cpf) {
         return Fisioterapeuta.builder()
                 .id(ID)
-                .email("fisio@exemplo.com")
+                .email(EMAIL_FISIO)
                 .nome("Fisio de Teste")
                 .telefone("(31) 99999-0000")
                 .nascimento(LocalDate.of(1990, 1, 1))
@@ -90,7 +103,7 @@ class PerfilServiceProfissionalTest {
         Fisioterapeuta fisio = fisioterapeuta(null);
         when(usuarios.findById(ID)).thenReturn(Optional.of(fisio));
 
-        perfis.atualizar(ID, perfilSem(null));
+        perfis.atualizar(ID, EMAIL_FISIO, perfilSem(null));
 
         /* A razão de o bloco ser opcional: quem salva o telefone não pode apagar a
            credencial que nem estava na tela. */
@@ -109,7 +122,7 @@ class PerfilServiceProfissionalTest {
         when(fisioterapeutas.existsByRegistroAndIdNot("999999-F", ID)).thenReturn(false);
         when(conselhos.findById(CREFITO_3)).thenReturn(Optional.of(novo));
 
-        PerfilResponse resposta = perfis.atualizar(ID, perfilSem(
+        PerfilResponse resposta = perfis.atualizar(ID, EMAIL_FISIO, perfilSem(
                 new DadosProfissionaisRequest("999999-F", "Fisioterapia Neurofuncional", CREFITO_3)));
 
         assertThat(fisio.getRegistro()).isEqualTo("999999-F");
@@ -130,7 +143,7 @@ class PerfilServiceProfissionalTest {
         when(fisioterapeutas.existsByRegistroAndIdNot("123456-F", ID)).thenReturn(false);
         when(conselhos.findById(CREFITO_4)).thenReturn(Optional.of(conselho(CREFITO_4, "4", "MG")));
 
-        perfis.atualizar(ID, perfilSem(
+        perfis.atualizar(ID, EMAIL_FISIO, perfilSem(
                 new DadosProfissionaisRequest("123456-F", "Fisioterapia Esportiva", CREFITO_4)));
 
         assertThat(fisio.getEspecialidade()).isEqualTo("Fisioterapia Esportiva");
@@ -143,7 +156,7 @@ class PerfilServiceProfissionalTest {
         when(usuarios.findById(ID)).thenReturn(Optional.of(fisio));
         when(fisioterapeutas.existsByRegistroAndIdNot("111111-F", ID)).thenReturn(true);
 
-        assertThatThrownBy(() -> perfis.atualizar(ID, perfilSem(
+        assertThatThrownBy(() -> perfis.atualizar(ID, EMAIL_FISIO, perfilSem(
                 new DadosProfissionaisRequest("111111-F", "Fisioterapia Ortopédica", CREFITO_4))))
                 .isInstanceOf(ApiException.class)
                 .extracting("codigo").isEqualTo("REGISTRO_EM_USO");
@@ -157,7 +170,7 @@ class PerfilServiceProfissionalTest {
         Fisioterapeuta fisio = fisioterapeuta("12345678900");
         when(usuarios.findById(ID)).thenReturn(Optional.of(fisio));
 
-        assertThatThrownBy(() -> perfis.atualizar(ID, perfilSem(
+        assertThatThrownBy(() -> perfis.atualizar(ID, EMAIL_FISIO, perfilSem(
                 new DadosProfissionaisRequest("999999-F", "Fisioterapia Ortopédica", CREFITO_4))))
                 .isInstanceOf(ApiException.class)
                 .extracting("codigo").isEqualTo("REGISTRO_VERIFICADO");
@@ -174,7 +187,7 @@ class PerfilServiceProfissionalTest {
         Fisioterapeuta fisio = fisioterapeuta("12345678900");
         when(usuarios.findById(ID)).thenReturn(Optional.of(fisio));
 
-        perfis.atualizar(ID, perfilSem(
+        perfis.atualizar(ID, EMAIL_FISIO, perfilSem(
                 new DadosProfissionaisRequest("123456-F", "Fisioterapia Respiratória", CREFITO_4)));
 
         /* Especialidade é declaração de atuação, não credencial: mudar de área não é
@@ -192,7 +205,7 @@ class PerfilServiceProfissionalTest {
         when(fisioterapeutas.existsByRegistroAndIdNot("123456-F", ID)).thenReturn(false);
         when(conselhos.findById(CREFITO_3)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> perfis.atualizar(ID, perfilSem(
+        assertThatThrownBy(() -> perfis.atualizar(ID, EMAIL_FISIO, perfilSem(
                 new DadosProfissionaisRequest("123456-F", "Fisioterapia Ortopédica", CREFITO_3))))
                 .isInstanceOf(ApiException.class)
                 .extracting("codigo").isEqualTo("CONSELHO_NAO_ENCONTRADO");
@@ -205,7 +218,7 @@ class PerfilServiceProfissionalTest {
     void pacienteNaoTemRegistro() {
         Usuario paciente = Paciente.builder()
                 .id(ID)
-                .email("paciente@exemplo.com")
+                .email(EMAIL_PACIENTE)
                 .nome("Paciente de Teste")
                 .telefone("(31) 98888-0000")
                 .nascimento(LocalDate.of(1995, 5, 5))
@@ -213,7 +226,7 @@ class PerfilServiceProfissionalTest {
                 .build();
         when(usuarios.findById(ID)).thenReturn(Optional.of(paciente));
 
-        assertThatThrownBy(() -> perfis.atualizar(ID, perfilSem(
+        assertThatThrownBy(() -> perfis.atualizar(ID, EMAIL_PACIENTE, perfilSem(
                 new DadosProfissionaisRequest("123456-F", "Fisioterapia Ortopédica", CREFITO_4))))
                 .isInstanceOf(ApiException.class)
                 .extracting("codigo").isEqualTo("DADOS_INVALIDOS");

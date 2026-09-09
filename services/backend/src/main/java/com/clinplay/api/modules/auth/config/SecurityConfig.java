@@ -53,6 +53,11 @@ public class SecurityConfig {
                         // `anyRequest` abaixo recusa. Sem esta linha o botão de reativar
                         // responde 403 e a conta fica presa fora do produto.
                         .requestMatchers(HttpMethod.POST, "/api/me/reativar").hasRole("INATIVO")
+                        /* Tudo o que administra vive sob um prefixo só, e a exigência de
+                           papel é escrita UMA vez. Espalhá-la por endpoint faria o
+                           próximo que alguém acrescentar nascer aberto para qualquer
+                           conta ativa, e ninguém notaria até alguém tentar. */
+                        .requestMatchers("/api/admin/**").hasRole("ADMINISTRADOR")
                         .anyRequest()
                         .hasAnyRole("PACIENTE", "FISIOTERAPEUTA", "ADMINISTRADOR"))
                 .oauth2ResourceServer(oauth2 -> oauth2

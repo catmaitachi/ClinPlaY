@@ -278,9 +278,14 @@ export function CadastroForm({
         {emailDuplicado && (
           <div className={form.erro} role="alert">
             Já existe uma conta com <strong>{email}</strong>.{' '}
-            <Link to="/login" className={form.erroLink}>
+            {/* ÂNCORA nativa, não `Link`. Este formulário só existe dentro do
+                cartão da landing, e "entrar" ali é trocar de aba na mesma página.
+                O `AuthCard` escuta `hashchange`, e `Link` navega por
+                `history.pushState`, que NÃO dispara esse evento: o link mudaria a
+                URL e a aba ficaria onde estava, sem erro nenhum no console. */}
+            <a href="#entrar" className={form.erroLink}>
               Entrar
-            </Link>{' '}
+            </a>{' '}
             ou{' '}
             <Link to="/esqueci-senha" className={form.erroLink}>
               recuperar a senha

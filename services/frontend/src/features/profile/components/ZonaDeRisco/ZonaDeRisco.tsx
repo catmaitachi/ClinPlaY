@@ -1,11 +1,12 @@
+import { useState } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { PasswordField } from '../../../../components/ui/PasswordField/PasswordField';
-import { AlertIcon, LockIcon, ShieldIcon } from '../../../../components/ui/icons';
+import { AlertIcon, LockIcon, LogoutIcon, ShieldIcon } from '../../../../components/ui/icons';
+import { useAuth } from '../../../auth/useAuth';
 import { SecaoPerfil } from '../SecaoPerfil/SecaoPerfil';
 import { PasswordRequirements } from '../../../auth/components/PasswordRequirements/PasswordRequirements';
 import { SENHA_MAX_LENGTH, SENHA_PATTERN } from '../../../auth/utils/senha';
-import { RETENCAO_ANOS } from '../../constants';
 import type { DesabilitacaoDeConta } from '../../hooks/useDesabilitarConta';
 import type { useTrocarSenha } from '../../hooks/useTrocarSenha';
 import styles from './ZonaDeRisco.module.css';
@@ -23,14 +24,41 @@ type ZonaDeRiscoProps = {
  * ele é o aviso que o olho recebe antes de a frase ser lida, e por isso nada
  * fora daqui pode usá-lo.
  *
- * A troca de senha divide o bloco com o desabilitar por parentesco de
- * consequência, não de assunto: as duas respondem à pergunta "e se eu não
- * quiser mais esta conta como ela está".
+ * Sair, trocar senha e desabilitar dividem o bloco por parentesco de
+ * consequência, não de assunto: as três respondem à pergunta "e se eu não
+ * quiser mais esta conta como ela está". "Excluir conta" não está aqui porque
+ * não existe, por decisão de produto: quem apaga de verdade é um coletor,
+ * sozinho, depois do prazo de retenção — o usuário não exclui a própria conta
+ * neste produto.
  *
- * A ordem é a da REVERSIBILIDADE, do barato para o caro: trocar senha se desfaz
- * trocando outra vez; desabilitar se desfaz entrando de novo, mas só até o
- * coletor apagar a conta no fim do prazo de retenção. Excluir não está aqui
- * porque não existe: o usuário não exclui a própria conta neste produto.
+ * ---- A ordem é a da REVERSIBILIDADE ----
+ *
+ * Sair (custa uma senha digitada de novo), trocar senha (reversível trocando
+ * outra vez) e desabilitar (reversível entrando de novo, mas só até o coletor
+ * apagar a conta no fim do prazo de retenção). É a ordem que faz o olho descer
+ * do barato para o caro.
+ *
+ * ---- Só os botões ----
+ *
+ * Cada ação já teve título, ícone e um parágrafo de apoio, num cartão próprio. O
+ * bloco ficava do tamanho de uma seção inteira para oferecer três cliques, e o
+ * parágrafo repetia o que o rótulo do botão já dizia ("Desabilitar conta" /
+ * "Encerra seu acesso"). Texto que parafraseia o botão logo ao lado não informa,
+ * atrasa.
+ *
+ * O que o parágrafo fazia de útil (avisar até quando dá para voltar atrás) volta
+ * no momento em que importa: na confirmação inline do desabilitar, e depois na
+ * tela de reativar, com a data exata. Aviso lido meses antes do clique não
+ * protege ninguém.
+ *
+ * ---- Sair leva a mesma tinta vermelha das outras ----
+ *
+ * A moldura promete que TUDO ali dentro mexe no acesso à conta; um botão neutro
+ * no meio abriria uma segunda regra para explicar dentro de um bloco cuja força
+ * vem de ter uma só. O handler dele não usa `try/finally`: quando o `sair` dá
+ * certo, o `ProtectedRoute` deixa de encontrar sessão e a árvore inteira
+ * desmonta, então não há a quem devolver o botão. O `catch` cobre o único
+ * caminho em que ela sobrevive, que é a falha.
  *
  * O formulário de senha fica FECHADO por padrão. Ninguém abre o perfil para
  * trocar senha; ela está aqui porque é onde a pessoa procura quando decide
@@ -43,178 +71,168 @@ type ZonaDeRiscoProps = {
  */
 export function ZonaDeRisco({ troca, desabilitacao }: ZonaDeRiscoProps) {
   const { aberto, senha, confirmacao, senhaFocada, erro, trocada, enviando } = troca;
+  const { sair } = useAuth();
+  const [saindo, setSaindo] = useState(false);
+  const [erroSaida, setErroSaida] = useState('');
+
+  const aoSair = () => {
+    setSaindo(true);
+    setErroSaida('');
+    void sair().catch(() => {
+      setSaindo(false);
+      setErroSaida('Não foi possível sair agora. Tente de novo.');
+    });
+  };
 
   return (
-    <SecaoPerfil
-      titulo="Zona de risco"
-      icone={<AlertIcon size={18} />}
-      descricao="Ações que mudam ou encerram seu acesso. Confira antes de confirmar."
-    >
+    <SecaoPerfil titulo="Zona de risco" icone={<AlertIcon size={18} />}>
       <div className={styles.moldura}>
-        <ul className={styles.acoes}>
-          {/* Trocar senha primeiro, e não por ser a mais leve: é a única
-              reversível das três. */}
-          <li className={styles.acao}>
-            <div className={styles.acaoTexto}>
-              <h3 className={styles.acaoTitulo}>
-                <LockIcon size={17} aria-hidden="true" />
-                Trocar senha
-              </h3>
-              <p className={styles.acaoApoio}>
-                A nova senha vale a partir do próximo acesso. Sua sessão atual continua aberta.
-              </p>
-            </div>
+        <div className={styles.acoes}>
+          {/* A zona é ordenada por REVERSIBILIDADE, do barato para o definitivo,
+              e sair é o primeiro degrau: o custo de um clique distraído aqui é
+              digitar a senha de novo. */}
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            inline
+            onClick={aoSair}
+            disabled={saindo}
+          >
+            <LogoutIcon size={17} aria-hidden="true" />
+            {saindo ? 'Saindo…' : 'Sair da conta'}
+          </Button>
 
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              inline
-              onClick={troca.alternar}
-              aria-expanded={aberto}
-              aria-controls="troca-de-senha"
-            >
-              {aberto ? 'Cancelar' : 'Trocar senha'}
-            </Button>
-          </li>
+          {/* Trocar senha em segundo: é a última das reversíveis. */}
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            inline
+            onClick={troca.alternar}
+            aria-expanded={aberto}
+            aria-controls="troca-de-senha"
+          >
+            <LockIcon size={17} aria-hidden="true" />
+            {aberto ? 'Cancelar troca' : 'Trocar senha'}
+          </Button>
 
-          {aberto && (
-            <li className={styles.painel}>
-              <form
-                id="troca-de-senha"
-                className={styles.formulario}
-                onSubmit={(e) => void troca.handleSubmit(e)}
-              >
-                <div className={styles.grade}>
-                  <div>
-                    <PasswordField
-                      label="Nova senha"
-                      value={senha}
-                      onChange={(e) => troca.setSenha(e.target.value)}
-                      onFocus={() => troca.setSenhaFocada(true)}
-                      onBlur={() => troca.setSenhaFocada(false)}
-                      pattern={SENHA_PATTERN}
-                      maxLength={SENHA_MAX_LENGTH}
-                      autoComplete="new-password"
-                      required
-                    />
-                    <PasswordRequirements senha={senha} focado={senhaFocada} />
-                  </div>
+          {/* Os dois botões da confirmação ocupam o lugar do único de antes, e a
+              troca no MESMO ponto é o que diz que a ação mudou de estado — sem
+              uma frase repetindo o nome que já está no rótulo ao lado, que é a
+              mesma economia da confirmação inline descrita no CLAUDE.md.
 
-                  <PasswordField
-                    label="Repita a nova senha"
-                    value={confirmacao}
-                    onChange={(e) => troca.setConfirmacao(e.target.value)}
-                    maxLength={SENHA_MAX_LENGTH}
-                    autoComplete="new-password"
-                    required
-                  />
-                </div>
-
-                {erro && (
-                  <Callout tom="erro" role="alert" className={styles.recado}>
-                    {erro}
-                  </Callout>
-                )}
-
-                {/* O botão vive numa barra própria: num contêiner largo, um
-                    filho direto de coluna flex é esticado para a largura inteira
-                    e vira uma faixa verde. */}
-                <div className={styles.barra}>
-                  <Button type="submit" variant="primary" compact inline disabled={enviando}>
-                    {enviando ? 'Trocando…' : 'Confirmar nova senha'}
-                  </Button>
-                </div>
-              </form>
-            </li>
-          )}
-
-          {trocada && !aberto && (
-            <li>
-              <Callout tom="sucesso" className={styles.recado}>
-                Senha trocada. Ela já vale para o próximo acesso.
-              </Callout>
-            </li>
-          )}
-
-          {/* Desabilitar é a ÚNICA saída oferecida, e "Excluir conta" saiu daqui:
-              por decisão de produto o usuário não exclui a própria conta. Quem
-              apaga é o coletor, sozinho, depois do prazo de retenção. Manter o
-              botão de excluir seria prometer um ato que o produto decidiu não
-              ter — pior que o "Em breve" que ele exibia, porque aquele ao menos
-              não mentia sobre a intenção. O que a exclusão precisava dizer
-              (que o fim é definitivo) passou para o texto daqui, onde ele é
-              verdade e chega no momento em que importa. */}
-          <li className={`${styles.acao} ${styles.acaoDestrutiva}`}>
-            <div className={styles.acaoTexto}>
-              <h3 className={styles.acaoTitulo}>
-                <ShieldIcon size={17} aria-hidden="true" />
-                Desabilitar conta
-              </h3>
-              <p className={styles.acaoApoio}>
-                Encerra seu acesso sem apagar nada agora. Dá para reativar entrando de novo,
-                e depois de {RETENCAO_ANOS} anos desabilitada a conta e o histórico são
-                apagados.
-              </p>
-            </div>
-
-            {/* Os dois botões da confirmação ocupam o lugar do único de antes, e a
-                troca no MESMO ponto é o que diz que a linha mudou de estado —
-                sem uma frase repetindo o nome que já está no título ao lado, que
-                é a mesma economia da confirmação inline descrita no CLAUDE.md.
-
-                Os dois são a peça `secondary`, e nenhum é "o vermelho": o CSS
-                desta pasta já tinge de vermelho tudo que é botão aqui dentro, de
-                propósito, porque a moldura promete que TUDO nela mexe no acesso
-                à conta. Um "Cancelar" neutro no meio abriria uma segunda regra
-                para explicar dentro de um bloco cuja força vem de ter uma só. O
-                que separa os dois é a ordem e o rótulo: a saída primeiro, o ato
-                por último. */}
-            {desabilitacao.confirmando ? (
-              <div className={styles.confirmacao}>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  inline
-                  onClick={desabilitacao.cancelar}
-                  disabled={desabilitacao.enviando}
-                >
-                  Cancelar
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  inline
-                  onClick={() => void desabilitacao.confirmar()}
-                  disabled={desabilitacao.enviando}
-                >
-                  {desabilitacao.enviando ? 'Desabilitando…' : 'Sim, desabilitar'}
-                </Button>
-              </div>
-            ) : (
+              Os dois são a peça `secondary`, e nenhum é "o vermelho": o CSS
+              desta pasta já tinge de vermelho tudo que é botão da zona, de
+              propósito, porque a moldura promete que TUDO nela mexe no acesso à
+              conta. Um "Cancelar" neutro no meio abriria uma segunda regra para
+              explicar dentro de um bloco cuja força vem de ter uma só. O que
+              separa os dois é a ordem e o rótulo: a saída primeiro, o ato por
+              último. */}
+          {desabilitacao.confirmando ? (
+            <div className={styles.confirmacao}>
               <Button
                 type="button"
                 variant="secondary"
                 size="sm"
                 inline
-                onClick={desabilitacao.pedirConfirmacao}
+                onClick={desabilitacao.cancelar}
+                disabled={desabilitacao.enviando}
               >
-                Desabilitar conta
+                Cancelar
               </Button>
-            )}
-          </li>
 
-          {desabilitacao.erro && (
-            <li>
-              <Callout tom="erro" role="alert" className={styles.recado}>
-                {desabilitacao.erro}
-              </Callout>
-            </li>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                inline
+                onClick={() => void desabilitacao.confirmar()}
+                disabled={desabilitacao.enviando}
+              >
+                {desabilitacao.enviando ? 'Desabilitando…' : 'Sim, desabilitar'}
+              </Button>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              inline
+              onClick={desabilitacao.pedirConfirmacao}
+            >
+              <ShieldIcon size={17} aria-hidden="true" />
+              Desabilitar conta
+            </Button>
           )}
-        </ul>
+        </div>
+
+        {erroSaida && (
+          <Callout tom="erro" role="alert" className={styles.recado}>
+            {erroSaida}
+          </Callout>
+        )}
+
+        {desabilitacao.erro && (
+          <Callout tom="erro" role="alert" className={styles.recado}>
+            {desabilitacao.erro}
+          </Callout>
+        )}
+
+        {aberto && (
+          <form
+            id="troca-de-senha"
+            className={styles.formulario}
+            onSubmit={(e) => void troca.handleSubmit(e)}
+          >
+            <div className={styles.grade}>
+              <div>
+                <PasswordField
+                  label="Nova senha"
+                  value={senha}
+                  onChange={(e) => troca.setSenha(e.target.value)}
+                  onFocus={() => troca.setSenhaFocada(true)}
+                  onBlur={() => troca.setSenhaFocada(false)}
+                  pattern={SENHA_PATTERN}
+                  maxLength={SENHA_MAX_LENGTH}
+                  autoComplete="new-password"
+                  required
+                />
+                <PasswordRequirements senha={senha} focado={senhaFocada} />
+              </div>
+
+              <PasswordField
+                label="Repita a nova senha"
+                value={confirmacao}
+                onChange={(e) => troca.setConfirmacao(e.target.value)}
+                maxLength={SENHA_MAX_LENGTH}
+                autoComplete="new-password"
+                required
+              />
+            </div>
+
+            {erro && (
+              <Callout tom="erro" role="alert" className={styles.recado}>
+                {erro}
+              </Callout>
+            )}
+
+            {/* O botão vive numa barra própria: num contêiner largo, um filho
+                direto de coluna flex é esticado para a largura inteira e vira uma
+                faixa verde. */}
+            <div className={styles.barra}>
+              <Button type="submit" variant="primary" compact inline disabled={enviando}>
+                {enviando ? 'Trocando…' : 'Confirmar nova senha'}
+              </Button>
+            </div>
+          </form>
+        )}
+
+        {trocada && !aberto && (
+          <Callout tom="sucesso" className={styles.recado}>
+            Senha trocada. Ela já vale para o próximo acesso.
+          </Callout>
+        )}
       </div>
     </SecaoPerfil>
   );

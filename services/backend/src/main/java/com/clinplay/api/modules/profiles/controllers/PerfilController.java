@@ -40,9 +40,14 @@ public class PerfilController {
         return ResponseEntity.status(HttpStatus.CREATED).body(perfil);
     }
 
+    /**
+     * O e-mail vai junto do id, e não é enfeite: quem manda nele é o GoTrue, e a coluna
+     * de {@code clinplay.usuarios} é um espelho que precisa ser reconciliado a cada
+     * leitura. Ver {@code PerfilService#sincronizarEmail}.
+     */
     @GetMapping("/me")
     PerfilResponse eu(@AuthenticationPrincipal Jwt jwt) {
-        return perfis.buscar(UsuarioAutenticado.id(jwt));
+        return perfis.buscar(UsuarioAutenticado.id(jwt), UsuarioAutenticado.email(jwt));
     }
 
     @PutMapping("/me")
@@ -50,7 +55,8 @@ public class PerfilController {
             @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody AtualizarPerfilRequest requisicao) {
 
-        return perfis.atualizar(UsuarioAutenticado.id(jwt), requisicao);
+        return perfis.atualizar(
+                UsuarioAutenticado.id(jwt), UsuarioAutenticado.email(jwt), requisicao);
     }
 
     /**

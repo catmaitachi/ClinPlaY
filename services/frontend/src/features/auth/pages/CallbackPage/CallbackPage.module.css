@@ -1,0 +1,146 @@
+/**
+ * Espera do retorno de um provedor externo.
+ *
+ * Aqui NÃO cabe o esqueleto do `ProtectedRoute`: esqueleto promete a forma da
+ * página que vem, e desta tela não vem página nenhuma — ela existe para trocar de
+ * lugar assim que o `supabase-js` termina de consumir o token da URL. O destino
+ * pode ser o painel ou o login com um recado de erro, e desenhar a moldura de um
+ * dos dois seria mentir metade das vezes.
+ *
+ * O que cabe é a marca esperando. E cabe literalmente: até esta data a página
+ * pedia `styles.spinner` de um módulo que perdeu essa classe quando virou
+ * esqueleto, então ela renderizava um `<span>` vazio e punha "Concluindo login…"
+ * dentro de uma caixa desenhada para ser uma BARRA de esqueleto. Ninguém viu
+ * porque a tela dura menos de um segundo e só aparece no login social.
+ */
+.tela {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cp-space-6);
+  min-height: 100dvh;
+  padding: var(--cp-gutter);
+  background: var(--cp-bg);
+  text-align: center;
+}
+
+.marca {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 7.25rem;
+  height: 7.25rem;
+}
+
+/* O disco em relevo, com o triângulo da marca em cima. Ele fica PARADO: a marca
+   é o ponto de repouso da cena, e girar o próprio logotipo o transformaria em
+   ornamento de carregamento em vez de identidade. */
+.disco {
+  display: grid;
+  place-items: center;
+  width: 5.25rem;
+  height: 5.25rem;
+  border-radius: 50%;
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-md);
+  color: var(--cp-primary);
+}
+
+/* O triângulo do PlayMark é assimétrico: o vértice fica à direita e a base à
+   esquerda, então centralizar a caixa deixa o peso visual à esquerda do centro
+   do disco. O empurrão é ótico, não geométrico. */
+.play {
+  transform: translateX(6%);
+}
+
+/**
+ * ---- O anel, e a gravidade dele ----
+ *
+ * A trilha é um círculo de borda fraca, e o peso é um ponto sobre ela. Quem gira
+ * é o ANEL inteiro; como a borda é uniforme, girá-la não se vê, e o que o olho
+ * acompanha é só o ponto orbitando.
+ *
+ * A volta não tem velocidade constante, e é isso que o diferencia de um disco
+ * girando: o ponto começa no alto, que é o equilíbrio instável de um pêndulo,
+ * acelera caindo até o ponto mais baixo e desacelera subindo de volta. Daí as
+ * duas curvas, uma por meia volta, declaradas DENTRO dos keyframes: a primeira
+ * entra devagar e sai rápida (queda), a segunda entra rápida e sai devagar
+ * (subida). Uma curva só, ou nenhuma, devolve o spinner de sempre.
+ */
+.anel {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--cp-primary) 16%, transparent);
+  animation: orbitar 1.5s linear infinite;
+}
+
+.peso {
+  position: absolute;
+  top: -0.3125rem;
+  left: 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: -0.3125rem;
+  border-radius: 50%;
+  background: var(--cp-primary);
+  box-shadow: 0 2px 6px -1px rgba(var(--cp-shadow-tint), 0.35);
+}
+
+@keyframes orbitar {
+  0% {
+    transform: rotate(0deg);
+    /* Queda: parte do repouso no alto e chega rápida embaixo. */
+    animation-timing-function: cubic-bezier(0.45, 0, 0.8, 0.55);
+  }
+
+  50% {
+    transform: rotate(180deg);
+    /* Subida: parte rápida de baixo e para no alto. */
+    animation-timing-function: cubic-bezier(0.2, 0.45, 0.55, 1);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.texto {
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  font-weight: 600;
+  color: var(--cp-text-soft);
+}
+
+/**
+ * Movimento reduzido troca o CANAL do feedback, não o remove.
+ *
+ * A órbita sai (é justamente o tipo de rotação contínua que incomoda) e entra um
+ * pulso de opacidade no anel, que não é vestibular. O `!important` é necessário e
+ * não é gambiarra: o corte global de movimento em `global.css` zera
+ * `animation-duration` com `!important` sobre o seletor `*`, de especificidade
+ * zero; uma classe ganha dele. Sem isso, quem pediu menos movimento receberia uma
+ * tela de espera completamente parada, que é o oposto de informar.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .peso {
+    display: none;
+  }
+
+  .anel {
+    animation: pulsar 1.6s var(--cp-ease-in-out) infinite !important;
+    border-color: color-mix(in srgb, var(--cp-primary) 45%, transparent);
+  }
+}
+
+@keyframes pulsar {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}

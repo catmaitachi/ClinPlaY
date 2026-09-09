@@ -1,5 +1,6 @@
 import { AuthError, type Session, type User } from '@supabase/supabase-js';
 import { api } from '../../lib/api';
+import { VALIDADE_LISTA_DE_APOIO, criarCache } from '../../lib/cache';
 import { supabase } from '../../lib/supabase';
 import type { Conselho, Papel, Perfil, Preferencias, ProvedorSocial } from './types';
 
@@ -121,8 +122,30 @@ export function buscarPerfil() {
   return api<Perfil>('/api/me');
 }
 
+/**
+ * A lista de conselhos, com CACHE.
+ *
+ * Ela tem três chamadores (o cadastro, o completar perfil e a edição de dados
+ * profissionais do perfil) e cada um a pede a cada montagem: no cartão da landing,
+ * alternar entre "paciente" e "fisioterapeuta" disparava uma requisição por
+ * clique. E é uma lista com uma linha por região do país, que muda por ato de
+ * administrador.
+ *
+ * A invalidação é de quem ESCREVE: `features/admin/api` a chama depois de criar,
+ * editar ou excluir. O prazo é a rede de segurança para o que muda em outro lugar.
+ */
+const cacheConselhos = criarCache(
+  () => api<Conselho[]>('/api/conselhos'),
+  VALIDADE_LISTA_DE_APOIO,
+);
+
 export function listarConselhos() {
-  return api<Conselho[]>('/api/conselhos');
+  return cacheConselhos.ler();
+}
+
+/** Chamado pelas escritas do admin. Ver `features/admin/api`. */
+export function invalidarConselhos() {
+  cacheConselhos.invalidar();
 }
 
 const PAPEIS: readonly Papel[] = ['PACIENTE', 'FISIOTERAPEUTA', 'ADMINISTRADOR'];
@@ -183,7 +206,9 @@ export type AtualizarPerfilRequest = {
   /**
    * O ÚNICO campo opcional do endpoint, e a exceção declarada à regra de que ele
    * substitui e não faz merge: presente, troca os três de uma vez; ausente, não toca em
-   * nada.
+   * nada. Registro, especialidade e conselho são `not null` no banco (ausente não pode
+   * significar apagar), e exigi-los em todo PUT obrigaria um paciente a mandar campos que
+   * ele não tem.
    *
    * É o que mantém os dois modos de edição do perfil independentes — salvar o telefone
    * não pode mexer na credencial profissional, e salvar a credencial não pode desfazer um

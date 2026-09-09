@@ -262,6 +262,47 @@ export const ArrowLeftIcon = (p: IconProps) => (
   </Base>
 );
 
+/** Lupa. Busca em lista, e nada mais: não serve de botão de "ir". */
+export const SearchIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20l-3.6-3.6" />
+  </Base>
+);
+
+/** Vários usuários — a base de contas, não uma pessoa. */
+export const UsersIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="3.2" />
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+  </Base>
+);
+
+/** Cupom: o bilhete com o entalhe nas laterais, que é o que o diferencia de um cartão. */
+export const TicketIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M3 9V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2.5 2.5 0 0 0 0 5v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2.5 2.5 0 0 0 0-5z" />
+    <path d="M13 7v1M13 11.5v1M13 16v1" />
+  </Base>
+);
+
+/**
+ * Sair da sessão: uma porta e a seta indo para FORA dela.
+ *
+ * A seta aponta para a direita, e não para a esquerda como a de voltar: sair é
+ * atravessar uma saída, não desfazer um passo. Trocar o sentido faria o ícone
+ * dizer "entrar", que é a ação oposta.
+ */
+export const LogoutIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M15 4h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2" />
+    <path d="M10 17l5-5-5-5" />
+    <path d="M15 12H3" />
+  </Base>
+);
+
 /** Brilho — destaque, novidade. */
 export const SparkIcon = (p: IconProps) => (
   <Base {...p}>
