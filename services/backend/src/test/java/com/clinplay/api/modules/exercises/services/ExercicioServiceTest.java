@@ -1,0 +1,187 @@
+package com.clinplay.api.modules.exercises.services;
+
+import static com.clinplay.api.modules.clinics.services.Fixtures.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.ObjectProvider;
+
+import com.clinplay.api.modules.clinics.models.ClinProfissional;
+import com.clinplay.api.modules.clinics.models.Clinica;
+import com.clinplay.api.modules.clinics.models.Permissoes;
+import com.clinplay.api.modules.clinics.models.Permissoes.Permissao;
+import com.clinplay.api.modules.clinics.models.Solicitacao;
+import com.clinplay.api.modules.clinics.repositories.SolicitacaoRepository;
+import com.clinplay.api.modules.clinics.services.AcessoClinica;
+import com.clinplay.api.modules.clinics.services.HistoricoService;
+import com.clinplay.api.modules.exercises.dtos.ConfigDto;
+import com.clinplay.api.modules.exercises.dtos.EscritaExercicioResponse;
+import com.clinplay.api.modules.exercises.dtos.ExercicioRequest;
+import com.clinplay.api.modules.exercises.models.Exercicio;
+import com.clinplay.api.modules.exercises.models.RegiaoCorporal;
+import com.clinplay.api.modules.exercises.models.SolicitacaoExercicio;
+import com.clinplay.api.modules.exercises.repositories.ExercicioRepository;
+import com.clinplay.api.modules.shared.errors.ApiException;
+
+/**
+ * A biblioteca e as propostas (RF14). O que importa provar: sem a permissão, NADA da
+ * biblioteca muda até alguém aprovar, e a aprovação faz exatamente o que foi proposto.
+ */
+@ExtendWith(MockitoExtension.class)
+class ExercicioServiceTest {
+
+    @Mock private ExercicioRepository exercicios;
+    @Mock private SolicitacaoRepository solicitacoes;
+    @Mock private AcessoClinica acesso;
+    @Mock private HistoricoService historico;
+    @Mock private ObjectProvider<ContadorDeUso> contador;
+    @InjectMocks private ExercicioService servico;
+
+    private final Clinica clinica = clinica();
+
+    private ClinProfissional quem(Permissoes permissoes) {
+        ClinProfissional cp = vinculo(clinica, fisio("Ana"), permissoes);
+        when(acesso.profissional(clinica.getId(), cp.getProfissional().getId())).thenReturn(cp);
+        return cp;
+    }
+
+    private static ExercicioRequest pedido(String nome) {
+        return new ExercicioRequest(nome, RegiaoCorporal.OMBRO, "Faixa elástica", "Fortalecer rotadores",
+                "https://youtu.be/exemplo", null, new ConfigDto(3, 15, null, "Faixa leve", 45),
+                List.of("Cotovelo junto ao corpo", "Gire o antebraço para fora"), "Ajuste de carga");
+    }
+
+    private Exercicio publicado(String nome) {
+        Exercicio e = new Exercicio();
+        e.setId(UUID.randomUUID());
+        e.setClinica(clinica);
+        e.setNome(nome);
+        e.setRegiao(RegiaoCorporal.OMBRO);
+        e.setConfigPadrao(new ConfigDto(3, 12, null, null, 30).paraModelo());
+        when(exercicios.findByIdAndClinicaId(e.getId(), clinica.getId())).thenReturn(Optional.of(e));
+        return e;
+    }
+
+    @Test
+    @DisplayName("com a permissão, criar publica direto na biblioteca")
+    void criaPublicado() {
+        ClinProfissional cp = quem(so(Permissao.EXERCICIOS));
+
+        EscritaExercicioResponse r = servico.criar(clinica.getId(), cp.getProfissional().getId(), pedido("Rotação externa"));
+
+        assertThat(r.proposta()).isFalse();
+        assertThat(r.exercicio().situacao()).isEqualTo(Exercicio.Situacao.PUBLICADO);
+        verify(solicitacoes, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("sem a permissão, criar vira proposta fora da biblioteca, com pedido na fila")
+    void criaProposta() {
+        ClinProfissional cp = quem(Permissoes.nenhuma());
+        when(solicitacoes.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        EscritaExercicioResponse r = servico.criar(clinica.getId(), cp.getProfissional().getId(), pedido("Rotação externa"));
+
+        assertThat(r.proposta()).isTrue();
+        assertThat(r.exercicio().situacao()).isEqualTo(Exercicio.Situacao.PROPOSTO);
+        ArgumentCaptor<Solicitacao> pedido = ArgumentCaptor.forClass(Solicitacao.class);
+        verify(solicitacoes).save(pedido.capture());
+        assertThat(pedido.getValue()).isInstanceOf(SolicitacaoExercicio.class);
+        assertThat(pedido.getValue().getMensagem()).isEqualTo("Ajuste de carga");
+    }
+
+    @Test
+    @DisplayName("sem a permissão, editar NÃO toca o original: cria uma proposta apontando para ele")
+    void editaPorProposta() {
+        ClinProfissional cp = quem(Permissoes.nenhuma());
+        Exercicio original = publicado("Rotação externa com faixa");
+        when(solicitacoes.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        EscritaExercicioResponse r = servico.atualizar(clinica.getId(), cp.getProfissional().getId(), original.getId(),
+                pedido("Rotação externa, versão nova"));
+
+        assertThat(original.getNome()).isEqualTo("Rotação externa com faixa");
+        assertThat(r.proposta()).isTrue();
+        assertThat(r.exercicio().origemId()).isEqualTo(original.getId());
+    }
+
+    @Test
+    @DisplayName("uma proposta aberta por pessoa e por exercício")
+    void umaPropostaPorVez() {
+        ClinProfissional cp = quem(Permissoes.nenhuma());
+        Exercicio original = publicado("Rotação externa com faixa");
+        when(exercicios.existsByOrigemIdAndAutorIdAndSituacao(original.getId(), cp.getProfissional().getId(),
+                Exercicio.Situacao.PROPOSTO)).thenReturn(true);
+
+        assertThatThrownBy(() -> servico.atualizar(clinica.getId(), cp.getProfissional().getId(), original.getId(),
+                pedido("Outra versão")))
+                .isInstanceOf(ApiException.class).hasFieldOrPropertyWithValue("codigo", "PROPOSTA_PENDENTE");
+    }
+
+    @Test
+    @DisplayName("aprovar uma edição copia a proposta para o original e arquiva a proposta")
+    void aprovarEdicao() {
+        Exercicio original = new Exercicio();
+        original.setNome("Antigo");
+        original.getPassos().add("Passo antigo");
+        Exercicio proposta = new Exercicio();
+        proposta.setOrigem(original);
+        proposta.setSituacao(Exercicio.Situacao.PROPOSTO);
+        pedido("Novo").aplicar(proposta);
+        SolicitacaoExercicio pedido = new SolicitacaoExercicio();
+        pedido.setExercicio(proposta);
+
+        new PropostaDeExercicio().aprovar(pedido, null);
+
+        assertThat(original.getNome()).isEqualTo("Novo");
+        assertThat(original.getPassos()).containsExactly("Cotovelo junto ao corpo", "Gire o antebraço para fora");
+        assertThat(original.getConfigPadrao().getRepeticoes()).isEqualTo(15);
+        assertThat(proposta.getSituacao()).isEqualTo(Exercicio.Situacao.ARQUIVADO);
+    }
+
+    @Test
+    @DisplayName("recusar arquiva a proposta e não mexe no original")
+    void recusar() {
+        Exercicio original = new Exercicio();
+        original.setNome("Antigo");
+        Exercicio proposta = new Exercicio();
+        proposta.setOrigem(original);
+        proposta.setNome("Novo");
+        proposta.setSituacao(Exercicio.Situacao.PROPOSTO);
+        SolicitacaoExercicio pedido = new SolicitacaoExercicio();
+        pedido.setExercicio(proposta);
+
+        new PropostaDeExercicio().recusar(pedido, null);
+
+        assertThat(original.getNome()).isEqualTo("Antigo");
+        assertThat(proposta.getSituacao()).isEqualTo(Exercicio.Situacao.ARQUIVADO);
+    }
+
+    @Test
+    @DisplayName("proposta de outra pessoa não aparece para quem não pode aprovar")
+    void propostaAlheiaInvisivel() {
+        ClinProfissional cp = quem(Permissoes.nenhuma());
+        Exercicio proposta = publicado("Proposta de alguém");
+        proposta.setSituacao(Exercicio.Situacao.PROPOSTO);
+        proposta.setAutor(fisio("Outra"));
+
+        assertThatThrownBy(() -> servico.detalhar(clinica.getId(), cp.getProfissional().getId(), proposta.getId()))
+                .isInstanceOf(ApiException.class).hasFieldOrPropertyWithValue("codigo", "EXERCICIO_NAO_ENCONTRADO");
+    }
+
+}

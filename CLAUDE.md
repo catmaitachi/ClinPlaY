@@ -14,6 +14,7 @@ dela; ao terminar, registre a decisão NELE, no mesmo commit.
 | Tokens, tipografia, hover, raio, material, `Bezel`, skills de design | `docs/claude/design-system.md` |
 | React Compiler, `npm run doctor`, linha de base de achados | `docs/claude/react-compiler-e-doctor.md` |
 | Spring, Supabase, e-mail, FKs, RLS, Storage, pendências do painel | `docs/claude/auth-e-supabase.md` |
+| Clínica, vínculos, convites, exercícios, tratamentos, permissões | `docs/claude/clinica-exercicios-tratamentos.md` |
 
 ---
 
