@@ -1,0 +1,1 @@
+export { PainelUsuario } from './PainelUsuario';

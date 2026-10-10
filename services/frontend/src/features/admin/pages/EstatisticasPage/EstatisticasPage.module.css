@@ -1,0 +1,8 @@
+.pilha { composes: pilha from '../../admin.module.css'; }
+.barra { composes: barra from '../../admin.module.css'; }
+.nota { composes: nota from '../../admin.module.css'; }
+.resumo { composes: resumo from '../../admin.module.css'; }
+.grafico { composes: grafico from '../../admin.module.css'; }
+.titulo { composes: titulo from '../../admin.module.css'; }
+.placeholders { composes: placeholders from '../../admin.module.css'; }
+.placeholder { display: grid; gap: var(--cp-space-3); padding-block: var(--cp-space-4); border-top: 1px solid var(--cp-border); }

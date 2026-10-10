@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ClinicIcon, CouncilIcon, TicketIcon, UsersIcon } from '../../../../components/ui/icons';
+import { Link } from 'react-router-dom';
+import { ChartIcon, ClinicIcon, CouncilIcon, TicketIcon, UsersIcon } from '../../../../components/ui/icons/index';
 import { AREAS_ADMIN } from '../../constants';
 import styles from './AreasAdmin.module.css';
 
@@ -13,9 +14,10 @@ type AreasAdminProps = {
    de ícones para qualquer lugar que só quisesse ler os títulos. */
 const ICONES: Record<string, ReactNode> = {
   conselhos: <CouncilIcon size={20} />,
-  planos: <TicketIcon size={20} />,
+  cupons: <TicketIcon size={20} />,
   usuarios: <UsersIcon size={20} />,
   clinicas: <ClinicIcon size={20} />,
+  estatisticas: <ChartIcon size={20} />,
 };
 
 /**
@@ -56,7 +58,7 @@ export function AreasAdmin({ numeros = {} }: AreasAdminProps) {
                 /* Nem número inventado nem espaço vazio: a linha diz por que não
                    há número, que é a única informação honesta que esta área tem
                    para dar hoje. */
-                <span className={styles.emBreve}>Em breve</span>
+                <span className={styles.emBreve}>{area.href ? 'Acessar' : 'Em breve'}</span>
               )}
             </span>
           </>
@@ -65,9 +67,9 @@ export function AreasAdmin({ numeros = {} }: AreasAdminProps) {
         return (
           <li key={area.id}>
             {area.href ? (
-              <a href={area.href} className={`${styles.card} ${styles.ativo}`}>
-                {conteudo}
-              </a>
+              area.href.startsWith('#') ? (
+                <a href={area.href} className={`${styles.card} ${styles.ativo}`}>{conteudo}</a>
+              ) : <Link to={area.href} className={`${styles.card} ${styles.ativo}`}>{conteudo}</Link>
             ) : (
               <div className={styles.card} aria-disabled="true">
                 {conteudo}

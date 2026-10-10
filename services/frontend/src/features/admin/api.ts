@@ -1,6 +1,7 @@
 import { api } from '../../lib/api';
 import { invalidarConselhos } from '../auth/api';
-import type { ConselhoAdmin, ConselhoRequest } from './types';
+import type { ConselhoAdmin, ConselhoRequest, Cupom, CupomRequest, PerfilAdminRequest } from './types';
+import type { Perfil, StatusConta } from '../auth/types';
 
 /**
  * Endpoints de administração. Todos sob `/api/admin`, e é o PREFIXO que o Spring
@@ -42,4 +43,26 @@ export function atualizarConselho(id: string, dados: ConselhoRequest) {
 
 export function excluirConselho(id: string) {
   return escrever(api<void>(`/api/admin/conselhos/${id}`, { method: 'DELETE' }));
+}
+
+export function criarUsuario(email: string, perfil: PerfilAdminRequest) {
+  return api<Perfil>('/api/admin/usuarios', { method: 'POST', body: { email, perfil } });
+}
+export function atualizarUsuario(id: string, perfil: PerfilAdminRequest) {
+  return api<Perfil>(`/api/admin/usuarios/${id}`, { method: 'PUT', body: perfil });
+}
+export function alterarStatusUsuario(id: string, status: StatusConta) {
+  return api<Perfil>(`/api/admin/usuarios/${id}/status`, { method: 'PATCH', body: { status } });
+}
+export function excluirUsuario(id: string) {
+  return api<void>(`/api/admin/usuarios/${id}`, { method: 'DELETE' });
+}
+export function recuperarSenhaUsuario(id: string) {
+  return api<void>(`/api/admin/usuarios/${id}/recuperacao-senha`, { method: 'POST' });
+}
+export function salvarCupom(id: string | undefined, dados: CupomRequest) {
+  return api<Cupom>(`/api/admin/cupons${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body: dados });
+}
+export function excluirCupom(id: string) {
+  return api<void>(`/api/admin/cupons/${id}`, { method: 'DELETE' });
 }

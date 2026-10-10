@@ -6,6 +6,8 @@
  * não mente e uma coluna que se acende promete um clique que não existe.
  */
 .area {
+  /* Contém também os textos sr-only absolutos das colunas fora da rolagem. */
+  position: relative;
   overflow-x: auto;
   /* A folga interna existe porque o recorte da rolagem cortaria o relevo do
      trilho rente à borda. */

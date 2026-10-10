@@ -10,6 +10,11 @@ import com.clinplay.api.modules.profiles.models.Usuario;
 
 public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
 
+    @org.springframework.data.jpa.repository.Query(value =
+            "select exists(select 1 from clinplay.usuarios where id = :id and deletado_em is not null)",
+            nativeQuery = true)
+    boolean foiExcluido(UUID id);
+
     /**
      * Contas desabilitadas há tempo suficiente para o coletor apagar.
      *

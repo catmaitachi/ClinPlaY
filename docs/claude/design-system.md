@@ -1,0 +1,196 @@
+# Design system: skills, tipografia, tokens, hover, raio, material, Bezel
+
+Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão.
+
+### As skills de design, e qual delas manda
+
+O projeto tem dez skills de design em `.agents/skills/`. Elas **se contradizem
+entre si**, e usar todas ao pé da letra é impossível: `minimalist-ui` proíbe
+gradiente e sombra, o que apagaria o neumorfismo, a tecla 3D e o
+`--cp-grad-logo`, ou seja a identidade inteira. A arbitragem, feita em
+03/09/2026, é esta e não se refaz a cada entrega:
+
+**A régua** é o que quatro ou cinco delas dizem junto: `apple-design`,
+`emil-design-eng`, `frontend-design`, `design-taste-frontend` e
+`redesign-existing-projects`. Onde convergem (tracking por tamanho, `:active` em
+tudo que se pressiona, só `transform` e `opacity`, movimento reduzido como
+equivalente mais suave e não como ausência, sombra tingida, um acento por tela),
+a regra entra sem discussão.
+
+**Descartadas, com motivo:**
+
+- `minimalist-ui`, incompatível com a marca, pelo acima.
+- `gpt-taste`, que exige GSAP com ScrollTrigger, pinning e scrubbing. Three.js já
+  foi recusado duas vezes aqui por +150 kB gzip num pacote inicial de ~112 kB, e
+  GSAP com ScrollTrigger custa a mesma ordem. Restrição medida ganha de exigência
+  de skill.
+- `brandkit` e `imagegen-frontend-web` geram imagem, não código.
+
+**O cel shading foi construído, visto e descartado** (04/09/2026). A ideia era
+trocar o neumorfismo por flat com traço de desenho: contorno navy em tudo, sombra
+dura sem desfoque no lugar do par claro/escuro, gradiente em duas bandas com corte
+seco e o sombreado da lava lamp quantizado em três faixas. Rodou na landing
+inteira, atrás de `?skin=cel`, e a decisão foi não seguir. **Não refaça o
+experimento sem um motivo novo**; ele existe no reflog, no commit `88ab0ea`.
+
+Ficam três coisas dele, que valem independentemente do resultado:
+
+1. **A fronteira de camadas do `theme.css` aguenta.** Uma linguagem visual
+   inteiramente diferente coube quase toda numa redefinição de camada 2, sem tocar
+   em componente. Os poucos lugares que precisaram de regra própria são a lista
+   exata de onde a fronteira vaza hoje: o brilho verde desfocado escrito à mão nos
+   estados de hover e `:active` do `Button`, o `backdrop-filter` das pílulas do
+   cabeçalho, a sombra local do `MediaFrame` e a `Tag`, que é a única peça flat
+   sem borda nem sombra e por isso some quando tudo em volta ganha contorno. Se um
+   tema escuro entrar um dia, são esses quatro que vão dar trabalho.
+
+   **Entrou, e a previsão estava certa em três dos quatro.** A `Tag` e os véus do
+   `Button` viraram papel (`--cp-tag-*`, `--cp-veil-*`); o `backdrop-filter` das
+   pílulas precisou de `--cp-bg-rgb`, porque o degradê de queda copiava o
+   `--cp-bg` à mão. O brilho verde do `Button` foi o único que NÃO deu trabalho:
+   ele carrega o matiz da própria cor da marca, que não muda com o tema.
+2. **Seletor por atributo casa por SUBSTRING, e isso já mordeu.** `[class*='tag']`
+   pegou `.vantagem` (van-**tag**-em) e transformou as três linhas da lista da
+   seção de cadastro em três caixas contornadas. O `global.css` usa a mesma
+   técnica em `[class*='glass']` e `[class*='pilula']`; hoje nenhuma delas colide,
+   mas seletor novo desse tipo tem de carregar o `_` que o CSS Modules põe antes
+   do nome local (`_tag_ab12`), e fechar com `_` quando o nome for curto o
+   bastante para ser prefixo de outro.
+3. **Nenhum token de sombra pode virar `none`.** Vários componentes compõem
+   (`box-shadow: var(--cp-neu-inset), var(--cp-ring-focus)`), e `none` no meio de
+   uma lista invalida a declaração inteira — o campo perderia o anel de foco
+   junto. O valor para "sem sombra" é `0 0 0 0 transparent`.
+
+**Convergências que só confirmam o que já estava escrito**, e portanto não mudam
+nada: a proibição de travessão em texto visível ao usuário
+(`design-taste-frontend` §9.G diz o mesmo, e o código está limpo), a proibição de
+métrica inventada, e `IntersectionObserver` no lugar de listener de scroll.
+
+**O diagnóstico das dez foi o mesmo**, e vale relembrar antes da próxima entrega:
+o problema não era falta de ideia visual, era o sistema declarado aqui não ser
+executado. A escala tipográfica existia e quase ninguém a usava; os tokens de
+espaço existiam e não escalavam; a regra de hover estava escrita neste arquivo e
+o CSS não a aplicava.
+
+### Tipografia: um par de tracking e leading POR DEGRAU
+
+`--cp-tracking-N` e `--cp-leading-N` acompanham `--cp-step-N`. Ao escolher um
+degrau, use o par do mesmo índice. Não existe mais `--cp-tracking-tight`: um
+valor único está errado em algum lugar por definição, e estava, com 1.08 de
+entrelinha e -0.025em de letra indo do título do hero (4.4rem) ao `<h3>` de 15px
+da zona de risco.
+
+O tracking fica mais NEGATIVO conforme o tamanho sobe (letra se afasta ao
+crescer) e volta a positivo no texto miúdo, que precisa de ar. O leading anda no
+sentido inverso. `--cp-step--2` existe só para rótulo em caixa alta, onde a
+ausência de contraste de altura entre as letras sustenta o tamanho menor.
+
+**Nenhum `font-size` em pixel.** Foram 49 em 21 arquivos, e o efeito era que quem
+aumentava a fonte do navegador lia os formulários de auth em 12px de qualquer
+jeito. As duas exceções declaradas são `Mockups.module.css`, que é desenho e não
+texto para ler, e a geometria do SVG da marca.
+
+**Espaço, raio e alvo de toque em `rem`.** No ajuste padrão de 16px o valor é
+idêntico ao px que havia; a 200% a caixa cresce junto com a letra em vez de
+apertar o texto contra a borda. O teste que prova isso é pôr
+`fontSize = '32px'` no elemento raiz.
+
+O tracking cru que **fica** é o da marca (`Logo`, que precisa bater com o
+`LogoHorizontal`, senão a mesma palavra tem duas larguras) e o do campo de código
+de seis dígitos, que é espaçamento funcional e não hierarquia.
+
+### `theme.css` tem duas camadas, e a fronteira é a regra
+
+Camada 1 é paleta bruta (`--cp-green-600`); camada 2 é papel semântico
+(`--cp-primary`). **Componente lê só da camada 2.** Um tema novo (escuro, alto
+contraste) redefine a camada 2 e não toca em componente nenhum; sem a fronteira,
+cada componente que lesse `--cp-green-600` direto seria mais um lugar a
+consertar.
+
+**O tema escuro entrou em 06/09/2026, e a fronteira pagou o investimento.** Ela
+existia havia meses justamente para ele caber depois, e coube: um tema inteiro é
+um bloco `[data-tema='escuro']` no fim do `theme.css` que redefine a camada 2, e
+**componente nenhum sabe que ele existe**. Ver "Tema escuro" abaixo.
+
+`--cp-shadow-tint` é o navy da marca no CLARO, e TODA sombra do app sai dele:
+preto puro sobre fundo frio suja o matiz e lê como cinza morto. No escuro ele vira
+preto, porque o navy existe para não sujar um fundo frio e CLARO, e sobre fundo
+escuro o que falta à sombra é densidade. Ele está declarado acima da divisa do
+arquivo, mas é papel semântico e não paleta: responde "de que cor é uma sombra".
+
+### Hover atrás de ponteiro, resposta sempre
+
+**Toda regra `:hover` vive dentro de `@media (hover: hover) and (pointer: fine)`.**
+Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
+outro lugar. Eram 31 regras, nenhuma protegida, com a regra já escrita neste
+arquivo. Ao escrever hover novo, escreva dentro da guarda.
+
+**O que se pressiona tem `:active`**, entre 100 e 160ms. Peça neomórfica afunda
+virando poço (`--cp-neu-pressed`), que é o vocabulário do sistema para
+pressionado; o resto usa escala curta. Sem isso, a única confirmação de um toque
+é a tela seguinte aparecer.
+
+**Movimento reduzido não apaga a resposta.** O bloco de `prefers-reduced-motion`
+do `Button` zerava o `transform` do `:active` junto com o do `:hover`, e deixava
+mudo justamente quem pediu menos movimento. O deslocamento sai, o escurecimento
+entra. A regra vale para qualquer peça: sob movimento reduzido troca-se o CANAL
+do feedback, nunca se remove o feedback.
+
+`prefers-reduced-transparency` e `prefers-contrast` também existem agora, em
+`global.css`. Não são o mesmo pedido: a primeira quer superfície opaca, a segunda
+quer BORDA, um limite explícito que o relevo neomórfico não dá porque separa por
+sombra e não por linha.
+
+### Raio: a escala tem regra de uso
+
+`pill` para interativo com rótulo, `lg` para campo e poço, `xl` para bloco dentro
+de bloco, `2xl` para cartão e seção, `3xl` para superfície grande. Misturar sem
+essa regra é o que faz um layout parecer montado por pessoas diferentes.
+
+### Material tem tamanho
+
+`glass` é para chip e pastilha; `glassLg` (blur 30px, sombra de flutuação) para
+painel grande. Material não escala com a caixa: o desfoque que dá espessura a uma
+pastilha some numa placa de 500px, que passa a ler como retângulo esbranquiçado.
+
+**Vidro nunca empilha sobre vidro.** O cabeçalho da landing ficava translúcido e
+o mock do hero é uma superfície de vidro que passa por baixo dele na rolagem:
+dois desfoques claros somados e a legibilidade desaba. Quem é a camada de cima
+assume a opacidade.
+
+**Chrome flutuante dissolve, não corta.** O fio de 1px sob o cabeçalho virou
+máscara de 18px. Borda dura anuncia um limite que não existe; o que existe é
+conteúdo passando por baixo de uma camada. O material mudou-se para um `::before`
+porque a máscara, no elemento inteiro, apagaria os rótulos junto.
+
+### Profundidade vem de duas alturas, não de sombra mais escura (`Bezel`)
+
+`components/ui/Bezel` é uma placa apoiada dentro de uma bandeja: bandeja em poço,
+placa em relevo, raios concêntricos. É a peça que dá profundidade de verdade ao
+layout, e a razão é física: **um card solto sobre o fundo tem uma altura só**, e
+por isso lê como adesivo por mais sombra que se coloque. Duas superfícies em
+alturas diferentes, com um limite visível entre elas, leem como objeto.
+
+**A regra dos raios concêntricos:** o raio interno é o externo MENOS a espessura
+da bandeja. Sem isso as curvas não são paralelas, sobra um crescente grosso nos
+cantos e fino nos lados, e a peça inteira parece mal encaixada. É a diferença
+entre uma moldura e duas caixas empilhadas, e o olho percebe sem saber nomear.
+
+Precisa de dois elementos no DOM, e é por isso que é componente e não variante de
+`Surface`: a bandeja e a placa têm padding, fundo e raio próprios.
+
+Onde está: o mock do hero (que antes era vidro e se dissolvia contra o fundo
+claro, justamente onde deveria ser o contrapeso do título) e o retrato do perfil.
+`fundo` engrossa a bandeja para superfície grande, porque 8px em volta de uma
+placa de 600px viram um fio e o encaixe se perde.
+
+### O par de tipografia não se aplica sozinho
+
+O default global de `h1..h4` dá o par do **nível 3** a qualquer título que não
+declare o seu. Isso é intencional (cobre o título que ninguém dimensionou), e é
+uma armadilha: o título do hero, de 70px, ficou meses com entrelinha de subtítulo
+sem ninguém notar, porque nada quebra.
+
+Foram 34 propriedades faltando em 14 arquivos, achadas com uma varredura que
+cruza `font-size: var(--cp-step-N)` com a presença de `letter-spacing` e
+`line-height` no mesmo bloco. **Título novo declara o par do próprio degrau.**

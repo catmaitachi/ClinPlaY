@@ -10,8 +10,6 @@ services:
       VITE_API_URL: ${BACKEND_URL:-http://localhost:8080}
       VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY}
-    env_file:
-      - .env
     volumes:
       - ../services/frontend:/app
       - frontend-node-modules:/app/node_modules
@@ -34,6 +32,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${DATABASE_PASSWORD}
       SUPABASE_URL: ${SUPABASE_URL}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:-}
+      ADMIN_AUTH_REDIRECT_URL: ${ADMIN_AUTH_REDIRECT_URL:-http://localhost:5173/redefinir-senha}
     env_file:
       - .env
     volumes:

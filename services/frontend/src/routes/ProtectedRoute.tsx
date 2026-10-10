@@ -87,7 +87,7 @@ export function ProtectedRoute() {
      análise" — que promete uma aprovação que ninguém está fazendo, para alguém
      que só precisa de um botão de voltar atrás. Quem separa os dois casos é o
      `desabilitadoEm`, não o status, porque o status dos dois é `INATIVO`. */
-  if (usuario.desabilitadoEm) return <Navigate to="/conta-desabilitada" replace />;
+  if (usuario.desabilitadoEm && usuario.status !== 'BLOQUEADO') return <Navigate to="/conta-desabilitada" replace />;
 
   if (usuario.status !== 'ATIVO') return <Navigate to="/conta-em-analise" replace />;
 

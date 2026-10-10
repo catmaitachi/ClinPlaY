@@ -43,6 +43,13 @@ public class ApiExceptionHandler {
                 "ACESSO_NEGADO", "Sua conta não tem acesso a este recurso."));
     }
 
+    @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
+    ResponseEntity<ErroResponse> tratarFormatoInvalido(Exception e) {
+        return ResponseEntity.badRequest().body(new ErroResponse(
+                "DADOS_INVALIDOS", "Confira os campos e os filtros informados."));
+    }
+
     /**
      * Violação de unicidade não é falha do servidor: devolver 500 aqui esconderia a causa
      * real (e-mail ou registro já usado) atrás de "erro interno".

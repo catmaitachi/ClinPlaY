@@ -1,0 +1,97 @@
+{
+  "projeto": "ClinPlaY",
+  "stack": "React 19 + TypeScript + Vite + CSS Modules (React Compiler ligado)",
+  "proposito": "plataforma de reabilitação fisioterapêutica gamificada: o paciente executa exercícios como mini-jogos e o fisioterapeuta acompanha o tratamento",
+  "publico": "pacientes em tratamento (muitos no celular), fisioterapeutas e gestores de clínica; primeira visita, decidindo se criam conta",
+  "design_existente": {
+    "situacao": "evoluir",
+    "onde": [
+      "services/frontend/src/styles/theme.css (tokens em duas camadas)",
+      "services/frontend/src/features/landing",
+      "services/frontend/src/components/ui",
+      "docs/claude/landing.md e docs/claude/design-system.md (decisões)"
+    ],
+    "resumo": "claro e escuro, verde-esmeralda com navy e acento dourado, Nunito, neumorfismo discreto, tecla 3D nos CTAs, lava lamp em WebGL no hero, pílula de cabeçalho que se forma na rolagem",
+    "o_que_fica": [
+      "paleta (verde-esmeralda, navy, dourado, neutros frios)",
+      "logo (Logo e LogoHorizontal, com o PlayMark)"
+    ]
+  },
+  "escopo": [
+    "hero",
+    "cabeçalho da landing",
+    "seção de cadastro/login (casca do AuthCard; os formulários não são reimplementados)",
+    "como funciona (passos)",
+    "showcases (mini-jogo, tratamento, sequência, clínica)",
+    "para quem é",
+    "chamada final",
+    "rodapé"
+  ],
+  "tom": [
+    {
+      "sim": "confiável",
+      "nao": "hospitalar"
+    },
+    {
+      "sim": "lúdico",
+      "nao": "infantil"
+    },
+    {
+      "sim": "imersivo",
+      "nao": "barulhento"
+    },
+    {
+      "sim": "enérgico",
+      "nao": "ansioso"
+    }
+  ],
+  "prioridades": [
+    {
+      "nome": "legibilidade e acessibilidade",
+      "contra": "qualquer outra",
+      "escolha": "acessibilidade",
+      "porque": "piso AA, alvo de 44px, foco visível; produto de saúde"
+    },
+    {
+      "nome": "impacto",
+      "contra": "sobriedade",
+      "escolha": "impacto",
+      "porque": "o pedido é uma direção cinematográfica; a landing é a primeira impressão"
+    },
+    {
+      "nome": "desempenho",
+      "contra": "movimento",
+      "escolha": "desempenho",
+      "porque": "pacote inicial é orçamento medido; o cinema vem de CSS nativo e shader próprio, não de biblioteca"
+    },
+    {
+      "nome": "personalidade",
+      "contra": "familiaridade",
+      "escolha": "personalidade",
+      "porque": "tipografia, tecla 3D e neumorfismo estão abertos; só paleta e logo são fixos"
+    },
+    {
+      "nome": "respiro",
+      "contra": "densidade",
+      "escolha": "respiro",
+      "porque": "imersivo, não barulhento: um momento orquestrado por vez"
+    }
+  ],
+  "impacto": "cinematografico",
+  "restricoes": [
+    "sem GSAP, Three.js ou biblioteca de animação: CSS (inclusive scroll-driven animations) e WebGL puro",
+    "todo canvas cumpre o contrato do LavaLamp (para fora da viewport e em segundo plano, quadro parado sob reduced-motion, fallback sem WebGL)",
+    "tema claro e escuro, só por tokens da camada 2",
+    "a landing fica fora do AuthProvider; SDK do Supabase fora do pacote inicial",
+    "a ordem narrativa das seções não muda",
+    "nenhuma métrica inventada; sem travessão em texto visível",
+    "mobile primeiro; hover só atrás de (hover: hover) and (pointer: fine)"
+  ],
+  "fora_de_escopo": [
+    "telas logadas (perfil, admin, dashboard) nesta primeira fase",
+    "reimplementar CadastroForm e LoginForm",
+    "mudar copy ou a ordem das seções"
+  ],
+  "baseado_em": {},
+  "revisao": 1
+}

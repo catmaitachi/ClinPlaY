@@ -1,0 +1,1 @@
+export { FormularioCupom } from './FormularioCupom';

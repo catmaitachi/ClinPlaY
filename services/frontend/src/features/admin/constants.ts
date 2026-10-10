@@ -31,18 +31,53 @@ export const AREAS_ADMIN: readonly AreaAdmin[] = [
     href: '#conselhos',
   },
   {
-    id: 'planos',
-    titulo: 'Planos e cupons',
-    descricao: 'Assinaturas, preços e os cupons que dão desconto neles.',
+    id: 'cupons',
+    titulo: 'Cupons',
+    descricao: 'Descontos, validade e limites para planos de clínicas.',
+    href: '/admin/cupons',
   },
   {
     id: 'usuarios',
     titulo: 'Usuários',
     descricao: 'Contas de pacientes, fisioterapeutas e administradores.',
+    href: '/admin/usuarios',
   },
   {
     id: 'clinicas',
     titulo: 'Clínicas',
     descricao: 'As clínicas cadastradas e os profissionais vinculados a cada uma.',
   },
+  {
+    id: 'estatisticas',
+    titulo: 'Estatísticas',
+    descricao: 'Contas por papel, situação e período de cadastro.',
+    href: '/admin/estatisticas',
+  },
+];
+
+export const NAVEGACAO_ADMIN = [
+  { to: '/admin', rotulo: 'Visão geral', descricao: 'Acesse as áreas da administração e gerencie os conselhos.' },
+  { to: '/admin/usuarios', rotulo: 'Usuários', descricao: 'Consulte contas, ajuste cadastros e controle o acesso à plataforma.' },
+  { to: '/admin/cupons', rotulo: 'Cupons', descricao: 'Organize descontos para planos de clínicas, com validade e limites opcionais.' },
+  { to: '/admin/estatisticas', rotulo: 'Estatísticas', descricao: 'Acompanhe os usuários cadastrados e a situação das contas.' },
+] as const;
+export const OPCOES_PAPEL = [
+  { value: 'PACIENTE', label: 'Paciente' }, { value: 'FISIOTERAPEUTA', label: 'Fisioterapeuta' },
+  { value: 'ADMINISTRADOR', label: 'Administrador' },
+];
+export const OPCOES_SITUACAO = [
+  { value: '', label: 'Todas as situações' }, { value: 'ATIVO', label: 'Ativa' },
+  { value: 'INATIVO', label: 'Inativa' }, { value: 'BLOQUEADO', label: 'Bloqueada' },
+  { value: 'DESABILITADO', label: 'Desativada pelo usuário' },
+];
+export const ROTULO_SITUACAO: Record<string, string> = {
+  ATIVO: 'Ativa', INATIVO: 'Inativa', BLOQUEADO: 'Bloqueada', DESABILITADO: 'Desativada pelo usuário',
+};
+export const ROTULO_CUPOM: Record<string, string> = {
+  ATIVO: 'Ativo', AGENDADO: 'Agendado', EXPIRADO: 'Expirado', DESATIVADO: 'Desativado',
+};
+export const ESTATISTICAS_FUTURAS = [
+  { titulo: 'Clínicas', descricao: 'Clínicas ativas e distribuição por plano.' },
+  { titulo: 'Tratamentos', descricao: 'Tratamentos ativos e evolução do uso.' },
+  { titulo: 'Cupons e receita', descricao: 'Descontos aplicados e valores das assinaturas.' },
 ];

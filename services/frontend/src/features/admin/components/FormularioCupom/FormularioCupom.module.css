@@ -1,0 +1,5 @@
+.pilha { composes: pilha from '../../admin.module.css'; }
+.campos { composes: campos from '../../admin.module.css'; }
+.checkbox { composes: checkbox from '../../admin.module.css'; }
+.nota { composes: nota from '../../admin.module.css'; }
+.acoes { composes: acoes from '../../admin.module.css'; }

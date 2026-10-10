@@ -43,6 +43,10 @@ public class PerfilService {
      */
     @Transactional
     public PerfilResponse criar(UUID id, String email, CriarPerfilRequest requisicao) {
+        if (usuarios.foiExcluido(id)) {
+            throw new ApiException(org.springframework.http.HttpStatus.FORBIDDEN,
+                    "CONTA_EXCLUIDA", "Esta conta foi excluída.");
+        }
         return usuarios.findById(id)
                 .map(PerfilResponse::de)
                 .orElseGet(() -> PerfilResponse.de(usuarios.save(montar(id, email, requisicao))));
@@ -198,6 +202,11 @@ public class PerfilService {
     public PerfilResponse reativar(UUID id) {
         Usuario usuario = usuarios.findById(id).orElseThrow(ApiException::perfilNaoEncontrado);
 
+        if (usuario.getStatus() == StatusConta.BLOQUEADO) {
+            throw new ApiException(org.springframework.http.HttpStatus.FORBIDDEN,
+                    "CONTA_BLOQUEADA", "Esta conta foi bloqueada pela administração.");
+        }
+
         if (!usuario.isDesabilitada()) {
             throw ApiException.contaNaoDesabilitada();
         }
@@ -249,6 +258,11 @@ public class PerfilService {
 
         log.info("E-mail do perfil {} reconciliado com o claim do token", usuario.getId());
         usuario.setEmail(emailDoToken);
+    }
+
+    /** Valida antes de enviar um convite, sem criar credencial ou perfil. */
+    public void validarCriacao(CriarPerfilRequest requisicao) {
+        montar(UUID.randomUUID(), "validacao@clinplay.invalid", requisicao);
     }
 
     private Usuario montar(UUID id, String email, CriarPerfilRequest requisicao) {

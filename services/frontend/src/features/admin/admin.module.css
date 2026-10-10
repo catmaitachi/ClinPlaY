@@ -1,0 +1,45 @@
+.pilha { display: grid; gap: var(--cp-space-5); min-width: 0; }
+.barra { display: flex; flex-wrap: wrap; align-items: end; gap: var(--cp-space-4); }
+.busca { flex: 1 1 18rem; min-width: 0; }
+.filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--cp-space-4); flex: 1 1 39rem; min-width: 0; }
+.painel { padding: var(--cp-space-5); border: 1px solid var(--cp-border); border-radius: var(--cp-radius-2xl); background: var(--cp-bg); box-shadow: var(--cp-neu-inset); display: grid; gap: var(--cp-space-5); min-width: 0; }
+.campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--cp-space-5); border: 0; padding: 0; margin: 0; min-width: 0; }
+.cabecalho { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: var(--cp-space-4); }
+.titulo { color: var(--cp-ink); font-size: var(--cp-step-1); margin: 0; overflow-wrap: anywhere; }
+.nota { color: var(--cp-text-soft); font-size: var(--cp-step--1); margin: 0; line-height: var(--cp-leading-0); }
+.acoes { display: flex; flex-wrap: wrap; gap: var(--cp-space-4); align-items: center; }
+.perigo { color: var(--cp-danger-text); }
+.confirmacao { background: var(--cp-danger-bg); border: 1px solid var(--cp-danger-border); padding: var(--cp-space-4); border-radius: var(--cp-radius-lg); display: grid; gap: var(--cp-space-4); }
+.rolagem { container-type: inline-size; max-width: 100%; overflow-x: auto; border-radius: var(--cp-radius-lg); }
+.tabela { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.tabela th, .tabela td { text-align: left; padding: var(--cp-space-4); border-bottom: 1px solid var(--cp-border); vertical-align: middle; }
+.tabela th { color: var(--cp-text-soft); font-size: var(--cp-step--1); font-weight: 800; }
+.tabela td { color: var(--cp-text); }
+.tabela td:first-child { min-width: 15rem; }
+.tabela td:last-child { width: 1%; white-space: nowrap; }
+.tabela button { margin-bottom: 0; }
+.nome { display: block; color: var(--cp-ink); font-weight: 800; }
+.email { display: block; color: var(--cp-text-soft); font-size: var(--cp-step--1); overflow-wrap: anywhere; }
+.situacao { display: inline-flex; border-radius: var(--cp-radius-pill); padding: var(--cp-space-2) var(--cp-space-3); color: var(--cp-text); background: var(--cp-bg-sunken); font-size: var(--cp-step--1); white-space: nowrap; }
+.checkbox { display: flex; align-items: center; gap: var(--cp-space-3); min-height: 44px; color: var(--cp-text); }
+.checkbox input { accent-color: var(--cp-primary); width: var(--cp-space-5); height: var(--cp-space-5); flex: none; }
+.resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--cp-space-5); margin: 0; padding-block: var(--cp-space-5); border-block: 1px solid var(--cp-border); }
+.resumo dt { color: var(--cp-text-soft); font-size: var(--cp-step--1); }
+.resumo dd { margin: var(--cp-space-2) 0 0; color: var(--cp-ink); font-size: var(--cp-step-3); font-weight: 800; font-variant-numeric: tabular-nums; }
+.grafico { padding: var(--cp-space-5); border: 1px solid var(--cp-border); border-radius: var(--cp-radius-2xl); background: var(--cp-surface); min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cp-space-5); }
+.placeholders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--cp-space-5); }
+.vazio { padding-block: var(--cp-space-6); color: var(--cp-text-soft); text-align: center; }
+
+.tabela td[colspan] { white-space: normal; width: auto; }
+.mobileResumo { display: none; }
+@container (max-width: 42rem) {
+  .tabela .colunaExtra { display: none; }
+  .mobileResumo { display: block; color: var(--cp-text-soft); font-size: var(--cp-step--1); margin-top: var(--cp-space-2); }
+  .tabela, .tabela thead, .tabela tbody { display: block; }
+  .tabela tr { display: grid; grid-template-columns: minmax(0, 1fr) 8rem; align-items: center; }
+  .tabela th, .tabela td { display: block; }
+  .tabela th:last-child, .tabela td:last-child:not([colspan]) { width: auto; white-space: normal; }
+  .tabela td:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .tabela td[colspan] { grid-column: 1 / -1; padding-inline: 0; }
+  .tabela th, .tabela td { padding-inline: var(--cp-space-2); }
+}

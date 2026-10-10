@@ -26,8 +26,8 @@ public record CriarPerfilRequest(
         @NotBlank @Size(max = 20) String telefone,
         @NotNull @Past LocalDate nascimento,
         String avatar,
-        String registro,
-        String especialidade,
+        @Size(max = 30) String registro,
+        @Size(max = 255) String especialidade,
         UUID conselhoId) {
 
 }

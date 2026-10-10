@@ -118,8 +118,14 @@ export const routes: RouteObject[] = [
                que exige `ROLE_ADMINISTRADOR` em todo `/api/admin/**`. */
             path: '/admin',
             lazy: async () => ({
-              Component: (await import('../features/admin/pages/AdminPage/AdminPage')).AdminPage,
+              Component: (await import('../features/admin/components/AdminLayout/AdminLayout')).AdminLayout,
             }),
+            children: [
+              { index: true, lazy: async () => ({ Component: (await import('../features/admin/pages/AdminPage/AdminPage')).AdminPage }) },
+              { path: 'usuarios', lazy: async () => ({ Component: (await import('../features/admin/pages/UsuariosPage/UsuariosPage')).UsuariosPage }) },
+              { path: 'cupons', lazy: async () => ({ Component: (await import('../features/admin/pages/CuponsPage/CuponsPage')).CuponsPage }) },
+              { path: 'estatisticas', lazy: async () => ({ Component: (await import('../features/admin/pages/EstatisticasPage/EstatisticasPage')).EstatisticasPage }) },
+            ],
           },
           {
             /* Perfil do PRÓPRIO usuário: sem id na rota, porque o dado vem da

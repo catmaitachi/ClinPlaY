@@ -27,6 +27,7 @@ export function ContaDesabilitadaPage() {
 
   if (loading) return null;
   if (!usuario) return <Navigate to="/#entrar" replace />;
+  if (usuario.status === 'BLOQUEADO') return <Navigate to="/conta-em-analise" replace />;
 
   /* Conta em uso não tem o que reativar. Cobre os dois caminhos de saída: quem
      digitou o endereço à toa, e quem acabou de reativar — o `recarregarPerfil`
