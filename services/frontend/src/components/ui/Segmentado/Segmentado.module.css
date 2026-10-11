@@ -1,0 +1,59 @@
+.grupo { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+.legenda {
+  display: block;
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  color: var(--cp-text);
+}
+
+/* O trilho é poço: as opções moram DENTRO dele, e a escolhida sai do poço. */
+.trilho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-1);
+  padding: var(--cp-space-1);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.opcao {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--cp-touch-target);
+  padding: var(--cp-space-2) var(--cp-space-4);
+  border-radius: var(--cp-radius-lg);
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  color: var(--cp-text-soft);
+  cursor: pointer;
+  transition:
+    background var(--cp-dur-base) var(--cp-ease-out),
+    color var(--cp-dur-base) var(--cp-ease-out),
+    box-shadow var(--cp-dur-base) var(--cp-ease-out);
+}
+
+.ativa {
+  background: var(--cp-primary);
+  color: var(--cp-white);
+  box-shadow: var(--cp-shadow-primary);
+}
+
+/* O foco do rádio escondido aparece na pílula que o contém. */
+.opcao:has(input:focus-visible) { box-shadow: var(--cp-ring-focus); }
+.ativa:has(input:focus-visible) { box-shadow: var(--cp-shadow-primary), var(--cp-ring-focus); }
+
+.grupo:disabled .opcao { cursor: not-allowed; opacity: 0.6; }
+
+@media (hover: hover) and (pointer: fine) {
+  .opcao:not(.ativa):hover { background: var(--cp-bg); color: var(--cp-ink); box-shadow: var(--cp-neu-xs); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opcao { transition: none; }
+}

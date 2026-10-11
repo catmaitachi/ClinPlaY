@@ -144,14 +144,17 @@ src/
   components/
     background/   LavaLamp (metaballs em raymarching, WebGL), DotMesh
     layout/       AuthLayout, AuthBanner
-    ui/           Button/ButtonLink, Surface, Bezel, Tag, Callout, campos, Logo, icons
+    ui/           Button/ButtonLink, Surface, Bezel, Tag, Callout, campos (TextField,
+                  TextAreaField, SelectField), Segmentado, Logo, icons
   features/
     auth/         sessão, cadastro, recuperação
     landing/      tela de apresentação pública
     profile/      perfil do próprio usuário (/perfil)
     institucional/ privacidade, termos e rota não encontrada
     dashboard/
-  hooks/          usePrefersReducedMotion, useRevelarAoEntrar, useAvatarPreview
+    clinica/      clínicas, vínculos, convites, exercícios e tratamentos (/clinicas)
+  hooks/          usePrefersReducedMotion, useRevelarAoEntrar, useAvatarPreview,
+                  useConsulta, useAcao
   lib/            supabase, api, storage
   routes/         árvore de rotas + AuthShell + ProtectedRoute
   styles/         theme.css (tokens), global.css, transitions.css

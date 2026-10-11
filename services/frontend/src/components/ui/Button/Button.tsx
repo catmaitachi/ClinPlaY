@@ -62,6 +62,12 @@ type ButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> &
   EstiloProps & {
     /** Rota interna. Use `href` para destino externo. */
     to?: string;
+    /**
+     * Estado da navegação (o `state` do React Router), só com `to`. Serve para levar
+     * à próxima tela um dado que ela não conseguiria buscar sozinha, como o paciente já
+     * escolhido no atalho "Novo tratamento".
+     */
+    state?: unknown;
   };
 
 /**
@@ -78,12 +84,13 @@ export function ButtonLink({
   inline,
   className,
   to,
+  state,
   ...props
 }: ButtonLinkProps) {
   const cls = classes({ variant, size, compact, inline, className });
 
   if (to) {
-    return <Link to={to} className={cls} {...props} />;
+    return <Link to={to} state={state} className={cls} {...props} />;
   }
   return <a className={cls} {...props} />;
 }

@@ -4,6 +4,9 @@ Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão.
 Cobre RF06 (vínculo), RF13 (tratamentos), RF14 (exercícios), RF15/RF16 (pacientes e
 equipe), RF17 (manter a clínica) e o registro do RF18 (histórico).
 
+**Entrega em andamento**: o que está feito e o que falta mora em
+`docs/claude/clinica-progresso.md`. Leia antes de continuar.
+
 ### O modelo, e onde ele diverge dos diagramas
 
 Segue o diagrama de classes e o modelo de dados, com estas diferenças deliberadas:
@@ -127,11 +130,79 @@ para o evento de exclusão sobreviver. A tela completa do RF18 exige `adminClini
 linha do tempo de um item (o cartão "Histórico" das telas de edição) é legível por
 qualquer pessoa da equipe.
 
+### Frontend (`features/clinica`)
+
+Rotas `lazy` dentro do `ProtectedRoute`: `/clinicas` (minhas clínicas, criar, pedir
+vínculo pela tag) e `/clinicas/:clinicaId/…` (painel, pacientes, equipe, exercícios,
+tratamentos). As duas usam o mesmo `AreaClinicaLayout` (o `CabecalhoApp` de sempre);
+administrador é mandado para `/admin`.
+
+**A clínica aberta vem da URL e é lida UMA vez.** O `ClinicaLayout` lê `/api/clinicas`,
+acha a do `:clinicaId` e entrega `{ minha, pode, recarregar }` às páginas pelo contexto
+do `Outlet` (`useClinicaAtual`). `pode` espelha `Permissoes.permite` (dono alcança tudo)
+e só decide o que a TELA mostra; quem recusa é o servidor. Id que não está entre as
+clínicas da pessoa vira uma mensagem, não quatro 404 em sequência.
+
+**Formulário de edição monta com os dados na mão e com `key` por item.** Exercício e
+tratamento carregam primeiro e só então montam o formulário, com o estado inicial vindo
+dos dados. Não há efeito que "acerte" o formulário depois da resposta (que piscaria o
+vazio e poderia apagar o que a pessoa já digitou).
+
+**Seletores dentro do formulário não são formulários.** Paciente e "adicionar da
+biblioteca" vivem dentro do `<form>` do tratamento, e formulário aninhado é HTML
+inválido: a busca dispara por botão e pelo Enter interceptado, nunca por `submit`.
+
+**Convite que sobrevive ao login.** Todo login, cadastro e confirmação de e-mail termina
+no `/dashboard`, não no link aberto antes. A rota-mãe `LembrarConvite` fica FORA do
+`ProtectedRoute` e anota o código na ABA (`sessionStorage`, não `localStorage`: num
+computador compartilhado o convite não segue a próxima pessoa). Ela só anota quando o
+funil VAI desviar, porque os efeitos do filho rodam antes dos do pai: anotar sempre
+regravaria o código logo depois de a `ConvitePage` apagá-lo. O dashboard só LÊ a
+anotação (apagar no render quebra no render duplo do StrictMode).
+
+**Vídeo é miniatura, não `<iframe>`.** O player do YouTube pesa centenas de kB e traz
+rastreadores para cada cartão da biblioteca; a miniatura (`i.ytimg.com`) tem 16:9
+reservado, e quem quer assistir abre o link.
+
+**Seleção marcada é tecla afundada com o texto da marca** (filtros em pílula e dias da
+semana): o mesmo `.selecionado` da navegação do admin. Verde cheio com texto branco
+ficaria perto de 3:1 nesse tamanho, abaixo do AA. O `Segmentado` mantém o verde cheio
+das abas de papel do cadastro, que é o padrão existente para trilho.
+
+**Grade de formulário com no máximo duas colunas** (`.campos` de `clinica.module.css`),
+pela regra "Formulário é sequência" de `landing.md`. O admin ainda usa `auto-fit` sem
+teto, e os padrões de lista ainda vêm de `admin.module.css` por `composes`: quando uma
+terceira área precisar deles, o lugar é o design system.
+
+Peças novas fora da feature: `TextAreaField` e `Segmentado` no design system;
+`ButtonLink` aceita `state` (o paciente escolhido vai da lista de pacientes para o
+tratamento novo sem endpoint de busca por id); `hooks/useConsulta` e `hooks/useAcao`,
+versões genéricas dos hooks do admin com a tradução de erro como parâmetro.
+`useAcao.executar` devolve `{ ok, valor }`, porque uma exclusão bem-sucedida também
+devolve `undefined`.
+
+**Custo medido** (`vite build`, 11/10/2026): entrada JS 82,23 → 83,26 kB gzip, entrada CSS
+igual (11,16 kB). O aumento é a tabela de rotas (27 referências novas a pedaços
+preguiçosos); nenhum texto nem código da área clínica entra na entrada, conferido por
+busca no pedaço de entrada. Maiores pedaços: `TratamentoPage` 8,2 kB, `PainelClinicaPage`
+6,0 kB, `ExercicioPage` 5,9 kB gzip.
+
+**Modo seguro ainda não existe NESTE repositório** (ele está no repositório da PUC,
+`DadoSensivel`, e a regra de lá é embrulhar todo dado de paciente). Ao levar esta área
+para lá, os pontos são: o componente `Pessoa` (nome e e-mail do paciente em pacientes,
+solicitações, tratamentos e seletor), e no tratamento o nome (que costuma ser o
+diagnóstico), o objetivo e as observações. Concentrar o nome do paciente no `Pessoa` foi
+de propósito, para o embrulho ser em um lugar só.
+
 ### Pendências manuais
 
 - **Rodar de novo o bloco de negação por padrão do schema** (`auth-e-supabase.md`, "O
   schema `clinplay` precisa negar por padrão"). As 10 tabelas novas nascem do Hibernate
   com RLS desligada, como toda tabela nova.
+- **Nada desta área rodou contra o backend de verdade** (não havia `.env` na máquina).
+  Verificado: testes de unidade do backend, `tsc -b`, `oxlint` e `vite build`. A primeira
+  subida precisa percorrer os fluxos: criar clínica, convite aceito e pedido aprovado,
+  proposta de exercício aprovada e recusada, tratamento criado e editado.
 - Os testes desta área são de unidade (`*Test`, sem banco). A primeira subida com o
   Postgres de pé precisa confirmar o que só o banco prova: as cascatas acima de fato
   disparando, e o `@SQLRestriction` de `Usuario` escondendo conta excluída nas listas de
