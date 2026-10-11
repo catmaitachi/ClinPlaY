@@ -184,4 +184,26 @@ class ExercicioServiceTest {
                 .isInstanceOf(ApiException.class).hasFieldOrPropertyWithValue("codigo", "EXERCICIO_NAO_ENCONTRADO");
     }
 
+    @Test
+    @DisplayName("numa edição, o alvo é o original e a proposta é a versão nova; numa criação, os dois coincidem")
+    void alvoEPropostaDaSolicitacao() {
+        Exercicio original = new Exercicio();
+        original.setId(UUID.randomUUID());
+        Exercicio edicao = new Exercicio();
+        edicao.setId(UUID.randomUUID());
+        edicao.setOrigem(original);
+        SolicitacaoExercicio pedidoEdicao = new SolicitacaoExercicio();
+        pedidoEdicao.setExercicio(edicao);
+
+        assertThat(pedidoEdicao.getAlvoId()).isEqualTo(original.getId());
+        assertThat(pedidoEdicao.getPropostaId()).isEqualTo(edicao.getId());
+
+        Exercicio novo = new Exercicio();
+        novo.setId(UUID.randomUUID());
+        SolicitacaoExercicio pedidoCriacao = new SolicitacaoExercicio();
+        pedidoCriacao.setExercicio(novo);
+
+        assertThat(pedidoCriacao.getAlvoId()).isEqualTo(pedidoCriacao.getPropostaId()).isEqualTo(novo.getId());
+    }
+
 }

@@ -44,6 +44,11 @@ public class SolicitacaoExercicio extends Solicitacao {
     }
 
     @Override
+    public UUID getPropostaId() {
+        return exercicio.getId();
+    }
+
+    @Override
     public String getAlvoNome() {
         return exercicio.getNome();
     }

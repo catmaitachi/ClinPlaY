@@ -8,7 +8,7 @@ import com.clinplay.api.modules.profiles.models.Usuario;
 
 public record SolicitacaoResponse(UUID id, Solicitacao.Tipo tipo, Solicitacao.Situacao situacao,
         Resumo clinica, Pessoa solicitante, String mensagem, String resposta,
-        Instant solicitadoEm, Instant respondidoEm, UUID alvoId, String alvoNome) {
+        Instant solicitadoEm, Instant respondidoEm, UUID alvoId, String alvoNome, UUID propostaId) {
 
     public record Resumo(UUID id, String nome, String tag) {}
 
@@ -20,7 +20,7 @@ public record SolicitacaoResponse(UUID id, Solicitacao.Tipo tipo, Solicitacao.Si
                 new Resumo(s.getClinica().getId(), s.getClinica().getNome(), s.getClinica().getTag()),
                 new Pessoa(u.getId(), u.getNome(), u.getEmail(), u.getAvatar()),
                 s.getMensagem(), s.getResposta(), s.getSolicitadoEm(), s.getRespondidoEm(),
-                s.getAlvoId(), s.getAlvoNome());
+                s.getAlvoId(), s.getAlvoNome(), s.getPropostaId());
     }
 
 }

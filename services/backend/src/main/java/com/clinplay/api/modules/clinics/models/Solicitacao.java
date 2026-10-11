@@ -114,6 +114,15 @@ public abstract class Solicitacao {
         return null;
     }
 
+    /**
+     * O conteúdo PROPOSTO, quando o pedido carrega um (a proposta de exercício). Numa
+     * edição ele difere de {@link #getAlvoId()}: o alvo é o exercício que vai mudar, a
+     * proposta é como ele ficaria. Quem aprova precisa ver a segunda.
+     */
+    public java.util.UUID getPropostaId() {
+        return null;
+    }
+
     public boolean isPendente() {
         return situacao == Situacao.PENDENTE;
     }
