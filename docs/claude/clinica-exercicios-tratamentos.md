@@ -196,9 +196,8 @@ de propósito, para o embrulho ser em um lugar só.
 
 ### Pendências manuais
 
-- **Rodar de novo o bloco de negação por padrão do schema** (`auth-e-supabase.md`, "O
-  schema `clinplay` precisa negar por padrão"). As 10 tabelas novas nascem do Hibernate
-  com RLS desligada, como toda tabela nova.
+- ~~Rodar o bloco de negação por padrão~~: aplicado em 11/10/2026, depois de as tabelas
+  desta área existirem (ver `auth-e-supabase.md`, "Pendências manuais").
 - **Testado contra o Supabase em 11/10/2026** (`AreaClinicaIT`, 6 fluxos pela API com o
   banco real, cada um numa transação desfeita no fim): entrada por convite e por pedido,
   fronteira da clínica, posse e escalada, propostas de exercício, tratamentos e

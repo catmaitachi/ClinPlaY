@@ -55,8 +55,8 @@ Decisões de frontend registradas em `clinica-exercicios-tratamentos.md`, seçã
 2. **Percorrer as telas no navegador** com contas reais (o teste cobriu a API, não a
    interface): `docker compose up` em `docker/`, entrar como fisioterapeuta, criar
    clínica, gerar convite, abrir o link em outra sessão como paciente, montar tratamento.
-3. **Rodar o bloco de RLS** (`auth-e-supabase.md`). Conferido em 11/10: o Spring conecta
-   como `postgres`, que tem `BYPASSRLS`, então ligar a RLS não afeta o backend.
+3. ~~Rodar o bloco de RLS~~: aplicado e conferido em 11/10/2026 (17 tabelas com RLS
+   forçada; os testes de integração passam com ela).
 4. **Levar para o repositório da PUC**, só quando o Isaias pedir (layout `Codigo/`,
    branch nova; lá, embrulhar dado de paciente no `DadoSensivel`).
 

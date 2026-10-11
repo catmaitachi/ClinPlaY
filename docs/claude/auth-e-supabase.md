@@ -279,14 +279,17 @@ reaproveita a foto do Google, sem passar pelo nosso bucket.
   do cliente em 09/09/2026 (ver "O avatar é RECORTADO"). Enquanto as duas listas
   estiverem desalinhadas nada quebra — o cliente é o mais restritivo dos dois —, mas
   o bucket segue aceitando por uma porta que a interface não abre mais.
-- *SQL Editor*: rodar o bloco de **negação por padrão do schema `clinplay`** (revoke +
-  RLS forçada). Enquanto ele não rodar, o que separa a chave publicável, que vai no
-  bundle, da tabela de usuários é só a caixa *Exposed schemas* do painel.
-  **CONFIRMADO PENDENTE em 05/09/2026**, medido no projeto `bokklkmvkttclmbzzsme`:
-  `select relrowsecurity from pg_class where oid = 'clinplay.usuarios'::regclass`
-  devolve `false`. É a pendência mais urgente desta lista, porque a única barreira
-  hoje é uma caixa marcada num painel, e desmarcá-la por engano ou para depurar
-  abre `clinplay.usuarios` inteira em `GET /rest/v1/usuarios`.
+- *SQL Editor*: o bloco de **negação por padrão do schema `clinplay`** foi **APLICADO em
+  11/10/2026**, no projeto `bokklkmvkttclmbzzsme`, numa transação única. Conferido logo
+  depois: as 17 tabelas do schema com RLS ligada e forçada; `anon` e `authenticated` sem
+  `USAGE` no schema e sem `SELECT` em `clinplay.usuarios`; o Spring segue lendo tudo,
+  porque conecta como `postgres`, que tem `BYPASSRLS` (o que vale até contra a RLS
+  forçada). `AdministracaoIT` e `AreaClinicaIT` passaram com a RLS no lugar. **Continua
+  valendo a regra de rodar o bloco de novo a cada tabela nova** criada pelo Hibernate,
+  até a migração para o Flyway: ela nasce sem RLS. Para conferir sem alterar nada:
+  `select relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where
+  n.nspname = 'clinplay' and c.relkind = 'r' and not c.relrowsecurity;` precisa voltar
+  vazio.
 - **SMTP**: o servidor de e-mail embutido do Supabase só entrega para membros da
   organização e tem rate limit baixo — cadastrar qualquer outro endereço falha com
   `Error sending confirmation email`. Para o cadastro funcionar de verdade, configurar
