@@ -119,17 +119,26 @@ public class Exercicio {
     @Column(nullable = false)
     private Instant atualizadoEm = Instant.now();
 
-    /** Aprovar uma edição: o original passa a ter o conteúdo da proposta. Clínica, autor e datas de criação ficam. */
+    /**
+     * Aprovar uma edição: o original passa a ter o conteúdo da proposta. Clínica, autor e
+     * datas de criação ficam.
+     *
+     * <p><b>Lê a proposta pelos GETTERS, nunca pelos campos.</b> Ela chega aqui pela
+     * associação LAZY da solicitação, ou seja, como proxy do Hibernate, e campo lido direto
+     * num proxy é nulo: o original ficava sem nome e a aprovação de toda edição terminava
+     * em violação de NOT NULL. Só o teste contra o banco real pegou (o de unidade não tem
+     * proxy).
+     */
     public void copiarConteudoDe(Exercicio proposta) {
-        nome = proposta.nome;
-        regiao = proposta.regiao;
-        equipamento = proposta.equipamento;
-        objetivo = proposta.objetivo;
-        urlVideo = proposta.urlVideo;
-        jogo = proposta.jogo;
-        configPadrao = proposta.configPadrao.copia();
+        nome = proposta.getNome();
+        regiao = proposta.getRegiao();
+        equipamento = proposta.getEquipamento();
+        objetivo = proposta.getObjetivo();
+        urlVideo = proposta.getUrlVideo();
+        jogo = proposta.getJogo();
+        configPadrao = proposta.getConfigPadrao().copia();
         passos.clear();
-        passos.addAll(proposta.passos);
+        passos.addAll(proposta.getPassos());
         atualizadoEm = Instant.now();
     }
 

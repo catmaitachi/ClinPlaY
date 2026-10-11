@@ -5,7 +5,7 @@ Este arquivo é o PLANO e o estado da entrega, separado de propósito das decis�
 intenção como se fosse código que existe. **Atualize a cada sessão** e apague quando a
 entrega fechar.
 
-Última atualização: 11/10/2026. Branch: `feat/clinica-exercicios-tratamentos` (repositório
+Última atualização: 11/10/2026 (tarde). Branch: `feat/clinica-exercicios-tratamentos` (repositório
 `catmaitachi/ClinPlaY`, layout `services/`), criada a partir do `main` em `103477c`.
 
 ## Escopo combinado com o Isaias
@@ -49,23 +49,16 @@ Decisões de frontend registradas em `clinica-exercicios-tratamentos.md`, seçã
 
 ## Falta fazer
 
-1. **Rodar contra o backend de verdade** (precisa do `docker/.env`) e percorrer os fluxos:
-   - criar clínica;
-   - convidar por link e aceitar, inclusive saindo do link sem sessão e passando pelo
-     login;
-   - pedir vínculo pela tag e aprovar;
-   - propor exercício sem permissão, aprovar e recusar, e propor edição e conferir a
-     versão proposta na fila;
-   - criar e editar tratamento, inclusive o reordenamento do plano e o paciente que
-     saiu da clínica.
-
-   Ainda não foi feito nada disso.
-2. **Rodar o bloco de RLS** depois que as tabelas novas existirem
-   (`auth-e-supabase.md`).
-3. **Levar para o repositório da PUC**, só quando o Isaias pedir: layout `Codigo/`,
-   commit sobre `puc/main`, branch nova, nunca no `main` nem com `--force`. Lá,
-   embrulhar os dados de paciente no `DadoSensivel` do modo seguro (os pontos estão
-   listados na seção "Frontend" do documento de decisões).
+1. ~~Rodar contra o backend de verdade~~: feito em 11/10/2026 pelo `AreaClinicaIT` (6
+   fluxos pela API, banco real, transação desfeita). Achou e corrigiu o bug do proxy na
+   aprovação de edição. As 10 tabelas existem no projeto `bokklkmvkttclmbzzsme`, vazias.
+2. **Percorrer as telas no navegador** com contas reais (o teste cobriu a API, não a
+   interface): `docker compose up` em `docker/`, entrar como fisioterapeuta, criar
+   clínica, gerar convite, abrir o link em outra sessão como paciente, montar tratamento.
+3. **Rodar o bloco de RLS** (`auth-e-supabase.md`). Conferido em 11/10: o Spring conecta
+   como `postgres`, que tem `BYPASSRLS`, então ligar a RLS não afeta o backend.
+4. **Levar para o repositório da PUC**, só quando o Isaias pedir (layout `Codigo/`,
+   branch nova; lá, embrulhar dado de paciente no `DadoSensivel`).
 
 ## Pendências que não são código
 

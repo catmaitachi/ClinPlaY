@@ -199,11 +199,21 @@ de propósito, para o embrulho ser em um lugar só.
 - **Rodar de novo o bloco de negação por padrão do schema** (`auth-e-supabase.md`, "O
   schema `clinplay` precisa negar por padrão"). As 10 tabelas novas nascem do Hibernate
   com RLS desligada, como toda tabela nova.
-- **Nada desta área rodou contra o backend de verdade** (não havia `.env` na máquina).
-  Verificado: testes de unidade do backend, `tsc -b`, `oxlint` e `vite build`. A primeira
-  subida precisa percorrer os fluxos: criar clínica, convite aceito e pedido aprovado,
-  proposta de exercício aprovada e recusada, tratamento criado e editado.
+- **Testado contra o Supabase em 11/10/2026** (`AreaClinicaIT`, 6 fluxos pela API com o
+  banco real, cada um numa transação desfeita no fim): entrada por convite e por pedido,
+  fronteira da clínica, posse e escalada, propostas de exercício, tratamentos e
+  cascatas. As FKs no banco real conferem com o DDL offline. O teste usa perfis que já
+  existem como identidade e não grava nada; ele é pulado se o banco não tiver dois
+  fisioterapeutas e um paciente. **O frontend ainda não foi exercitado no navegador.**
+- **O teste real achou um bug que o de unidade não podia achar**: aprovar uma proposta de
+  EDIÇÃO lia os campos da proposta direto (`proposta.nome`), e ela chega pela associação
+  LAZY como proxy do Hibernate, cujos campos são nulos. Regra que fica: **método de
+  entidade que lê OUTRA instância usa getter, nunca campo.**
 - Os testes desta área são de unidade (`*Test`, sem banco). A primeira subida com o
   Postgres de pé precisa confirmar o que só o banco prova: as cascatas acima de fato
   disparando, e o `@SQLRestriction` de `Usuario` escondendo conta excluída nas listas de
   membros.
+- Não é desta área, mas apareceu na subida: o `ddl-auto=update` tenta reescrever o tipo de
+  `usuarios.pref_tamanho_fonte` e `pref_tema` a cada boot e falha na sintaxe ("syntax
+  error at or near not"), por causa do `columnDefinition` com `not null default` em
+  `Preferencias`. É inofensivo (as colunas existem), mas polui o log de toda subida.
