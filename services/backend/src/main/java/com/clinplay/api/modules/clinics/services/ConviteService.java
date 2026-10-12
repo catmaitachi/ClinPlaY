@@ -17,8 +17,8 @@ import com.clinplay.api.modules.clinics.errors.ClinicaErros;
 import com.clinplay.api.modules.clinics.models.ClinProfissional;
 import com.clinplay.api.modules.clinics.models.Clinica;
 import com.clinplay.api.modules.clinics.models.Convite;
-import com.clinplay.api.modules.clinics.models.EventoHistorico.Acao;
-import com.clinplay.api.modules.clinics.models.EventoHistorico.Entidade;
+import com.clinplay.api.modules.clinics.models.EventoHistorico;
+import com.clinplay.api.modules.clinics.models.EventoHistorico.TipoEvento;
 import com.clinplay.api.modules.clinics.models.Permissoes.Permissao;
 import com.clinplay.api.modules.clinics.models.TipoVinculo;
 import com.clinplay.api.modules.clinics.repositories.ConviteRepository;
@@ -57,8 +57,8 @@ public class ConviteService {
         convite.setUsosMaximos(requisicao.usosMaximos());
         convites.save(convite);
 
-        historico.registrar(quem.getClinica(), quem.getProfissional(), Acao.CRIOU, Entidade.CONVITE,
-                convite.getId(), "Convite para " + rotulo(requisicao.tipo()) + " criado.");
+        historico.registrar(quem.getClinica(), quem, TipoEvento.CRIOU, EventoHistorico.CONVITE,
+                "Convite para " + rotulo(requisicao.tipo()) + " criado.");
         return ConviteResponse.de(convite, agora);
     }
 
@@ -81,8 +81,8 @@ public class ConviteService {
         ClinProfissional quem = acesso.exigir(clinicaId, usuarioId, permissaoPara(convite.getTipo()));
         if (convite.getRevogadoEm() == null) {
             convite.setRevogadoEm(Instant.now());
-            historico.registrar(quem.getClinica(), quem.getProfissional(), Acao.EXCLUIU, Entidade.CONVITE,
-                    convite.getId(), "Convite para " + rotulo(convite.getTipo()) + " revogado.");
+            historico.registrar(quem.getClinica(), quem, TipoEvento.EXCLUIU, EventoHistorico.CONVITE,
+                    "Convite para " + rotulo(convite.getTipo()) + " revogado.");
         }
         return ConviteResponse.de(convite, Instant.now());
     }
@@ -114,7 +114,7 @@ public class ConviteService {
             throw ClinicaErros.conviteDeOutroTipo();
         }
 
-        MinhaClinicaResponse resposta = vinculador.vincular(convite.getClinica(), usuario, usuario, "pelo convite");
+        MinhaClinicaResponse resposta = vinculador.vincular(convite.getClinica(), usuario, null, "pelo convite");
         convite.setUsos(convite.getUsos() + 1);
         return resposta;
     }

@@ -8,16 +8,24 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Séries, repetições (ou tempo), carga e descanso. É o "ExercicioConfig" do diagrama, e
- * aparece em dois lugares com o mesmo formato: como PADRÃO no exercício da biblioteca, e
- * como prescrição AJUSTADA em cada tratamento. Mesma classe nos dois, para o ajuste nunca
- * ter um campo que o padrão não tem.
+ * O {@code ExercicioConfig} do diagrama de classes. Aparece em dois lugares com o mesmo
+ * formato: como PADRÃO no exercício ({@code padrao_*} no modelo de dados) e como
+ * CUSTOMIZAÇÃO em cada prescrição ({@code custom_*}). Mesma classe nos dois, para o
+ * ajuste nunca ter um campo que o padrão não tem.
  *
- * <p>Repetições e tempo são alternativos: "3 × 12" conta movimentos, "4 × 30s" segura uma
- * posição (isometria). Exatamente um dos dois vem preenchido, e quem garante é o DTO.
+ * <p>Significado, combinado com o grupo em 12/10/2026:
+ * <ul>
+ *   <li>{@code vezes}: número de séries;</li>
+ *   <li>{@code repeticoes}: repetições por série;</li>
+ *   <li>{@code tempoAcao} e {@code tempoSub}: tempos, em segundos, de duas ações do
+ *       exercício que o fisioterapeuta configura (por exemplo, ação = contrair,
+ *       subação = relaxar);</li>
+ *   <li>{@code tempoDescanso}: descanso entre repetições, em segundos;</li>
+ *   <li>{@code tempoIntervalo}: descanso entre séries, em segundos.</li>
+ * </ul>
  *
- * <p>A carga é texto ("1 kg", "faixa leve"): no protótipo ela é tanto peso quanto
- * equipamento, e forçar número perderia o segundo caso.
+ * <p>Os nomes das colunas vêm de quem embute ({@code @AttributeOverrides}), para baterem
+ * com o modelo de dados.
  */
 @Getter
 @Setter
@@ -27,19 +35,25 @@ import lombok.Setter;
 public class ExercicioConfig {
 
     @Column(nullable = false)
-    private int series;
+    private int vezes;
 
-    private Integer repeticoes;
+    @Column(nullable = false)
+    private int repeticoes;
 
-    private Integer tempoSegundos;
+    @Column(nullable = false)
+    private double tempoAcao;
 
-    @Column(length = 40)
-    private String carga;
+    @Column(nullable = false)
+    private double tempoSub;
 
-    private Integer descansoSegundos;
+    @Column(nullable = false)
+    private double tempoDescanso;
+
+    @Column(nullable = false)
+    private double tempoIntervalo;
 
     public ExercicioConfig copia() {
-        return new ExercicioConfig(series, repeticoes, tempoSegundos, carga, descansoSegundos);
+        return new ExercicioConfig(vezes, repeticoes, tempoAcao, tempoSub, tempoDescanso, tempoIntervalo);
     }
 
 }

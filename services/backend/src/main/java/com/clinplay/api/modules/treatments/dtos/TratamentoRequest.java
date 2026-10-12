@@ -1,7 +1,7 @@
 package com.clinplay.api.modules.treatments.dtos;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -9,47 +9,46 @@ import com.clinplay.api.modules.treatments.models.Tratamento;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Criação e edição (o PUT substitui o plano inteiro).
+ * Criação e edição (o PUT substitui o plano inteiro), nos campos do diagrama que o
+ * profissional mantém. {@code progressao}, {@code sequencia} e {@code ultimaAcao} não
+ * entram: são da execução pelo paciente, e finalizar tem endpoint próprio.
  *
- * <p>{@code pacienteId} é o id da CONTA do paciente. {@code profissionalId} é o
- * responsável: nulo significa "eu" ao criar e "manter" ao editar, e qualquer outro valor
- * exige a permissão de tratamentos.
+ * <p>{@code pacienteId} e {@code profissionalId} são ids de CONTA. {@code profissionalId}
+ * nulo significa "eu" ao criar e "manter" ao editar; outro valor exige a permissão de
+ * tratamentos.
  */
 public record TratamentoRequest(
         @NotNull UUID pacienteId,
         UUID profissionalId,
-        @NotBlank @Size(max = Tratamento.NOME_TAMANHO_MAXIMO) String nome,
-        @Size(max = 200) String objetivo,
-        @Size(max = 1000) String observacoes,
         @NotNull LocalDate inicio,
-        LocalDate terminoPrevisto,
-        LocalTime lembreteDiario,
-        @NotNull Tratamento.Status status,
+        @Size(max = Tratamento.DESCRICAO_TAMANHO_MAXIMO) String descricao,
+        @DecimalMin("0") @Digits(integer = 10, fraction = 2) BigDecimal valor,
+        LocalDate dataRetorno,
+        @NotNull @Valid LembreteDto lembrete,
         @NotNull @Size(max = Tratamento.PRESCRICOES_MAXIMO) List<@NotNull @Valid PrescricaoRequest> prescricoes) {
 
     public TratamentoRequest {
-        nome = nome == null ? null : nome.trim();
-        objetivo = objetivo == null || objetivo.isBlank() ? null : objetivo.trim();
-        observacoes = observacoes == null || observacoes.isBlank() ? null : observacoes.trim();
+        descricao = descricao == null || descricao.isBlank() ? null : descricao.trim();
     }
 
-    @AssertTrue(message = "O término previsto deve ser igual ou posterior ao início.")
-    public boolean isPeriodoValido() {
-        return inicio == null || terminoPrevisto == null || !terminoPrevisto.isBefore(inicio);
+    @AssertTrue(message = "A data de retorno deve ser igual ou posterior ao início.")
+    public boolean isRetornoValido() {
+        return inicio == null || dataRetorno == null || !dataRetorno.isBefore(inicio);
     }
 
-    /** O mesmo exercício duas vezes no plano é quase sempre engano, e confunde a tela do paciente. */
+    /** O par (tratamento, exercício) é único no modelo de dados. */
     @AssertTrue(message = "Cada exercício entra uma vez só no plano.")
     public boolean isExerciciosDistintos() {
-        return prescricoes == null || prescricoes.stream()
-                .filter(p -> p != null && p.exercicioId() != null)
-                .map(PrescricaoRequest::exercicioId).distinct().count()
-                == prescricoes.stream().filter(p -> p != null && p.exercicioId() != null).count();
+        if (prescricoes == null) return true;
+        List<UUID> ids = prescricoes.stream().filter(p -> p != null && p.exercicioId() != null)
+                .map(PrescricaoRequest::exercicioId).toList();
+        return ids.stream().distinct().count() == ids.size();
     }
 
 }

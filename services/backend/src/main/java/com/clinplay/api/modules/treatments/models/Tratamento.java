@@ -1,8 +1,7 @@
 package com.clinplay.api.modules.treatments.models;
 
-import java.time.Instant;
+import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -11,15 +10,13 @@ import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import com.clinplay.api.modules.clinics.models.ClinPaciente;
+import com.clinplay.api.modules.clinics.models.ClinProfissional;
 import com.clinplay.api.modules.clinics.models.Clinica;
-import com.clinplay.api.modules.profiles.models.Fisioterapeuta;
-import com.clinplay.api.modules.profiles.models.Paciente;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -27,28 +24,29 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OrderBy;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Tratamento de um paciente numa clínica (RF13).
+ * O {@code Tratamento} do diagrama (RF13): a classe de associação entre o profissional e
+ * o paciente de uma clínica ({@code clin_profissional_id} "conduz", {@code clin_paciente_id}
+ * "recebe"), com início, progressão, sequência, descrição, última ação, valor, data de
+ * retorno e o id do evento no Google Agenda.
  *
- * <p>Aponta para o paciente e para a clínica, e não para o vínculo {@code ClinPaciente}
- * (ver o porquê em {@code ClinPaciente}): o tratamento sobrevive ao paciente sair da
- * clínica. A regra "só se atende paciente da mesma clínica" é conferida pelo serviço ao
- * criar e ao editar.
+ * <p><b>Finalizar é chegar a 100% de progressão</b> (decisão do grupo, 12/10/2026): o
+ * diagrama não tem status nem término, e o tratamento finalizado continua guardado.
  *
- * <p>O responsável é o profissional, e não o vínculo dele, pelo mesmo motivo: quem sai da
- * equipe não leva os tratamentos que conduziu. Ele fica como responsável até alguém com a
- * permissão de tratamentos passá-los adiante; só a exclusão da conta o apaga
- * ({@code SET_NULL}).
+ * <p>Como ele aponta para os VÍNCULOS, sair da clínica com tratamento é bloqueado pelo
+ * serviço (o paciente só sai sem tratamento nenhum ali; o profissional passa os dele a
+ * outra pessoa antes). As FKs no banco são cascata mesmo assim, porque a exclusão da
+ * CONTA pelo painel do Supabase desce em cascata e não pode travar num tratamento.
  *
- * <p>Os campos de execução do diagrama ({@code progressao}, {@code sequencia},
- * {@code ultimaAcao}) chegam com a tela do paciente (RF08 e RF09), e os de valor e
- * retorno, com os casos de uso deles.
+ * <p>{@code progressao}, {@code sequencia} e {@code ultimaAcao} são da execução pelo
+ * paciente (RF09); nascem zerados, e os métodos {@code subirProgressao()} e afins chegam
+ * com aquela entrega. {@code googleEventId} espera a integração com a agenda.
  */
 @Getter
 @Setter
@@ -57,63 +55,65 @@ import lombok.Setter;
 @Table(name = "tratamentos")
 public class Tratamento {
 
-    public static final int NOME_TAMANHO_MAXIMO = 120;
+    public static final int DESCRICAO_TAMANHO_MAXIMO = 2000;
     public static final int PRESCRICOES_MAXIMO = 30;
-
-    public enum Status { ATIVO, PAUSADO, CONCLUIDO }
+    public static final double PROGRESSAO_FINAL = 100.0;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "clinica_id", nullable = false)
+    @JoinColumn(name = "clin_profissional_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
-    private Clinica clinica;
+    private ClinProfissional clinProfissional;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "paciente_id", nullable = false)
+    @JoinColumn(name = "clin_paciente_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
-    private Paciente paciente;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "profissional_id")
-    @OnDelete(action = OnDeleteAction.SET_NULL)
-    private Fisioterapeuta profissional;
-
-    @Column(nullable = false, length = NOME_TAMANHO_MAXIMO)
-    private String nome;
-
-    @Column(length = 200)
-    private String objetivo;
-
-    @Column(length = 1000)
-    private String observacoes;
+    private ClinPaciente clinPaciente;
 
     @Column(nullable = false)
     private LocalDate inicio;
 
-    private LocalDate terminoPrevisto;
+    /** De 0 a 100. Em 100, o tratamento está finalizado. */
+    @Column(nullable = false)
+    private double progressao;
 
-    /**
-     * Só o horário guardado. O envio do lembrete depende do sistema de notificações, que
-     * ainda não existe; guardar agora evita reeditar todo tratamento quando ele chegar.
-     */
-    private LocalTime lembreteDiario;
+    @Column(nullable = false)
+    private int sequencia;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private Status status = Status.ATIVO;
+    @Column(length = DESCRICAO_TAMANHO_MAXIMO)
+    private String descricao;
+
+    private LocalDate ultimaAcao;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal valor;
+
+    private LocalDate dataRetorno;
+
+    @Column(length = 255)
+    private String googleEventId;
 
     @OneToMany(mappedBy = "tratamento", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("ordem")
     @BatchSize(size = 50)
     private List<Prescricao> prescricoes = new ArrayList<>();
 
-    @Column(nullable = false, updatable = false)
-    private Instant criadoEm = Instant.now();
+    @OneToOne(mappedBy = "tratamento", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Lembrete lembrete;
 
-    @Column(nullable = false)
-    private Instant atualizadoEm = Instant.now();
+    /** O {@code clinica} do diagrama de classes. No modelo de dados ela vem pelo vínculo. */
+    public Clinica getClinica() {
+        return clinProfissional.getClinica();
+    }
+
+    public boolean isFinalizado() {
+        return progressao >= PROGRESSAO_FINAL;
+    }
+
+    public void finalizar() {
+        progressao = PROGRESSAO_FINAL;
+    }
 
 }

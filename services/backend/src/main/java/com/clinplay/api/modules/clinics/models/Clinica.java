@@ -1,6 +1,5 @@
 package com.clinplay.api.modules.clinics.models;
 
-import java.time.Instant;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -54,8 +53,5 @@ public class Clinica {
 
     @Column(nullable = false, length = 80)
     private String especialidade;
-
-    @Column(nullable = false, updatable = false)
-    private Instant criadaEm = Instant.now();
 
 }

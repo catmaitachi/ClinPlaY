@@ -27,8 +27,7 @@ class VinculoPorSolicitacao implements ResponsavelPorSolicitacao {
 
     @Override
     public void aprovar(Solicitacao solicitacao, ClinProfissional quem) {
-        vinculador.vincular(solicitacao.getClinica(), solicitacao.getSolicitante(), quem.getProfissional(),
-                "por solicitação aprovada");
+        vinculador.vincular(solicitacao.getClinica(), solicitacao.getSolicitante(), quem, "por solicitação aprovada");
     }
 
 }

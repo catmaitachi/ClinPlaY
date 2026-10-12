@@ -12,8 +12,8 @@ import com.clinplay.api.modules.clinics.dtos.MinhaClinicaResponse;
 import com.clinplay.api.modules.clinics.errors.ClinicaErros;
 import com.clinplay.api.modules.clinics.models.ClinProfissional;
 import com.clinplay.api.modules.clinics.models.Clinica;
-import com.clinplay.api.modules.clinics.models.EventoHistorico.Acao;
-import com.clinplay.api.modules.clinics.models.EventoHistorico.Entidade;
+import com.clinplay.api.modules.clinics.models.EventoHistorico;
+import com.clinplay.api.modules.clinics.models.EventoHistorico.TipoEvento;
 import com.clinplay.api.modules.clinics.models.Permissoes;
 import com.clinplay.api.modules.clinics.models.Permissoes.Permissao;
 import com.clinplay.api.modules.clinics.repositories.ClinPacienteRepository;
@@ -34,6 +34,7 @@ public class ClinicaService {
     private final ClinPacienteRepository pacientes;
     private final AcessoClinica acesso;
     private final HistoricoService historico;
+    private final TratamentosDoVinculo tratamentosDoVinculo;
 
     /** Administrador recebe lista vazia, não erro: a tela dele só não tem o que mostrar. */
     @Transactional(readOnly = true)
@@ -66,7 +67,7 @@ public class ClinicaService {
 
         ClinProfissional dono = profissionais.save(
                 new ClinProfissional(clinica, criador, Permissoes.deDono()));
-        historico.registrar(clinica, criador, Acao.CRIOU, Entidade.CLINICA, clinica.getId(),
+        historico.registrar(clinica, dono, TipoEvento.CRIOU, EventoHistorico.CLINICA,
                 "Clínica " + clinica.getNome() + " criada.");
         return MinhaClinicaResponse.de(dono);
     }
@@ -85,8 +86,7 @@ public class ClinicaService {
 
         Clinica clinica = quem.getClinica();
         requisicao.aplicar(clinica);
-        historico.registrar(clinica, quem.getProfissional(), Acao.EDITOU, Entidade.CLINICA,
-                clinica.getId(), "Dados da clínica atualizados.");
+        historico.registrar(clinica, quem, TipoEvento.EDITOU, EventoHistorico.CLINICA, "Dados da clínica atualizados.");
         return ClinicaResponse.de(clinica);
     }
 
@@ -114,16 +114,24 @@ public class ClinicaService {
                     && profissionais.countByClinicaIdAndPermissoesDonoTrue(clinicaId) <= 1) {
                 throw ClinicaErros.ultimoDono();
             }
-            historico.registrar(vinculo.getClinica(), vinculo.getProfissional(), Acao.DESVINCULOU,
-                    Entidade.PROFISSIONAL, usuarioId, vinculo.getProfissional().getNome() + " saiu da clínica.");
+            long tratamentos = tratamentosDoVinculo.doProfissional(vinculo.getId());
+            if (tratamentos > 0) {
+                throw ClinicaErros.profissionalComTratamentos(tratamentos);
+            }
+            historico.registrar(vinculo.getClinica(), null, TipoEvento.DESVINCULOU, EventoHistorico.PROFISSIONAL,
+                    vinculo.getProfissional().getNome() + " saiu da clínica.");
             profissionais.delete(vinculo);
             return;
         }
 
         var paciente = pacientes.buscar(clinicaId, usuarioId).orElseThrow(ClinicaErros::clinicaNaoEncontrada);
         Usuario usuario = acesso.usuario(usuarioId);
-        historico.registrar(paciente.getClinica(), usuario, Acao.DESVINCULOU, Entidade.PACIENTE,
-                usuarioId, usuario.getNome() + " saiu da clínica.");
+        long tratamentos = tratamentosDoVinculo.doPaciente(paciente.getId());
+        if (tratamentos > 0) {
+            throw ClinicaErros.pacienteComTratamentos(tratamentos);
+        }
+        historico.registrar(paciente.getClinica(), null, TipoEvento.DESVINCULOU, EventoHistorico.PACIENTE,
+                usuario.getNome() + " saiu da clínica.");
         pacientes.delete(paciente);
     }
 

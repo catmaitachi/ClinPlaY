@@ -6,8 +6,6 @@ import java.util.UUID;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import com.clinplay.api.modules.profiles.models.Usuario;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -25,29 +23,30 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Uma linha do histórico da clínica (RF13, RF14 e RF18).
+ * O {@code EventoHistorico} do diagrama (RF13, RF14, RF18): tipo, entidade, descrição e
+ * quando, registrado pela clínica e de autoria de um {@code ClinProfissional}.
  *
- * <p>O nome de quem agiu é COPIADO para a linha, além da referência. Histórico é registro
- * do que aconteceu, e precisa continuar dizendo "criado por Ana" depois que a Ana sair da
- * clínica ou apagar a conta, quando a referência vira nula. Ler o nome pela referência
- * faria o passado mudar junto com o presente.
- *
- * <p>{@code entidadeId} não é chave estrangeira de propósito: o evento de EXCLUSÃO precisa
- * sobreviver à linha que ele descreve.
+ * <p>O autor é nulo em dois casos, e a FK é {@code set null} por causa do segundo: o
+ * evento foi causado por um paciente (pedir vínculo, aceitar convite, sair), que não tem
+ * vínculo de equipe; ou o profissional saiu da clínica depois. Histórico é registro, e
+ * não pode sumir junto com quem o escreveu. Por isso a descrição já carrega os nomes.
  */
 @Getter
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "eventos_historico", indexes = {
-        @Index(name = "ix_eventos_clinica_quando", columnList = "clinica_id, quando"),
-        @Index(name = "ix_eventos_entidade", columnList = "entidade_id")
-})
+@Table(name = "eventos_historico", indexes = @Index(name = "ix_eventos_clinica_quando", columnList = "clinica_id, quando"))
 public class EventoHistorico {
 
-    public enum Acao { CRIOU, EDITOU, EXCLUIU, SOLICITOU, APROVOU, RECUSOU, VINCULOU, DESVINCULOU }
+    public enum TipoEvento { CRIOU, EDITOU, EXCLUIU, SOLICITOU, APROVOU, RECUSOU, VINCULOU, DESVINCULOU, FINALIZOU }
 
-    public enum Entidade { CLINICA, EXERCICIO, TRATAMENTO, PACIENTE, PROFISSIONAL, CONVITE }
+    /** Valores de {@code entidade}. Texto no diagrama, então constantes e não enum. */
+    public static final String CLINICA = "CLINICA";
+    public static final String EXERCICIO = "EXERCICIO";
+    public static final String TRATAMENTO = "TRATAMENTO";
+    public static final String PACIENTE = "PACIENTE";
+    public static final String PROFISSIONAL = "PROFISSIONAL";
+    public static final String CONVITE = "CONVITE";
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -59,23 +58,16 @@ public class EventoHistorico {
     private Clinica clinica;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "autor_id")
+    @JoinColumn(name = "clin_profissional_id")
     @OnDelete(action = OnDeleteAction.SET_NULL)
-    private Usuario autor;
-
-    @Column(nullable = false, length = Usuario.NOME_TAMANHO_MAXIMO)
-    private String autorNome;
+    private ClinProfissional autor;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private Acao acao;
+    private TipoEvento tipo;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private Entidade entidade;
-
-    @Column(name = "entidade_id")
-    private UUID entidadeId;
+    @Column(nullable = false, length = 40)
+    private String entidade;
 
     @Column(nullable = false, length = 300)
     private String descricao;

@@ -1,6 +1,5 @@
 package com.clinplay.api.modules.clinics.models;
 
-import java.time.Instant;
 import java.util.UUID;
 
 import org.hibernate.annotations.OnDelete;
@@ -59,9 +58,6 @@ public class ClinProfissional {
 
     @Embedded
     private Permissoes permissoes = Permissoes.nenhuma();
-
-    @Column(nullable = false, updatable = false)
-    private Instant vinculadoEm = Instant.now();
 
     public ClinProfissional(Clinica clinica, Fisioterapeuta profissional, Permissoes permissoes) {
         this.clinica = clinica;

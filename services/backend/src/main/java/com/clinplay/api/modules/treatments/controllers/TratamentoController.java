@@ -21,7 +21,6 @@ import com.clinplay.api.modules.shared.dtos.Pagina;
 import com.clinplay.api.modules.treatments.dtos.TratamentoRequest;
 import com.clinplay.api.modules.treatments.dtos.TratamentoResponse;
 import com.clinplay.api.modules.treatments.dtos.TratamentoResumo;
-import com.clinplay.api.modules.treatments.models.Tratamento;
 import com.clinplay.api.modules.treatments.services.TratamentoService;
 
 import jakarta.validation.Valid;
@@ -36,10 +35,10 @@ public class TratamentoController {
 
     @GetMapping
     Pagina<TratamentoResumo> listar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId,
-            @RequestParam(defaultValue = "") String busca, @RequestParam(required = false) Tratamento.Status status,
+            @RequestParam(defaultValue = "") String busca, @RequestParam(required = false) TratamentoService.Situacao situacao,
             @RequestParam(defaultValue = "false") boolean todos, @RequestParam(defaultValue = "0") int pagina,
             @RequestParam(defaultValue = "20") int porPagina) {
-        return tratamentos.listar(clinicaId, UsuarioAutenticado.id(jwt), busca, status, todos, pagina, porPagina);
+        return tratamentos.listar(clinicaId, UsuarioAutenticado.id(jwt), busca, situacao, todos, pagina, porPagina);
     }
 
     @GetMapping("/{id}")
@@ -58,6 +57,12 @@ public class TratamentoController {
     TratamentoResponse atualizar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId, @PathVariable UUID id,
             @Valid @RequestBody TratamentoRequest requisicao) {
         return tratamentos.atualizar(clinicaId, UsuarioAutenticado.id(jwt), id, requisicao);
+    }
+
+    /** Finalizar é levar a progressão a 100%; o tratamento continua guardado. */
+    @PostMapping("/{id}/finalizar")
+    TratamentoResponse finalizar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId, @PathVariable UUID id) {
+        return tratamentos.finalizar(clinicaId, UsuarioAutenticado.id(jwt), id);
     }
 
     @DeleteMapping("/{id}")

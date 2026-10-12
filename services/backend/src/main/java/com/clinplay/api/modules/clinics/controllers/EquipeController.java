@@ -118,10 +118,4 @@ public class EquipeController {
         return historico.daClinica(clinicaId, UsuarioAutenticado.id(jwt), pagina, porPagina);
     }
 
-    @GetMapping("/historico/{entidadeId}")
-    List<EventoResponse> historicoDe(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId,
-            @PathVariable UUID entidadeId) {
-        return historico.daEntidade(clinicaId, entidadeId, UsuarioAutenticado.id(jwt));
-    }
-
 }

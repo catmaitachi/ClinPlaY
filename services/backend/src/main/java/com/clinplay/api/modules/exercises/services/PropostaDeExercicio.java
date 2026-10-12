@@ -37,7 +37,6 @@ class PropostaDeExercicio implements ResponsavelPorSolicitacao {
         Exercicio proposta = propostaDe(solicitacao);
         if (proposta.getOrigem() == null) {
             proposta.setSituacao(Exercicio.Situacao.PUBLICADO);
-            proposta.setAtualizadoEm(java.time.Instant.now());
             return;
         }
         proposta.getOrigem().copiarConteudoDe(proposta);

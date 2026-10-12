@@ -1,8 +1,5 @@
 package com.clinplay.api.modules.treatments.models;
 
-import java.time.DayOfWeek;
-import java.util.EnumSet;
-import java.util.Set;
 import java.util.UUID;
 
 import org.hibernate.annotations.OnDelete;
@@ -11,6 +8,8 @@ import org.hibernate.annotations.OnDeleteAction;
 import com.clinplay.api.modules.exercises.models.Exercicio;
 import com.clinplay.api.modules.exercises.models.ExercicioConfig;
 
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -21,27 +20,25 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Um exercício dentro de um tratamento, com a configuração AJUSTADA para aquele paciente
- * e os dias da semana em que ele deve ser feito.
+ * A {@code Prescricao} do diagrama: a classe de associação entre exercício e tratamento,
+ * com observação e a {@code customizacao} da configuração ({@code custom_*} no modelo de
+ * dados). O par (tratamento, exercício) é único, como as duas UK do modelo.
  *
- * <p>A configuração é copiada do padrão do exercício na hora de prescrever, e a partir
- * daí é independente: mudar o padrão na biblioteca não mexe no plano de quem já está em
- * tratamento, que foi calibrado para uma pessoa específica.
- *
- * <p>Os dias moram numa máscara de bits ({@code 1 << (segunda=0 … domingo=6)}) e não numa
- * tabela à parte: são sete booleanos que sempre andam juntos e nunca são consultados um a
- * um no banco, e uma coleção pediria mais uma tabela e mais uma cascata.
+ * <p>A customização é COPIADA do padrão do exercício ao prescrever, e a partir daí é
+ * independente: mudar a biblioteca não mexe no plano de quem já está em tratamento.
+ * {@code darFeedback()} chega com o feedback do paciente (RF10).
  */
 @Getter
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "prescricoes")
+@Table(name = "prescricoes", uniqueConstraints = @UniqueConstraint(columnNames = {"tratamento_id", "exercicio_id"}))
 public class Prescricao {
 
     @Id
@@ -59,38 +56,18 @@ public class Prescricao {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Exercicio exercicio;
 
-    @Column(nullable = false)
-    private int ordem;
-
-    @Embedded
-    private ExercicioConfig config = new ExercicioConfig();
-
-    @Column(nullable = false)
-    private int diasSemana;
-
     @Column(length = 300)
     private String observacao;
 
-    public Set<DayOfWeek> getDias() {
-        Set<DayOfWeek> dias = EnumSet.noneOf(DayOfWeek.class);
-        for (DayOfWeek dia : DayOfWeek.values()) {
-            if ((diasSemana & bit(dia)) != 0) {
-                dias.add(dia);
-            }
-        }
-        return dias;
-    }
-
-    public void setDias(Set<DayOfWeek> dias) {
-        int mascara = 0;
-        for (DayOfWeek dia : dias) {
-            mascara |= bit(dia);
-        }
-        diasSemana = mascara;
-    }
-
-    private static int bit(DayOfWeek dia) {
-        return 1 << (dia.getValue() - 1);
-    }
+    @Embedded
+    @AttributeOverrides({
+            @AttributeOverride(name = "vezes", column = @Column(name = "custom_vezes", nullable = false)),
+            @AttributeOverride(name = "repeticoes", column = @Column(name = "custom_repeticoes", nullable = false)),
+            @AttributeOverride(name = "tempoAcao", column = @Column(name = "custom_tempo_acao", nullable = false)),
+            @AttributeOverride(name = "tempoSub", column = @Column(name = "custom_tempo_sub", nullable = false)),
+            @AttributeOverride(name = "tempoDescanso", column = @Column(name = "custom_tempo_descanso", nullable = false)),
+            @AttributeOverride(name = "tempoIntervalo", column = @Column(name = "custom_tempo_intervalo", nullable = false))
+    })
+    private ExercicioConfig customizacao = new ExercicioConfig();
 
 }

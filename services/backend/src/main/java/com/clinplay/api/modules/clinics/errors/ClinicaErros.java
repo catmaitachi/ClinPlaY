@@ -137,4 +137,21 @@ public final class ClinicaErros {
                 "O profissional responsável precisa fazer parte da equipe desta clínica.");
     }
 
+    /**
+     * O tratamento aponta para o VÍNCULO (diagrama), então desfazer um vínculo com
+     * tratamento apagaria o tratamento junto. A saída espera: o paciente só sai sem
+     * tratamento nenhum na clínica, e o profissional passa os dele a outra pessoa antes.
+     */
+    public static ApiException pacienteComTratamentos(long quantos) {
+        return new ApiException(HttpStatus.CONFLICT, "PACIENTE_COM_TRATAMENTOS",
+                (quantos == 1 ? "Há 1 tratamento" : "Há " + quantos + " tratamentos")
+                        + " deste paciente na clínica. Eles precisam ser excluídos antes de o vínculo terminar.");
+    }
+
+    public static ApiException profissionalComTratamentos(long quantos) {
+        return new ApiException(HttpStatus.CONFLICT, "PROFISSIONAL_COM_TRATAMENTOS",
+                (quantos == 1 ? "Há 1 tratamento conduzido" : "Há " + quantos + " tratamentos conduzidos")
+                        + " por este profissional. Passe-os a outra pessoa da equipe antes de o vínculo terminar.");
+    }
+
 }

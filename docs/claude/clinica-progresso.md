@@ -47,18 +47,38 @@ Frontend (11/10/2026): a feature `features/clinica` inteira.
 Decisões de frontend registradas em `clinica-exercicios-tratamentos.md`, seção
 "Frontend".
 
-## Falta fazer
+## Falta fazer (atualizado em 12/10/2026: alinhamento ao DIAGRAMA)
 
-1. ~~Rodar contra o backend de verdade~~: feito em 11/10/2026 pelo `AreaClinicaIT` (6
-   fluxos pela API, banco real, transação desfeita). Achou e corrigiu o bug do proxy na
-   aprovação de edição. As 10 tabelas existem no projeto `bokklkmvkttclmbzzsme`, vazias.
-2. **Percorrer as telas no navegador** com contas reais (o teste cobriu a API, não a
-   interface): `docker compose up` em `docker/`, entrar como fisioterapeuta, criar
-   clínica, gerar convite, abrir o link em outra sessão como paciente, montar tratamento.
-3. ~~Rodar o bloco de RLS~~: aplicado e conferido em 11/10/2026 (17 tabelas com RLS
-   forçada; os testes de integração passam com ela).
-4. **Levar para o repositório da PUC**, só quando o Isaias pedir (layout `Codigo/`,
-   branch nova; lá, embrulhar dado de paciente no `DadoSensivel`).
+O Isaias pediu para seguir o diagrama de classes e o modelo de dados, não os protótipos
+(que são de baixa e média fidelidade). Decisões combinadas em 12/10:
+- `ExercicioConfig`: vezes = séries; repeticoes por série; tempoAcao/tempoSub = tempos de
+  duas ações configuráveis (ex.: contrair/relaxar); tempoDescanso entre repetições;
+  tempoIntervalo entre séries.
+- Proposta de exercício com versão guardada é mantida (coluna `situacao`, fora do diagrama).
+- Finalizar tratamento = progressão 100% (`POST .../tratamentos/{id}/finalizar`).
+- Sair da clínica é BLOQUEADO enquanto houver tratamento ligado ao vínculo (paciente:
+  qualquer tratamento, finalizado ou não; profissional: passa os dele adiante).
+
+**Backend: FEITO e commitado.** Exercício, prescrição, tratamento, lembrete, solicitação e
+histórico seguem o diagrama; 60 testes de unidade passam; mapeamento validado offline. O
+banco do time foi MIGRADO em 12/10 (tabelas vazias recriadas; ClinTeste, o vínculo e o
+evento dela preservados; script em `/tmp/migracao.sql`, que pode ter sumido).
+
+1. **`AreaClinicaIT` está DESATUALIZADO** (corpos JSON do modelo antigo) e vai falhar:
+   reescrever com os campos novos (config de 6 campos, `customizacao`, `lembrete`,
+   `finalizar`, saída bloqueada com tratamento) e rodar contra o banco.
+2. **Frontend DESATUALIZADO** em relação à API e vai quebrar nas telas de exercício e
+   tratamento: `types.ts`; `CamposConfig` com os 6 campos; tirar região, equipamento,
+   objetivo, passos, dias da semana, status, término e lembrete-horário; formulário de
+   exercício com `descricao` (TextArea) e ação "Reutilizar"; formulário de tratamento com
+   início, descrição, valor, data de retorno, lembrete (2 caixas), plano com customização
+   e observação, botão "Finalizar"; lista com progresso e filtro andamento/finalizados;
+   remover o componente `Historico` por item e `DiasDaSemana`; tirar a coluna "Desde" de
+   pacientes; mensagens `PACIENTE_COM_TRATAMENTOS` e `PROFISSIONAL_COM_TRATAMENTOS`.
+3. Atualizar `clinica-exercicios-tratamentos.md` (a tabela de divergências agora é quase
+   vazia: só convite, `situacao` do exercício, tabelas no plural, `profissional_id` como
+   autor da proposta, autor do histórico anulável).
+4. Percorrer as telas no navegador; levar para a PUC quando pedido.
 
 ## Pendências que não são código
 

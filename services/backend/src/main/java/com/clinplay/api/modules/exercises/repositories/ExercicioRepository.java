@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import com.clinplay.api.modules.exercises.models.Exercicio;
@@ -18,8 +19,6 @@ public interface ExercicioRepository extends JpaRepository<Exercicio, UUID>, Jpa
     List<Exercicio> findByClinicaIdAndSituacaoAndIdIn(UUID clinicaId, Exercicio.Situacao situacao,
             Collection<UUID> ids);
 
-    boolean existsByOrigemIdAndAutorIdAndSituacao(UUID origemId, UUID autorId, Exercicio.Situacao situacao);
-
     /** Quantos exercícios PUBLICADOS usam cada jogo, para o "Em 3 exercícios" do catálogo. */
     @Query("""
             select e.jogo, count(e) from Exercicio e
@@ -28,5 +27,17 @@ public interface ExercicioRepository extends JpaRepository<Exercicio, UUID>, Jpa
             group by e.jogo
             """)
     List<Object[]> contarPorJogo(UUID clinicaId);
+
+    /**
+     * As PROPOSTAS de edição de um exercício que vai ser excluído. A FK de {@code origem} é
+     * {@code set null} (cópias reutilizadas sobrevivem ao original), então a proposta, que
+     * não faz sentido sem o original, sai aqui. A solicitação dela vai junto pela cascata.
+     */
+    @Modifying
+    @Query("""
+            delete from Exercicio e where e.origem.id = :origemId
+              and e.situacao <> com.clinplay.api.modules.exercises.models.Exercicio.Situacao.PUBLICADO
+            """)
+    int excluirPropostasDe(UUID origemId);
 
 }

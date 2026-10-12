@@ -14,8 +14,8 @@ import com.clinplay.api.modules.clinics.dtos.ProfissionalMembroResponse;
 import com.clinplay.api.modules.clinics.errors.ClinicaErros;
 import com.clinplay.api.modules.clinics.models.ClinPaciente;
 import com.clinplay.api.modules.clinics.models.ClinProfissional;
-import com.clinplay.api.modules.clinics.models.EventoHistorico.Acao;
-import com.clinplay.api.modules.clinics.models.EventoHistorico.Entidade;
+import com.clinplay.api.modules.clinics.models.EventoHistorico;
+import com.clinplay.api.modules.clinics.models.EventoHistorico.TipoEvento;
 import com.clinplay.api.modules.clinics.models.Permissoes;
 import com.clinplay.api.modules.clinics.models.Permissoes.Permissao;
 import com.clinplay.api.modules.clinics.repositories.ClinPacienteRepository;
@@ -35,6 +35,7 @@ public class MembrosService {
     private final ClinProfissionalRepository profissionais;
     private final AcessoClinica acesso;
     private final HistoricoService historico;
+    private final TratamentosDoVinculo tratamentosDoVinculo;
 
     /**
      * Qualquer pessoa da equipe lista os pacientes: é de onde sai o paciente de um
@@ -58,8 +59,11 @@ public class MembrosService {
         ClinProfissional quem = acesso.exigir(clinicaId, usuarioId, Permissao.PACIENTES);
         ClinPaciente alvo = pacientes.daClinica(clinicaId, vinculoId)
                 .orElseThrow(ClinicaErros::membroNaoEncontrado);
-        historico.registrar(quem.getClinica(), quem.getProfissional(), Acao.DESVINCULOU,
-                Entidade.PACIENTE, alvo.getPaciente().getId(),
+        long tratamentos = tratamentosDoVinculo.doPaciente(alvo.getId());
+        if (tratamentos > 0) {
+            throw ClinicaErros.pacienteComTratamentos(tratamentos);
+        }
+        historico.registrar(quem.getClinica(), quem, TipoEvento.DESVINCULOU, EventoHistorico.PACIENTE,
                 alvo.getPaciente().getNome() + " foi desvinculado da clínica.");
         pacientes.delete(alvo);
     }
@@ -101,8 +105,8 @@ public class MembrosService {
         }
 
         alvo.setPermissoes(depois);
-        historico.registrar(quem.getClinica(), quem.getProfissional(), Acao.EDITOU, Entidade.PROFISSIONAL,
-                alvo.getProfissional().getId(), "Permissões de " + alvo.getProfissional().getNome() + " alteradas.");
+        historico.registrar(quem.getClinica(), quem, TipoEvento.EDITOU, EventoHistorico.PROFISSIONAL,
+                "Permissões de " + alvo.getProfissional().getNome() + " alteradas.");
         return ProfissionalMembroResponse.de(alvo);
     }
 
@@ -120,8 +124,12 @@ public class MembrosService {
             }
         }
 
-        historico.registrar(quem.getClinica(), quem.getProfissional(), Acao.DESVINCULOU, Entidade.PROFISSIONAL,
-                alvo.getProfissional().getId(), alvo.getProfissional().getNome() + " foi removido da equipe.");
+        long tratamentos = tratamentosDoVinculo.doProfissional(alvo.getId());
+        if (tratamentos > 0) {
+            throw ClinicaErros.profissionalComTratamentos(tratamentos);
+        }
+        historico.registrar(quem.getClinica(), quem, TipoEvento.DESVINCULOU, EventoHistorico.PROFISSIONAL,
+                alvo.getProfissional().getNome() + " foi removido da equipe.");
         profissionais.delete(alvo);
     }
 

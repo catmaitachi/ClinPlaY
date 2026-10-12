@@ -80,7 +80,7 @@ class ConviteServiceTest {
 
         servico.aceitar("abcDEF2345", paciente.getId());
 
-        verify(vinculador).vincular(clinica, paciente, paciente, "pelo convite");
+        verify(vinculador).vincular(clinica, paciente, null, "pelo convite");
         assertThat(c.getUsos()).isEqualTo(3);
         assertThat(c.estado(Instant.now())).isEqualTo(Convite.Estado.ESGOTADO);
     }

@@ -24,7 +24,6 @@ import com.clinplay.api.modules.exercises.dtos.EscritaExercicioResponse;
 import com.clinplay.api.modules.exercises.dtos.ExercicioRequest;
 import com.clinplay.api.modules.exercises.dtos.ExercicioResponse;
 import com.clinplay.api.modules.exercises.dtos.JogoResponse;
-import com.clinplay.api.modules.exercises.models.RegiaoCorporal;
 import com.clinplay.api.modules.exercises.services.ExercicioService;
 import com.clinplay.api.modules.shared.dtos.Pagina;
 
@@ -40,10 +39,9 @@ public class ExercicioController {
 
     @GetMapping("/exercicios")
     Pagina<ExercicioResponse> listar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId,
-            @RequestParam(defaultValue = "") String busca, @RequestParam(required = false) RegiaoCorporal regiao,
-            @RequestParam(defaultValue = "false") boolean comJogo, @RequestParam(defaultValue = "0") int pagina,
-            @RequestParam(defaultValue = "12") int porPagina) {
-        return exercicios.listar(clinicaId, UsuarioAutenticado.id(jwt), busca, regiao, comJogo, pagina, porPagina);
+            @RequestParam(defaultValue = "") String busca, @RequestParam(defaultValue = "false") boolean comJogo,
+            @RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "12") int porPagina) {
+        return exercicios.listar(clinicaId, UsuarioAutenticado.id(jwt), busca, comJogo, pagina, porPagina);
     }
 
     @GetMapping("/exercicios/propostas")
@@ -69,6 +67,13 @@ public class ExercicioController {
             @PathVariable UUID id, @Valid @RequestBody ExercicioRequest requisicao) {
         EscritaExercicioResponse escrita = exercicios.atualizar(clinicaId, UsuarioAutenticado.id(jwt), id, requisicao);
         return ResponseEntity.status(escrita.proposta() ? HttpStatus.ACCEPTED : HttpStatus.OK).body(escrita);
+    }
+
+    /** O {@code reutilizar()} do diagrama: uma cópia publicada, para criar uma variação. */
+    @PostMapping("/exercicios/{id}/reutilizar")
+    @ResponseStatus(HttpStatus.CREATED)
+    ExercicioResponse reutilizar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId, @PathVariable UUID id) {
+        return exercicios.reutilizar(clinicaId, UsuarioAutenticado.id(jwt), id);
     }
 
     @DeleteMapping("/exercicios/{id}")

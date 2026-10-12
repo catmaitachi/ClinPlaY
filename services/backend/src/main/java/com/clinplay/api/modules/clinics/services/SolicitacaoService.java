@@ -2,8 +2,10 @@ package com.clinplay.api.modules.clinics.services;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,14 +15,17 @@ import com.clinplay.api.modules.clinics.dtos.SolicitarVinculoRequest;
 import com.clinplay.api.modules.clinics.errors.ClinicaErros;
 import com.clinplay.api.modules.clinics.models.ClinProfissional;
 import com.clinplay.api.modules.clinics.models.Clinica;
-import com.clinplay.api.modules.clinics.models.EventoHistorico.Acao;
-import com.clinplay.api.modules.clinics.models.EventoHistorico.Entidade;
+import com.clinplay.api.modules.clinics.models.EventoHistorico;
+import com.clinplay.api.modules.clinics.models.EventoHistorico.TipoEvento;
 import com.clinplay.api.modules.clinics.models.Solicitacao;
 import com.clinplay.api.modules.clinics.models.SolicitacaoPaciente;
 import com.clinplay.api.modules.clinics.models.SolicitacaoProfissional;
-import com.clinplay.api.modules.clinics.models.TipoVinculo;
 import com.clinplay.api.modules.clinics.repositories.ClinicaRepository;
+import com.clinplay.api.modules.clinics.repositories.SolicitacaoPacienteRepository;
+import com.clinplay.api.modules.clinics.repositories.SolicitacaoProfissionalRepository;
 import com.clinplay.api.modules.clinics.repositories.SolicitacaoRepository;
+import com.clinplay.api.modules.profiles.models.Fisioterapeuta;
+import com.clinplay.api.modules.profiles.models.Paciente;
 import com.clinplay.api.modules.profiles.models.Usuario;
 
 import lombok.RequiredArgsConstructor;
@@ -33,69 +38,73 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SolicitacaoService {
 
-    private static final Set<Solicitacao.Tipo> DE_VINCULO =
-            EnumSet.of(Solicitacao.Tipo.PACIENTE, Solicitacao.Tipo.PROFISSIONAL);
-
     private final SolicitacaoRepository solicitacoes;
+    private final SolicitacaoPacienteRepository pedidosDePaciente;
+    private final SolicitacaoProfissionalRepository pedidosDeProfissional;
     private final ClinicaRepository clinicas;
     private final AcessoClinica acesso;
     private final Vinculador vinculador;
     private final HistoricoService historico;
     private final List<ResponsavelPorSolicitacao> responsaveis;
 
-    /**
-     * Tag que não existe responde 404 como qualquer outra clínica inexistente. Não há o
-     * que esconder (a tag é o endereço público da clínica), mas também não há motivo para
-     * a resposta variar.
-     */
+    /** O tipo do pedido sai do papel da conta: paciente pede para ser atendido, fisioterapeuta, para entrar na equipe. */
     @Transactional
     public SolicitacaoResponse solicitarVinculo(UUID usuarioId, SolicitarVinculoRequest requisicao) {
         Usuario usuario = acesso.usuario(usuarioId);
-        TipoVinculo tipo = TipoVinculo.de(usuario.getPapel());
-        if (tipo == null) {
+        Clinica clinica = clinicas.findByTag(requisicao.tag()).orElseThrow(ClinicaErros::clinicaNaoEncontrada);
+
+        Solicitacao pedido;
+        String entidade;
+        if (usuario instanceof Paciente paciente) {
+            garantirLivre(clinica, usuario, pedidosDePaciente.existsByClinicaIdAndPacienteIdAndSituacao(
+                    clinica.getId(), usuarioId, Solicitacao.Situacao.PENDENTE));
+            SolicitacaoPaciente p = new SolicitacaoPaciente();
+            p.setPaciente(paciente);
+            pedido = p;
+            entidade = EventoHistorico.PACIENTE;
+        } else if (usuario instanceof Fisioterapeuta profissional) {
+            garantirLivre(clinica, usuario, pedidosDeProfissional.existsByClinicaIdAndProfissionalIdAndSituacao(
+                    clinica.getId(), usuarioId, Solicitacao.Situacao.PENDENTE));
+            SolicitacaoProfissional p = new SolicitacaoProfissional();
+            p.setProfissional(profissional);
+            pedido = p;
+            entidade = EventoHistorico.PROFISSIONAL;
+        } else {
             throw ClinicaErros.papelSemClinica();
         }
-        Clinica clinica = clinicas.findByTag(requisicao.tag()).orElseThrow(ClinicaErros::clinicaNaoEncontrada);
-        if (vinculador.jaVinculado(clinica.getId(), usuario)) {
-            throw ClinicaErros.jaVinculado();
-        }
-        if (solicitacoes.existePendente(clinica.getId(), usuarioId, DE_VINCULO)) {
-            throw ClinicaErros.solicitacaoPendente();
-        }
 
-        Solicitacao pedido = tipo == TipoVinculo.PACIENTE ? new SolicitacaoPaciente() : new SolicitacaoProfissional();
         pedido.setClinica(clinica);
-        pedido.setSolicitante(usuario);
         pedido.setMensagem(requisicao.mensagem());
         solicitacoes.save(pedido);
-
-        historico.registrar(clinica, usuario, Acao.SOLICITOU,
-                tipo == TipoVinculo.PACIENTE ? Entidade.PACIENTE : Entidade.PROFISSIONAL, usuarioId,
-                usuario.getNome() + " pediu para entrar na clínica.");
+        historico.registrar(clinica, null, TipoEvento.SOLICITOU, entidade, usuario.getNome() + " pediu para entrar na clínica.");
         return SolicitacaoResponse.de(pedido);
     }
 
     @Transactional(readOnly = true)
     public List<SolicitacaoResponse> meusPedidosDeVinculo(UUID usuarioId) {
-        return solicitacoes.doSolicitante(usuarioId, DE_VINCULO).stream().map(SolicitacaoResponse::de).toList();
+        return Stream.concat(
+                        pedidosDePaciente.findByPacienteIdOrderBySolicitadoEmDesc(usuarioId).stream(),
+                        pedidosDeProfissional.findByProfissionalIdOrderBySolicitadoEmDesc(usuarioId).stream())
+                .filter(s -> s.getSituacao() != Solicitacao.Situacao.ARQUIVADA)
+                .map(SolicitacaoResponse::de)
+                .toList();
     }
 
-    /** Desistir de um pedido ainda aberto. Só o próprio autor, e só enquanto pendente. */
+    /** Desistir é o {@code arquivar()} do diagrama: sai da fila, o registro fica. Só o autor, e só enquanto pendente. */
     @Transactional
     public void cancelar(UUID usuarioId, UUID solicitacaoId) {
         Solicitacao pedido = solicitacoes.findById(solicitacaoId)
-                .filter(s -> s.getSolicitante().getId().equals(usuarioId))
+                .filter(s -> s.getSolicitante() != null && s.getSolicitante().getId().equals(usuarioId))
                 .orElseThrow(ClinicaErros::solicitacaoNaoEncontrada);
         if (!pedido.isPendente()) {
             throw ClinicaErros.solicitacaoJaRespondida();
         }
-        solicitacoes.delete(pedido);
+        pedido.arquivar();
     }
 
     /**
-     * A fila de quem aprova, recortada pelas permissões: cada tipo só aparece para quem
-     * pode respondê-lo. Sem nenhuma, a fila volta vazia, e não 403, porque "não há nada
-     * para você aqui" é exatamente a resposta certa para essa pessoa.
+     * A fila de quem aprova, recortada pelas permissões: cada tipo só aparece para quem pode
+     * respondê-lo. Sem nenhuma, a fila volta vazia, e não 403.
      */
     @Transactional(readOnly = true)
     public List<SolicitacaoResponse> pendentes(UUID clinicaId, UUID usuarioId) {
@@ -117,7 +126,7 @@ public class SolicitacaoService {
     @Transactional
     public SolicitacaoResponse responder(UUID clinicaId, UUID usuarioId, UUID solicitacaoId, boolean aprovar,
             String resposta) {
-        Solicitacao pedido = solicitacoes.daClinica(clinicaId, solicitacaoId)
+        Solicitacao pedido = solicitacoes.findByIdAndClinicaId(solicitacaoId, clinicaId)
                 .orElseThrow(ClinicaErros::solicitacaoNaoEncontrada);
         ResponsavelPorSolicitacao responsavel = responsavelDe(pedido.getTipo())
                 .orElseThrow(ClinicaErros::solicitacaoNaoEncontrada);
@@ -126,31 +135,38 @@ public class SolicitacaoService {
             throw ClinicaErros.solicitacaoJaRespondida();
         }
 
-        pedido.responder(aprovar ? Solicitacao.Situacao.APROVADA : Solicitacao.Situacao.RECUSADA,
-                resposta, quem.getProfissional());
         if (aprovar) {
+            pedido.aprovar(resposta);
             responsavel.aprovar(pedido, quem);
         } else {
+            pedido.recusar(resposta);
             responsavel.recusar(pedido, quem);
         }
 
-        String sobre = pedido.getAlvoNome() != null ? pedido.getAlvoNome() : pedido.getSolicitante().getNome();
-        historico.registrar(quem.getClinica(), quem.getProfissional(), aprovar ? Acao.APROVOU : Acao.RECUSOU,
-                entidadeDo(pedido.getTipo()), pedido.getAlvoId() != null ? pedido.getAlvoId() : pedido.getSolicitante().getId(),
-                (aprovar ? "Aprovou" : "Recusou") + " o pedido de " + pedido.getSolicitante().getNome()
-                        + (pedido.getAlvoNome() != null ? " sobre " + sobre : "") + ".");
+        String sobre = pedido.getAlvoNome() != null ? " sobre " + pedido.getAlvoNome() : "";
+        historico.registrar(quem.getClinica(), quem, aprovar ? TipoEvento.APROVOU : TipoEvento.RECUSOU, entidadeDo(pedido.getTipo()),
+                (aprovar ? "Aprovou" : "Recusou") + " o pedido de " + pedido.getSolicitante().getNome() + sobre + ".");
         return SolicitacaoResponse.de(pedido);
     }
 
-    private java.util.Optional<ResponsavelPorSolicitacao> responsavelDe(Solicitacao.Tipo tipo) {
+    private void garantirLivre(Clinica clinica, Usuario usuario, boolean temPendente) {
+        if (vinculador.jaVinculado(clinica.getId(), usuario)) {
+            throw ClinicaErros.jaVinculado();
+        }
+        if (temPendente) {
+            throw ClinicaErros.solicitacaoPendente();
+        }
+    }
+
+    private Optional<ResponsavelPorSolicitacao> responsavelDe(Solicitacao.Tipo tipo) {
         return responsaveis.stream().filter(r -> r.atende(tipo)).findFirst();
     }
 
-    private static Entidade entidadeDo(Solicitacao.Tipo tipo) {
+    private static String entidadeDo(Solicitacao.Tipo tipo) {
         return switch (tipo) {
-            case PACIENTE -> Entidade.PACIENTE;
-            case PROFISSIONAL -> Entidade.PROFISSIONAL;
-            case EXERCICIO -> Entidade.EXERCICIO;
+            case PACIENTE -> EventoHistorico.PACIENTE;
+            case PROFISSIONAL -> EventoHistorico.PROFISSIONAL;
+            case EXERCICIO -> EventoHistorico.EXERCICIO;
         };
     }
 

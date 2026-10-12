@@ -8,7 +8,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -26,16 +25,16 @@ import com.clinplay.api.modules.clinics.models.Clinica;
 import com.clinplay.api.modules.clinics.models.Permissoes;
 import com.clinplay.api.modules.clinics.models.Permissoes.Permissao;
 import com.clinplay.api.modules.clinics.models.Solicitacao;
-import com.clinplay.api.modules.clinics.repositories.SolicitacaoRepository;
 import com.clinplay.api.modules.clinics.services.AcessoClinica;
 import com.clinplay.api.modules.clinics.services.HistoricoService;
 import com.clinplay.api.modules.exercises.dtos.ConfigDto;
 import com.clinplay.api.modules.exercises.dtos.EscritaExercicioResponse;
 import com.clinplay.api.modules.exercises.dtos.ExercicioRequest;
 import com.clinplay.api.modules.exercises.models.Exercicio;
-import com.clinplay.api.modules.exercises.models.RegiaoCorporal;
+import com.clinplay.api.modules.exercises.models.Jogo;
 import com.clinplay.api.modules.exercises.models.SolicitacaoExercicio;
 import com.clinplay.api.modules.exercises.repositories.ExercicioRepository;
+import com.clinplay.api.modules.exercises.repositories.SolicitacaoExercicioRepository;
 import com.clinplay.api.modules.shared.errors.ApiException;
 
 /**
@@ -46,7 +45,7 @@ import com.clinplay.api.modules.shared.errors.ApiException;
 class ExercicioServiceTest {
 
     @Mock private ExercicioRepository exercicios;
-    @Mock private SolicitacaoRepository solicitacoes;
+    @Mock private SolicitacaoExercicioRepository propostas;
     @Mock private AcessoClinica acesso;
     @Mock private HistoricoService historico;
     @Mock private ObjectProvider<ContadorDeUso> contador;
@@ -60,10 +59,13 @@ class ExercicioServiceTest {
         return cp;
     }
 
+    private static ConfigDto config(int vezes, int repeticoes) {
+        return new ConfigDto(vezes, repeticoes, 3.0, 2.0, 5.0, 30.0);
+    }
+
     private static ExercicioRequest pedido(String nome) {
-        return new ExercicioRequest(nome, RegiaoCorporal.OMBRO, "Faixa elástica", "Fortalecer rotadores",
-                "https://youtu.be/exemplo", null, new ConfigDto(3, 15, null, "Faixa leve", 45),
-                List.of("Cotovelo junto ao corpo", "Gire o antebraço para fora"), "Ajuste de carga");
+        return new ExercicioRequest(nome, Jogo.PENDULO, "Rotação externa com faixa elástica", "https://youtu.be/exemplo",
+                config(3, 15), "Ajuste de carga");
     }
 
     private Exercicio publicado(String nome) {
@@ -71,8 +73,7 @@ class ExercicioServiceTest {
         e.setId(UUID.randomUUID());
         e.setClinica(clinica);
         e.setNome(nome);
-        e.setRegiao(RegiaoCorporal.OMBRO);
-        e.setConfigPadrao(new ConfigDto(3, 12, null, null, 30).paraModelo());
+        e.setConfigPadrao(config(3, 12).paraModelo());
         when(exercicios.findByIdAndClinicaId(e.getId(), clinica.getId())).thenReturn(Optional.of(e));
         return e;
     }
@@ -80,28 +81,30 @@ class ExercicioServiceTest {
     @Test
     @DisplayName("com a permissão, criar publica direto na biblioteca")
     void criaPublicado() {
-        ClinProfissional cp = quem(so(Permissao.EXERCICIOS));
+        ClinProfissional cp = quem(Permissoes.nenhuma());
+        cp.setPermissoes(so(Permissao.EXERCICIOS));
 
         EscritaExercicioResponse r = servico.criar(clinica.getId(), cp.getProfissional().getId(), pedido("Rotação externa"));
 
         assertThat(r.proposta()).isFalse();
         assertThat(r.exercicio().situacao()).isEqualTo(Exercicio.Situacao.PUBLICADO);
-        verify(solicitacoes, never()).save(any());
+        assertThat(r.exercicio().config().tempoIntervalo()).isEqualTo(30.0);
+        verify(propostas, never()).save(any());
     }
 
     @Test
-    @DisplayName("sem a permissão, criar vira proposta fora da biblioteca, com pedido na fila")
+    @DisplayName("sem a permissão, criar vira proposta fora da biblioteca, com o autor na solicitação")
     void criaProposta() {
         ClinProfissional cp = quem(Permissoes.nenhuma());
-        when(solicitacoes.save(any())).thenAnswer(i -> i.getArgument(0));
+        when(propostas.save(any())).thenAnswer(i -> i.getArgument(0));
 
         EscritaExercicioResponse r = servico.criar(clinica.getId(), cp.getProfissional().getId(), pedido("Rotação externa"));
 
         assertThat(r.proposta()).isTrue();
         assertThat(r.exercicio().situacao()).isEqualTo(Exercicio.Situacao.PROPOSTO);
-        ArgumentCaptor<Solicitacao> pedido = ArgumentCaptor.forClass(Solicitacao.class);
-        verify(solicitacoes).save(pedido.capture());
-        assertThat(pedido.getValue()).isInstanceOf(SolicitacaoExercicio.class);
+        ArgumentCaptor<SolicitacaoExercicio> pedido = ArgumentCaptor.forClass(SolicitacaoExercicio.class);
+        verify(propostas).save(pedido.capture());
+        assertThat(pedido.getValue().getProfissional()).isSameAs(cp.getProfissional());
         assertThat(pedido.getValue().getMensagem()).isEqualTo("Ajuste de carga");
     }
 
@@ -110,7 +113,7 @@ class ExercicioServiceTest {
     void editaPorProposta() {
         ClinProfissional cp = quem(Permissoes.nenhuma());
         Exercicio original = publicado("Rotação externa com faixa");
-        when(solicitacoes.save(any())).thenAnswer(i -> i.getArgument(0));
+        when(propostas.save(any())).thenAnswer(i -> i.getArgument(0));
 
         EscritaExercicioResponse r = servico.atualizar(clinica.getId(), cp.getProfissional().getId(), original.getId(),
                 pedido("Rotação externa, versão nova"));
@@ -125,8 +128,8 @@ class ExercicioServiceTest {
     void umaPropostaPorVez() {
         ClinProfissional cp = quem(Permissoes.nenhuma());
         Exercicio original = publicado("Rotação externa com faixa");
-        when(exercicios.existsByOrigemIdAndAutorIdAndSituacao(original.getId(), cp.getProfissional().getId(),
-                Exercicio.Situacao.PROPOSTO)).thenReturn(true);
+        when(propostas.existsByExercicioOrigemIdAndProfissionalIdAndSituacao(original.getId(), cp.getProfissional().getId(),
+                Solicitacao.Situacao.PENDENTE)).thenReturn(true);
 
         assertThatThrownBy(() -> servico.atualizar(clinica.getId(), cp.getProfissional().getId(), original.getId(),
                 pedido("Outra versão")))
@@ -138,7 +141,7 @@ class ExercicioServiceTest {
     void aprovarEdicao() {
         Exercicio original = new Exercicio();
         original.setNome("Antigo");
-        original.getPassos().add("Passo antigo");
+        original.setConfigPadrao(config(2, 8).paraModelo());
         Exercicio proposta = new Exercicio();
         proposta.setOrigem(original);
         proposta.setSituacao(Exercicio.Situacao.PROPOSTO);
@@ -149,7 +152,7 @@ class ExercicioServiceTest {
         new PropostaDeExercicio().aprovar(pedido, null);
 
         assertThat(original.getNome()).isEqualTo("Novo");
-        assertThat(original.getPassos()).containsExactly("Cotovelo junto ao corpo", "Gire o antebraço para fora");
+        assertThat(original.getJogo()).isEqualTo(Jogo.PENDULO);
         assertThat(original.getConfigPadrao().getRepeticoes()).isEqualTo(15);
         assertThat(proposta.getSituacao()).isEqualTo(Exercicio.Situacao.ARQUIVADO);
     }
@@ -178,10 +181,28 @@ class ExercicioServiceTest {
         ClinProfissional cp = quem(Permissoes.nenhuma());
         Exercicio proposta = publicado("Proposta de alguém");
         proposta.setSituacao(Exercicio.Situacao.PROPOSTO);
-        proposta.setAutor(fisio("Outra"));
+        SolicitacaoExercicio pedido = new SolicitacaoExercicio();
+        pedido.setProfissional(fisio("Outra"));
+        when(propostas.findFirstByExercicioId(proposta.getId())).thenReturn(Optional.of(pedido));
 
         assertThatThrownBy(() -> servico.detalhar(clinica.getId(), cp.getProfissional().getId(), proposta.getId()))
                 .isInstanceOf(ApiException.class).hasFieldOrPropertyWithValue("codigo", "EXERCICIO_NAO_ENCONTRADO");
+    }
+
+    @Test
+    @DisplayName("reutilizar cria uma cópia publicada, com origem no original e configuração independente")
+    void reutilizar() {
+        Exercicio original = new Exercicio();
+        original.setNome("Ponte glútea");
+        original.setConfigPadrao(config(3, 10).paraModelo());
+
+        Exercicio copia = original.reutilizar();
+
+        assertThat(copia.getOrigem()).isSameAs(original);
+        assertThat(copia.getSituacao()).isEqualTo(Exercicio.Situacao.PUBLICADO);
+        assertThat(copia.getNome()).isEqualTo("Ponte glútea");
+        copia.getConfigPadrao().setVezes(5);
+        assertThat(original.getConfigPadrao().getVezes()).as("cópia não compartilha a configuração").isEqualTo(3);
     }
 
     @Test

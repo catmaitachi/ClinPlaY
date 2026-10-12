@@ -1,6 +1,5 @@
 package com.clinplay.api.modules.clinics.models;
 
-import java.time.Instant;
 import java.util.UUID;
 
 import org.hibernate.annotations.OnDelete;
@@ -56,9 +55,6 @@ public class ClinPaciente {
     @JoinColumn(name = "paciente_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Paciente paciente;
-
-    @Column(nullable = false, updatable = false)
-    private Instant vinculadoEm = Instant.now();
 
     public ClinPaciente(Clinica clinica, Paciente paciente) {
         this.clinica = clinica;

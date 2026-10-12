@@ -28,15 +28,16 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Um pedido que alguém da clínica precisa aprovar.
+ * A {@code Solicitacao} do diagrama de classes: situação, data, mensagem, resposta e
+ * tipo, com {@code aprovar()}, {@code recusar()} e {@code arquivar()}.
  *
- * <p>Uma tabela só, com {@code tipo} como discriminador, como no modelo de dados: as três
- * filhas do diagrama de classes ({@link SolicitacaoPaciente},
- * {@link SolicitacaoProfissional} e a de exercício, que mora no módulo de exercícios)
- * dividem quase tudo, e a tela de aprovação lista as três na mesma fila.
+ * <p>Uma tabela só, com {@code tipo} como discriminador, como no modelo de dados. Cada
+ * filha guarda quem pediu na SUA coluna ({@code paciente_id}, {@code profissional_id}),
+ * também como no modelo; {@link #getSolicitante()} devolve essa pessoa sem quem chama
+ * precisar saber o tipo.
  *
- * <p>A resposta fica gravada, e a linha não é apagada ao responder: quem pediu precisa
- * conseguir ler por que foi recusado, e quem aprova precisa ver o que já decidiu.
+ * <p>A linha não é apagada ao responder: quem pediu precisa conseguir ler por que foi
+ * recusado. Desistir de um pedido é ARQUIVAR, não apagar.
  */
 @Getter
 @Setter
@@ -49,7 +50,7 @@ public abstract class Solicitacao {
 
     public static final int MENSAGEM_TAMANHO_MAXIMO = 500;
 
-    public enum Situacao { PENDENTE, APROVADA, RECUSADA }
+    public enum Situacao { PENDENTE, APROVADA, RECUSADA, ARQUIVADA }
 
     public enum Tipo { PACIENTE, PROFISSIONAL, EXERCICIO }
 
@@ -58,11 +59,9 @@ public abstract class Solicitacao {
     private UUID id;
 
     /**
-     * O discriminador, mapeado de novo como coluna somente-leitura. Existe para as
-     * consultas filtrarem por um enum comum ({@code s.tipoGravado in :tipos}) em vez de
-     * {@code type(s)} com parâmetro {@code Class}, que depende de como cada versão do
-     * Hibernate converte o parâmetro. Quem lê o tipo de uma instância usa
-     * {@link #getTipo()}, que vale também antes do primeiro flush.
+     * O discriminador, mapeado de novo como coluna somente-leitura, para as consultas
+     * filtrarem por um enum comum ({@code s.tipoGravado in :tipos}) em vez de
+     * {@code type(s)} com parâmetro {@code Class}.
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo", insertable = false, updatable = false)
@@ -73,14 +72,12 @@ public abstract class Solicitacao {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Clinica clinica;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "solicitante_id", nullable = false)
-    @OnDelete(action = OnDeleteAction.CASCADE)
-    private Usuario solicitante;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Situacao situacao = Situacao.PENDENTE;
+
+    @Column(nullable = false, updatable = false)
+    private Instant solicitadoEm = Instant.now();
 
     @Column(length = MENSAGEM_TAMANHO_MAXIMO)
     private String mensagem;
@@ -88,25 +85,13 @@ public abstract class Solicitacao {
     @Column(length = MENSAGEM_TAMANHO_MAXIMO)
     private String resposta;
 
-    @Column(nullable = false, updatable = false)
-    private Instant solicitadoEm = Instant.now();
-
-    private Instant respondidoEm;
-
-    /** Nulo se quem respondeu deixou de existir: a decisão continua valendo. */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "respondido_por_id")
-    @OnDelete(action = OnDeleteAction.SET_NULL)
-    private Usuario respondidoPor;
-
     public abstract Tipo getTipo();
 
-    /**
-     * O que está sendo pedido, quando não é a entrada da própria pessoa (a proposta de
-     * exercício sobrescreve). Fica na base para a fila de aprovação descrever qualquer
-     * pedido sem este módulo precisar conhecer o módulo de exercícios.
-     */
-    public java.util.UUID getAlvoId() {
+    /** Quem fez o pedido. Cada filha guarda numa coluna própria (ver o Javadoc da classe). */
+    public abstract Usuario getSolicitante();
+
+    /** O que está sendo pedido, quando não é a entrada da própria pessoa. */
+    public UUID getAlvoId() {
         return null;
     }
 
@@ -114,12 +99,8 @@ public abstract class Solicitacao {
         return null;
     }
 
-    /**
-     * O conteúdo PROPOSTO, quando o pedido carrega um (a proposta de exercício). Numa
-     * edição ele difere de {@link #getAlvoId()}: o alvo é o exercício que vai mudar, a
-     * proposta é como ele ficaria. Quem aprova precisa ver a segunda.
-     */
-    public java.util.UUID getPropostaId() {
+    /** O conteúdo PROPOSTO, quando o pedido carrega um (a proposta de exercício). */
+    public UUID getPropostaId() {
         return null;
     }
 
@@ -127,11 +108,19 @@ public abstract class Solicitacao {
         return situacao == Situacao.PENDENTE;
     }
 
-    public void responder(Situacao decisao, String resposta, Usuario quem) {
-        this.situacao = decisao;
+    public void aprovar(String resposta) {
+        this.situacao = Situacao.APROVADA;
         this.resposta = resposta;
-        this.respondidoPor = quem;
-        this.respondidoEm = Instant.now();
+    }
+
+    public void recusar(String resposta) {
+        this.situacao = Situacao.RECUSADA;
+        this.resposta = resposta;
+    }
+
+    /** Quem pediu desistiu: o pedido sai da fila, mas o registro fica. */
+    public void arquivar() {
+        this.situacao = Situacao.ARQUIVADA;
     }
 
 }

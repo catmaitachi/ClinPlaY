@@ -40,6 +40,7 @@ class AcessoEPermissoesTest {
     @Mock private UsuarioRepository usuarios;
     @Mock private AcessoClinica acesso;
     @Mock private HistoricoService historico;
+    @Mock private TratamentosDoVinculo tratamentosDoVinculo;
     @InjectMocks private MembrosService membros;
 
     private final Clinica clinica = clinica();
@@ -138,6 +139,20 @@ class AcessoEPermissoesTest {
 
         assertThatThrownBy(() -> membros.removerProfissional(clinica.getId(), quem.getProfissional().getId(), deFora.getId()))
                 .isInstanceOf(ApiException.class).hasFieldOrPropertyWithValue("codigo", "MEMBRO_NAO_ENCONTRADO");
+    }
+
+    @Test
+    @DisplayName("quem conduz tratamento não sai da equipe: passa os tratamentos a outra pessoa antes")
+    void profissionalComTratamentosNaoSai() {
+        ClinProfissional dono = vinculo(clinica, fisio("Dono"), Permissoes.deDono());
+        ClinProfissional colega = vinculo(clinica, fisio("Colega"), Permissoes.nenhuma());
+        when(acesso.exigir(clinica.getId(), dono.getProfissional().getId(), Permissao.PROFISSIONAIS)).thenReturn(dono);
+        when(profissionais.findById(colega.getId())).thenReturn(Optional.of(colega));
+        when(tratamentosDoVinculo.doProfissional(colega.getId())).thenReturn(2L);
+
+        assertThatThrownBy(() -> membros.removerProfissional(clinica.getId(), dono.getProfissional().getId(), colega.getId()))
+                .isInstanceOf(ApiException.class).hasFieldOrPropertyWithValue("codigo", "PROFISSIONAL_COM_TRATAMENTOS");
+        verify(profissionais, never()).delete(any());
     }
 
 }

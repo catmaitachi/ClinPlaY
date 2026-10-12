@@ -2,36 +2,31 @@ package com.clinplay.api.modules.exercises.dtos;
 
 import com.clinplay.api.modules.exercises.models.ExercicioConfig;
 
-import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 
-/** Ver {@link ExercicioConfig}. O mesmo DTO serve o padrão do exercício e o ajuste da prescrição. */
+/**
+ * Ver {@link ExercicioConfig}. O mesmo DTO serve o padrão do exercício e a customização da
+ * prescrição. Tempos em segundos; zero quando a ação não se aplica ao exercício.
+ */
 public record ConfigDto(
-        @NotNull @Min(1) @Max(20) Integer series,
-        @Min(1) @Max(200) Integer repeticoes,
-        @Min(1) @Max(3600) Integer tempoSegundos,
-        @Size(max = 40) String carga,
-        @Min(0) @Max(600) Integer descansoSegundos) {
-
-    public ConfigDto {
-        if (carga != null) carga = carga.isBlank() ? null : carga.trim();
-    }
-
-    @AssertTrue(message = "Informe as repetições ou o tempo de cada série, um dos dois.")
-    public boolean isRepeticoesOuTempo() {
-        return (repeticoes == null) != (tempoSegundos == null);
-    }
+        @NotNull @Min(1) @Max(20) Integer vezes,
+        @NotNull @Min(1) @Max(200) Integer repeticoes,
+        @NotNull @DecimalMin("0") @DecimalMax("3600") Double tempoAcao,
+        @NotNull @DecimalMin("0") @DecimalMax("3600") Double tempoSub,
+        @NotNull @DecimalMin("0") @DecimalMax("3600") Double tempoDescanso,
+        @NotNull @DecimalMin("0") @DecimalMax("3600") Double tempoIntervalo) {
 
     public static ConfigDto de(ExercicioConfig c) {
-        return new ConfigDto(c.getSeries(), c.getRepeticoes(), c.getTempoSegundos(), c.getCarga(),
-                c.getDescansoSegundos());
+        return new ConfigDto(c.getVezes(), c.getRepeticoes(), c.getTempoAcao(), c.getTempoSub(),
+                c.getTempoDescanso(), c.getTempoIntervalo());
     }
 
     public ExercicioConfig paraModelo() {
-        return new ExercicioConfig(series, repeticoes, tempoSegundos, carga, descansoSegundos);
+        return new ExercicioConfig(vezes, repeticoes, tempoAcao, tempoSub, tempoDescanso, tempoIntervalo);
     }
 
 }
