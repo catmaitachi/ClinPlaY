@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Logo } from '../../../../components/ui/Logo/Logo';
-import { MailIcon, PhoneIcon } from '../../../../components/ui/icons';
+import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { CONTATOS } from '../../content';
 import styles from './LandingFooter.module.css';
 
@@ -61,11 +61,9 @@ export function LandingFooter() {
             <h2 className={styles.colunaTitulo}>Contato</h2>
             {CONTATOS.map((contato) => (
               <a key={contato.href} href={contato.href} className={styles.linkContato}>
-                {contato.tipo === 'telefone' ? (
-                  <PhoneIcon size={16} aria-hidden="true" />
-                ) : (
-                  <MailIcon size={16} aria-hidden="true" />
-                )}
+                <Simbolo
+                  nome={contato.tipo === 'telefone' ? 'call' : contato.tipo === 'suporte' ? 'support_agent' : 'mail'}
+                />
                 {contato.rotulo}
               </a>
             ))}
@@ -76,10 +74,12 @@ export function LandingFooter() {
             {/* Link de verdade, não `href="#"`: num produto que trata dado de
                 saúde, a ausência deles é jurídica antes de ser de design, e um
                 link morto no lugar seria pior que a ausência. */}
-            <Link to="/privacidade" className={styles.link}>
+            <Link to="/privacidade" className={`${styles.link} ${styles.linkContato}`}>
+              <Simbolo nome="privacy_tip" />
               Privacidade
             </Link>
-            <Link to="/termos" className={styles.link}>
+            <Link to="/termos" className={`${styles.link} ${styles.linkContato}`}>
+              <Simbolo nome="gavel" />
               Termos de uso
             </Link>
           </div>

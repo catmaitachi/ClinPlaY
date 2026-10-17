@@ -9,6 +9,7 @@ export type ButtonVariant =
   | 'secondary'
   | 'ghost'
   | 'ghostDark'
+  | 'link'
   | 'onColor'
   | 'float';
 export type ButtonSize = 'sm' | 'md' | 'lg';

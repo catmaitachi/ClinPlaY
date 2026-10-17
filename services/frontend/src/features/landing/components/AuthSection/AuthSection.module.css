@@ -35,7 +35,7 @@
 }
 
 .titulo {
-  margin-top: var(--cp-space-4);
+  margin-top: 0;
   font-size: var(--cp-step-4);
   line-height: var(--cp-leading-4);
   letter-spacing: var(--cp-tracking-4);
@@ -43,9 +43,13 @@
 }
 
 .texto {
+  /* Contêiner do justificado do subtítulo. Largura explícita: com
+     `container-type`, a caixa não mede o próprio conteúdo e encolheria a zero. */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
   max-width: 62ch;
 }
 
@@ -56,6 +60,14 @@
   line-height: var(--cp-leading-1);
   letter-spacing: var(--cp-tracking-1);
   color: var(--cp-text-soft);
+}
+
+/* Justificado com hífen só em coluna larga (ver o hero). */
+@container (min-width: 30rem) {
+  .subtitulo {
+    text-align: justify;
+    text-align-last: center;
+  }
 }
 
 .vantagens {
@@ -73,16 +85,14 @@
 
 .vantagem {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 11px;
   font-weight: 600;
   color: var(--cp-text);
 }
 
-.vantagem svg {
+.vantagem > span {
   color: var(--cp-primary);
-  flex: none;
-  margin-top: 3px;
 }
 
 .cartao {
@@ -144,4 +154,34 @@
     width: fit-content;
     margin: var(--cp-space-6) auto 0;
   }
+}
+
+/* ---- Desktop largo: texto à esquerda, cartão à direita (17/10/2026) ----
+   O hero virou coluna centrada, e esta seção também era: as duas primeiras
+   dobras liam como a mesma tela duas vezes. A divisão lado a lado já foi tentada
+   e desfeita quando o cartão ficava com MEIA largura (520px, a grade virava
+   torre); aqui ele mantém os 40rem dele e o texto fica com o que sobra, o que só
+   existe a partir de 1100px. O texto gruda no topo enquanto o formulário, que é
+   longo, rola ao lado. */
+@media (min-width: 1100px) {
+  .conteudo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40rem);
+    align-items: start;
+    justify-items: stretch;
+    column-gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  /* Centrado na coluna dele, como o resto da página (17/10/2026). */
+  .texto {
+    position: sticky;
+    top: 8rem;
+    justify-self: center;
+  }
+
+  .titulo {
+    font-size: var(--cp-step-5);
+    line-height: var(--cp-leading-5);
+    letter-spacing: var(--cp-tracking-5);
+  }
+
 }

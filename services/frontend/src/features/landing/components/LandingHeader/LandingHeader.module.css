@@ -218,11 +218,6 @@
   transform: none;
 }
 
-.entrar {
-  /* O "Entrar" é ação secundária: fica ao lado do CTA sem disputar peso. */
-  color: var(--cp-ink);
-}
-
 /* ---- Botão do menu (só no mobile) ---- */
 .botaoMenu {
   grid-column: 3;

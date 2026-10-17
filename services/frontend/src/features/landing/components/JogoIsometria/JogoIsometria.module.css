@@ -1,0 +1,410 @@
+/* ---- Cena: celular no centro, um painel de cada lado no desktop ----
+   No celular os painéis saem: a tela do jogo já é o assunto, e dois cartões
+   empilhados embaixo dela empurrariam o resto da página para longe. */
+.cena {
+  --p: 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--cp-space-6);
+}
+
+.painel {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  /* Os cartões ficam SOLTOS do aparelho, com folga (17/10/2026, segunda
+     rodada): encostados e passando por cima da borda, a cena embolava, e o
+     dono pediu os exemplos espaçados. O que os liga ao celular é o movimento,
+     não o encosto: eles flutuam e o aparelho fica parado. */
+  .cena {
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: 'clinica celular semana';
+    align-items: center;
+    column-gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  .celular {
+    grid-area: celular;
+  }
+
+  .painel {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cp-space-3);
+    width: min(100%, 17.5rem);
+    padding: var(--cp-space-5);
+    border-radius: var(--cp-radius-2xl);
+    background: var(--cp-surface);
+    box-shadow: 0 24px 48px -24px rgba(var(--cp-shadow-tint), 0.55);
+  }
+
+  /* Inclinados em sentidos opostos e em alturas diferentes. */
+  .clinica {
+    grid-area: clinica;
+    justify-self: end;
+    transform: translateY(-2.5rem) rotate(-3deg);
+  }
+
+  .semana {
+    grid-area: semana;
+    justify-self: start;
+    transform: translateY(3.5rem) rotate(2.5deg);
+  }
+}
+
+/* A flutuação mora na propriedade `translate`, separada do `transform` que
+   inclina cada cartão: as duas se somam em vez de uma apagar a outra. Ritmos
+   diferentes, para os dois nunca subirem juntos, e parada fora da tela
+   (`data-revelar`, ver `useCenas`). */
+@media (prefers-reduced-motion: no-preference) {
+  .painel {
+    animation: flutuar 6.5s var(--cp-ease-in-out) infinite;
+  }
+
+  .semana {
+    animation-duration: 8s;
+    animation-delay: -3s;
+  }
+
+  [data-revelar='false'] .painel {
+    animation-play-state: paused;
+  }
+
+  @keyframes flutuar {
+    50% {
+      translate: 0 -0.9rem;
+    }
+  }
+}
+
+.painelTitulo {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.paciente {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-weight: 800;
+  flex: none;
+}
+
+.nome {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.detalhe {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.evento {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  padding: var(--cp-space-3);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg);
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  color: var(--cp-ink);
+}
+
+.pulso {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--cp-primary);
+  flex: none;
+}
+
+.quando {
+  margin-left: auto;
+  color: var(--cp-text-soft);
+  font-weight: 500;
+}
+
+.dias {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+.dias > span:first-child {
+  color: var(--cp-accent-deep);
+}
+
+.semana7 {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.semana7 li {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cp-bg-sunken);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.semana7 li[data-estado='feito'] {
+  background: var(--cp-green-300);
+  color: var(--cp-navy);
+}
+
+.semana7 li[data-estado='hoje'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--cp-accent-deep);
+  color: var(--cp-ink);
+}
+
+/* ---- Tela do app ---- */
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4.5%;
+  height: 100%;
+  padding: 15% 8% 9%;
+  text-align: center;
+}
+
+.exercicio {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.rodape {
+  margin-top: auto;
+}
+
+.series {
+  display: flex;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.series li {
+  width: 1.5rem;
+  height: 0.4rem;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.series li[data-estado='feita'] {
+  background: var(--cp-primary);
+  box-shadow: none;
+}
+
+.series li[data-estado='atual'] {
+  background: var(--cp-accent);
+  box-shadow: none;
+}
+
+.serieTexto {
+  margin-top: var(--cp-space-2);
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  color: var(--cp-text-soft);
+}
+
+/* O poço neomórfico: é a área que RECEBE o movimento, então afunda. */
+.poco {
+  position: relative;
+  /* 72%: no aparelho de 10:17 o anel a 80% empurrava a tecla para fora. */
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.anel {
+  position: absolute;
+  inset: 5%;
+  transform: rotate(-90deg);
+}
+
+.trilho,
+.arco {
+  fill: none;
+  stroke-width: 9;
+}
+
+.trilho {
+  stroke: var(--cp-bg-sunken);
+}
+
+/* 339.29 = 2π × 54, o comprimento do anel. */
+.arco {
+  stroke: var(--cp-primary);
+  stroke-linecap: round;
+  stroke-dasharray: 339.29;
+  stroke-dashoffset: calc(339.29 * (1 - var(--p)));
+}
+
+.fechou .arco {
+  stroke: var(--cp-accent);
+}
+
+.boneco {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  width: 36%;
+  transform: translateX(-50%);
+  fill: var(--cp-ink);
+  stroke: var(--cp-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.boneco path {
+  fill: none;
+}
+
+.braco {
+  stroke: var(--cp-accent-deep);
+  stroke-width: 5;
+}
+
+.tempo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18%;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-3);
+  line-height: 1;
+  font-weight: 700;
+  color: var(--cp-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.tempo small {
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  color: var(--cp-text-soft);
+}
+
+.segurar {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+/* Segurar com o teclado também afunda: o `:active` não cobre a barra de espaço
+   em todo navegador. */
+.segurar[data-segurando] {
+  transform: translateY(5px);
+  box-shadow: var(--cp-key-accent-active), var(--cp-key-gloss);
+}
+
+/* A instrução do app: curta, na tela, logo acima da tecla. */
+.convite {
+  margin-bottom: -3%;
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  color: var(--cp-text-soft);
+}
+
+/* ---- Fita de dígitos sob máscara: o número rola em vez de trocar ---- */
+.contador {
+  display: inline-flex;
+  height: 1em;
+  overflow: hidden;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-4);
+  line-height: 1;
+  font-weight: 800;
+  color: var(--cp-ink);
+  font-variant-numeric: tabular-nums;
+  -webkit-mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent);
+  mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent);
+}
+
+.fita {
+  display: flex;
+  flex-direction: column;
+}
+
+.fita span {
+  height: 1em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fita {
+    transition: transform var(--cp-dur-slower) var(--cp-ease-out);
+  }
+
+  .fechou {
+    animation: fechou var(--cp-dur-slower) var(--cp-ease-out);
+  }
+
+  @keyframes fechou {
+    40% {
+      transform: scale(1.05);
+    }
+  }
+
+  .novo {
+    animation: chegou 1.4s var(--cp-ease-out);
+  }
+
+  @keyframes chegou {
+    from {
+      background: var(--cp-tag-accent-bg);
+      transform: translateX(-6px);
+    }
+  }
+
+  .pulso {
+    animation: pulso 1.8s var(--cp-ease-in-out) 3;
+  }
+
+  @keyframes pulso {
+    50% {
+      box-shadow: 0 0 0 5px rgba(18, 169, 126, 0.18);
+    }
+  }
+}
+
+/* Sem movimento, a tecla segurada escurece em vez de afundar (mesma regra do Button). */
+@media (prefers-reduced-motion: reduce) {
+  .segurar[data-segurando] {
+    transform: none;
+    filter: brightness(0.9);
+  }
+}

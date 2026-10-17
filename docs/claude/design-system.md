@@ -72,6 +72,13 @@ executado. A escala tipográfica existia e quase ninguém a usava; os tokens de
 espaço existiam e não escalavam; a regra de hover estava escrita neste arquivo e
 o CSS não a aplicava.
 
+### A marca tem fonte própria (`--cp-font-brand`)
+
+O logotipo lia `--cp-font-body`. Enquanto o corpo era Nunito isso não aparecia;
+na troca da landing para Inter (17/10/2026), a marca mudaria junto sem ninguém
+pedir. `Logo` e `LogoHorizontal` leem `--cp-font-brand`, que é Nunito e não muda
+com a tipografia do texto.
+
 ### Tipografia: um par de tracking e leading POR DEGRAU
 
 `--cp-tracking-N` e `--cp-leading-N` acompanham `--cp-step-N`. Ao escolher um
@@ -140,6 +147,26 @@ do feedback, nunca se remove o feedback.
 `global.css`. Não são o mesmo pedido: a primeira quer superfície opaca, a segunda
 quer BORDA, um limite explícito que o relevo neomórfico não dá porque separa por
 sombra e não por linha.
+
+### A tecla 3D anda sozinha (17/10/2026)
+
+Ao lado de uma tecla 3D, qualquer outra CAIXA destoa: a espessura da tecla vive
+fora da caixa dela, então o vizinho sempre tem outra espessura (o `neu` tem 4px
+contra 6), outra altura (o fantasma da chamada final tinha 66px contra 60) ou
+outro material (o link plano do cabeçalho). Três regras foram comparadas na
+vitrine (espessura por dentro, base compartilhada, tecla sozinha) e a escolhida
+foi a mais simples: **a tecla nunca encosta noutra caixa.** A ação secundária ao
+lado dela é a variante `link`: texto sublinhado, sem caixa para destoar. Sobre
+um campo de cor, o campo escolhe a cor do link por `--cp-link-cor`, e não por uma
+classe local, que perderia a disputa de especificidade em silêncio.
+
+O link leva a MESMA `margin-bottom: 6px` das variantes com relevo, mesmo sem ter
+espessura: numa linha centrada é isso que alinha o texto dele ao centro da FACE
+da tecla, e não ao do conjunto face mais espessura. Medido: os dois centros caem
+no mesmo pixel.
+
+Aplicado na landing (cabeçalho, hero, chamada final). O resto do app ainda usa
+`neu` e `ghost` ao lado da tecla em alguns lugares; a troca é a próxima etapa.
 
 ### Raio: a escala tem regra de uso
 

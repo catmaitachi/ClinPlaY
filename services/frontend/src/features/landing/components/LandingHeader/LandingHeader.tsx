@@ -95,13 +95,8 @@ export function LandingHeader() {
             ) : (
               <>
                 {/* Âncoras, não rotas: o formulário está na própria página. */}
-                <ButtonLink
-                  href="#entrar"
-                  variant="ghost"
-                  size="sm"
-                  inline
-                  className={styles.entrar}
-                >
+                {/* Tecla sozinha: ao lado dela, link, nunca outra caixa. */}
+                <ButtonLink href="#entrar" variant="link" size="sm" inline>
                   Entrar
                 </ButtonLink>
                 <ButtonLink href="#comecar" variant="primary" size="sm" inline>
@@ -149,7 +144,7 @@ export function LandingHeader() {
               </ButtonLink>
             ) : (
               <>
-                <ButtonLink href="#entrar" variant="neu" onClick={() => setAberto(false)}>
+                <ButtonLink href="#entrar" variant="link" onClick={() => setAberto(false)}>
                   Entrar
                 </ButtonLink>
                 <ButtonLink href="#comecar" variant="primary" onClick={() => setAberto(false)}>

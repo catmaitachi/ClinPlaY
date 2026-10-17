@@ -29,17 +29,18 @@ export const PALETAS = {
    * inverte — o perigo agora é o efeito ficar CLARO demais. Por isso a paleta
    * desce a escala inteira em vez de espelhá-la.
    *
-   * Medido, e é o número que manda aqui: o ponto MAIS CLARO que o shader
-   * consegue pintar é `claro` misturado a meio caminho de `acento`, com
-   * `ALFA_LUZ` de 0.5 sobre `--cp-bg` — dá #3f5a3c, e **6.7:1 com o título**.
-   * O lado sombreado fica em 2.3:1 contra o fundo, que é o mínimo para a bolha
-   * ainda se ler como bolha. Clarear `claro` um degrau derruba o título; escurecer
-   * `sombra` um degrau apaga o efeito.
+   * Só verdes, e mais fundos (17/10/2026): com `--cp-green-600` e o acento
+   * dourado, o ponto mais claro misturava em #3f5a3c, um verde-oliva que lia
+   * como lama sobre o navy, e as bolhas acesas dominavam a página. Agora o ponto
+   * mais claro (`claro` a meio caminho de `acento`, `ALFA_LUZ` 0.5) fica perto
+   * de #175749: verde-petróleo, mais escuro que o anterior e portanto com MAIS
+   * contraste com o título claro. Clarear `claro` volta a acender as bolhas;
+   * escurecer `sombra` além do 900 apaga o efeito.
    */
   verdeEscuro: {
-    claro: [0.071, 0.663, 0.494], // --cp-green-600 #12a97e
-    sombra: [0.047, 0.478, 0.357], // --cp-green-800 #0c7a5b
-    acento: [0.659, 0.404, 0.027], // --cp-gold-600 #a86707
+    claro: [0.055, 0.541, 0.4], // --cp-green-700 #0e8a66
+    sombra: [0.027, 0.337, 0.251], // --cp-green-900 #075640
+    acento: [0.047, 0.478, 0.357], // --cp-green-800 #0c7a5b
   },
 
   /**

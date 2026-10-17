@@ -21,10 +21,10 @@ import { senhaValida } from '../../utils/senha';
  * `useAuth` — é isso que permite montar o cadastro na landing, que vive fora do
  * `AuthProvider`.
  */
-export function useCadastroForm() {
+export function useCadastroForm(papelInicial: Role = 'paciente') {
   const navigate = useNavigate();
 
-  const [role, setRole] = useState<Role>('paciente');
+  const [role, setRole] = useState<Role>(papelInicial);
   /* Cadastro de fisioterapeuta em duas etapas (ver o comentário do componente).
      `direcao` só existe para a animação saber de que lado o painel entra. */
   const [etapa, setEtapa] = useState<1 | 2>(1);

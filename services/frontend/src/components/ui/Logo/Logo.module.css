@@ -5,7 +5,7 @@
   display: inline-flex;
   flex-direction: column;
   line-height: 0.8;
-  font-family: var(--cp-font-body);
+  font-family: var(--cp-font-brand);
   font-weight: 900;
   letter-spacing: -0.02em;
   user-select: none;
