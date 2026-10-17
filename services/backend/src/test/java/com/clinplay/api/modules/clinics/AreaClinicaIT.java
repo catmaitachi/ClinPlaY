@@ -150,22 +150,28 @@ class AreaClinicaIT {
         return new Cenario(clinicaId, tag);
     }
 
-    private String exercicio(String clinicaId, UUID autor, String nome, int status) throws Exception {
-        return chamar(json(post("/api/clinicas/" + clinicaId + "/exercicios"), """
-                {"nome":"%s","regiao":"OMBRO","equipamento":"Faixa elástica","objetivo":"Fortalecer",
-                 "urlVideo":"https://youtu.be/abc","jogo":"PENDULO",
-                 "config":{"series":3,"repeticoes":12,"tempoSegundos":null,"carga":"Faixa leve","descansoSegundos":45},
-                 "passos":["Cotovelo junto ao corpo","Gire para fora"],"mensagem":"Uso muito"}
-                """.formatted(nome)), fisio(autor), status);
+    /** Corpo de exercício nos campos do diagrama; {@code vezes} distingue uma versão da outra. */
+    private static String exercicioJson(String nome, String jogo, int vezes, String mensagem) {
+        return """
+                {"nome":"%s","jogo":%s,"descricao":"Rotação externa com faixa","urlVideo":"https://youtu.be/abc",
+                 "config":{"vezes":%d,"repeticoes":12,"tempoAcao":3,"tempoSub":2,"tempoDescanso":5,"tempoIntervalo":45},
+                 "mensagem":%s}
+                """.formatted(nome, jogo == null ? "null" : "\"" + jogo + "\"", vezes,
+                mensagem == null ? "null" : "\"" + mensagem + "\"");
     }
 
-    private String tratamentoJson(String exercicioId, String prescricaoId, String status) {
+    private String exercicio(String clinicaId, UUID autor, String nome, int status) throws Exception {
+        return chamar(json(post("/api/clinicas/" + clinicaId + "/exercicios"), exercicioJson(nome, "PENDULO", 3, "Uso muito")),
+                fisio(autor), status);
+    }
+
+    private String tratamentoJson(String exercicioId, String prescricaoId, int vezes) {
         return """
-                {"pacienteId":"%s","profissionalId":null,"nome":"Ombro direito","objetivo":"Amplitude","observacoes":null,
-                 "inicio":"2026-10-11","terminoPrevisto":"2026-12-06","lembreteDiario":"08:00","status":"%s",
-                 "prescricoes":[{"id":%s,"exercicioId":"%s","config":{"series":4,"repeticoes":null,"tempoSegundos":30,
-                 "carga":null,"descansoSegundos":20},"dias":["MONDAY","FRIDAY"],"observacao":null}]}
-                """.formatted(paciente, status, prescricaoId == null ? "null" : "\"" + prescricaoId + "\"", exercicioId);
+                {"pacienteId":"%s","profissionalId":null,"inicio":"2026-10-11","descricao":"Ombro direito, pós-cirúrgico",
+                 "valor":150.00,"dataRetorno":"2026-11-08","lembrete":{"sequencia":true,"exercicios":false},
+                 "prescricoes":[{"id":%s,"exercicioId":"%s","customizacao":{"vezes":%d,"repeticoes":10,"tempoAcao":30,
+                 "tempoSub":0,"tempoDescanso":10,"tempoIntervalo":60},"observacao":null}]}
+                """.formatted(paciente, prescricaoId == null ? "null" : "\"" + prescricaoId + "\"", exercicioId, vezes);
     }
 
     // ---------------------------------------------------------------- fluxos
@@ -191,7 +197,7 @@ class AreaClinicaIT {
         assertThat((Integer) ler(porcento, "$.total")).as("%% digitado é texto, não curinga").isZero();
 
         String historico = chamar(get("/api/clinicas/" + c.clinicaId() + "/historico"), fisio(dono), 200);
-        assertThat((List<String>) ler(historico, "$.itens[*].acao")).contains("CRIOU", "VINCULOU", "SOLICITOU", "APROVOU");
+        assertThat((List<String>) ler(historico, "$.itens[*].tipo")).contains("CRIOU", "VINCULOU", "SOLICITOU", "APROVOU");
     }
 
     @Test
@@ -241,16 +247,10 @@ class AreaClinicaIT {
         String base = "/api/clinicas/" + c.clinicaId();
         String original = ler(exercicio(c.clinicaId(), dono, "Rotação externa", 201), "$.exercicio.id");
 
-        String edicao = chamar(json(put(base + "/exercicios/" + original), """
-                {"nome":"Rotação externa, versão nova","regiao":"OMBRO","equipamento":null,"objetivo":null,"urlVideo":null,
-                 "jogo":null,"config":{"series":2,"repeticoes":10,"tempoSegundos":null,"carga":null,"descansoSegundos":null},
-                 "passos":["Único passo"],"mensagem":"Carga menor"}
-                """), fisio(colega), 202);
+        String edicao = chamar(json(put(base + "/exercicios/" + original),
+                exercicioJson("Rotação externa, versão nova", null, 2, "Carga menor")), fisio(colega), 202);
         assertThat((Boolean) ler(edicao, "$.proposta")).isTrue();
-        chamar(json(put(base + "/exercicios/" + original), """
-                {"nome":"De novo","regiao":"OMBRO","equipamento":null,"objetivo":null,"urlVideo":null,"jogo":null,
-                 "config":{"series":2,"repeticoes":10,"tempoSegundos":null,"carga":null,"descansoSegundos":null},"passos":[],"mensagem":null}
-                """), fisio(colega), 409);
+        chamar(json(put(base + "/exercicios/" + original), exercicioJson("De novo", null, 2, null)), fisio(colega), 409);
         exercicio(c.clinicaId(), colega, "Exercício proposto", 202);
 
         assertThat((String) ler(chamar(get(base + "/exercicios/" + original), fisio(colega), 200), "$.nome")).isEqualTo("Rotação externa");
@@ -266,7 +266,8 @@ class AreaClinicaIT {
         chamar(post(base + "/solicitacoes/" + pedidoEdicao.get("id") + "/aprovar"), fisio(dono), 200);
         String depois = chamar(get(base + "/exercicios/" + original), fisio(colega), 200);
         assertThat((String) ler(depois, "$.nome")).isEqualTo("Rotação externa, versão nova");
-        assertThat((List<String>) ler(depois, "$.passos")).containsExactly("Único passo");
+        assertThat((Integer) ler(depois, "$.config.vezes")).isEqualTo(2);
+        assertThat((Object) ler(depois, "$.jogo")).isNull();
 
         String pedidoCriacao = ((List<String>) ler(chamar(get(base + "/solicitacoes"), fisio(dono), 200), "$[*].id")).getFirst();
         chamar(json(post(base + "/solicitacoes/" + pedidoCriacao + "/recusar"), "{\"resposta\":\"Já temos parecido\"}"), fisio(dono), 200);
@@ -276,40 +277,58 @@ class AreaClinicaIT {
 
         String jogos = chamar(get(base + "/jogos"), fisio(colega), 200);
         assertThat((List<Integer>) ler(jogos, "$[?(@.id == 'PENDULO')].exercicios")).containsExactly(0);
+
+        chamar(post(base + "/exercicios/" + original + "/reutilizar"), fisio(colega), 403);
+        String copia = chamar(post(base + "/exercicios/" + original + "/reutilizar"), fisio(dono), 201);
+        assertThat((String) ler(copia, "$.origemId")).isEqualTo(original);
+        assertThat((String) ler(copia, "$.situacao")).isEqualTo("PUBLICADO");
+        assertThat((Integer) ler(chamar(get(base + "/exercicios?busca="), fisio(colega), 200), "$.total")).isEqualTo(2);
     }
 
     @Test
-    @DisplayName("tratamento: plano com identidade preservada, cada um vê o seu, e paciente que sai só pode ser concluído")
+    @DisplayName("tratamento: plano com identidade preservada, cada um vê o seu, finalizar guarda, e o vínculo não some por baixo")
     void tratamentos() throws Exception {
         Cenario c = montar();
         String base = "/api/clinicas/" + c.clinicaId();
         String exercicioId = ler(exercicio(c.clinicaId(), dono, "Isometria de deltoide", 201), "$.exercicio.id");
 
-        String criado = chamar(json(post(base + "/tratamentos"), tratamentoJson(exercicioId, null, "ATIVO")), fisio(colega), 201);
+        String criado = chamar(json(post(base + "/tratamentos"), tratamentoJson(exercicioId, null, 4)), fisio(colega), 201);
         String tratamentoId = ler(criado, "$.id");
         String prescricaoId = ler(criado, "$.prescricoes[0].id");
-        assertThat((List<String>) ler(criado, "$.prescricoes[0].dias")).containsExactlyInAnyOrder("MONDAY", "FRIDAY");
-        assertThat((String) ler(criado, "$.lembreteDiario")).startsWith("08:00");
-        assertThat((Integer) ler(criado, "$.prescricoes[0].config.tempoSegundos")).isEqualTo(30);
+        assertThat((Integer) ler(criado, "$.prescricoes[0].customizacao.vezes")).isEqualTo(4);
+        assertThat((Double) ler(criado, "$.prescricoes[0].customizacao.tempoAcao")).isEqualTo(30.0);
+        assertThat((Boolean) ler(criado, "$.lembrete.exercicios")).isFalse();
+        assertThat((Double) ler(criado, "$.progressao")).isZero();
+        assertThat((Double) ler(criado, "$.valor")).isEqualTo(150.0);
         assertThat((String) ler(criado, "$.profissional.id")).isEqualTo(colega.toString());
 
-        String editado = chamar(json(put(base + "/tratamentos/" + tratamentoId), tratamentoJson(exercicioId, prescricaoId, "PAUSADO")), fisio(colega), 200);
+        String editado = chamar(json(put(base + "/tratamentos/" + tratamentoId), tratamentoJson(exercicioId, prescricaoId, 5)), fisio(colega), 200);
         assertThat((String) ler(editado, "$.prescricoes[0].id")).as("identidade preservada").isEqualTo(prescricaoId);
+        assertThat((Integer) ler(editado, "$.prescricoes[0].customizacao.vezes")).isEqualTo(5);
 
         chamar(get(base + "/tratamentos?todos=true"), fisio(colega), 403);
         assertThat((Integer) ler(chamar(get(base + "/tratamentos?todos=true"), fisio(dono), 200), "$.total")).isEqualTo(1);
         assertThat((Integer) ler(chamar(get(base + "/tratamentos"), fisio(dono), 200), "$.total")).as("os do dono").isZero();
         chamar(get(base + "/tratamentos/" + tratamentoId), fisio(dono), 200);
-        String doDono = ler(chamar(json(post(base + "/tratamentos"), tratamentoJson(exercicioId, null, "ATIVO")), fisio(dono), 201), "$.id");
+        String doDono = ler(chamar(json(post(base + "/tratamentos"), tratamentoJson(exercicioId, null, 3)), fisio(dono), 201), "$.id");
         chamar(get(base + "/tratamentos/" + doDono), fisio(colega), 404);
 
+        String finalizado = chamar(post(base + "/tratamentos/" + tratamentoId + "/finalizar"), fisio(colega), 200);
+        assertThat((Boolean) ler(finalizado, "$.finalizado")).isTrue();
+        assertThat((Double) ler(finalizado, "$.progressao")).isEqualTo(100.0);
+        assertThat((Integer) ler(chamar(get(base + "/tratamentos?todos=true&situacao=FINALIZADO"), fisio(dono), 200), "$.total")).isEqualTo(1);
+        assertThat((Integer) ler(chamar(get(base + "/tratamentos?todos=true&situacao=EM_ANDAMENTO"), fisio(dono), 200), "$.total")).isEqualTo(1);
+
+        String pacienteBarrado = chamar(post(base + "/sair"), doPaciente(), 409);
+        assertThat((String) ler(pacienteBarrado, "$.codigo")).isEqualTo("PACIENTE_COM_TRATAMENTOS");
+        String colegaBarrado = chamar(post(base + "/sair"), fisio(colega), 409);
+        assertThat((String) ler(colegaBarrado, "$.codigo")).isEqualTo("PROFISSIONAL_COM_TRATAMENTOS");
+
+        chamar(delete(base + "/tratamentos/" + tratamentoId), fisio(colega), 204);
+        chamar(delete(base + "/tratamentos/" + doDono), fisio(dono), 204);
         chamar(post(base + "/sair"), doPaciente(), 204);
-        String depoisDeSair = chamar(get(base + "/tratamentos/" + tratamentoId), fisio(colega), 200);
-        assertThat((Boolean) ler(depoisDeSair, "$.pacienteVinculado")).isFalse();
-        String reativar = chamar(json(put(base + "/tratamentos/" + tratamentoId), tratamentoJson(exercicioId, prescricaoId, "ATIVO")), fisio(colega), 422);
-        assertThat((String) ler(reativar, "$.codigo")).isEqualTo("PACIENTE_FORA_DA_CLINICA");
-        chamar(json(put(base + "/tratamentos/" + tratamentoId), tratamentoJson(exercicioId, prescricaoId, "CONCLUIDO")), fisio(colega), 200);
-        chamar(json(post(base + "/tratamentos"), tratamentoJson(exercicioId, null, "ATIVO")), fisio(colega), 422);
+        String foraDaClinica = chamar(json(post(base + "/tratamentos"), tratamentoJson(exercicioId, null, 3)), fisio(colega), 422);
+        assertThat((String) ler(foraDaClinica, "$.codigo")).isEqualTo("PACIENTE_FORA_DA_CLINICA");
     }
 
     @Test
@@ -318,7 +337,7 @@ class AreaClinicaIT {
         Cenario c = montar();
         String base = "/api/clinicas/" + c.clinicaId();
         String exercicioId = ler(exercicio(c.clinicaId(), dono, "Ponte glútea", 201), "$.exercicio.id");
-        String tratamentoId = ler(chamar(json(post(base + "/tratamentos"), tratamentoJson(exercicioId, null, "ATIVO")), fisio(dono), 201), "$.id");
+        String tratamentoId = ler(chamar(json(post(base + "/tratamentos"), tratamentoJson(exercicioId, null, 3)), fisio(dono), 201), "$.id");
 
         assertThat((Integer) ler(chamar(get(base + "/exercicios/" + exercicioId), fisio(dono), 200), "$.tratamentosAtivos")).isEqualTo(1);
         chamar(delete(base + "/exercicios/" + exercicioId), fisio(dono), 204);
@@ -327,12 +346,16 @@ class AreaClinicaIT {
         chamar(delete(base), fisio(dono), 204);
         UUID clinica = UUID.fromString(c.clinicaId());
         for (String tabela : List.of("clin_profissionais", "clin_pacientes", "solicitacoes", "convites",
-                "eventos_historico", "exercicios", "tratamentos")) {
+                "eventos_historico", "exercicios")) {
             assertThat(jdbc.queryForObject("select count(*) from clinplay." + tabela + " where clinica_id = ?", Long.class, clinica))
                     .as(tabela).isZero();
         }
-        assertThat(jdbc.queryForObject("select count(*) from clinplay.prescricoes where tratamento_id = ?", Long.class,
-                UUID.fromString(tratamentoId))).isZero();
+        /* O tratamento não tem clinica_id (diagrama): ele cai pela cascata do vínculo, e o
+           lembrete e as prescrições caem com ele. */
+        UUID tratamento = UUID.fromString(tratamentoId);
+        assertThat(jdbc.queryForObject("select count(*) from clinplay.tratamentos where id = ?", Long.class, tratamento)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from clinplay.lembretes where tratamento_id = ?", Long.class, tratamento)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from clinplay.prescricoes where tratamento_id = ?", Long.class, tratamento)).isZero();
     }
 
 }
