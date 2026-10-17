@@ -1,10 +1,38 @@
 .hero {
   position: relative;
-  /* O topo compensa a altura do cabeçalho fixo; o resto é respiro. */
-  /* O topo compensa o cabeçalho fixo. Embaixo o valor caiu quase pela metade:
-     o que havia ali não era respiro, era sobra, e sobra grande demais no fim de
-     uma primeira dobra faz a página parecer que acabou. */
-  padding: clamp(5.5rem, 10vh, 8rem) 0 0;
+  /* UM respiro, usado duas vezes (17/10/2026): da pílula do cabeçalho até o
+     título, e dos botões até o notebook. Iguais, o texto fica centrado entre as
+     duas peças em vez de grudar numa delas.
+
+     O cabeçalho é fixo, então o topo soma onde a pílula TERMINA na tela
+     (`--fim-cabecalho`, medido: 74px no celular e 80px a partir de 860px, o
+     mesmo corte do `LandingHeader`) ao respiro. Mudou a altura da pílula, mude
+     aqui. Embaixo é zero: sobra no fim de uma primeira dobra faz a página
+     parecer que acabou. */
+  --fim-cabecalho: 74px;
+  --respiro: clamp(3.5rem, 9vh, 6rem);
+  padding: calc(var(--fim-cabecalho) + var(--respiro)) 0 0;
+  /* Corta o palco verde, que desce além do notebook (ver `.palco`), no fim do
+     hero. Só na vertical: `clip`, ao contrário de `hidden`, não cria rolagem nem
+     obriga o outro eixo. */
+  overflow-y: clip;
+}
+
+/* No celular o hero ocupa a primeira tela INTEIRA (17/10/2026): mais curto que
+   ela, a faixa navy da seção seguinte aparecia no pé da tela ao abrir o site e
+   disputava a atenção com o hero. `svh` é a altura com as barras do navegador
+   visíveis, a que a pessoa de fato vê ao abrir. A sobra embaixo é verde, porque
+   o palco já desce além do notebook. No desktop o hero já passa da dobra. */
+@media (max-width: 859px) {
+  .hero {
+    min-height: 100svh;
+  }
+}
+
+@media (min-width: 860px) {
+  .hero {
+    --fim-cabecalho: 80px;
+  }
 }
 
 .conteudo {
@@ -71,21 +99,27 @@
 }
 
 /* ---- Palco de cor viva com o notebook ----
-   Faixa verde de PONTA A PONTA, com borda em onda (`.onda`), que começa a um
-   terço da tela: o topo do notebook fica sobre o fundo claro e as bolhas, e o
-   resto se apoia na faixa. O hero termina na onda, e não numa linha. Já foi um
+   Faixa verde de PONTA A PONTA, com o TOPO em onda (`.onda .onda-so-topo`) e a
+   base reta, que começa a um terço da tela: o topo do notebook fica sobre o
+   fundo claro e o resto se apoia na faixa. É a única borda orgânica da landing
+   (17/10/2026). Já foi um
    bloco de cantos redondos na largura do conteúdo: o aparelho furava o topo dele
    e sobrava verde vazio embaixo. */
 .campo {
   position: relative;
   z-index: var(--cp-z-raised);
-  margin-top: clamp(2rem, 4vw, 2.5rem);
+  /* O mesmo respiro do topo: ver `.hero`. */
+  margin-top: var(--respiro);
   padding: 0 var(--cp-gutter) clamp(4rem, 8vw, 6rem);
 }
 
 .palco {
   position: absolute;
-  inset: 36% 0 0;
+  /* O topo acompanha o notebook (36% do campo); a base desce uma tela inteira
+     além do campo e é o `overflow-y: clip` do hero que a corta. É assim que o
+     verde preenche o hero esticado do celular sem o topo da faixa sair do lugar. */
+  inset: 36% 0 auto;
+  bottom: -100svh;
   z-index: -1;
   isolation: isolate;
   background: var(--cp-grad-banner);

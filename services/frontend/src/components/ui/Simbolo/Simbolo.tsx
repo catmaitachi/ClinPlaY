@@ -15,7 +15,6 @@ export type NomeSimbolo =
   | 'call'
   | 'clinical_notes'
   | 'domain'
-  | 'expand_more'
   | 'format_list_numbered'
   | 'gavel'
   | 'groups'

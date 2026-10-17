@@ -523,7 +523,31 @@ entrada.
   tratamento, 92% de precisão, 12 dias seguidos) ficam: aquilo era resultado
   agregado do produto, isto é campo preenchido de uma ilustração.
 
-### Ajustes da landing minimalista (17/10/2026, vale sobre o que vem abaixo)
+### Uma borda orgânica só (17/10/2026, vale sobre o que vem abaixo)
+
+A onda ficou só no TOPO do palco verde do hero (`.onda .onda-so-topo`; a classe
+nova em `global.css` zera a altura da onda de baixo). A base do verde e as duas
+faixas navy (trilha da clínica e vitrine do paciente) voltaram a ter borda reta:
+`Steps` e `Showcase` não usam mais `.onda`. Os pares `onda-b` e `onda-c`
+continuam em `global.css`, sem uso.
+
+O hero tem UM respiro (`--respiro` em `.hero`, `clamp(3.5rem, 9vh, 6rem)`), usado
+duas vezes: da pílula do cabeçalho até o título e dos botões até o notebook. Iguais,
+o texto fica centrado entre as duas peças. Como o cabeçalho é fixo, o topo do hero
+soma onde a pílula termina na tela (`--fim-cabecalho`: 74px no celular, 80px a
+partir de 860px, o mesmo corte do `LandingHeader`) ao respiro. Medido: 69/71px no
+desktop e 73/74px no celular. Mudou a altura da pílula, mude `--fim-cabecalho`.
+
+No celular (até 859px) o hero tem `min-height: 100svh`: mais curto, a faixa navy da
+trilha aparecia no pé da tela ao abrir o site. A sobra é verde porque o `.palco`
+desce uma tela além do campo (`bottom: -100svh`) e o `.hero` o corta com
+`overflow-y: clip`; o topo da faixa continua ancorado no notebook (36% do campo).
+No desktop nada muda, porque lá o hero já passa da dobra.
+
+"Ver como funciona" perdeu a seta (`expand_more`). O ícone saiu também da lista do
+`Simbolo` e da URL da fonte no `index.html`, porque ninguém mais o usava.
+
+### Ajustes da landing minimalista (17/10/2026)
 
 - **Escala de texto subiu ~5%** em relação à redução logo abaixo (título do hero com
   teto de 3.15rem). Continua abaixo da escala do app.

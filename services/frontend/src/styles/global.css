@@ -393,6 +393,12 @@ html[data-tamanho-fonte='MAIOR'] {
     var(--onda-base) bottom / 100% var(--onda-alt-base) no-repeat;
 }
 
+/* Só o topo em onda; a base fica reta. É o palco verde do hero, a ÚNICA borda
+   orgânica da landing desde 17/10/2026 (o resto voltou a ser reto). */
+.onda-so-topo {
+  --onda-alt-base: 0px;
+}
+
 .onda-b {
   --onda-topo: var(--onda-topo-b);
   --onda-base: var(--onda-base-b);

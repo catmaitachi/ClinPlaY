@@ -10,15 +10,15 @@ import styles from './Steps.module.css';
  * (17/10/2026); profissional e paciente vêm nas vitrines abaixo.
  *
  * Lista ordenada de verdade (`<ol>`): a ordem é o conteúdo, e um leitor de tela
- * anuncia "1 de 3". Ícone e número da fase são decorativos. O campo é FIXO, com
- * borda em onda (`.onda`), e só o que está nele entra: as fases acendem em
+ * anuncia "1 de 3". Ícone e número da fase são decorativos. O campo é FIXO, de
+ * bordas retas, e só o que está nele entra: as fases acendem em
  * sequência pela coreografia única das cenas (`useCenas`). Uma barra que se
  * preenchia na horizontal conforme a rolagem VERTICAL foi tentada e saiu: o
  * dedo desce e a barra anda para o lado, e o olho não liga uma coisa à outra.
  */
 export function Steps() {
   return (
-    <section id="clinica" className={`${styles.secao} onda onda-b`} aria-labelledby="passos-titulo" data-cena>
+    <section id="clinica" className={styles.secao} aria-labelledby="passos-titulo" data-cena>
       <div className={styles.interno}>
         <div className={styles.cabecalho} data-entra="subir">
           <h2 id="passos-titulo" className={styles.titulo}>

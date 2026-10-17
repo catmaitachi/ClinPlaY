@@ -30,7 +30,6 @@ export function Showcase({ dados, indice, children }: ShowcaseProps) {
     styles[dados.arranjo],
     dados.arranjo === 'lado' && indice % 2 === 0 && styles.invertido,
     dados.campo && styles[dados.campo],
-    dados.campo && 'onda onda-c',
   ];
 
   return (

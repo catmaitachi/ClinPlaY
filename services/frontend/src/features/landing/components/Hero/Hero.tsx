@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react';
 import { ButtonLink } from '../../../../components/ui/Button/Button';
-import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { PlayMark } from '../../../../components/ui/icons';
 import { hifenizar } from '../../../../lib/hifenizacao';
 import { HERO_MIDIA } from '../../content';
@@ -45,7 +44,6 @@ export function Hero() {
           {/* Tecla sozinha: ao lado dela, link, nunca outra caixa. */}
           <ButtonLink href="#clinica" variant="link" size="lg" inline>
             Ver como funciona
-            <Simbolo nome="expand_more" />
           </ButtonLink>
         </div>
       </div>
@@ -53,7 +51,7 @@ export function Hero() {
       {/* O palco: uma faixa de verde vivo de ponta a ponta, com borda em onda e
           o notebook nascendo do fundo claro para dentro dela. */}
       <div className={styles.campo} data-entra="palco" style={ordem(3)}>
-        <div className={`${styles.palco} onda`} />
+        <div className={`${styles.palco} onda onda-so-topo`} />
         <MediaFrame
           mock="painel"
           aparelho="notebook"
