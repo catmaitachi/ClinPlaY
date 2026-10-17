@@ -2,6 +2,16 @@
 
 Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão.
 
+### DESLIGADO por ora (17/10/2026)
+
+O tema escuro está desligado: o produto pinta sempre o claro, seja qual for a
+escolha guardada ou o modo do sistema. O interruptor é `TEMA_ESCURO_LIGADO` em
+`lib/tema.ts`, espelhado por `var ligado` no script inline do `index.html` (a
+mesma duplicação descrita abaixo). Com ele em `false`, a escolha de tema some de
+`/perfil`, mas continua sendo lida e salva no servidor, e o bloco
+`[data-tema='escuro']` do `theme.css` fica intacto. Religar é trocar os dois para
+`true`; nada mais precisa voltar.
+
 ### Tema escuro (06/09/2026)
 
 **Este arquivo recusou o tema escuro por meses, e o argumento continua certo:** o

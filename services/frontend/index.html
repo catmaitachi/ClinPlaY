@@ -32,9 +32,12 @@
         } catch (e) {
           /* `localStorage` lança em aba anônima de alguns navegadores. */
         }
+        /* Tema escuro desligado por ora: espelha `TEMA_ESCURO_LIGADO` em `lib/tema.ts`. */
+        var ligado = false;
         var escuro =
-          escolha === 'ESCURO' ||
-          (escolha !== 'CLARO' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          ligado &&
+          (escolha === 'ESCURO' ||
+          (escolha !== 'CLARO' && window.matchMedia('(prefers-color-scheme: dark)').matches));
         document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro';
         document
           .querySelector('meta[name="theme-color"]')
