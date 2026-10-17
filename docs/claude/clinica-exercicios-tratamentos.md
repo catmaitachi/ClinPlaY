@@ -7,25 +7,35 @@ equipe), RF17 (manter a clínica) e o registro do RF18 (histórico).
 **Entrega em andamento**: o que está feito e o que falta mora em
 `docs/claude/clinica-progresso.md`. Leia antes de continuar.
 
-### O modelo, e onde ele diverge dos diagramas
+### O modelo segue o DIAGRAMA, não os protótipos (12/10/2026)
 
-Segue o diagrama de classes e o modelo de dados, com estas diferenças deliberadas:
+**Regra do grupo: o diagrama de classes e o modelo de dados mandam; os protótipos de tela
+são de baixa e média fidelidade.** A primeira versão desta área seguiu os protótipos
+(região, equipamento, passos, dias da semana, status) e foi refeita em 12/10/2026. Campo
+que só aparece num protótipo não entra sem passar pelo diagrama primeiro.
+
+Diferenças que ficaram, todas deliberadas:
 
 | Diagrama | Aqui | Por quê |
 |---|---|---|
 | `Profissional` | `Fisioterapeuta` | é o nome que o código já usava |
-| `Tratamento → ClinPaciente` | `Tratamento → Paciente` + `clinica` | ver "O tratamento sobrevive" |
-| `Solicitacao` (3 filhas) | `SINGLE_TABLE`, filha de exercício em `exercises` | o ER já é uma tabela só |
-| `ExercicioConfig` (vezes, tempos) | séries, repetições **ou** tempo, carga, descanso | segue o protótipo de tela |
-| `Exercicio` | + região, equipamento, objetivo, passos | protótipo `CadastrarExercicio` |
-| `Tratamento.progressao/sequencia/valor/dataRetorno` | ausentes | chegam com RF08/RF09 e os casos de uso deles |
-| `Lembrete` (entidade) | `lembreteDiario` (horário) no tratamento | não há sistema de notificação ainda |
-| `Jogo` | enum com o catálogo do protótipo `JogosFisio` | jogo é código, não cadastro |
+| tabelas no singular (`clinica`) | no plural (`clinicas`) | convenção das tabelas que já existiam (`usuarios`, `cupons`); as COLUNAS seguem o modelo |
+| (não existe) | `Convite` | decisão do grupo: a segunda porta de entrada, ao lado do pedido pela tag |
+| `Exercicio` | + `situacao` | decisão do grupo: proposta de edição com a versão guardada |
+| `SolicitacaoExercicio(exercicio)` | + quem propôs, na coluna `profissional_id` que a tabela já tem | sem isso a pessoa não acompanha a própria proposta |
+| `EventoHistorico` com autor | autor anulável | evento de paciente não tem vínculo de equipe; e o autor que sai não apaga o histórico |
+| `Tratamento.subirProgressao()` e afins, `Prescricao.darFeedback()` | ausentes | são da execução e do feedback do paciente (RF09, RF10) |
+| `Clinica.especialidade: AreasFisio` | texto | o enum não está definido em lugar nenhum, e `Fisioterapeuta.especialidade` já é texto |
+
+O `ExercicioConfig` (combinado com o grupo): `vezes` = séries; `repeticoes` por série;
+`tempoAcao` e `tempoSub` = segundos de duas ações configuráveis do exercício (ex.:
+contrair e relaxar); `tempoDescanso` entre repetições; `tempoIntervalo` entre séries.
+Ele aparece como `padrao_*` no exercício e `custom_*` na prescrição, como no modelo.
 
 Módulos: `clinics` (clínica, vínculos, solicitações, convites, histórico, acesso),
 `exercises` e `treatments`. A dependência anda numa direção só, `treatments → exercises
 → clinics`; as voltas necessárias são interfaces implementadas pelo módulo de cima
-(`ResponsavelPorSolicitacao`, `ContadorDeUso`).
+(`ResponsavelPorSolicitacao`, `ContadorDeUso`, `TratamentosDoVinculo`).
 
 ### Gerente de clínica é um VÍNCULO, não um papel
 
@@ -69,41 +79,62 @@ com o link no texto.
 
 Qualquer pessoa da equipe consulta a biblioteca. Escrever depende de `adminExercicios`:
 com ela, direto; sem ela, a escrita vira **proposta** (`Exercicio.situacao = PROPOSTO`
-mais uma `SolicitacaoExercicio` na fila). Proposta de edição tem `origem` apontando para
-o original, que não muda até a aprovação. **O mesmo endpoint faz as duas coisas, e quem
-decide é o servidor**, que responde 201/200 quando escreveu e 202 quando propôs.
+mais uma `SolicitacaoExercicio` na fila, com quem propôs). Proposta de edição tem
+`origem` apontando para o original, que não muda até a aprovação. **O mesmo endpoint faz
+as duas coisas, e quem decide é o servidor**, que responde 201/200 quando escreveu e 202
+quando propôs.
 
 Aprovar uma criação publica a própria proposta; aprovar uma edição copia o conteúdo para
 o original. Nos dois casos, e na recusa, a proposta termina `ARQUIVADO`, **nunca
 apagada**: a FK da solicitação para o exercício é cascata, e apagar a proposta levaria
-junto o registro do pedido, e quem propôs nunca veria a resposta.
+junto o registro do pedido. Quem aprova abre a PROPOSTA pelo `propostaId` da fila (numa
+edição, o `alvoId` é o original).
+
+**`origem` serve a dois usos, e quem os separa é a situação.** O `reutilizar()` do
+diagrama ("reutiliza" no modelo de dados) cria uma cópia PUBLICADA com `origem` no
+original, para montar uma variação; a proposta de edição também usa `origem`, mas nunca
+está publicada. Por isso a FK de `origem` é `set null`, e não cascata: excluir um
+exercício não leva as cópias que outras pessoas fizeram dele. As PROPOSTAS de edição
+dele são apagadas pelo serviço (`excluirPropostasDe`), que sabe distingui-las.
 
 Vídeo é **link externo** (decisão do time; o upload pediria bucket e o plano gratuito do
 Supabase limita arquivo a 50 MB). Excluir um exercício tira-o do plano de todo
 tratamento (cascata em `prescricoes.exercicio_id`), e por isso o detalhe traz
-`tratamentosAtivos` para a zona de exclusão avisar antes.
+`tratamentosAtivos` (em andamento) para a zona de exclusão avisar antes.
 
-### O tratamento sobrevive ao paciente sair da clínica
+### O tratamento é do VÍNCULO, e por isso sair da clínica espera
 
-O tratamento aponta para o PACIENTE e para a CLÍNICA, não para o vínculo `ClinPaciente`.
-Se apontasse para o vínculo, a cascata faria o paciente que sai levar junto os próprios
-tratamentos, e registro clínico não some porque alguém se desvinculou. A regra "só se
-atende paciente da mesma clínica" é conferida pelo `TratamentoService` ao criar e ao
-editar. **A única exceção é CONCLUIR** o tratamento de quem já saiu: fechar o registro
-não é atender, e sem a exceção ele ficaria ativo para sempre.
+Como no diagrama, o tratamento é a classe de associação entre `ClinProfissional`
+("conduz") e `ClinPaciente` ("recebe"); a clínica vem pelo vínculo, e a tabela não tem
+`clinica_id`. A regra "só se atende paciente da mesma clínica" está no próprio modelo:
+não há como apontar para um paciente sem o vínculo dele com a clínica.
 
-Pelo mesmo motivo o responsável é o `Fisioterapeuta`, não o vínculo dele: quem sai da
-equipe não leva os tratamentos que conduziu.
+A consequência, decidida com o grupo em 12/10/2026: **desfazer um vínculo com tratamento
+é bloqueado** (`PACIENTE_COM_TRATAMENTOS`, `PROFISSIONAL_COM_TRATAMENTOS`). O paciente
+só sai, ou é desvinculado, sem tratamento nenhum ali, finalizado ou não, porque o
+finalizado também aponta para o vínculo. O profissional passa os dele a outra pessoa
+antes (trocar o responsável exige `adminTratamentos`). Se o grupo quiser guardar o
+tratamento de quem saiu, o caminho é um campo "ativo" no vínculo, que não está no
+diagrama. Excluir a CLÍNICA, só pelo dono, leva tudo junto.
 
-Cada profissional cuida dos seus. Ver, editar ou excluir o tratamento de outro exige
-`adminTratamentos`; sem ela, o tratamento alheio responde 404. Passar o tratamento a
-outra pessoa também exige a permissão.
+As FKs dos vínculos para o tratamento são cascata no banco mesmo assim: a exclusão da
+CONTA pelo painel do Supabase desce em cascata e não pode travar num tratamento. A trava
+é do serviço, não do banco.
+
+**Finalizar é levar a progressão a 100%** (o diagrama não tem status nem término). O
+finalizado continua guardado e legível. `progressao`, `sequencia` e `ultimaAcao` são da
+execução pelo paciente e nascem zerados.
+
+Cada profissional cuida dos seus. Ver, editar, finalizar ou excluir o tratamento de
+outro exige `adminTratamentos`; sem ela, o tratamento alheio responde 404.
 
 O PUT substitui o plano **preservando a identidade** das prescrições que continuam nele
-(o item traz o `id`). É o que vai deixar o histórico de execuções do RF09 apontando para
-a mesma prescrição depois de o plano ser ajustado. A configuração é COPIADA do padrão do
-exercício ao prescrever: mudar a biblioteca não mexe no plano de quem já está em
-tratamento. Os dias da semana são uma máscara de bits (`1 << (segunda=0 … domingo=6)`).
+(o item traz o `id`), para o feedback do RF10 continuar apontando para a mesma
+prescrição. A customização é COPIADA do padrão do exercício ao prescrever: mudar a
+biblioteca não mexe no plano de quem já está em tratamento. O par (tratamento,
+exercício) é único, como no modelo; sem ordem no diagrama, a resposta sai pelo nome do
+exercício. O `Lembrete` é a entidade 1:1 do diagrama (avisar da sequência, lembrar dos
+exercícios); o envio espera o sistema de notificações.
 
 ### Cascatas: toda FK nova tem `@OnDelete`
 
@@ -112,23 +143,25 @@ Supabase (cascata desde `auth.users`) e a troca de papel pelo administrador (que
 linha de `pacientes` ou `fisioterapeutas`). Uma FK sem cascata para essas tabelas faria
 as duas falharem. Por isso:
 
-- **cascade**: tudo que pertence à clínica, os vínculos, os pedidos de quem pediu, a
-  prescrição quando o exercício ou o tratamento sai, e o tratamento quando a CONTA do
-  paciente é apagada;
-- **set null**: autor, responsável e quem respondeu, que são registro e não posse.
+- **cascade**: tudo que pertence à clínica, os vínculos, os pedidos de quem pediu, o
+  tratamento quando o vínculo sai (a trava de saída é do serviço), o lembrete e a
+  prescrição quando o tratamento sai, e a prescrição quando o exercício sai;
+- **set null**: o autor do histórico, quem criou o convite e a `origem` do exercício,
+  que são registro e não posse.
 
 O `@OnDelete` faz o Hibernate escrever a cláusula no DDL, que é o único lugar onde ela
-vale para quem apaga por fora. **Conferido em 10/10/2026** gerando o DDL offline a partir
-das entidades (18 entidades, nenhuma FK nova sem a ação esperada).
+vale para quem apaga por fora. **Conferido em 12/10/2026** gerando o DDL offline a partir
+das entidades (19 entidades) e, no banco real, pelo `AreaClinicaIT`.
 
 ### Histórico
 
-`HistoricoService.registrar` roda na transação de quem chama: o evento e a mudança são
-gravados juntos ou não são. O nome do autor é copiado para a linha, porque histórico
-precisa continuar dizendo "criado por Ana" depois que a Ana sair. `entidade_id` não é FK
-para o evento de exclusão sobreviver. A tela completa do RF18 exige `adminClinica`; a
-linha do tempo de um item (o cartão "Histórico" das telas de edição) é legível por
-qualquer pessoa da equipe.
+O `EventoHistorico` do diagrama: tipo, entidade (texto), descrição e quando, com o autor
+como `ClinProfissional`. `HistoricoService.registrar` roda na transação de quem chama: o
+evento e a mudança são gravados juntos ou não são. O autor é nulo em evento de paciente
+(pedir vínculo, aceitar convite, sair) e vira nulo quando o profissional sai da equipe;
+por isso a descrição já carrega os nomes. A tela do RF18 exige `adminClinica`. Não há
+linha do tempo por item: o evento do diagrama não aponta para o exercício nem para o
+tratamento.
 
 ### Frontend (`features/clinica`)
 
@@ -164,8 +197,8 @@ anotação (apagar no render quebra no render duplo do StrictMode).
 rastreadores para cada cartão da biblioteca; a miniatura (`i.ytimg.com`) tem 16:9
 reservado, e quem quer assistir abre o link.
 
-**Seleção marcada é tecla afundada com o texto da marca** (filtros em pílula e dias da
-semana): o mesmo `.selecionado` da navegação do admin. Verde cheio com texto branco
+**Seleção marcada é tecla afundada com o texto da marca** (filtros em pílula): o mesmo
+`.selecionado` da navegação do admin. Verde cheio com texto branco
 ficaria perto de 3:1 nesse tamanho, abaixo do AA. O `Segmentado` mantém o verde cheio
 das abas de papel do cadastro, que é o padrão existente para trilho.
 
@@ -182,7 +215,7 @@ versões genéricas dos hooks do admin com a tradução de erro como parâmetro.
 devolve `undefined`.
 
 **Custo medido** (`vite build`, 11/10/2026): entrada JS 82,23 → 83,26 kB gzip, entrada CSS
-igual (11,16 kB). O aumento é a tabela de rotas (27 referências novas a pedaços
+igual (11,16 kB); 83,23 kB depois do alinhamento ao diagrama (17/10). O aumento é a tabela de rotas (27 referências novas a pedaços
 preguiçosos); nenhum texto nem código da área clínica entra na entrada, conferido por
 busca no pedaço de entrada. Maiores pedaços: `TratamentoPage` 8,2 kB, `PainelClinicaPage`
 6,0 kB, `ExercicioPage` 5,9 kB gzip.
@@ -190,29 +223,31 @@ busca no pedaço de entrada. Maiores pedaços: `TratamentoPage` 8,2 kB, `PainelC
 **Modo seguro ainda não existe NESTE repositório** (ele está no repositório da PUC,
 `DadoSensivel`, e a regra de lá é embrulhar todo dado de paciente). Ao levar esta área
 para lá, os pontos são: o componente `Pessoa` (nome e e-mail do paciente em pacientes,
-solicitações, tratamentos e seletor), e no tratamento o nome (que costuma ser o
-diagnóstico), o objetivo e as observações. Concentrar o nome do paciente no `Pessoa` foi
+solicitações, tratamentos e seletor), e no tratamento a descrição (que costuma ser o
+diagnóstico). Concentrar o nome do paciente no `Pessoa` foi
 de propósito, para o embrulho ser em um lugar só.
 
 ### Pendências manuais
 
-- ~~Rodar o bloco de negação por padrão~~: aplicado em 11/10/2026, depois de as tabelas
-  desta área existirem (ver `auth-e-supabase.md`, "Pendências manuais").
-- **Testado contra o Supabase em 11/10/2026** (`AreaClinicaIT`, 6 fluxos pela API com o
-  banco real, cada um numa transação desfeita no fim): entrada por convite e por pedido,
-  fronteira da clínica, posse e escalada, propostas de exercício, tratamentos e
-  cascatas. As FKs no banco real conferem com o DDL offline. O teste usa perfis que já
-  existem como identidade e não grava nada; ele é pulado se o banco não tiver dois
-  fisioterapeutas e um paciente. **O frontend ainda não foi exercitado no navegador.**
+- ~~Rodar o bloco de negação por padrão~~: aplicado em 11/10/2026, e desde então tabela
+  nova é fechada sozinha na subida (`NegacaoPorPadrao`, ver `auth-e-supabase.md`).
+- **Testado contra o Supabase** (`AreaClinicaIT`, 6 fluxos pela API com o banco real,
+  cada um numa transação desfeita no fim): entrada por convite e por pedido, fronteira da
+  clínica, posse e escalada, propostas e `reutilizar()`, tratamentos com finalizar e a
+  saída bloqueada, e cascatas. Última rodada em 17/10/2026, no modelo do diagrama: 84
+  testes, nenhuma falha. O teste usa perfis que já existem como identidade e não grava
+  nada; ele é pulado se o banco não tiver dois fisioterapeutas e um paciente. **O
+  frontend ainda não foi exercitado no navegador.**
 - **O teste real achou um bug que o de unidade não podia achar**: aprovar uma proposta de
   EDIÇÃO lia os campos da proposta direto (`proposta.nome`), e ela chega pela associação
   LAZY como proxy do Hibernate, cujos campos são nulos. Regra que fica: **método de
   entidade que lê OUTRA instância usa getter, nunca campo.**
-- Os testes desta área são de unidade (`*Test`, sem banco). A primeira subida com o
-  Postgres de pé precisa confirmar o que só o banco prova: as cascatas acima de fato
-  disparando, e o `@SQLRestriction` de `Usuario` escondendo conta excluída nas listas de
-  membros.
-- Não é desta área, mas apareceu na subida: o `ddl-auto=update` tenta reescrever o tipo de
-  `usuarios.pref_tamanho_fonte` e `pref_tema` a cada boot e falha na sintaxe ("syntax
-  error at or near not"), por causa do `columnDefinition` com `not null default` em
-  `Preferencias`. É inofensivo (as colunas existem), mas polui o log de toda subida.
+- **Migração de 12/10/2026 no banco do time**: o `ddl-auto=update` nunca apaga coluna, e o
+  modelo do diagrama tirou colunas obrigatórias. As tabelas vazias foram recriadas; em
+  `clinicas`, `clin_profissionais` e `eventos_historico` as colunas saíram por `alter
+  table`, preservando a clínica de teste (ClinTeste), o vínculo e o evento dela. Banco
+  criado do zero não precisa disso.
+- Não é desta área, mas aparece em toda subida: o `ddl-auto=update` tenta reescrever o
+  tipo de `usuarios.pref_tamanho_fonte` e `pref_tema` e falha na sintaxe ("syntax error
+  at or near not"), por causa do `columnDefinition` com `not null default` em
+  `Preferencias`. É inofensivo (as colunas existem), mas polui o log.

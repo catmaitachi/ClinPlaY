@@ -16,6 +16,11 @@ dela; ao terminar, registre a decisão NELE, no mesmo commit.
 | Spring, Supabase, e-mail, FKs, RLS, Storage, pendências do painel | `docs/claude/auth-e-supabase.md` |
 | Clínica, vínculos, convites, exercícios, tratamentos, permissões | `docs/claude/clinica-exercicios-tratamentos.md` |
 
+**O modelo segue o DIAGRAMA de classes e o modelo de dados** (`Artefatos/Modelagens/` no
+repositório da PUC), não os protótipos de tela, que são de baixa e média fidelidade
+(decisão do grupo, 12/10/2026). Campo que só aparece num protótipo não entra sem passar
+pelo diagrama primeiro; divergência deliberada fica registrada no arquivo da área.
+
 ---
 
 ## Configuração do Docker:
