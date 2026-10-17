@@ -299,6 +299,13 @@
   }
 }
 
+/* Fantasma sobre fundo escuro: base fora da guarda de hover (ver o bloco abaixo). */
+.ghostDark {
+  background: transparent;
+  color: var(--cp-white);
+  box-shadow: none;
+}
+
 /* ---- Hover só onde existe ponteiro de verdade ----
    Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
    outro lugar: o card fica elevado, o botão fica aceso, e nada disso responde a
@@ -353,13 +360,9 @@
      Isto é uma variante do sistema, e não um `:hover` remendado na página, porque
      `.ghost:hover:not(:disabled)` tem especificidade maior que uma classe local:
      toda tentativa de corrigir a cor do lado de fora perde a disputa em silêncio,
-     e a próxima pessoa refaz o mesmo remendo. */
-  .ghostDark {
-    background: transparent;
-    color: var(--cp-white);
-    box-shadow: none;
-  }
-
+     e a próxima pessoa refaz o mesmo remendo. A cor base mora FORA deste
+     bloco (logo acima dele): aqui dentro, no toque, o rótulo herdava o verde e
+     sumia contra o gradiente. */
   .ghostDark:hover:not(:disabled) {
     background: rgba(255, 255, 255, 0.16);
     color: var(--cp-white);

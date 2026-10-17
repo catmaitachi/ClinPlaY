@@ -522,6 +522,36 @@ entrada.
   tratamento, 92% de precisão, 12 dias seguidos) ficam: aquilo era resultado
   agregado do produto, isto é campo preenchido de uma ilustração.
 
+### Correções da crítica de 17/10/2026
+
+Uma crítica com o impeccable e o inspector da taste-skill achou defeitos que não
+eram de gosto. Eles foram corrigidos antes de qualquer mudança visual, para não
+se misturarem a ela:
+
+- **Vão triplo acima do cartão de cadastro.** As âncoras `#comecar` e `#entrar`
+  eram filhas da grade `.conteudo`, e cada uma ganhava o `gap`: ~168px mortos. Elas
+  moram agora DENTRO do `.cartao`, ainda coladas nele.
+- **`ghostDark` invisível no toque.** A cor base estava dentro da guarda de hover,
+  então em aparelho de toque o "Já tenho conta" herdava o verde e dava ~1,3:1
+  sobre o gradiente. Só o `:hover` fica dentro da guarda.
+- **O palco cortava o mock no celular.** `overflow: hidden` faz do `.palco` um
+  contêiner de rolagem, e contêiner de rolagem perde o mínimo automático do
+  `aspect-ratio`: o 4:3 ficava mais baixo que o mock e cortava a legenda da
+  sequência e o placar do jogo. Com `overflow: clip` o palco cresce até caber e
+  continua recortando a mídia nos cantos.
+- **A sequência se desmentia.** O mock dizia "12 dias seguidos" e a maior corrente
+  acesa tinha 5. Agora os 12 últimos dias até hoje estão acesos.
+- **Contraste:** `--cp-tag-text` passou a `--cp-green-800` (3,7 → 4,5:1 sobre
+  `--cp-green-100`), o rodapé passou de `--cp-text-muted` a `--cp-text-soft` (o fundo
+  dele é mais escuro que `--cp-bg`) e o `.skip-link` usa `--cp-primary-deep`.
+- **Copy que prometia o que não existe.** "Paciente, fisioterapeuta ou clínica"
+  saiu (o cadastro não tem caminho de clínica) e "Criar conta grátis" virou "Criar
+  conta" (não existe modelo comercial que sustente "grátis").
+
+**Continua aberto, e é decisão do dono:** texto branco sobre o verde da marca. É
+o mesmo caso da tecla primária registrado em `tema-escuro.md` (2,6:1), e vale
+também para o parágrafo da chamada final (branco a 86% sobre o gradiente, 2,6:1).
+
 ### Páginas que faltavam (`features/institucional`)
 
 `/privacidade`, `/termos` e a tela de rota não encontrada, todas fora do

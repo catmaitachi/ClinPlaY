@@ -27,14 +27,14 @@ export function FinalCTA() {
             Comece o próximo tratamento na ClinPlaY
           </h2>
           <p className={styles.texto}>
-            Criar a conta leva um minuto. Paciente, fisioterapeuta ou clínica, o caminho
-            é o mesmo daqui.
+            Criar a conta leva um minuto. Paciente ou fisioterapeuta, o caminho é o
+            mesmo daqui.
           </p>
 
           <div className={styles.acoes}>
             <ButtonLink href="#comecar" variant="accent" size="lg" inline>
               <PlayMark size={16} aria-hidden="true" />
-              Criar conta grátis
+              Criar conta
             </ButtonLink>
             <ButtonLink href="#entrar" variant="ghostDark" size="lg" inline>
               Já tenho conta

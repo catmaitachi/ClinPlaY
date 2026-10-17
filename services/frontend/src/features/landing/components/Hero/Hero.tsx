@@ -58,7 +58,7 @@ export function Hero() {
               {/* O triângulo da marca, não uma seta genérica: o "Y" de ClinPlaY
                   é um play, e é ele que aparece no botão que começa tudo. */}
               <PlayMark size={16} aria-hidden="true" />
-              Criar conta grátis
+              Criar conta
             </ButtonLink>
             <ButtonLink href="#como-funciona" variant="neu" size="lg" inline>
               Ver como funciona

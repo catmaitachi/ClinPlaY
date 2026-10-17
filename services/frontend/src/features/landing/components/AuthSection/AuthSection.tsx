@@ -15,7 +15,6 @@ const AuthCard = lazy(() => import('../AuthCard').then((m) => ({ default: m.Auth
    "sem cartão de crédito" seria uma promessa que ninguém no time fez. */
 const VANTAGENS = [
   'Um cadastro só, para todas as clínicas em que você se tratar',
-  'Paciente, fisioterapeuta ou clínica no mesmo formulário',
   'Seus dados de saúde ficam visíveis só para quem trata você',
 ];
 
@@ -58,11 +57,11 @@ export function AuthSection() {
             formulário ficava abaixo da dobra: a pessoa chegava no lugar certo
             olhando para o lugar errado. `#comecar` abre o cartão no cadastro e
             `#entrar` no login (ver AuthCard) — o destino é o mesmo elemento, o
-            que muda é qual aba o cartão lê do hash. */}
-        <span id="comecar" className={styles.ancora} aria-hidden="true" />
-        <span id="entrar" className={styles.ancora} aria-hidden="true" />
-
+            que muda é qual aba o cartão lê do hash. Moram DENTRO do `.cartao`:
+            como filhas da grade, cada uma ganhava o `gap` e o vão triplicava. */}
         <div className={styles.cartao}>
+          <span id="comecar" className={styles.ancora} aria-hidden="true" />
+          <span id="entrar" className={styles.ancora} aria-hidden="true" />
           <Suspense fallback={<div className={styles.esqueleto} aria-hidden="true" />}>
             <AuthCard />
           </Suspense>

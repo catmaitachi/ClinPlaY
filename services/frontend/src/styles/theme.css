@@ -170,7 +170,7 @@
 
   /* ---- Pastilha da marca (etiqueta que informa) ---- */
   --cp-tag-bg: var(--cp-green-100);
-  --cp-tag-text: var(--cp-green-700);
+  --cp-tag-text: var(--cp-green-800); /* 4,5:1 sobre green-100; o 700 dava 3,7 */
   --cp-tag-accent-bg: var(--cp-gold-100);
 
   /* ---- Opção ESCOLHIDA (ficha de preferência, perfil no cadastro) ----

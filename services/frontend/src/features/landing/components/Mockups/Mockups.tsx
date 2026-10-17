@@ -82,8 +82,10 @@ function MockJogo() {
 }
 
 function MockSequencia() {
-  /* 28 dias; os marcados formam uma sequência recente crível. */
-  const feitos = new Set([2, 3, 4, 8, 9, 10, 11, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26]);
+  /* 28 dias; o dia 25 é hoje. Os 12 últimos acesos são a corrente do número
+     no topo, e os dois depois de hoje ficam vazios: mock que diz 12 e mostra 5
+     desmente a própria seção sobre constância. */
+  const feitos = new Set([2, 3, 4, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]);
 
   return (
     <div className={styles.tela}>
@@ -101,7 +103,7 @@ function MockSequencia() {
         ))}
       </div>
 
-      <p className={styles.legenda}>Novembro: 17 de 28 dias com exercício concluído</p>
+      <p className={styles.legenda}>Novembro: 18 de 28 dias com exercício concluído</p>
     </div>
   );
 }

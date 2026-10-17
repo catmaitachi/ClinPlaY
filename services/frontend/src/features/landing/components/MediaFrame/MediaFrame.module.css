@@ -50,7 +50,11 @@
      altura quando o GIF chega e empurra a página inteira (CLS). */
   aspect-ratio: 4 / 3;
   border-radius: var(--cp-radius-xl);
-  overflow: hidden;
+  /* `clip`, não `hidden`: com `hidden` o palco vira contêiner de rolagem e perde
+     o mínimo automático do `aspect-ratio`, então no celular o 4:3 ficava mais
+     baixo que o mock e cortava a legenda e o placar. Com `clip` ele cresce até
+     caber o conteúdo e continua recortando a mídia nos cantos. */
+  overflow: clip;
   background: var(--cp-bg-sunken);
   box-shadow: var(--cp-neu-inset);
 }
