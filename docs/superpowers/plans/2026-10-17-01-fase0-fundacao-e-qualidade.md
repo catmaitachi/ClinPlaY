@@ -49,21 +49,23 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 
 ---
 
-### Task 2: Integrar a branch de dispositivos
+### Task 2: Integrar as duas branches abertas
 
 **Files:**
-- Merge: `origin/feat/gerenciar-dispositivos` (módulo `modules/sessions/**`: `Sessao`, `Dispositivo`, `SessaoRepository`, `SessaoService`, `SessaoErros`, DTOs; `shared/models/Origem`; filtro de sessão ativa em `auth/config`)
-- Test (já na branch): `SessaoAtivaValidatorTest`, `SessaoRepositoryIT`, `SessaoControllerSegurancaTest`, `DispositivoTest`, `SessaoServiceTest`
-- Modify: `docs/claude/auth-e-supabase.md` (receber o texto de decisão que a branch pôs em `CLAUDE.md`)
+- Merge, nesta ordem: `origin/feat/gerenciar-dispositivos` (módulo `modules/sessions/**`: `Sessao`, `Dispositivo`, `SessaoRepository`, `SessaoService`, `SessaoErros`, DTOs; `shared/models/Origem`; filtro de sessão ativa em `auth/config`) e `origin/feat/clinica-exercicios-tratamentos` (módulos `clinics`, `exercises`, `treatments`; `shared/database/NegacaoPorPadrao`; `shared/validation/Cnpj`; `shared/Busca`, `shared/dtos/Pagina`; `features/clinica`; `components/ui/TextAreaField`, `Segmentado`; `hooks/useConsulta`, `useAcao`)
+- Test (já nas branches): `SessaoAtivaValidatorTest`, `SessaoRepositoryIT`, `SessaoControllerSegurancaTest`, `DispositivoTest`, `SessaoServiceTest`; `AcessoEPermissoesTest`, `ConviteServiceTest`, `RegrasDoVinculoTest`, `CnpjTest`, `ExercicioServiceTest`, `TratamentoServiceTest`, `NegacaoPorPadraoTest`, `AreaClinicaIT`, `NegacaoPorPadraoIT`
+- Modify: `docs/claude/auth-e-supabase.md`, `CLAUDE.md` (as duas branches editaram o mapa; resolver juntando as linhas)
 
 **Interfaces:**
-- Produces: a verificação "sessão encerrada perde o acesso na requisição seguinte" (IDE-15) e o serviço de listar e encerrar dispositivos (IDE-14), ambos reaproveitados pela tarefa 7 de identidade.
+- Produces: a `main` com as duas áreas. Dispositivos entrega o que IDE-14 e IDE-15 pedem (token de sessão encerrada recusado). A área clínica entrega o ponto de partida dos planos de clínicas, exercícios e acompanhamentos; nada dela é renomeado nem alterado de comportamento aqui, e é a revisão que decide o que entra.
 
-- [ ] **Step 1: Atualizar a base.** `git switch -c integra/dispositivos origin/feat/gerenciar-dispositivos && git rebase origin/main`. Resolver conflitos; o commit `905ca8e` editou o `CLAUDE.md` longo anterior, então o texto dele deve ir para `docs/claude/auth-e-supabase.md`, não para `CLAUDE.md`.
-- [ ] **Step 2: Rodar os testes da branch.** `./mvnw -B test -Dtest='Sessao*Test,DispositivoTest'`. Esperado: passam.
-- [ ] **Step 3: Revisar contra A9 e IDE-13 a IDE-15.** Conferir e anotar no PR: a leitura é de `auth.sessions` sem tabela própria; token de sessão encerrada é recusado a cada requisição; o aparelho atual não é encerrável por este endpoint. Qualquer lacuna vira item da tarefa 7 de identidade, não conserto aqui.
-- [ ] **Step 4: Merge na `main`** por PR; commit de merge em português.
-- [ ] **Step 5: Commit** `feat: integra o gerenciamento de dispositivos à main`
+- [ ] **Step 1: Combinar com quem escreveu a branch da clínica.** Ela recebe commits (o último é de 17/10/2026). Definir uma data de congelamento e quem toca em `clinics`, `exercises` e `treatments` até o merge. Sem esse combinado, parar aqui.
+- [ ] **Step 2: Dispositivos.** `git switch -c integra/dispositivos origin/feat/gerenciar-dispositivos && git rebase origin/main`. O commit `905ca8e` editou o `CLAUDE.md` longo anterior; o texto vai para `docs/claude/auth-e-supabase.md`. Rodar `./mvnw -B test -Dtest='Sessao*Test,DispositivoTest'`; esperado: passam.
+- [ ] **Step 3: Revisar dispositivos contra A9 e IDE-13 a IDE-15** e anotar as lacunas no PR: leitura de `auth.sessions` sem tabela própria; token de sessão encerrada recusado a cada requisição; o aparelho atual não é encerrável por este endpoint. Lacuna vira item da tarefa 7 de identidade, não conserto aqui. Mesclar por PR.
+- [ ] **Step 4: Área clínica.** `git switch -c integra/clinica origin/feat/clinica-exercicios-tratamentos && git rebase origin/main` (já está 0 atrás). Rodar os testes de unidade sem credencial, pelo comando que o documento de andamento da branch traz (container `eclipse-temurin:21-jdk`, `-Dtest='*Test,!ApiApplicationTests'`); esperado: os 60 de unidade passam. Os `*IT` dependem do Supabase real e são portados na tarefa 3.
+- [ ] **Step 5: Revisar a área clínica** com a lista de divergências da seção 3 do plano mestre (D18 a D27) e as decisões 6 a 10 da seção 9. Registrar no PR, sem corrigir: o que a spec muda, o que a branch acertou e fica (404 para estranho, as três travas contra escalada, `Vinculador` como porta única), e qualquer defeito achado (por exemplo, conferir no navegador os fluxos que o próprio documento de andamento diz que não foram percorridos). Defeito vira commit separado de correção antes do merge.
+- [ ] **Step 6: Mesclar a área clínica** por PR, depois de dispositivos. Resolver `CLAUDE.md` e `docs/claude/auth-e-supabase.md` juntando as duas contribuições. `npm run lint && npm run build` e os testes de unidade do backend verdes depois do merge.
+- [ ] **Step 7: Commit** `feat: integra o gerenciamento de dispositivos e a área clínica à main`
 
 ---
 
@@ -74,7 +76,7 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 - Create: `src/test/java/com/clinplay/api/apoio/BancoDeTesteIT.java`
 - Create: `src/test/resources/db/supabase-stub.sql` (schema `auth` com `auth.users(id uuid pk, email text)` e `auth.sessions` com as colunas que `SessaoRepository` lê; papéis `anon` e `authenticated`)
 - Create: `src/test/resources/application-test.properties`
-- Modify: `SchemaContaIT`, `CicloDaContaIT`, `AdministracaoIT` (passam a estender `BancoDeTesteIT`)
+- Modify: `SchemaContaIT`, `CicloDaContaIT`, `AdministracaoIT`, `AreaClinicaIT`, `NegacaoPorPadraoIT` (passam a estender `BancoDeTesteIT`)
 - Test: `NaoUsaBancoRealIT`
 
 **Interfaces:**
@@ -83,7 +85,7 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 - [ ] **Step 1: Escrever `NaoUsaBancoRealIT.suiteNuncaAlcancaOBancoDoDesenvolvedor`.** Estende `BancoDeTesteIT`; afirma que `spring.datasource.url` começa com `jdbc:postgresql://localhost` ou `127.0.0.1` e não contém `supabase`, mesmo com `docker/.env` preenchido (o `spring.config.import` de `application.properties` continua existindo). 
 - [ ] **Step 2: Rodar e ver falhar** com um `docker/.env` real presente: `./mvnw -B test -Dtest=NaoUsaBancoRealIT`. Esperado: FAIL, a URL é a do Supabase.
 - [ ] **Step 3: Implementar `BancoDeTesteIT`** com `@DynamicPropertySource`, que tem precedência sobre o `config.import`. Em `application-test.properties`, `jwk-set-uri` aponta para um endereço inerte; os testes se autenticam com `SecurityMockMvcRequestPostProcessors.jwt()`.
-- [ ] **Step 4: Migrar as 3 ITs.** Trocar o `@SpringBootTest` puro pela base; trocar a criação de credencial real por `criarCredencial`; remover os `assumeTrue` que existem só por causa do banco real. Manter cada asserção.
+- [ ] **Step 4: Migrar as ITs** (as 3 da `main` e as 2 da área clínica; `AreaClinicaIT` tem 6 fluxos). Trocar o `@SpringBootTest` puro pela base; trocar a criação de credencial real por `criarCredencial`; remover os `assumeTrue` que existem só por causa do banco real. Manter cada asserção.
 - [ ] **Step 5: Provar sem credencial.** `mv docker/.env docker/.env.bak; ./mvnw -B verify; mv docker/.env.bak docker/.env`. Esperado: tudo verde, sem rede.
 - [ ] **Step 6: Atualizar o CI:** o job `backend` passa a `./mvnw -B verify` (o runner do GitHub tem Docker).
 - [ ] **Step 7: Commit** `test: banco e Redis descartáveis nos testes de integração`
@@ -103,7 +105,7 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 **Interfaces:**
 - Produces: `V1__baseline.sql` (schema `clinplay` completo, FK `fk_usuarios_auth_users ... on delete cascade`, `enable row level security` em toda tabela); a regra "tabela nova = migration" que todo plano seguinte cumpre.
 
-- [ ] **Step 1: Extrair o schema real.** `pg_dump --schema-only --no-owner --no-privileges -n clinplay "$DATABASE_URL" > /tmp/real.sql`. Gerar `colunas-do-banco-real.txt` com `tabela|coluna|tipo|nulo|default` de `information_schema.columns` e as constraints de `pg_constraint`, ordenadas. Fazer backup do banco antes de qualquer outra coisa.
+- [ ] **Step 1: Extrair o schema real, DEPOIS da integração da tarefa 2,** para a V1 já conter as 17 tabelas do banco do time (clínica, vínculos, exercícios, tratamentos). `pg_dump --schema-only --no-owner --no-privileges -n clinplay "$DATABASE_URL" > /tmp/real.sql`. Gerar `colunas-do-banco-real.txt` com `tabela|coluna|tipo|nulo|default` de `information_schema.columns` e as constraints de `pg_constraint`, ordenadas. Fazer backup do banco antes de qualquer outra coisa.
 - [ ] **Step 2: Escrever `MigracoesIT`** (cada teste cita o critério):
   - `PLA-A01 bancoCriadoSoPelasMigracoesTemRlsEmTodaTabela`: `select count(*) from pg_tables where schemaname='clinplay' and not rowsecurity` é 0, e há pelo menos uma tabela.
   - `PLA-A02 chaveDoNavegadorNaoLeNenhumaTabela`: com `grant select` dado a `anon` de propósito, `set local role anon; select count(*) from clinplay.usuarios` devolve 0 linha.
@@ -113,15 +115,16 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 - [ ] **Step 4: Escrever `V1__baseline.sql`** a partir do dump, com `create schema if not exists clinplay`, o `enable row level security` por tabela e a FK da conta. Config: `spring.flyway.schemas=clinplay`, `spring.flyway.baseline-on-migrate=true`, `spring.flyway.baseline-version=1`, `spring.jpa.hibernate.ddl-auto=validate`; remover `hbm2ddl.create_namespaces`.
 - [ ] **Step 5: Rodar `MigracoesIT`.** Esperado: PASS; `validate` do Hibernate confirma as entidades contra a V1. Qualquer divergência vira ajuste da V1, nunca da entidade.
 - [ ] **Step 6: Ensaio no banco real, em cópia.** Restaurar o backup num projeto Supabase descartável e subir o backend; esperado: `flyway_schema_history` com `1 << Flyway Baseline >>`, aplicação sobe. Só depois aplicar em produção, fora do horário de uso.
-- [ ] **Step 7: Corrigir `docs/claude/auth-e-supabase.md`:** remover "tabela nova nasce sem RLS" e o passo manual de RLS; registrar a regra de migration.
-- [ ] **Step 8: Commit** `feat: Flyway com V1 baseline do schema existente e RLS por migration`
+- [ ] **Step 7: `NegacaoPorPadrao`.** O componente da área clínica (fecha RLS de tabela nova a cada subida, concedendo nada a `anon` e `authenticated`) passa a ser rede de segurança: manter a checagem, mas só registrar aviso e falhar a subida se achar tabela aberta, em vez de alterá-la (a migration é quem liga a RLS). Os testes `NegacaoPorPadraoTest` e `NegacaoPorPadraoIT` seguem, ajustados à nova função.
+- [ ] **Step 8: Corrigir `docs/claude/auth-e-supabase.md`:** remover "tabela nova nasce sem RLS" e o passo manual de RLS; registrar a regra de migration.
+- [ ] **Step 9: Commit** `feat: Flyway com V1 baseline do schema existente e RLS por migration`
 
 ---
 
 ### Task 5: Fronteiras de módulo
 
 **Files:**
-- Move (só mover e renomear pacote, sem mudar comportamento): `modules/shared/errors` → `modules/plataforma/erros`; `modules/auth` → `modules/identidade/seguranca`; `modules/profiles` e `modules/councils` → `modules/identidade/...`; `modules/coupons` → `modules/assinaturas/...`; `modules/admin` → `modules/administracao/...`
+- Move (só mover e renomear pacote, sem mudar comportamento): `modules/shared/errors` → `modules/plataforma/erros`; `modules/auth` → `modules/identidade/seguranca`; `modules/profiles` e `modules/councils` → `modules/identidade/...`; `modules/coupons` → `modules/assinaturas/...`; `modules/admin` → `modules/administracao/...`; `modules/clinics` → `modules/clinicas/...`; `modules/exercises` → `modules/exercicios/...`; `modules/treatments` → `modules/acompanhamentos/...`; `modules/sessions` → `modules/identidade/...`
 - Modify: `services/backend/pom.xml` (`archunit-junit5`)
 - Create: `src/test/resources/archunit.properties`, `src/test/resources/archunit-store/` (violações congeladas)
 - Test: `FronteirasDeModuloTest`

@@ -49,11 +49,19 @@ As entradas e condições que a spec implica, nenhuma tarefa exercita por si só
 
 ## 1. Resumo e estratégia
 
-A spec descreve 12 módulos. O código cobre, bem, uma parte de dois deles
-(identidade e administração) e o chão da plataforma. O resto não existe. A
-estratégia tem quatro movimentos, nesta ordem:
+A spec descreve 12 módulos. A `main` cobre, bem, uma parte de dois deles
+(identidade e administração) e o chão da plataforma. **Fora da `main` há mais
+trabalho:** a branch `feat/clinica-exercicios-tratamentos` (11 commits, 159
+arquivos, atualizada hoje) já entrega clínica, vínculos, convites, exercícios e
+tratamentos no modelo do diagrama de classes do grupo, e a branch
+`feat/gerenciar-dispositivos` entrega os dispositivos. Esse código diverge da
+spec em pontos que a seção 3 lista. A estratégia tem, por isso, um movimento a
+mais do que parecia, e os planos de clínicas, exercícios e acompanhamentos
+**partem dessa branch** (alinhar e completar), não de uma tela em branco.
+Quatro movimentos, nesta ordem:
 
-1. **Fase 0, fundação e qualidade.** Antes de somar módulo, firmar o chão: banco
+1. **Fase 0, fundação e qualidade, que começa por integrar as duas branches**
+   (revisar, atualizar sobre a `main`, mesclar). Antes de somar módulo, firmar o chão: banco
    descartável para testes, CI, Flyway, fronteiras de módulo, contrato de erro,
    Redis e tempo real. Sem isto cada módulo novo herda os mesmos problemas.
 2. **Corrigir o que existe para bater com a spec** (identidade e administração):
@@ -68,7 +76,7 @@ termina com "backend pronto, tela depois".
 
 ## 2. Auditoria do estado atual
 
-Medida em 17/10/2026 sobre a `main` (commit `57add94`).
+Medida em 17/10/2026 sobre a `main` (commit `103477c`, um merge cujo pai é `57add94`) e sobre as duas branches abertas no `origin`.
 
 ### 2.1 O que foi medido
 
@@ -80,6 +88,9 @@ Medida em 17/10/2026 sobre a `main` (commit `57add94`).
 | Backend, compilação e testes | **Não medido.** A máquina onde este plano foi escrito não tem JDK. A tarefa 1 da fase 0 mede e registra |
 | Backend, quantidade de testes | 40 métodos `@Test` em 8 arquivos: 25 de unidade (4 arquivos) e 15 de integração ou de contexto (4 arquivos) |
 | CI | Não existe (`.github/` ausente) |
+| Branch `feat/clinica-exercicios-tratamentos` (`08a9d5d`, 17/10/2026) | 11 commits à frente da `main`, 0 atrás; 159 arquivos, +8.742 e −38 linhas; módulos `clinics`, `exercises`, `treatments`, `shared/database/NegacaoPorPadrao`; frontend em `features/clinica`; 3 documentos em `docs/claude/`. O documento de andamento dela relata 84 testes verdes (60 de unidade e 24 de integração contra o Supabase), `tsc`, `oxlint` e `vite build`. **Não verificado aqui**: a interface não foi percorrida no navegador, como o próprio documento admite |
+| Branch `feat/gerenciar-dispositivos` | 2 commits à frente e 3 atrás da `main`; módulo `sessions` |
+| Trabalho em paralelo | A branch da clínica tem autoria de outra pessoa do grupo (o documento cita um colega) e recebe commits; a lista de divergências abaixo envelhece. Antes de cada fase, `git fetch` e reler a diferença |
 
 ### 2.2 Achados de qualidade
 
@@ -98,7 +109,9 @@ Gravidade: **A** estraga o que vem depois; **M** custa retrabalho; **B** higiene
 | Q9 | `spring-boot-starter-quartz` e `spring-boot-starter-websocket` estão no `pom.xml` sem uso | B | Fase 0, tarefas 1 e 9 |
 | Q10 | Os Dockerfiles sobem os servidores de desenvolvimento (`spring-boot:run`, `vite`). Serve ao ambiente local da spec, não a um deploy | B | Revisão final |
 | Q11 | `AGENTS.md` tem 2.700 linhas e `CLAUDE.md` tem 283: o primeiro virou uma cópia desatualizada do segundo | B | Fase 0, tarefa 11 |
-| Q12 | A branch `feat/gerenciar-dispositivos` (módulo `sessions`, com 5 arquivos de teste) tem 2 commits à frente e 3 atrás da `main` e nunca foi integrada | M | Fase 0, tarefa 2 |
+| Q12 | Duas branches com trabalho relevante nunca foram integradas: `feat/gerenciar-dispositivos` (módulo `sessions`, 5 arquivos de teste) e `feat/clinica-exercicios-tratamentos` (84 testes relatados). Quanto mais o tempo passa, mais caro o merge, e o `CLAUDE.md` e `docs/claude/` já divergem entre elas | A | Fase 0, tarefa 2 |
+| Q14 | A branch da clínica mantém a regra "o diagrama de classes manda" (decisão do grupo de 12/10/2026) e guarda decisões que a spec muda: `ExercicioConfig` com `tempoDescanso` entre repetições, seis jogos de protótipo, convite só por link, CNPJ obrigatório, vínculo que não se desfaz com tratamento. Cada uma está na seção 3 e, as que revertem acordo do grupo, na seção 9 | A | Seção 3 e 9 |
+| Q15 | A branch da clínica fecha a RLS de tabela nova por um `ApplicationRunner` (`NegacaoPorPadrao`) a cada subida, no lugar da migration. Funciona até o Flyway; depois, vira o teste `todaTabelaTemRls` e uma checagem de subida | M | Fase 0, tarefa 4 |
 | Q13 | `docs/claude/*` e `CLAUDE.md` afirmam decisões que a spec muda (cache só no cliente, `ddl-auto=update`, 2 anos, "não verificado" por CPF) | M | Seção 3; cada tarefa corrige o documento da área |
 
 ### 2.3 O que já está bom e se mantém
@@ -132,6 +145,16 @@ Cada linha vira tarefa. "Resolve" é o plano e a tarefa.
 | D15 | A landing tem direção própria (LavaLamp, DotMesh, Hero) | "A contagem", com motor próprio `[D:LAN-Q5]` | Landing |
 | D16 | Landing no pacote de entrada, por decisão de desempenho (`docs/claude/landing.md`) | Landing carregada sob demanda (LAN-01) | Landing, tarefa 1 (medir antes de decidir) |
 | D17 | Estatísticas só de contas | Contas, clínicas, assinaturas e acompanhamentos ativos `[R:ADM-Q4]` | Administração, tarefa 4 |
+| D18 | Clínica sem `publica`, sem fuso e sem operante; qualquer pessoa com a tag pede vínculo; CNPJ obrigatório | Clínica pública ou privada, busca, fuso, operante; CNPJ opcional `[T]` `[R:CLI-Q1]` | Clínicas, tarefas 1 a 3 |
+| D19 | Vínculo sem `ativo`; desfazer vínculo com tratamento é bloqueado | Vínculo desativável; desvincular finaliza ou suspende `[R:CLI-Q6]` | Clínicas, tarefa 6 |
+| D20 | Convite só por link, sem e-mail alvo; solicitação sem expiração; posse sem passagem | Convite por e-mail com resposta uniforme, expiração em 30 dias, posse com aceite `[R:CLI-Q4]` `[R:CLI-Q8]` `[R:CLI-Q2]` | Clínicas, tarefas 4, 5 e 7 |
+| D21 | Permissões com `folha` e `tratamentos` | Sem folha; "acompanhamentos" `[D:V1]` `[D:V12]` | Clínicas, tarefa 1 |
+| D22 | Seis jogos de protótipo (`Jogo`) | Bolha e Dash `[D:MIN-Q1]` | Exercícios, tarefa 1 |
+| D23 | `ExercicioConfig`: `tempoDescanso` entre repetições e `tempoIntervalo` entre séries, em `double` | Descanso entre séries, intervalo em dias, inteiros `[D:ACO-Q2]` | Exercícios, tarefa 1 |
+| D24 | Vídeo é link livre; excluir exercício apaga as prescrições (cascata) | Só YouTube ou Vimeo; arquivar o já prescrito `[R:EXE-Q1]` `[R:EXE-Q3]` | Exercícios, tarefas 2 e 3 |
+| D25 | Sem limite do plano, sem cache, sem tempo real nas três áreas | Limite no servidor, cache da biblioteca, eventos `[T]` | Clínicas, exercícios e acompanhamentos |
+| D26 | `Tratamento` sem situação nem aceite; `valor`, `dataRetorno`, `googleEventId`, `progressao`, `sequencia` e `ultimaAcao` guardados; `Lembrete` por tratamento | Acompanhamento com situações, proposta e aceite; próxima consulta da agenda; números calculados; lembrete em `notificacoes` `[D:V3]` `[R:AGE-Q1]` `[R:ENG-P2]` | Acompanhamentos, tarefa 1 |
+| D27 | Sem execução, feedback, intervalo, perda, streak; sem tela do paciente | Tudo isso `[T]` | Acompanhamentos, engajamento e minijogos |
 
 ## 4. Arquitetura-alvo
 
@@ -148,6 +171,9 @@ um mantém-se a divisão que o repositório já usa (`controllers`, `dtos`, `mod
 | `auth` | `identidade.seguranca` |
 | `profiles`, `councils` | `identidade` |
 | `coupons` | `assinaturas` |
+| `clinics` (da branch da clínica) | `clinicas` |
+| `exercises` | `exercicios` |
+| `treatments` | `acompanhamentos` |
 | `admin` | `administracao` |
 
 Regra, aplicada por teste ArchUnit: **uma classe fora de um módulo só importa de
@@ -291,12 +317,12 @@ exigir a cobertura dos critérios.
 |---|---|---|---|
 | 1 | [Fase 0: fundação e qualidade](2026-10-17-01-fase0-fundacao-e-qualidade.md) | Linha de base, CI, testes com banco descartável, Flyway, fronteiras, erro padrão, Redis, tempo real | 11 |
 | 2 | [Identidade](2026-10-17-02-identidade.md) | Spec do módulo cumprida | 10 |
-| 3 | [Clínicas](2026-10-17-03-clinicas.md) | Clínica, busca, vínculos, permissões, posse, histórico | 10 |
+| 3 | [Clínicas](2026-10-17-03-clinicas.md) | Alinha a área clínica da branch à spec e completa: busca, estados, convite por e-mail, posse, limites, tempo real | 10 |
 | 4 | [Assinaturas](2026-10-17-04-assinaturas.md) | Planos, assinatura, cupons, gateway simulado, limites | 9 |
 | 5 | [Minijogos](2026-10-17-05-minijogos.md) | Catálogo, Bolha, Dash, prévia | 6 |
-| 6 | [Exercícios](2026-10-17-06-exercicios.md) | Biblioteca e solicitações | 6 |
+| 6 | [Exercícios](2026-10-17-06-exercicios.md) | Alinha a biblioteca da branch: minijogos da spec, configuração, vídeo validado, arquivar, limite, cache | 7 |
 | 7 | [Agenda](2026-10-17-07-agenda.md) | Horários e consultas | 5 |
-| 8 | [Acompanhamentos](2026-10-17-08-acompanhamentos.md) | Ciclo completo, execução, feedback | 10 |
+| 8 | [Acompanhamentos](2026-10-17-08-acompanhamentos.md) | Do tratamento da branch ao ciclo completo: proposta, intervalo, execução, feedback | 10 |
 | 9 | [Engajamento](2026-10-17-09-engajamento.md) | Barra, streak, gráficos | 5 |
 | 10 | [Pagamentos](2026-10-17-10-pagamentos.md) | Cobrança, repasse, reembolso | 6 |
 | 11 | [Notificações](2026-10-17-11-notificacoes.md) | Lembrete push diário | 5 |
@@ -306,14 +332,19 @@ exigir a cobertura dos critérios.
 
 ## 9. Decisões que o Lucas precisa tomar
 
-Nenhuma bloqueia a fase 0. Estão em ordem de quando passam a bloquear.
+Nenhuma bloqueia a tarefa 1 da fase 0. Estão em ordem de quando passam a bloquear. Os itens 7 a 10 são os conflitos entre a branch da clínica (decisões do grupo) e a spec (texto do Lucas); o plano segue a spec por padrão e muda de rumo com um "não" seu.
 
 1. **Aprovar a lista da seção 5.** Bloqueia a tarefa 3 da fase 0 (Testcontainers) e as seguintes.
 2. **Landing: trocar a atual por "A contagem"?** A atual funciona, tem cadastro e login embutidos e está documentada em 45 kB de `docs/claude/landing.md`. A spec manda a nova; o plano de landing a constrói ao lado e só troca `/` quando ela estiver completa. Bloqueia a tarefa 5 da landing.
 3. **`AGENTS.md`**: trocar o arquivo de 2.700 linhas por um ponteiro para `CLAUDE.md`. Apaga conteúdo; por isso depende de um "sim". Bloqueia o passo 6 da tarefa 11 da fase 0.
 4. **Regra de nome único do exercício** (EXE): a spec diz "único dentro da clínica"; o plano propõe único entre os não arquivados, para um nome arquivado poder ser reaproveitado. É `[R]` meu e está marcado no plano de exercícios.
 5. **Dia da execução** (ACO): o plano conta o dia local da CONCLUSÃO, não do início, quando a execução atravessa a meia-noite. É `[R]` meu e está marcado no plano de acompanhamentos.
-6. **Decisões fora da spec.** Cada plano de módulo tem uma tabela "Decisões deste plano (fora da spec)" com o que decidi sem base na spec: são decisões de plano, não de delegação, e o Lucas pode trocá-las lendo só essas tabelas. As mais sensíveis estão nos itens 4 e 5 acima e no plano de assinaturas (troca de plano só vale com o aviso de pago) e de acompanhamentos (conclusão antecipada recusada pelo servidor).
+6. **Mesclar a branch da clínica antes de tudo** (fase 0, tarefa 2). Recomendado: revisar e mesclar como está, e alinhar à spec depois, por migration. O custo de alinhar antes de mesclar é a branch envelhecer. Se quem a escreveu quiser alinhar antes, a ordem dos planos continua valendo.
+7. **`ExercicioConfig` (D23).** O grupo definiu `tempoDescanso` entre repetições e `tempoIntervalo` entre séries. O texto do Lucas define descanso entre séries e intervalo em dias entre execuções. Padrão do plano: seguir o texto do Lucas e apagar o `tempoDescanso` entre repetições. Reverte um acordo do grupo.
+8. **Jogos (D22).** Os seis jogos de nome do protótipo saem; ficam Bolha e Dash. Reverte um acordo do grupo.
+9. **Desvincular com tratamento (D19).** A branch bloqueia; a spec desativa e finaliza ou suspende. Padrão do plano: a spec. Reverte uma decisão de 12/10/2026 do grupo.
+10. **Convite e CNPJ (D18, D20).** Padrão do plano: manter o convite por link da branch e acrescentar o convite por e-mail no mesmo `Convite`; CNPJ passa a opcional. Nenhum dos dois quebra o que a branch faz hoje.
+11. **Decisões fora da spec.** Cada plano de módulo tem uma tabela "Decisões deste plano (fora da spec)" com o que decidi sem base na spec: são decisões de plano, não de delegação, e o Lucas pode trocá-las lendo só essas tabelas. As mais sensíveis estão nos itens 4, 5 e 7 a 10 acima e no plano de assinaturas (troca de plano só vale com o aviso de pago) e de acompanhamentos (conclusão antecipada recusada pelo servidor).
 
 ## 10. Riscos
 
@@ -324,3 +355,5 @@ Nenhuma bloqueia a fase 0. Estão em ordem de quando passam a bloquear.
 | `btree_gist` não estar disponível no Supabase | A exclusão de sobreposição de consultas (agenda) não cria | Verificar na tarefa 1 da agenda com `create extension`; plano B é trava `pg_advisory_xact_lock` por profissional mais verificação em transação |
 | Muito trabalho de frontend sem teste de componente | Regressão visual e de a11y passam | Lógica em funções puras testadas; verificação manual descrita no commit; revisão de a11y na tarefa final |
 | O escopo (12 módulos) é grande | Entrega parcial | Cada módulo é utilizável sozinho; a ordem da spec já prioriza o que o caminho do MVP exige |
+| Duas pessoas mexendo nas mesmas áreas | Conflito de merge e decisões divergentes (o `CLAUDE.md` e `docs/claude/` já mudaram nas duas branches) | Integrar as branches primeiro (fase 0, tarefa 2); combinar com o autor da branch da clínica quem altera `clinics`, `exercises` e `treatments` enquanto os planos 3, 6 e 8 rodam; `git fetch` antes de cada tarefa |
+| A migration V7, V9 ou V11 rodar sobre o banco do time (17 tabelas) | Perda de dados de teste | Cada migration dessas áreas preserva as linhas e é ensaiada sobre uma cópia; os dados do banco do time são de teste (`ClinTeste`), mas a V1 é gerada depois da integração |

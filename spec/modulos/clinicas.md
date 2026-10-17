@@ -226,6 +226,22 @@ Cada critério tem um id, e o teste que o cobre cita esse id.
 
 ## Situação no código
 
-Medida em 17/10/2026 sobre `services/`: **módulo ausente**. Não há entidade, rota
-de API nem tela. O que se aproveita: a entidade `Paciente` e a de profissional já existem em `identidade`, e a regra de escopo por clínica (R13) é nova em todo o código. O plano é o de
-[clinicas](../../docs/superpowers/plans/2026-10-17-03-clinicas.md).
+Medida em 17/10/2026. Na `main` o módulo não existe. A branch
+`feat/clinica-exercicios-tratamentos` (`08a9d5d`, ainda não integrada) o entrega
+quase todo no modelo do diagrama de classes do grupo. O plano é o de
+[clínicas](../../docs/superpowers/plans/2026-10-17-03-clinicas.md), que parte dela.
+
+| Requisito | Situação na branch | Lacuna |
+|---|---|---|
+| CLI-01, CLI-02, CLI-03 | Atende | |
+| CLI-04 | Parcial | CNPJ é obrigatório; a spec o quer opcional; não há fuso |
+| CLI-05 | Atende | |
+| CLI-06, CLI-07 | Ausente | Não há clínica pública nem busca |
+| CLI-08 | Parcial | Convite por link com código, prazo e limite de usos; não há convite dirigido a um e-mail |
+| CLI-09, CLI-10 | Parcial | Solicitação por tag com aprovação, mas sem expiração e sem restrição a clínica pública |
+| CLI-11, CLI-12 | Atende | Permissões com três travas contra escalada; sobra a permissão de folha, que sai |
+| CLI-13 | Parcial | Sair e remover existem, mas são bloqueados quando há tratamento; a spec desativa e finaliza |
+| CLI-14 | Parcial | Histórico existe; descrição em texto e tipos diferentes dos da spec |
+| CLI-15 | Parcial | O responsável exclui; falta recusar com acompanhamento em aberto e a passagem de posse |
+| CLI-16, CLI-17 | Ausente | Depende de `assinaturas` |
+| Tempo real | Ausente | |

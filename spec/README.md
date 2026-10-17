@@ -56,12 +56,12 @@ está na seção "Situação no código" de cada módulo).
 |---|---|---|---|
 | 1 | [plataforma](modulos/plataforma.md) | Parcial: API stateless, JWT, erro padronizado, agendador. Falta Flyway, RLS por migration, Redis, STOMP | [fase 0](../docs/superpowers/plans/2026-10-17-01-fase0-fundacao-e-qualidade.md) |
 | 2 | [identidade](modulos/identidade.md) | Parcial: cadastro, login, perfil, preferências, desabilitar, conselhos. Falta estados explícitos, aceite de documentos, modo seguro, dispositivos na main, aprovação de administrador | [identidade](../docs/superpowers/plans/2026-10-17-02-identidade.md) |
-| 3 | [clinicas](modulos/clinicas.md) | Ausente | [clinicas](../docs/superpowers/plans/2026-10-17-03-clinicas.md) |
+| 3 | [clinicas](modulos/clinicas.md) | Na `main`, ausente. A branch `feat/clinica-exercicios-tratamentos` (não integrada) entrega quase tudo, no modelo do diagrama do grupo | [clinicas](../docs/superpowers/plans/2026-10-17-03-clinicas.md) |
 | 4 | [assinaturas](modulos/assinaturas.md) | Mínimo: só o CRUD de cupons | [assinaturas](../docs/superpowers/plans/2026-10-17-04-assinaturas.md) |
-| 5 | [minijogos](modulos/minijogos.md) | Ausente (o roteiro de tempos existe no protótipo da landing) | [minijogos](../docs/superpowers/plans/2026-10-17-05-minijogos.md) |
-| 6 | [exercicios](modulos/exercicios.md) | Ausente | [exercicios](../docs/superpowers/plans/2026-10-17-06-exercicios.md) |
+| 5 | [minijogos](modulos/minijogos.md) | Ausente (o roteiro de tempos existe no protótipo da landing; a branch da clínica tem um enum de seis jogos de protótipo, sem código) | [minijogos](../docs/superpowers/plans/2026-10-17-05-minijogos.md) |
+| 6 | [exercicios](modulos/exercicios.md) | Na `main`, ausente. Biblioteca e propostas na branch da clínica, com outros minijogos e outra configuração de tempos | [exercicios](../docs/superpowers/plans/2026-10-17-06-exercicios.md) |
 | 7 | [agenda](modulos/agenda.md) | Ausente | [agenda](../docs/superpowers/plans/2026-10-17-07-agenda.md) |
-| 8 | [acompanhamentos](modulos/acompanhamentos.md) | Ausente | [acompanhamentos](../docs/superpowers/plans/2026-10-17-08-acompanhamentos.md) |
+| 8 | [acompanhamentos](modulos/acompanhamentos.md) | Na `main`, ausente. `Tratamento` e `Prescricao` na branch da clínica, sem aceite, intervalo, execução nem feedback | [acompanhamentos](../docs/superpowers/plans/2026-10-17-08-acompanhamentos.md) |
 | 9 | [engajamento](modulos/engajamento.md) | Ausente | [engajamento](../docs/superpowers/plans/2026-10-17-09-engajamento.md) |
 | 10 | [pagamentos](modulos/pagamentos.md) | Ausente | [pagamentos](../docs/superpowers/plans/2026-10-17-10-pagamentos.md) |
 | 11 | [notificacoes](modulos/notificacoes.md) | Ausente | [notificacoes](../docs/superpowers/plans/2026-10-17-11-notificacoes.md) |

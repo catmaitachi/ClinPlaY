@@ -123,6 +123,17 @@ Cada critério tem um id, e o teste que o cobre cita esse id.
 
 ## Situação no código
 
-Medida em 17/10/2026 sobre `services/`: **módulo ausente**. Não há entidade, rota
-de API nem tela. O que se aproveita: nada de domínio. A lista de especialidades em `features/auth/constants/specialties.ts` pode servir de ponto de partida para a especialidade da clínica. O plano é o de
-[exercicios](../../docs/superpowers/plans/2026-10-17-06-exercicios.md).
+Medida em 17/10/2026. Na `main` o módulo não existe. A branch
+`feat/clinica-exercicios-tratamentos` (`08a9d5d`, ainda não integrada) entrega a
+biblioteca, as propostas e a fila de aprovação. O plano é o de
+[exercícios](../../docs/superpowers/plans/2026-10-17-06-exercicios.md), que parte dela.
+
+| Requisito | Situação na branch | Lacuna |
+|---|---|---|
+| EXE-01, EXE-03, EXE-07 | Atende | |
+| EXE-02 | Parcial | Seis jogos de protótipo no lugar de Bolha e Dash; `descricao` única, sem cuidados; vídeo livre; configuração com `tempoDescanso` entre repetições e sem intervalo em dias |
+| EXE-04 | Parcial | A proposta existe (situação `PROPOSTO` mais solicitação do tipo `EXERCICIO`); falta cancelar e conferir na aprovação |
+| EXE-05 | Parcial | Criação, edição e exclusão no histórico; faltam arquivamento e resposta de solicitação |
+| EXE-06 | Ausente | Sem limite do plano |
+| Excluir é arquivar | Diverge | Excluir apaga e leva as prescrições (cascata) |
+| Cache, tempo real | Ausente | |

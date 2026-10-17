@@ -231,7 +231,7 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
   - `migracaoMantemCupomEMoveNomesDePlanoParaLegado`: cupom existente continua listável; sem planos vinculados vale para todos até o administrador ligá-los (registrado em `docs/claude`).
   - `CupomRequestTest` continua verde sem edição.
 - [ ] **Step 2: Rodar e ver falhar.**
-- [ ] **Step 3: Escrever a migration e reescrever a entidade** (`@Check` mantido; um campo e uma anotação por linha). Mover `ProtegerCupons` para a regra de prefixo já existente se ainda for útil; senão apagar com teste de segurança de `/api/admin/cupons` mantido.
+- [ ] **Step 3: Escrever a migration e reescrever a entidade** (`@Check` mantido; um campo e uma anotação por linha). `ProtegerCupons` já foi apagado pela branch da clínica (substituído por `NegacaoPorPadrao`); manter um teste de segurança de `/api/admin/cupons`.
 - [ ] **Step 4: Implementar a cotação, a reserva e o registro do uso** dentro do ouvinte do aviso `PAGO`.
 - [ ] **Step 5: Commit** `feat: cupom ligado a planos, com reserva e uso contado na confirmação`
 

@@ -134,7 +134,7 @@ Medida em 17/10/2026 sobre `services/`. O plano é o da
 | Requisito | Situação | Evidência e lacuna |
 |---|---|---|
 | PLA-01 | Divergente | `spring.jpa.hibernate.ddl-auto=update` em `application.properties`; não há Flyway |
-| PLA-02 | Divergente | RLS ligada à mão no painel do Supabase (`docs/claude/auth-e-supabase.md`); tabela nova nasce sem ela |
+| PLA-02 | Divergente | RLS ligada à mão no painel do Supabase (`docs/claude/auth-e-supabase.md`). A branch da clínica fecha a RLS de tabela nova a cada subida (`NegacaoPorPadrao`), o que funciona até o Flyway, mas não é migration |
 | PLA-03 | Divergente | A FK para `auth.users` existe no banco em uso, criada à mão; nenhum arquivo do repositório a reproduz |
 | PLA-04 | Atende | `SecurityConfig`: stateless, Bearer, JWKS ES256; UUID e enum como texto nas entidades |
 | PLA-05 | Atende | `ErroResponse(codigo, mensagem, campos)` e `ApiExceptionHandler`; o cliente trata por `codigo` (`lib/api.ts`) |

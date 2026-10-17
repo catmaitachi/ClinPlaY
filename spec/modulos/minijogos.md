@@ -152,10 +152,12 @@ Cada critério tem um id, e o teste que o cobre cita esse id.
 
 ## Situação no código
 
-Medida em 17/10/2026: **módulo ausente** em `services/`. Existe, porém, o roteiro
-comum de uma execução já escrito e testado no protótipo da landing
-(`docs/referencias/prototipo-landing/src/features/landing/abertura/roteiro.ts` e
-`roteiro.test.ts`), com a contagem de 3 segundos, as séries, o descanso e o caso
-de 46 segundos dos critérios de aceite. O plano o promove a código compartilhado
-entre a landing e o minijogo do produto, para existir uma só definição do roteiro.
-O plano é o de [minijogos](../../docs/superpowers/plans/2026-10-17-05-minijogos.md).
+Medida em 17/10/2026: **módulo ausente** em `services/` (`main`). Existem duas
+coisas próximas. O roteiro comum de uma execução já escrito e testado no
+protótipo da landing (`docs/referencias/prototipo-landing/src/features/landing/abertura/roteiro.ts`
+e `roteiro.test.ts`), com a contagem de 3 segundos, as séries, o descanso e o caso
+de 46 segundos dos critérios de aceite; o plano o promove a código compartilhado
+entre a landing e o minijogo do produto. E, na branch
+`feat/clinica-exercicios-tratamentos`, o enum `Jogo` com seis jogos de nome de
+protótipo, sem código: o plano o troca por Bolha e Dash (MIN-05). O plano é o de
+[minijogos](../../docs/superpowers/plans/2026-10-17-05-minijogos.md).

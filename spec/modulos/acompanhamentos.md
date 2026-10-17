@@ -212,6 +212,20 @@ Cada critério tem um id, e o teste que o cobre cita esse id.
 
 ## Situação no código
 
-Medida em 17/10/2026 sobre `services/`: **módulo ausente**. Não há entidade, rota
-de API nem tela. O que se aproveita: o agendador `@Scheduled` do `ColetorDeContas` mostra o padrão para o agendador de liberações e perdas. O plano é o de
-[acompanhamentos](../../docs/superpowers/plans/2026-10-17-08-acompanhamentos.md).
+Medida em 17/10/2026. Na `main` o módulo não existe. A branch
+`feat/clinica-exercicios-tratamentos` (`08a9d5d`, ainda não integrada) entrega o
+`Tratamento` e a `Prescricao`. O plano é o de
+[acompanhamentos](../../docs/superpowers/plans/2026-10-17-08-acompanhamentos.md), que parte dela.
+
+| Requisito | Situação na branch | Lacuna |
+|---|---|---|
+| ACO-01, ACO-02, ACO-13 | Parcial | CRUD de tratamento e prescrição por profissional, sem situações nem aceite do paciente |
+| ACO-03 | Parcial | `customizacao` com `ExercicioConfig` e observação; sem minijogo próprio nem intervalo em dias |
+| ACO-04 a ACO-07, ACO-17 | Ausente | Sem intervalo, bloqueio, execução nem feedback |
+| ACO-08 | Ausente | |
+| ACO-09 | Diverge | `dataRetorno` e `googleEventId` guardados no tratamento; a spec manda a agenda |
+| ACO-10 | Parcial | Campo `valor`; sem cobrança nem conta de recebimento |
+| ACO-11, ACO-12 | Ausente | Não há tela nem rota do paciente |
+| ACO-14 | Parcial | Ver e mexer no tratamento de outro exige a permissão de tratamentos (404 sem ela); falta histórico e troca de profissional conferidos |
+| ACO-15, ACO-16 | Ausente | Sem limite do plano nem modo seguro |
+| `progressao`, `sequencia`, `ultimaAcao`, `Lembrete` | Diverge | Guardados ou por tratamento; a spec calcula e move o lembrete para `notificacoes` |

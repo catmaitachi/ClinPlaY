@@ -2,13 +2,32 @@
 
 > **Para quem for executar:** SUB-SKILL OBRIGATÓRIA: use superpowers:subagent-driven-development (recomendado) ou superpowers:executing-plans. Os passos usam caixas de seleção (`- [ ]`).
 
-**Objetivo:** Construir o módulo `acompanhamentos` de [`spec/modulos/acompanhamentos.md`](../../../spec/modulos/acompanhamentos.md): o profissional propõe, o paciente aceita, e o servidor decide quando cada exercício está liberado, em prazo ou perdido, no fuso da clínica. O paciente executa pelo minijogo e registra o feedback; o profissional o vê chegar sem recarregar.
+**Objetivo:** Levar o módulo `acompanhamentos` a [`spec/modulos/acompanhamentos.md`](../../../spec/modulos/acompanhamentos.md), partindo do módulo `treatments` que a branch `feat/clinica-exercicios-tratamentos` já entrega (tratamento, prescrição, lembrete, CRUD e finalização). O que a spec acrescenta, e que não existe: o profissional propõe, o paciente aceita, e o servidor decide quando cada exercício está liberado, em prazo ou perdido, no fuso da clínica. O paciente executa pelo minijogo e registra o feedback; o profissional o vê chegar sem recarregar.
 
 **Arquitetura:** O coração é uma função pura e determinística, `LinhaDoTempo`, que recebe prescrições, execuções, suspensões e a data de hoje e devolve liberação, prazo, bloqueio e perdas. Todo o resto (API, agendador, engajamento, lembretes) só pergunta a ela. A execução não cria linha ao iniciar: o início devolve um token assinado, e a linha nasce na conclusão, com chave de idempotência.
 
 **Stack:** Spring Boot 4.1, JPA, Flyway (V11), STOMP, React 19, módulo `minijogos` (jogador e fila).
 
 **Spec:** [`spec/modulos/acompanhamentos.md`](../../../spec/modulos/acompanhamentos.md). Contrato comum: [plano mestre](2026-10-17-00-plano-mestre.md). Pré-requisitos: [exercícios](2026-10-17-06-exercicios.md), [agenda](2026-10-17-07-agenda.md), [minijogos](2026-10-17-05-minijogos.md).
+
+## Ponto de partida: o que a branch já tem
+
+Medido em 17/10/2026 sobre `origin/feat/clinica-exercicios-tratamentos` (`08a9d5d`).
+
+| Conceito da spec | Na branch (`modules/treatments`) | Situação |
+|---|---|---|
+| Acompanhamento | `Tratamento`: do vínculo (`clinProfissional` e `clinPaciente`), com `inicio`, `descricao`, `valor`, `dataRetorno`, `googleEventId`, `progressao`, `sequencia`, `ultimaAcao` e um `Lembrete` | Tem, com campos que a spec não quer |
+| Situações (proposto, aceite, pagamento, finalizado) | Não há situação. "Finalizar é levar a progressão a 100%" | Falta |
+| Prescrição | `Prescricao`: `tratamento`, `exercicio`, `observacao`, `customizacao` (`ExercicioConfig`), único por (tratamento, exercício) | Tem; a unicidade impede versões |
+| Próxima consulta | `dataRetorno` e `googleEventId` no tratamento | Diverge: vem da agenda, sem Google `[R:AGE-Q1]` `[R:AGE-Q3]` |
+| Progressão, sequência, última ação | Campos guardados, "da execução pelo paciente, nascem zerados" | Diverge: são calculados `[R:ENG-P2]` |
+| Lembrete | `Lembrete` por tratamento (`sequencia`, `exercicios`) | Diverge: o lembrete é do módulo `notificacoes`, um por paciente por dia |
+| Execução, feedback, intervalo, perda, streak | não existem | Faltam |
+| Rotas | `/api/clinicas/{id}/tratamentos` (`GET`, `GET /{id}`, `POST`, `PUT /{id}`, `POST /{id}/finalizar`, `DELETE /{id}`) | Tem; cada profissional cuida dos seus, e ver ou mexer no de outro exige a permissão de tratamentos (404 sem ela) |
+| Paciente vê os dele | não há rota nem tela do paciente | Falta |
+| Sair da clínica com tratamento | bloqueado (`PACIENTE_COM_TRATAMENTOS`) | Diverge; resolvido em `clinicas`, tarefa 6 |
+| Telas do profissional | `TratamentosPage`, `TratamentoPage`, `SeletorPaciente`, `SeletorExercicio` | Tem |
+| Testes | `TratamentoServiceTest` (8 métodos) | Tem |
 
 ## Global Constraints
 
@@ -34,6 +53,8 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 | Suspensão e prazos | Os dias suspensos saem da conta: o prazo e o bloqueio em curso continuam de onde pararam |
 | Acompanhamento sem profissional ativo | Fica ativo para o paciente e aparece numa lista própria da clínica para quem tem ACOMPANHAMENTOS reatribuir |
 | Cobrança do paciente que se desvincula | Não há devolução automática; cabe ao responsável reembolsar |
+| Tratamentos existentes no banco do time | Entram como `ATIVO`, já aceitos, para não ficarem presos num aceite que ninguém dará |
+| `Lembrete` da branch | Apagado; a função passa para `notificacoes`, com a regra de um lembrete por dia |
 
 ## Review Focus
 
@@ -47,26 +68,28 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 
 ---
 
-### Task 1: Modelo, migration V11 e proposta
+### Task 1: Alinhar o modelo (V11) e a proposta
 
 **Files:**
-- Create: `V11__acompanhamentos.sql`
-- Create: `modules/acompanhamentos/models/` (`Acompanhamento`, `Prescricao`, `Execucao`, `Feedback`, `Suspensao`) e `enums/SituacaoDoAcompanhamento.java`; `repositories/*`; `services/AcompanhamentoService.java`; `controllers/AcompanhamentoController.java`; `dtos/*`
+- Create: `V11__acompanhamentos_alinhados_a_spec.sql`
+- Rename: pacote `treatments` → `acompanhamentos`; `Tratamento` → `Acompanhamento`, `TratamentoService`, `TratamentoController`, DTOs, repositório, testes; rota `/api/clinicas/{id}/tratamentos` → `/api/clinicas/{id}/acompanhamentos`
+- Create: `models/Execucao.java`, `Feedback.java`, `Suspensao.java`, `enums/SituacaoDoAcompanhamento.java`; `repositories/*`
 - Create: `modules/acompanhamentos/publico/` (`IniciadorDeCobranca`, `ContaDeRecebimentoAprovada`, `AoMudarPagamento`, `AcompanhamentoDto`, `ProvisorioDeCobranca`)
-- Test: `MigracaoDeAcompanhamentosIT`, `PropostaIT`
+- Delete: `Lembrete` e seu uso (o lembrete passa a ser de `notificacoes`)
+- Test: `MigracaoDeAcompanhamentosIT`, `PropostaIT`, `TratamentoServiceTest` (renomeado, sem enfraquecer asserção)
 
 **Interfaces:**
 - Produces:
   ```java
-  // acompanhamentos(id, clinica_id, vinculo_paciente_id, vinculo_profissional_id, nome, descricao, inicio null, termino null,
-  //                 preco numeric(12,2) null check > 0, situacao, criado_por → usuarios set null, criado_em, atualizado_em)
+  // tratamentos -> acompanhamentos:  + nome, + situacao, + aceito_em null, + preco (de valor, check > 0), + termino null, + criado_por → usuarios set null;
+  //                                  - data_retorno, - google_event_id, - progressao, - sequencia, - ultima_acao;  drop da tabela lembretes
   //   índice único parcial (vinculo_paciente_id, vinculo_profissional_id) where situacao in ('PROPOSTO','AGUARDANDO_PAGAMENTO','ATIVO')
-  // prescricoes(id, acompanhamento_id, exercicio_id → exercicios restrict, substitui_id null → prescricoes, objetivo, minijogo,
-  //             series, repeticoes, tempo_ida, tempo_volta, descanso, intervalo_dias, ativa_desde date, removida_em date null,
-  //             eventos_emitidos_ate date)
+  // prescricoes: troca a unicidade (tratamento_id, exercicio_id) por índice único parcial where removida_em is null;
+  //              + substitui_id null, + minijogo, + series, + repeticoes, + tempo_ida, + tempo_volta, + descanso, + intervalo_dias (de custom_*, mesmo mapeamento de exercicios),
+  //              + ativa_desde date, + removida_em date null, + eventos_emitidos_ate date;  exercicio_id → exercicios restrict
   // execucoes(id, prescricao_id, chave unique, iniciada_em timestamptz, concluida_em timestamptz, dia_local date)
   // feedbacks(execucao_id pk → execucoes, nivel smallint check 0..5, observacao null, em, visto_pelo_profissional_em null)
-  // suspensoes(id, acompanhamento_id, de date, ate date null)
+  // suspensoes(id, acompanhamento_id, de date, ate date null)         RLS ligada em todas as novas
   public interface IniciadorDeCobranca { void criarParaAcompanhamento(UUID acompanhamentoId); }           // implementado por pagamentos
   public interface ContaDeRecebimentoAprovada { boolean existe(UUID clinicaId); }                         // implementado por pagamentos
   public interface AoMudarPagamento { void pagamentoConfirmado(UUID acompanhamentoId, boolean foraDaPlataforma); void cobrancaExpirada(UUID acompanhamentoId); void reembolsado(UUID acompanhamentoId); } // implementado aqui, chamado por pagamentos
@@ -75,21 +98,21 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
   Provisórias: `ContaDeRecebimentoAprovada` devolve falso e `IniciadorDeCobranca` lança `IllegalStateException("PROVISORIO")` (nunca chamada enquanto o preço for recusado).
 
 - [ ] **Step 1: Escrever os testes:**
-  - `MigracaoDeAcompanhamentosIT.todaTabelaNovaTemRls`; `execucaoComChaveRepetidaViolaUnicidade`; `feedbackForaDe0a5ViolaCheck`.
+  - `MigracaoDeAcompanhamentosIT` (V1 com as tabelas da branch, linhas antigas, migra): `tratamentosDeTesteViramAcompanhamentosAtivos` (os existentes entram `ATIVO`, com `aceito_em` igual ao início, para não ficarem presos num aceite que ninguém dará); `valorViraPreco`; `dataRetornoViraConsultaMarcadaNaAgenda` (quando a V10 existir; senão é guardada em `detalhes` para a tarefa de agenda migrar); `prescricoesCopiamMinijogoETemposDaCustomizacao`; `todaTabelaNovaTemRls`; `execucaoComChaveRepetidaViolaUnicidade`; `feedbackForaDe0a5ViolaCheck`; `excluirExercicioPrescritoNaoApagaPrescricao` (a FK é `restrict`).
   - `PropostaIT`: `ACO-A14 segundoAcompanhamentoDoMesmoParComOMesmoProfissionalNaMesmaClinicaERecusado` (inclusive duas requisições simultâneas, Review Focus 5); `pacienteComDoisProfissionaisPodeTerDoisAcompanhamentos`.
   - `ACO-A13 propostaQueEstouraOLimiteDoPlanoERecusada` (cita também `ASS-A08`; sob `TravaDaClinica`).
   - `ACO-A01 propostaNaoLiberaNenhumExercicio` (nesta tarefa: o estado é `PROPOSTO` e a lista de disponíveis é vazia; a linha do tempo completa vem na tarefa 2).
   - `AGE-A05 criarComDataDaProximaConsultaMarcaAConsultaNaAgendaDoProfissional` (chama `ConsultasDoAcompanhamento.marcar`).
   - `exercicioDeOutraClinicaERecusado` (`EXE-A03`, parte "a API recusa prescrevê-lo lá"), `exercicioArquivadoERecusado`.
   - `MIN-A02 configuracaoForaDosLimitesERecusadaNaPrescricao`.
-  - `pacienteSemVinculoAtivoERecusado`; `clinicaNaoOperanteRecusaProposta` (`ACO` e `CLI-A14`).
+  - `pacienteSemVinculoAtivoERecusado`; `clinicaNaoOperanteRecusaProposta` (`CLI-A14`).
   - `precoSemContaDeRecebimentoAprovadaERecusado` (409 `CONTA_DE_RECEBIMENTO_AUSENTE`); `precoZeroOuNegativoERecusado`.
-  - `profissionalSemAPermissaoNaoCriaEmNomeDeOutro` (403) e `comAPermissaoCriaEmNomeDeOutroERegistraNoHistorico`.
+  - `profissionalSemAPermissaoNaoCriaEmNomeDeOutro` (403 ou 404, como a branch) e `comAPermissaoCriaEmNomeDeOutroERegistraNoHistorico`.
   - `ACO-A12 pacienteSoVeOsProprios`; `profissionalVeOsDele`; `quemTemAcompanhamentosVeTodosDaClinica`; `adminDoSistemaNaoVe` (403).
   - `ACO-16 modoSeguroEscondeContatoNascimentoEFotoDoPaciente` (`IDE-A11` para este DTO).
 - [ ] **Step 2: Rodar e ver falhar.**
-- [ ] **Step 3: Escrever a V11, as entidades e o serviço** com `@DadoDeSaude` nos DTOs que carregam descrição, prescrições e feedback; contador de uso `ContadorDeAcompanhamentos` (`ACOMPANHAMENTOS`: proposto, aguardando pagamento, ativo); histórico `ACOMPANHAMENTO_CRIADO`.
-- [ ] **Step 4: Commit** `feat: proposta de acompanhamento com prescrições, limite e próxima consulta`
+- [ ] **Step 3: Escrever a V11, renomear com o IDE e ajustar o serviço** com `@DadoDeSaude` nos DTOs que carregam descrição, prescrições e feedback; contador de uso `ContadorDeAcompanhamentos` (`ACOMPANHAMENTOS`: proposto, aguardando pagamento, ativo); histórico `ACOMPANHAMENTO_CRIADO`. Ensaiar a migration sobre cópia do banco do time.
+- [ ] **Step 4: Commit** `refactor: tratamento vira acompanhamento com situação, proposta e limite`
 
 ---
 
@@ -146,7 +169,7 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 
 **Interfaces:**
 - Produces: `POST /api/acompanhamentos/{id}/aceitar`, `/recusar` (paciente); `/cancelar` (profissional, enquanto `PROPOSTO` ou `AGUARDANDO_PAGAMENTO`); `/finalizar` (profissional). Transições:
-  `PROPOSTO` → aceitar → `ATIVO` (sem preço) ou `AGUARDANDO_PAGAMENTO` (com preço, chama `IniciadorDeCobranca`); `PROPOSTO` → recusar → `RECUSADO`; `AGUARDANDO_PAGAMENTO` → `pagamentoConfirmado` → `ATIVO`, `cobrancaExpirada` → `CANCELADO`; `ATIVO` → finalizar ou `reembolsado` → `FINALIZADO`. `ATIVO` grava `inicio`; `FINALIZADO` grava `termino`.
+  `PROPOSTO` → aceitar → `ATIVO` (sem preço) ou `AGUARDANDO_PAGAMENTO` (com preço, chama `IniciadorDeCobranca`); `PROPOSTO` → recusar → `RECUSADO`; `AGUARDANDO_PAGAMENTO` → `pagamentoConfirmado` → `ATIVO`, `cobrancaExpirada` → `CANCELADO`; `ATIVO` → finalizar ou `reembolsado` → `FINALIZADO`. `ATIVO` grava `inicio`; `FINALIZADO` grava `termino` (a regra "finalizar é levar a progressão a 100%" da branch sai: a progressão é calculada por `engajamento`).
 
 - [ ] **Step 1: Escrever os testes:**
   - `ACO-A01 propostoNaoLiberaNadaAntesDoAceite` (agora completo: a linha do tempo só existe a partir de `ATIVO`).
@@ -257,7 +280,7 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 - Test: `TrocaDeProfissionalIT`, `HistoricoDeAcompanhamentoIT`
 
 **Interfaces:**
-- Produces: a troca exige ACOMPANHAMENTOS (ou DONO), vale para um profissional de vínculo ativo na clínica, mantém o par único (recusa se o novo par já tem acompanhamento em aberto com esse paciente), não pede novo aceite do paciente, registra `ACOMPANHAMENTO_TROCOU_DE_PROFISSIONAL` e publica `ACOMPANHAMENTO_TROCOU_DE_PROFISSIONAL` (ids) ao paciente e aos dois profissionais.
+- Consumes: o que a branch já tem de troca de responsável (o documento dela diz que exige a permissão de tratamentos; conferir no código antes de acrescentar). Produces: a troca exige ACOMPANHAMENTOS (ou DONO), vale para um profissional de vínculo ativo na clínica, mantém o par único (recusa se o novo par já tem acompanhamento em aberto com esse paciente), não pede novo aceite do paciente, registra `ACOMPANHAMENTO_TROCOU_DE_PROFISSIONAL` e publica `ACOMPANHAMENTO_TROCOU_DE_PROFISSIONAL` (ids) ao paciente e aos dois profissionais.
 
 - [ ] **Step 1: Escrever os testes:**
   - `ACO-A11 soQuemTemAPermissaoPassaOAcompanhamento` (403 para os demais; histórico com quem fez).
@@ -272,7 +295,7 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 
 ### Task 8: Telas do paciente
 
-**Files:**
+**Files:** (o paciente não tem nenhuma tela de acompanhamento na branch; tudo aqui é novo)
 - Create: `features/acompanhamentos/` com `api.ts`, `types.ts`, `disponibilidade.ts` (+ `disponibilidade.test.ts`), `relogio.ts` (+ `relogio.test.ts`), `hooks/`, `components/` (`CartaoDePrescricao`, `ContagemParaLiberar`, `FormularioDeFeedback`, `HistoricoDeExecucoes`, `PropostaRecebida`), `pages/MeusAcompanhamentosPage`, `pages/AcompanhamentoPage`, `pages/ExecutarPage`
 - Create: `features/minijogo/` já existente (plano de minijogos): `Jogador`, `useFilaDeConclusao`
 - Modify: `routes/index.tsx`, `CabecalhoApp`
@@ -300,7 +323,7 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 
 ### Task 9: Telas do profissional
 
-**Files:**
+**Files:** (estende `TratamentosPage`, `TratamentoPage`, `SeletorPaciente` e `SeletorExercicio` da branch, renomeadas para acompanhamentos)
 - Create: `features/acompanhamentos/profissional/` com `pages/AcompanhamentosDaClinicaPage`, `pages/NovaPropostaPage`, `pages/AcompanhamentoDoProfissionalPage`, `components/` (`SeletorDePaciente`, `LinhaDePrescricao`, `ListaDeFeedbacks`, `AvisoSemProximaConsulta`, `TrocarProfissional`), `proposta.ts` (+ `proposta.test.ts`), `feedbacks.ts` (+ `feedbacks.test.ts`)
 - Modify: painel da clínica (aba Acompanhamentos), agenda (link para o acompanhamento)
 - Test: `proposta.test.ts`, `feedbacks.test.ts`
