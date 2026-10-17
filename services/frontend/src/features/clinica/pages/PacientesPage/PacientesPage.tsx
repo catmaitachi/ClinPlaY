@@ -9,8 +9,6 @@ import { useClinicaAcao, useClinicaAtual, useClinicaConsulta } from '../../hooks
 import type { PacienteMembro, Pagina } from '../../types';
 import styles from '../../clinica.module.css';
 
-const data = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-
 /**
  * Os pacientes da clínica (RF15). Busca e paginação no servidor, juntas: a lista cresce
  * sem teto. Daqui sai o atalho para um tratamento novo já com o paciente escolhido.
@@ -49,11 +47,10 @@ export function PacientesPage() {
         <p className={styles.nota} role="status">{consulta.dados.total} {consulta.dados.total === 1 ? 'paciente' : 'pacientes'}</p>
         {consulta.dados.itens.length ? <div className={styles.rolagem}><table className={styles.tabela}>
           <caption className="sr-only">Pacientes da clínica</caption>
-          <thead><tr><th scope="col">Paciente</th><th scope="col" className={styles.colunaExtra}>Desde</th><th scope="col">Ações</th></tr></thead>
+          <thead><tr><th scope="col">Paciente</th><th scope="col">Ações</th></tr></thead>
           <tbody>{consulta.dados.itens.map((p) => <Fragment key={p.id}>
             <tr>
               <td><Pessoa nome={p.nome} detalhe={p.email} avatar={p.avatar} /></td>
-              <td className={styles.colunaExtra}>{data.format(new Date(p.vinculadoEm))}</td>
               <td><div className={styles.acoes}>
                 <ButtonLink inline size="sm" variant="secondary" to={`/clinicas/${id}/tratamentos/novo`}
                   state={{ paciente: { id: p.usuarioId, nome: p.nome, email: p.email, avatar: p.avatar } }}>Novo tratamento</ButtonLink>
@@ -61,8 +58,8 @@ export function PacientesPage() {
                   aria-label={`Desvincular ${p.nome}`} onClick={() => { setConfirmando(p.id); acao.limpar(); }}>Desvincular</Button>}
               </div></td>
             </tr>
-            {confirmando === p.id && <tr><td colSpan={3}><div className={styles.confirmacao} role="group" aria-label={`Confirmar desvínculo de ${p.nome}`}>
-              <p>Desvincular <strong>{p.nome}</strong>? Os tratamentos dele continuam guardados, mas ninguém da clínica poderá criar novos.</p>
+            {confirmando === p.id && <tr><td colSpan={2}><div className={styles.confirmacao} role="group" aria-label={`Confirmar desvínculo de ${p.nome}`}>
+              <p>Desvincular <strong>{p.nome}</strong>? Só é possível depois de excluir os tratamentos dele nesta clínica.</p>
               <div className={styles.acoes}>
                 <Button inline variant="secondary" className={styles.perigo} disabled={acao.enviando} onClick={() => void remover(p)}>Confirmar</Button>
                 <Button inline variant="ghost" disabled={acao.enviando} onClick={() => setConfirmando(null)}>Cancelar</Button>

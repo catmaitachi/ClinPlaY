@@ -43,11 +43,15 @@ export const removerProfissional = (clinicaId: string, vinculoId: string) =>
 export const buscarExercicio = (clinicaId: string, id: string) => api<Exercicio>(`${base(clinicaId)}/exercicios/${id}`);
 export const salvarExercicio = (clinicaId: string, id: string | undefined, dados: ExercicioRequest) =>
   api<EscritaExercicio>(`${base(clinicaId)}/exercicios${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body: dados });
+export const reutilizarExercicio = (clinicaId: string, id: string) =>
+  api<Exercicio>(`${base(clinicaId)}/exercicios/${id}/reutilizar`, { method: 'POST' });
 export const excluirExercicio = (clinicaId: string, id: string) =>
   api<void>(`${base(clinicaId)}/exercicios/${id}`, { method: 'DELETE' });
 
 export const buscarTratamento = (clinicaId: string, id: string) => api<Tratamento>(`${base(clinicaId)}/tratamentos/${id}`);
 export const salvarTratamento = (clinicaId: string, id: string | undefined, dados: TratamentoRequest) =>
   api<Tratamento>(`${base(clinicaId)}/tratamentos${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body: dados });
+export const finalizarTratamento = (clinicaId: string, id: string) =>
+  api<Tratamento>(`${base(clinicaId)}/tratamentos/${id}/finalizar`, { method: 'POST' });
 export const excluirTratamento = (clinicaId: string, id: string) =>
   api<void>(`${base(clinicaId)}/tratamentos/${id}`, { method: 'DELETE' });

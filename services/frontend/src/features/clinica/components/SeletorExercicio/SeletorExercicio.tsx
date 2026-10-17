@@ -1,7 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { TextField } from '../../../../components/ui/TextField/TextField';
-import { ROTULO_REGIAO } from '../../constants';
 import { resumoConfig } from '../../formato';
 import { useClinicaConsulta } from '../../hooks/useClinica';
 import type { Exercicio, Pagina } from '../../types';
@@ -44,7 +43,7 @@ export function SeletorExercicio({ clinicaId, jaNoPlano, onEscolher, onFechar }:
               <li key={e.id} className={styles.cabecalho}>
                 <span>
                   <span className={styles.nome}>{e.nome}</span>
-                  <span className={styles.email}>{ROTULO_REGIAO[e.regiao]} · {resumoConfig(e.config)}{e.jogo ? ' · com jogo' : ''}</span>
+                  <span className={styles.email}>{resumoConfig(e.config)}{e.jogo ? ' · com jogo' : ''}</span>
                 </span>
                 <Button inline size="sm" disabled={noPlano} onClick={() => onEscolher(e)}>{noPlano ? 'No plano' : 'Adicionar'}</Button>
               </li>

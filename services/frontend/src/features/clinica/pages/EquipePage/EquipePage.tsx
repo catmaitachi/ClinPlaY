@@ -82,7 +82,7 @@ export function EquipePage() {
               </fieldset>
             </td></tr>}
             {confirmando === m.id && <tr><td colSpan={3}><div className={styles.confirmacao} role="group" aria-label={`Confirmar remoção de ${m.nome}`}>
-              <p>Remover <strong>{m.nome}</strong> da equipe? Os tratamentos que ele conduz continuam na clínica.</p>
+              <p>Remover <strong>{m.nome}</strong> da equipe? Só é possível depois de passar os tratamentos que ele conduz a outra pessoa.</p>
               <div className={styles.acoes}>
                 <Button inline variant="secondary" className={styles.perigo} disabled={acao.enviando} onClick={() => void remover(m)}>Confirmar remoção</Button>
                 <Button inline variant="ghost" disabled={acao.enviando} onClick={() => setConfirmando(null)}>Cancelar</Button>

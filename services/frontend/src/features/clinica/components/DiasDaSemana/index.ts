@@ -1,1 +1,0 @@
-export { DiasDaSemana } from './DiasDaSemana';

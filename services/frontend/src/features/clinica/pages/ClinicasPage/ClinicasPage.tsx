@@ -7,11 +7,11 @@ import { useAuth } from '../../../auth/useAuth';
 import { cancelarSolicitacao, criarClinica, solicitarVinculo } from '../../api';
 import { FormularioClinica } from '../../components/FormularioClinica/FormularioClinica';
 import { useClinicaAcao, useClinicaConsulta } from '../../hooks/useClinica';
-import type { ClinicaRequest, MinhaClinica, Solicitacao } from '../../types';
+import type { ClinicaRequest, MinhaClinica, SituacaoSolicitacao, Solicitacao } from '../../types';
 import styles from '../../clinica.module.css';
 
 const data = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-const SITUACAO = { PENDENTE: 'Aguardando resposta', APROVADA: 'Aprovado', RECUSADA: 'Recusado' } as const;
+const SITUACAO: Record<SituacaoSolicitacao, string> = { PENDENTE: 'Aguardando resposta', APROVADA: 'Aprovado', RECUSADA: 'Recusado', ARQUIVADA: 'Cancelado' };
 
 /**
  * A porta da área clínica: as clínicas da pessoa, e os dois jeitos de chegar a uma nova

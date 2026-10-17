@@ -27,6 +27,8 @@ const MENSAGENS: Record<string, string> = {
   TRATAMENTO_NAO_ENCONTRADO: 'Este tratamento não está mais disponível.',
   PACIENTE_FORA_DA_CLINICA: 'Este paciente não está vinculado a esta clínica.',
   PROFISSIONAL_FORA_DA_CLINICA: 'O responsável precisa fazer parte da equipe desta clínica.',
+  PACIENTE_COM_TRATAMENTOS: 'Ainda há tratamentos deste paciente na clínica. Eles precisam ser excluídos antes de o vínculo terminar.',
+  PROFISSIONAL_COM_TRATAMENTOS: 'Ainda há tratamentos conduzidos por este profissional. Passe-os a outra pessoa da equipe antes de o vínculo terminar.',
   CONFLITO: 'Estes dados já estão em uso. Confira e tente novamente.',
 };
 

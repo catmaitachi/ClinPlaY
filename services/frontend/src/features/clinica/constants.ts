@@ -1,31 +1,24 @@
-import type { DiaSemana, Permissoes, RegiaoCorporal, StatusTratamento, TipoSolicitacao } from './types';
+import type { Config, Permissoes, SituacaoTratamento, TipoSolicitacao } from './types';
 
 /**
  * Rótulos e listas da área clínica. Em arquivo de dados, pela regra da landing: revisar
  * um texto não deve exigir abrir componente.
  */
-export const REGIOES: readonly { value: RegiaoCorporal; label: string }[] = [
-  { value: 'OMBRO', label: 'Ombro' }, { value: 'COTOVELO', label: 'Cotovelo' },
-  { value: 'PUNHO_E_MAO', label: 'Punho e mão' }, { value: 'COLUNA', label: 'Coluna' },
-  { value: 'QUADRIL', label: 'Quadril' }, { value: 'JOELHO', label: 'Joelho' },
-  { value: 'TORNOZELO_E_PE', label: 'Tornozelo e pé' }, { value: 'CORPO_TODO', label: 'Corpo todo' },
+export const SITUACOES_TRATAMENTO: readonly { value: SituacaoTratamento; label: string }[] = [
+  { value: 'EM_ANDAMENTO', label: 'Em andamento' }, { value: 'FINALIZADO', label: 'Finalizados' },
 ];
-export const ROTULO_REGIAO = Object.fromEntries(REGIOES.map((r) => [r.value, r.label])) as Record<RegiaoCorporal, string>;
 
-/** Sugestões do campo de equipamento. É texto livre: a lista só poupa digitação. */
-export const EQUIPAMENTOS = ['Nenhum', 'Faixa elástica', 'Halter', 'Caneleira', 'Bola suíça', 'Bastão', 'Step', 'Colchonete'];
-
-export const STATUS_TRATAMENTO: readonly { value: StatusTratamento; label: string }[] = [
-  { value: 'ATIVO', label: 'Ativo' }, { value: 'PAUSADO', label: 'Pausado' }, { value: 'CONCLUIDO', label: 'Concluído' },
-];
-export const ROTULO_STATUS = Object.fromEntries(STATUS_TRATAMENTO.map((s) => [s.value, s.label])) as Record<StatusTratamento, string>;
-
-/** A semana começa na segunda, como no protótipo (S T Q Q S S D). */
-export const DIAS: readonly { value: DiaSemana; curto: string; nome: string }[] = [
-  { value: 'MONDAY', curto: 'S', nome: 'Segunda' }, { value: 'TUESDAY', curto: 'T', nome: 'Terça' },
-  { value: 'WEDNESDAY', curto: 'Q', nome: 'Quarta' }, { value: 'THURSDAY', curto: 'Q', nome: 'Quinta' },
-  { value: 'FRIDAY', curto: 'S', nome: 'Sexta' }, { value: 'SATURDAY', curto: 'S', nome: 'Sábado' },
-  { value: 'SUNDAY', curto: 'D', nome: 'Domingo' },
+/**
+ * Os seis campos do `ExercicioConfig`, na ordem em que a tela os pede. Os tempos estão em
+ * segundos; zero quando a ação não se aplica ao exercício.
+ */
+export const CAMPOS_CONFIG: readonly { chave: keyof Config; rotulo: string; dica?: string; max: number; tempo: boolean }[] = [
+  { chave: 'vezes', rotulo: 'Séries', max: 20, tempo: false },
+  { chave: 'repeticoes', rotulo: 'Repetições por série', max: 200, tempo: false },
+  { chave: 'tempoAcao', rotulo: 'Tempo da ação (s)', dica: 'ex.: contrair', max: 3600, tempo: true },
+  { chave: 'tempoSub', rotulo: 'Tempo da subação (s)', dica: 'ex.: relaxar', max: 3600, tempo: true },
+  { chave: 'tempoDescanso', rotulo: 'Descanso entre repetições (s)', max: 3600, tempo: true },
+  { chave: 'tempoIntervalo', rotulo: 'Intervalo entre séries (s)', max: 3600, tempo: true },
 ];
 
 export const ROTULO_SOLICITACAO: Record<TipoSolicitacao, string> = {

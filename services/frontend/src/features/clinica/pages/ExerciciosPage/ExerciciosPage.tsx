@@ -4,14 +4,13 @@ import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Paginacao } from '../../../../components/ui/Paginacao/Paginacao';
 import { TextField } from '../../../../components/ui/TextField/TextField';
-import { REGIOES, ROTULO_REGIAO } from '../../constants';
 import { MiniaturaVideo } from '../../components/MiniaturaVideo/MiniaturaVideo';
 import { resumoConfig } from '../../formato';
 import { useClinicaAtual, useClinicaConsulta } from '../../hooks/useClinica';
-import type { Exercicio, Jogo, Pagina, RegiaoCorporal, Solicitacao } from '../../types';
+import type { Exercicio, Jogo, Pagina, SituacaoSolicitacao, Solicitacao } from '../../types';
 import styles from '../../clinica.module.css';
 
-const SITUACAO = { PENDENTE: 'Aguardando aprovação', APROVADA: 'Aprovada', RECUSADA: 'Recusada' } as const;
+const SITUACAO: Record<SituacaoSolicitacao, string> = { PENDENTE: 'Aguardando aprovação', APROVADA: 'Aprovada', RECUSADA: 'Recusada', ARQUIVADA: 'Cancelada' };
 
 /**
  * A biblioteca de exercícios da clínica (protótipo "Exercícios"). Só o que está
@@ -22,10 +21,8 @@ export function ExerciciosPage() {
   const { minha, pode } = useClinicaAtual();
   const { state } = useLocation() as { state: { aviso?: string } | null };
   const id = minha.clinica.id;
-  const [filtros, setFiltros] = useState<{ busca: string; regiao: RegiaoCorporal | null; comJogo: boolean; pagina: number }>(
-    { busca: '', regiao: null, comJogo: false, pagina: 0 });
+  const [filtros, setFiltros] = useState({ busca: '', comJogo: false, pagina: 0 });
   const parametros = new URLSearchParams({ busca: filtros.busca, pagina: String(filtros.pagina), comJogo: String(filtros.comJogo) });
-  if (filtros.regiao) parametros.set('regiao', filtros.regiao);
   const consulta = useClinicaConsulta<Pagina<Exercicio>>(`/api/clinicas/${id}/exercicios?${parametros}`);
   const jogos = useClinicaConsulta<Jogo[]>(`/api/clinicas/${id}/jogos`);
   const propostas = useClinicaConsulta<Solicitacao[]>(`/api/clinicas/${id}/exercicios/propostas`);
@@ -52,13 +49,9 @@ export function ExerciciosPage() {
         <div className={styles.busca}><TextField label="Buscar exercício" type="search" name="busca" maxLength={100} /></div>
         <Button inline variant="secondary" type="submit">Buscar</Button>
       </form>
-      <div className={styles.chips} role="group" aria-label="Filtrar por região">
-        <button type="button" className={styles.chip} aria-pressed={filtros.regiao === null} onClick={() => setFiltros({ ...filtros, regiao: null, pagina: 0 })}>Todos</button>
-        {REGIOES.map((r) => (
-          <button key={r.value} type="button" className={styles.chip} aria-pressed={filtros.regiao === r.value}
-            onClick={() => setFiltros({ ...filtros, regiao: filtros.regiao === r.value ? null : r.value, pagina: 0 })}>{r.label}</button>
-        ))}
-        <button type="button" className={styles.chip} aria-pressed={filtros.comJogo} onClick={() => setFiltros({ ...filtros, comJogo: !filtros.comJogo, pagina: 0 })}>Com jogo</button>
+      <div className={styles.chips} role="group" aria-label="Filtrar">
+        <button type="button" className={styles.chip} aria-pressed={!filtros.comJogo} onClick={() => setFiltros({ ...filtros, comJogo: false, pagina: 0 })}>Todos</button>
+        <button type="button" className={styles.chip} aria-pressed={filtros.comJogo} onClick={() => setFiltros({ ...filtros, comJogo: true, pagina: 0 })}>Com jogo</button>
       </div>
 
       {consulta.erro && <Callout tom="erro" role="alert">{consulta.erro} <Button inline variant="ghost" onClick={consulta.recarregar}>Tentar novamente</Button></Callout>}
@@ -73,7 +66,6 @@ export function ExerciciosPage() {
                   <MiniaturaVideo url={e.urlVideo} titulo={e.nome} />
                   <h3 className={styles.cartaoTitulo}>{e.nome}</h3>
                   <ul className={styles.etiquetas}>
-                    <li className={styles.etiqueta}>{ROTULO_REGIAO[e.regiao]}</li>
                     <li className={styles.etiqueta}>{resumoConfig(e.config)}</li>
                   </ul>
                   <p className={styles.meta}>{e.jogo ? `Jogo: ${nomeJogo(e.jogo) ?? e.jogo}` : 'Sem jogo vinculado'}</p>
@@ -81,7 +73,7 @@ export function ExerciciosPage() {
               </li>
             ))}
           </ul>
-        ) : <p className={styles.vazio}>{filtros.busca || filtros.regiao || filtros.comJogo ? 'Nenhum exercício com esses filtros.' : 'A biblioteca está vazia. Crie o primeiro exercício.'}</p>}
+        ) : <p className={styles.vazio}>{filtros.busca || filtros.comJogo ? 'Nenhum exercício com esses filtros.' : 'A biblioteca está vazia. Crie o primeiro exercício.'}</p>}
         <Paginacao pagina={filtros.pagina + 1} totalPaginas={Math.ceil(consulta.dados.total / consulta.dados.porPagina)} total={consulta.dados.total}
           porPagina={consulta.dados.porPagina} unidade="exercícios" onMudar={(p) => setFiltros({ ...filtros, pagina: p - 1 })} />
       </>}

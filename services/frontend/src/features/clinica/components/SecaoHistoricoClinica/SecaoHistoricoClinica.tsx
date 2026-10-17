@@ -18,7 +18,7 @@ export function SecaoHistoricoClinica({ clinicaId }: { clinicaId: string }) {
       {consulta.dados && (consulta.dados.itens.length ? <>
         <ol className={styles.eventos}>
           {consulta.dados.itens.map((e) => (
-            <li key={e.id}><span>{e.descricao}</span><time dateTime={e.quando}>{e.autorNome} · {dataHora.format(new Date(e.quando))}</time></li>
+            <li key={e.id}><span>{e.descricao}</span><time dateTime={e.quando}>{e.autorNome ? `${e.autorNome} · ` : ''}{dataHora.format(new Date(e.quando))}</time></li>
           ))}
         </ol>
         <Paginacao pagina={pagina + 1} totalPaginas={Math.ceil(consulta.dados.total / consulta.dados.porPagina)} total={consulta.dados.total}

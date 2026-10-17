@@ -25,22 +25,21 @@ export type MinhaClinica = {
   clinica: Clinica;
   vinculo: TipoVinculo;
   permissoes: Permissoes | null;
-  vinculadoEm: string;
 };
 
 export type Pessoa = { id: string; nome: string; email: string; avatar: string | null };
 
-export type PacienteMembro = { id: string; usuarioId: string; nome: string; email: string; avatar: string | null; vinculadoEm: string };
+export type PacienteMembro = { id: string; usuarioId: string; nome: string; email: string; avatar: string | null };
 export type ProfissionalMembro = PacienteMembro & { especialidade: string; registro: string; permissoes: Permissoes };
 
 export type TipoSolicitacao = 'PACIENTE' | 'PROFISSIONAL' | 'EXERCICIO';
-export type SituacaoSolicitacao = 'PENDENTE' | 'APROVADA' | 'RECUSADA';
+export type SituacaoSolicitacao = 'PENDENTE' | 'APROVADA' | 'RECUSADA' | 'ARQUIVADA';
 export type Solicitacao = {
   id: string; tipo: TipoSolicitacao; situacao: SituacaoSolicitacao;
   clinica: { id: string; nome: string; tag: string };
   solicitante: Pessoa;
   mensagem: string | null; resposta: string | null;
-  solicitadoEm: string; respondidoEm: string | null;
+  solicitadoEm: string;
   alvoId: string | null; alvoNome: string | null;
   /** Só em proposta de exercício: o conteúdo proposto (difere de `alvoId` numa edição). */
   propostaId: string | null;
@@ -57,61 +56,62 @@ export type ConvitePublico = {
   tipo: TipoVinculo; estado: EstadoConvite; tipoCompativel: boolean; jaVinculado: boolean;
 };
 
+/** `autorNome` nulo: evento causado por um paciente, ou autor que já saiu da equipe. */
 export type Evento = {
-  id: string; acao: string; entidade: string; entidadeId: string | null;
-  descricao: string; autorNome: string; quando: string;
+  id: string; tipo: string; entidade: string; descricao: string; autorNome: string | null; quando: string;
 };
 
 export type Pagina<T> = { itens: T[]; total: number; pagina: number; porPagina: number };
 
-export type RegiaoCorporal = 'OMBRO' | 'COTOVELO' | 'PUNHO_E_MAO' | 'COLUNA' | 'QUADRIL' | 'JOELHO' | 'TORNOZELO_E_PE' | 'CORPO_TODO';
 export type JogoId = 'ALVO_CIRCULAR' | 'PENDULO' | 'ESCALADA' | 'EQUILIBRIO' | 'RITMO' | 'PONTARIA';
 export type Jogo = { id: JogoId; nome: string; movimento: string; mede: string; categoria: string; exercicios: number };
 
-/** Exatamente um de `repeticoes` e `tempoSegundos` vem preenchido. */
+/**
+ * O `ExercicioConfig` do diagrama. vezes = séries; repeticoes por série; tempoAcao e
+ * tempoSub = segundos de duas ações do exercício (ex.: contrair e relaxar);
+ * tempoDescanso entre repetições; tempoIntervalo entre séries.
+ */
 export type Config = {
-  series: number; repeticoes: number | null; tempoSegundos: number | null;
-  carga: string | null; descansoSegundos: number | null;
+  vezes: number; repeticoes: number; tempoAcao: number; tempoSub: number;
+  tempoDescanso: number; tempoIntervalo: number;
 };
 
 export type SituacaoExercicio = 'PUBLICADO' | 'PROPOSTO' | 'ARQUIVADO';
 export type Exercicio = {
-  id: string; nome: string; regiao: RegiaoCorporal; equipamento: string | null; objetivo: string | null;
-  urlVideo: string | null; jogo: JogoId | null; config: Config; passos: string[];
-  situacao: SituacaoExercicio; origemId: string | null; autorNome: string | null;
-  criadoEm: string; atualizadoEm: string; tratamentosAtivos: number | null;
+  id: string; nome: string; jogo: JogoId | null; descricao: string | null; urlVideo: string | null;
+  config: Config; situacao: SituacaoExercicio; origemId: string | null; tratamentosAtivos: number | null;
 };
 export type ExercicioRequest = {
-  nome: string; regiao: RegiaoCorporal; equipamento: string | null; objetivo: string | null;
-  urlVideo: string | null; jogo: JogoId | null; config: Config; passos: string[]; mensagem: string | null;
+  nome: string; jogo: JogoId | null; descricao: string | null; urlVideo: string | null; config: Config;
+  mensagem: string | null;
 };
 /** `proposta` diz se a escrita foi para a biblioteca ou virou pedido de aprovação. */
 export type EscritaExercicio = { exercicio: Exercicio; proposta: boolean; solicitacaoId: string | null };
 
-export type StatusTratamento = 'ATIVO' | 'PAUSADO' | 'CONCLUIDO';
-export type DiaSemana = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+/** O `Lembrete` do diagrama: do que o paciente é lembrado. */
+export type Lembrete = { sequencia: boolean; exercicios: boolean };
 
 export type Prescricao = {
   id: string;
-  exercicio: { id: string; nome: string; regiao: RegiaoCorporal; jogo: JogoId | null; urlVideo: string | null };
-  ordem: number; config: Config; dias: DiaSemana[]; observacao: string | null;
+  exercicio: { id: string; nome: string; jogo: JogoId | null; urlVideo: string | null };
+  customizacao: Config; observacao: string | null;
 };
+/** Finalizado = progressão em 100% (o diagrama não tem status). */
 export type Tratamento = {
-  id: string; paciente: Pessoa; pacienteVinculado: boolean; profissional: Pessoa | null;
-  nome: string; objetivo: string | null; observacoes: string | null; inicio: string;
-  terminoPrevisto: string | null; lembreteDiario: string | null; status: StatusTratamento;
-  prescricoes: Prescricao[]; criadoEm: string; atualizadoEm: string;
+  id: string; paciente: Pessoa; profissional: Pessoa; inicio: string; progressao: number; sequencia: number;
+  descricao: string | null; ultimaAcao: string | null; valor: number | null; dataRetorno: string | null;
+  finalizado: boolean; lembrete: Lembrete; prescricoes: Prescricao[];
 };
 export type TratamentoResumo = {
-  id: string; nome: string; pacienteId: string; pacienteNome: string; pacienteAvatar: string | null;
-  profissionalNome: string | null; status: StatusTratamento; inicio: string; terminoPrevisto: string | null;
-  exercicios: number; atualizadoEm: string;
+  id: string; pacienteId: string; pacienteNome: string; pacienteAvatar: string | null;
+  profissionalNome: string; descricao: string | null; inicio: string; progressao: number;
+  finalizado: boolean; dataRetorno: string | null; exercicios: number;
 };
+export type SituacaoTratamento = 'EM_ANDAMENTO' | 'FINALIZADO';
 export type PrescricaoRequest = {
-  id: string | null; exercicioId: string; config: Config; dias: DiaSemana[]; observacao: string | null;
+  id: string | null; exercicioId: string; customizacao: Config; observacao: string | null;
 };
 export type TratamentoRequest = {
-  pacienteId: string; profissionalId: string | null; nome: string; objetivo: string | null;
-  observacoes: string | null; inicio: string; terminoPrevisto: string | null; lembreteDiario: string | null;
-  status: StatusTratamento; prescricoes: PrescricaoRequest[];
+  pacienteId: string; profissionalId: string | null; inicio: string; descricao: string | null;
+  valor: number | null; dataRetorno: string | null; lembrete: Lembrete; prescricoes: PrescricaoRequest[];
 };

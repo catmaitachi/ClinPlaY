@@ -35,7 +35,7 @@ export function ZonaDeRiscoClinica({ minha }: { minha: MinhaClinica }) {
       <h2 className={styles.secaoTitulo} id="titulo-zona">Zona de risco</h2>
       {acao.erro && <Callout tom="erro" role="alert">{acao.erro}</Callout>}
       <div className={styles.cabecalho}>
-        <p>{minha.vinculo === 'PACIENTE' ? 'Ao sair, os profissionais desta clínica deixam de poder criar tratamentos para você. O histórico continua guardado.' : 'Ao sair, os tratamentos que você conduz continuam na clínica.'}</p>
+        <p>{minha.vinculo === 'PACIENTE' ? 'Para sair, a clínica precisa antes excluir os tratamentos que você tem aqui.' : 'Para sair, passe antes os tratamentos que você conduz a outra pessoa da equipe.'}</p>
         <Button inline variant="ghost" className={styles.perigo} disabled={acao.enviando} onClick={() => { setConfirmando('sair'); acao.limpar(); }}>Sair da clínica</Button>
       </div>
       {confirmando === 'sair' && (

@@ -1,1 +1,0 @@
-export { Historico } from './Historico';

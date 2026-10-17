@@ -5,24 +5,21 @@ import { Callout } from '../../../../components/ui/Callout/Callout';
 import { SelectField } from '../../../../components/ui/SelectField/SelectField';
 import { TextAreaField } from '../../../../components/ui/TextAreaField/TextAreaField';
 import { TextField } from '../../../../components/ui/TextField/TextField';
-import { excluirExercicio, salvarExercicio } from '../../api';
+import { excluirExercicio, reutilizarExercicio, salvarExercicio } from '../../api';
 import { CamposConfig } from '../../components/CamposConfig/CamposConfig';
-import { Historico } from '../../components/Historico/Historico';
 import { MiniaturaVideo } from '../../components/MiniaturaVideo/MiniaturaVideo';
-import { EQUIPAMENTOS, REGIOES } from '../../constants';
 import { CONFIG_PADRAO } from '../../formato';
 import { useClinicaAcao, useClinicaAtual, useClinicaConsulta } from '../../hooks/useClinica';
-import type { Config, Exercicio, ExercicioRequest, Jogo, JogoId, RegiaoCorporal } from '../../types';
+import type { Exercicio, ExercicioRequest, Jogo, JogoId } from '../../types';
 import styles from '../../clinica.module.css';
 
 /**
- * Criar, editar e ver a proposta de um exercício (protótipos "Novo exercício" e
- * "Editar exercício").
+ * Criar, editar e ver a proposta de um exercício, nos campos do diagrama de classes
+ * (nome, jogo, descrição, vídeo e a configuração padrão).
  *
  * A página só monta o formulário DEPOIS de ter o exercício e o catálogo de jogos, e o
  * monta com `key` por exercício: o estado inicial nasce dos dados, sem efeito que
- * "acerte" o formulário um render depois (e sem o risco de sobrescrever o que a pessoa
- * já começou a digitar quando a resposta chega).
+ * "acerte" o formulário um render depois.
  */
 export function ExercicioPage() {
   const { exercicioId } = useParams();
@@ -43,13 +40,10 @@ export function ExercicioPage() {
   return <FormularioExercicio key={exercicioId ?? 'novo'} exercicio={exercicio.dados ?? undefined} jogos={jogos.dados} />;
 }
 
-type Rascunho = Omit<ExercicioRequest, 'regiao'> & { regiao: RegiaoCorporal | '' };
-
-function rascunhoDe(e?: Exercicio): Rascunho {
+function rascunhoDe(e?: Exercicio): ExercicioRequest {
   return {
-    nome: e?.nome ?? '', regiao: e?.regiao ?? '', equipamento: e?.equipamento ?? null, objetivo: e?.objetivo ?? null,
-    urlVideo: e?.urlVideo ?? null, jogo: e?.jogo ?? null, config: e?.config ?? CONFIG_PADRAO,
-    passos: e?.passos.length ? e.passos : [''], mensagem: null,
+    nome: e?.nome ?? '', jogo: e?.jogo ?? null, descricao: e?.descricao ?? null, urlVideo: e?.urlVideo ?? null,
+    config: e?.config ?? CONFIG_PADRAO, mensagem: null,
   };
 }
 
@@ -57,24 +51,22 @@ function FormularioExercicio({ exercicio, jogos }: { exercicio?: Exercicio; jogo
   const { minha, pode } = useClinicaAtual();
   const navigate = useNavigate();
   const acao = useClinicaAcao();
-  const [r, setR] = useState<Rascunho>(() => rascunhoDe(exercicio));
+  const [r, setR] = useState<ExercicioRequest>(() => rascunhoDe(exercicio));
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
   const clinicaId = minha.clinica.id;
   const lista = `/clinicas/${clinicaId}/exercicios`;
   const editor = pode('adminExercicios');
   const proposta = !!exercicio && exercicio.situacao !== 'PUBLICADO';
   const jogo = jogos.find((j) => j.id === r.jogo);
-  const mudar = (parcial: Partial<Rascunho>) => setR({ ...r, ...parcial });
+  const mudar = (parcial: Partial<ExercicioRequest>) => setR({ ...r, ...parcial });
 
   const titulo = proposta ? 'Proposta de exercício' : exercicio ? 'Editar exercício' : editor ? 'Novo exercício' : 'Propor exercício';
   const rotuloEnvio = !editor ? 'Enviar para aprovação' : exercicio ? 'Salvar alterações' : 'Criar';
 
   async function salvar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!r.regiao) return;
-    const dados: ExercicioRequest = { ...r, regiao: r.regiao, passos: r.passos.map((p) => p.trim()).filter(Boolean),
-      mensagem: editor ? null : r.mensagem };
-    const resultado = await acao.executar(() => salvarExercicio(clinicaId, exercicio?.id, dados), '');
+    const resultado = await acao.executar(() => salvarExercicio(clinicaId, exercicio?.id,
+      { ...r, nome: r.nome.trim(), mensagem: editor ? null : r.mensagem }), '');
     if (resultado.ok) {
       navigate(lista, { state: { aviso: resultado.valor.proposta
         ? 'Proposta enviada. Ela entra na biblioteca quando alguém com a permissão de exercícios aprovar.'
@@ -82,17 +74,19 @@ function FormularioExercicio({ exercicio, jogos }: { exercicio?: Exercicio; jogo
     }
   }
 
+  /* O `reutilizar()` do diagrama: a cópia nasce publicada, e a tela já abre nela para a
+     pessoa ajustar a variação que quis criar. */
+  async function reutilizar() {
+    if (!exercicio) return;
+    const resultado = await acao.executar(() => reutilizarExercicio(clinicaId, exercicio.id), '');
+    if (resultado.ok) navigate(`${lista}/${resultado.valor.id}`);
+  }
+
   async function excluir() {
     if (!exercicio) return;
     if ((await acao.executar(() => excluirExercicio(clinicaId, exercicio.id), '')).ok) {
       navigate(lista, { state: { aviso: `${exercicio.nome} foi excluído da biblioteca.` } });
     }
-  }
-
-  function moverPasso(i: number, delta: number) {
-    const passos = [...r.passos];
-    [passos[i], passos[i + delta]] = [passos[i + delta], passos[i]];
-    mudar({ passos });
   }
 
   return (
@@ -104,7 +98,7 @@ function FormularioExercicio({ exercicio, jogos }: { exercicio?: Exercicio; jogo
         </div>
         {!proposta && <div className={styles.acoes}>
           <ButtonLink inline variant="secondary" to={lista}>Cancelar</ButtonLink>
-          <Button type="submit" inline disabled={acao.enviando || !r.regiao}>{acao.enviando ? 'Salvando…' : rotuloEnvio}</Button>
+          <Button type="submit" inline disabled={acao.enviando}>{acao.enviando ? 'Salvando…' : rotuloEnvio}</Button>
         </div>}
       </header>
 
@@ -119,6 +113,9 @@ function FormularioExercicio({ exercicio, jogos }: { exercicio?: Exercicio; jogo
       {!editor && !proposta && (
         <Callout tom="info">Você não tem a permissão de exercícios desta clínica. {exercicio ? 'Sua edição' : 'O exercício'} vai como proposta, e a biblioteca só muda quando alguém aprovar.</Callout>
       )}
+      {exercicio?.situacao === 'PUBLICADO' && exercicio.origemId && (
+        <p className={styles.nota}>Este exercício reutiliza <Link className={styles.link} to={`${lista}/${exercicio.origemId}`}>outro da biblioteca</Link>.</p>
+      )}
       {acao.erro && <Callout tom="erro" role="alert">{acao.erro}</Callout>}
 
       <fieldset className={`${styles.formulario} ${styles.semMoldura}`} disabled={acao.enviando || proposta}>
@@ -127,43 +124,15 @@ function FormularioExercicio({ exercicio, jogos }: { exercicio?: Exercicio; jogo
             <h3 className={styles.secaoTitulo} id="sec-basicas">Informações básicas</h3>
             <TextField label="Nome do exercício" required maxLength={120} placeholder="Ex: Rotação externa com faixa"
               value={r.nome} onChange={(e) => mudar({ nome: e.target.value })} />
-            <div className={styles.campos}>
-              <SelectField label="Região corporal" required placeholder="Selecione" options={REGIOES}
-                value={r.regiao} onChange={(e) => mudar({ regiao: e.target.value as RegiaoCorporal })} />
-              <TextField label="Equipamento" hint="opcional" maxLength={60} list="equipamentos" placeholder="Ex: Faixa elástica"
-                value={r.equipamento ?? ''} onChange={(e) => mudar({ equipamento: e.target.value || null })} />
-              <datalist id="equipamentos">{EQUIPAMENTOS.map((q) => <option key={q} value={q} />)}</datalist>
-            </div>
-            <TextField label="Objetivo" hint="opcional" maxLength={200} placeholder="Ex: fortalecer rotadores externos"
-              value={r.objetivo ?? ''} onChange={(e) => mudar({ objetivo: e.target.value || null })} />
+            <TextAreaField label="Descrição" hint="opcional" maxLength={2000}
+              placeholder="Como executar, cuidados e o que observar"
+              value={r.descricao ?? ''} onChange={(e) => mudar({ descricao: e.target.value || null })} />
           </section>
 
-          <section className={styles.secao} aria-labelledby="sec-prescricao">
-            <h3 className={styles.secaoTitulo} id="sec-prescricao">Prescrição padrão</h3>
-            <CamposConfig valor={r.config} onMudar={(config: Config) => mudar({ config })} />
-            <p className={styles.nota}>Valores sugeridos. Eles são copiados para cada tratamento, onde podem ser ajustados para o paciente.</p>
-          </section>
-
-          <section className={styles.secao} aria-labelledby="sec-passos">
-            <h3 className={styles.secaoTitulo} id="sec-passos">Passo a passo</h3>
-            <ol className={styles.lista}>
-              {r.passos.map((passo, i) => (
-                <li key={i} className={styles.itemLista}>
-                  <span className={styles.numero} aria-hidden="true">{i + 1}</span>
-                  <TextField label={`Passo ${i + 1}`} maxLength={300} placeholder={i === 0 ? 'Descreva o primeiro passo' : 'Descreva o próximo passo'}
-                    value={passo} onChange={(e) => mudar({ passos: r.passos.map((p, j) => (j === i ? e.target.value : p)) })} />
-                  <span className={styles.botoesItem}>
-                    <Button inline size="sm" variant="ghost" disabled={i === 0} aria-label={`Subir o passo ${i + 1}`} onClick={() => moverPasso(i, -1)}>↑</Button>
-                    <Button inline size="sm" variant="ghost" disabled={i === r.passos.length - 1} aria-label={`Descer o passo ${i + 1}`} onClick={() => moverPasso(i, 1)}>↓</Button>
-                    <Button inline size="sm" variant="ghost" className={styles.perigo} disabled={r.passos.length === 1}
-                      aria-label={`Remover o passo ${i + 1}`} onClick={() => mudar({ passos: r.passos.filter((_, j) => j !== i) })}>Remover</Button>
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <div className={styles.acoes}>
-              <Button inline variant="secondary" disabled={r.passos.length >= 20} onClick={() => mudar({ passos: [...r.passos, ''] })}>Adicionar passo</Button>
-            </div>
+          <section className={styles.secao} aria-labelledby="sec-config">
+            <h3 className={styles.secaoTitulo} id="sec-config">Configuração padrão</h3>
+            <CamposConfig valor={r.config} onMudar={(config) => mudar({ config })} />
+            <p className={styles.nota}>Valores sugeridos. Eles são copiados para cada tratamento, onde podem ser ajustados para o paciente. Tempo zero quando a ação não se aplica.</p>
           </section>
         </div>
 
@@ -192,14 +161,20 @@ function FormularioExercicio({ exercicio, jogos }: { exercicio?: Exercicio; jogo
             </section>
           )}
 
-          {exercicio && <Historico clinicaId={clinicaId} entidadeId={exercicio.origemId ?? exercicio.id} />}
+          {exercicio && !proposta && editor && (
+            <section className={styles.secao} aria-labelledby="sec-reutilizar">
+              <h3 className={styles.secaoTitulo} id="sec-reutilizar">Reutilizar</h3>
+              <p className={styles.nota}>Cria uma cópia na biblioteca para montar uma variação, sem mexer neste exercício nem nos tratamentos que o usam.</p>
+              <div className={styles.acoes}><Button inline variant="secondary" onClick={() => void reutilizar()}>Reutilizar exercício</Button></div>
+            </section>
+          )}
 
           {exercicio && !proposta && editor && (
             <section className={styles.zona} aria-labelledby="sec-exclusao">
               <h3 id="sec-exclusao">Zona de exclusão</h3>
               <p>{exercicio.tratamentosAtivos
-                ? `Usado em ${exercicio.tratamentosAtivos} ${exercicio.tratamentosAtivos === 1 ? 'tratamento ativo' : 'tratamentos ativos'}. Ao excluir, ele sai do plano desses pacientes.`
-                : 'Nenhum tratamento ativo usa este exercício.'}</p>
+                ? `Usado em ${exercicio.tratamentosAtivos} ${exercicio.tratamentosAtivos === 1 ? 'tratamento em andamento' : 'tratamentos em andamento'}. Ao excluir, ele sai do plano desses pacientes.`
+                : 'Nenhum tratamento em andamento usa este exercício.'}</p>
               {confirmandoExclusao ? (
                 <div className={styles.confirmacao} role="group" aria-label={`Confirmar exclusão de ${exercicio.nome}`}>
                   <p>Excluir <strong>{exercicio.nome}</strong>? Esta ação não pode ser desfeita.</p>
