@@ -81,6 +81,17 @@ export const routes: RouteObject[] = [
         }),
       },
       {
+        /* Cadastro do paciente, pelo link que o fisioterapeuta envia: o cartão
+           da landing cadastra só fisioterapeuta (17/10/2026). Fica no ramo do
+           `AuthShell` como as outras telas de conta, e fora do `ProtectedRoute`
+           porque quem chega aqui ainda não tem conta. */
+        path: '/paciente',
+        lazy: async () => ({
+          Component: (await import('../features/auth/pages/CadastroPacientePage/CadastroPacientePage'))
+            .CadastroPacientePage,
+        }),
+      },
+      {
         path: '/esqueci-senha',
         lazy: async () => ({
           Component: (await import('../features/auth/pages/EsqueciSenhaPage/EsqueciSenhaPage'))

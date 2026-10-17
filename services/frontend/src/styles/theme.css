@@ -270,6 +270,8 @@
   /* ================= Tipografia ================= */
   --cp-font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --cp-font-display: 'Space Grotesk', system-ui, sans-serif;
+  /* A marca tem fonte própria: o logotipo não acompanha troca de tipografia do texto. */
+  --cp-font-brand: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Escala fluida: clamp em vez de media query para o texto respirar em qualquer
      largura sem degrau. O piso de cada passo é o tamanho legível no mobile. */
@@ -360,6 +362,14 @@
   --cp-radius-2xl: 2rem; /* 32px */
   --cp-radius-3xl: 2.75rem; /* 44px */
   --cp-radius-pill: 62.5rem;
+  /* Raio orgânico: cada canto diferente, como seixo, e não caixa. Para blocos de
+     cor que só se LEEM (públicos, chamada final); controle e formulário seguem
+     com o raio regular, porque forma estranha em campo parece defeito. */
+  --cp-radius-organic: 3.25rem 2rem 3.75rem 2.25rem / 2.25rem 3.5rem 2rem 3.25rem;
+  /* Variações para vizinhos: três blocos lado a lado com o MESMO seixo viram
+     carimbo. */
+  --cp-radius-organic-2: 2rem 3.75rem 2.5rem 3rem / 3.5rem 2.25rem 3.75rem 2rem;
+  --cp-radius-organic-3: 3.75rem 2.5rem 2rem 3.5rem / 2.5rem 3.25rem 3.5rem 2.25rem;
 
   /* ================= Movimento =================
      Teto de 300ms para qualquer transição que responda a uma ação do usuário:
@@ -374,6 +384,12 @@
   --cp-dur-base: 220ms;
   --cp-dur-slow: 420ms;
   --cp-dur-slower: 720ms;
+  /* Coreografia das cenas da landing (ver `useCenas`): UMA duração, UMA curva e
+     UM passo de escalonamento para todas as seções. Muda o gesto, não o ritmo. */
+  --cp-cena-dur: var(--cp-dur-slower);
+  --cp-cena-curva: var(--cp-ease-out);
+  --cp-cena-passo: 110ms;
+  --cp-cena-desloc: 1.75rem;
   --cp-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --cp-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --cp-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -474,6 +490,22 @@
   --cp-field-bg: #1e2732;
   --cp-bg-rgb: 33, 43, 54;
   --cp-band-rgb: 42, 57, 61;
+
+  /* ---- Campos de cor da landing (17/10/2026) ----
+     No escuro os campos eram os do claro, e a página virou três manchas: o
+     verde do palco aceso num fundo escuro, o dourado ofuscando a vitrine do
+     paciente e a trilha navy sumindo, porque o fundo também é navy. Cada campo
+     desce um degrau: o verde fica profundo, o dourado perde o claro de cima
+     (navy sobre ele segue acima de 7:1), e a trilha fica MAIS FUNDA que o
+     fundo, com um puxão de verde-petróleo, para voltar a ser uma faixa. */
+  --cp-grad-banner: linear-gradient(
+    160deg,
+    var(--cp-green-900) 0%,
+    var(--cp-green-800) 55%,
+    var(--cp-green-700) 100%
+  );
+  --cp-grad-accent: linear-gradient(135deg, var(--cp-gold-400) 0%, var(--cp-gold-500) 100%);
+  --cp-grad-moss: linear-gradient(150deg, #161d26 0%, #0f2c33 100%);
 
   /* ---- Texto ---- */
   --cp-ink: #eaf1f6;

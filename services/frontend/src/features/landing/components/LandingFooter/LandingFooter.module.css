@@ -97,7 +97,7 @@
   transition: color var(--cp-dur-fast) var(--cp-ease-out);
 }
 
-.linkContato svg {
+.linkContato > span {
   color: var(--cp-primary);
   flex: none;
 }

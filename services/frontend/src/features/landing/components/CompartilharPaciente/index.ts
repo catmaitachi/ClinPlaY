@@ -1,0 +1,1 @@
+export { CompartilharPaciente } from './CompartilharPaciente';

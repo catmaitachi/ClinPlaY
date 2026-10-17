@@ -1,7 +1,26 @@
 .pagina {
+  /* Tipografia da landing (17/10/2026): Inter no texto e a Nunito da marca nos
+     títulos (a Bricolage Grotesque foi tentada e descartada no mesmo dia). Fica
+     escopada aqui até o resto do site seguir a landing. */
+  --cp-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cp-font-display: var(--cp-font-brand);
   position: relative;
   min-height: 100%;
   background: var(--cp-bg);
+  font-family: var(--cp-font-body);
+}
+
+/* Trecho claro com a sua lava lamp atrás. A lava se desvanece no topo e na
+   base: sem isso, uma bolha cortada no limite do trecho vira uma linha reta. */
+.trecho {
+  position: relative;
+  isolation: isolate;
+}
+
+.lava {
+  z-index: -1;
+  -webkit-mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent);
 }
 
 .conteudo {
@@ -20,42 +39,4 @@
     rgba(var(--cp-band-rgb), 0.75) 22%,
     rgba(var(--cp-band-rgb), 0) 100%
   );
-  padding-block: var(--cp-section-y) 0;
-}
-
-.recursosCabecalho {
-  width: 100%;
-  max-width: var(--cp-container);
-  margin: 0 auto;
-  padding: 0 var(--cp-gutter);
-}
-
-.recursosTitulo {
-  max-width: 20ch;
-  margin-top: var(--cp-space-4);
-  font-size: var(--cp-step-4);
-  line-height: var(--cp-leading-4);
-  letter-spacing: var(--cp-tracking-4);
-  font-weight: 700;
-}
-
-.recursosTexto {
-  max-width: 54ch;
-  margin-top: var(--cp-space-3);
-  font-size: var(--cp-step-1);
-  line-height: var(--cp-leading-1);
-  letter-spacing: var(--cp-tracking-1);
-  color: var(--cp-text-soft);
-}
-
-@media (max-width: 760px) {
-  .recursosCabecalho {
-    text-align: center;
-  }
-
-  .recursosTitulo,
-  .recursosTexto {
-    margin-left: auto;
-    margin-right: auto;
-  }
 }

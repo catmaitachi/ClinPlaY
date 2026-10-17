@@ -1,86 +1,100 @@
+/* Cada vitrine é uma faixa de ponta a ponta com o conteúdo no contêiner. A
+   faixa existe para o campo de cor (`.dourado`) poder ir até as bordas. */
 .secao {
+  width: 100%;
+}
+
+.interno {
   display: grid;
-  gap: clamp(40px, 5vw, 72px);
+  gap: clamp(2.5rem, 5vw, 4.5rem);
   align-items: center;
   width: 100%;
   max-width: var(--cp-container);
   margin: 0 auto;
-  padding: clamp(56px, 7vw, 96px) var(--cp-gutter);
-  /* NÃO usar `content-visibility: auto` aqui. Ele implica `contain: paint`, que
-     RECORTA tudo que passa da caixa da seção, e a aura decorativa das telas
-     transborda de propósito: o efeito aparecia cortado numa linha reta no fim de
-     cada bloco. A economia de renderização não paga esse preço. */
+  padding: clamp(4rem, 8vw, 7rem) var(--cp-gutter);
+  /* NÃO usar `content-visibility: auto` aqui: ele implica `contain: paint` e
+     recorta o que passa da caixa, inclusive a base do notebook. */
 }
 
 .texto {
-  max-width: 560px;
-}
-
-.etiqueta {
-  display: flex;
-  align-items: center;
-  gap: var(--cp-space-3);
-}
-
-.icone {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: var(--cp-radius-lg);
-  background: var(--cp-bg);
-  color: var(--cp-primary);
-  box-shadow: var(--cp-neu-sm);
-  flex: none;
+  /* Largura explícita: com `container-type: inline-size` a caixa não mede o
+     próprio conteúdo, e com margem automática ela encolhia a ZERO, uma palavra
+     por linha. */
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+  text-align: center;
+  container-type: inline-size;
 }
 
 .titulo {
-  margin-top: var(--cp-space-5);
-  font-size: var(--cp-step-3);
-  line-height: var(--cp-leading-3);
-  letter-spacing: var(--cp-tracking-3);
-  font-weight: 700;
+  font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  font-weight: 800;
 }
 
+/* Justificado à moda do LaTeX, só em coluna larga (ver o hero). */
 .descricao {
-  max-width: 52ch;
   margin-top: var(--cp-space-4);
   font-size: var(--cp-step-1);
-  line-height: var(--cp-leading-1);
+  line-height: var(--cp-leading-0);
   letter-spacing: var(--cp-tracking-1);
-  color: var(--cp-text-soft);
+  color: var(--cp-text);
 }
 
+@container (min-width: 30rem) {
+  .descricao {
+    text-align: justify;
+    text-align-last: center;
+  }
+}
+
+/* Cada item com o ícone DELE (Material 3), e não o mesmo conferido verde em
+   nove listas: o ícone diz do que o item trata antes de ele ser lido. */
 .itens {
   display: flex;
   flex-direction: column;
-  gap: var(--cp-space-3);
-  margin-top: var(--cp-space-6);
+  gap: var(--cp-space-2);
+  width: fit-content;
+  margin: var(--cp-space-6) auto 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
 }
 
 .item {
   display: flex;
-  align-items: flex-start;
-  gap: 11px;
+  align-items: center;
+  gap: var(--cp-space-3);
   font-weight: 600;
-  color: var(--cp-text);
+  color: var(--cp-ink);
 }
 
-.item svg {
-  color: var(--cp-green-500);
-  flex: none;
-  /* Alinha o ícone com a primeira linha do texto, não com o bloco inteiro. */
-  margin-top: 3px;
+.item > span {
+  color: var(--cp-primary);
 }
 
-/* ---- Desktop: duas colunas, alternando o lado da tela ---- */
+/* Selo do tema da vitrine: ícone cheio num disco da cor da marca. */
+.selo {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: var(--cp-space-4);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+/* ---- Lado a lado: texto numa coluna, tela na outra ----
+   O texto continua CENTRADO na coluna dele (17/10/2026): alinhado à esquerda,
+   ele quebrava a leitura centrada do resto da página. */
 @media (min-width: 900px) {
-  .secao {
+  .lado .interno {
     grid-template-columns: 1fr 1fr;
   }
 
-  /* A inversão é visual. A ordem do DOM continua texto → tela em todos os
-     blocos, então teclado e leitor de tela nunca pulam de um lado para o outro. */
   .invertido .texto {
     order: 2;
   }
@@ -90,61 +104,36 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* `data-revelar` FICA, mas só como gate de desempenho: ele é o que segura a
-     animação interna do mock (a barra que cresce, as colunas que sobem) parada
-     no primeiro quadro até a seção entrar na tela, para ela não rodar longe dos
-     olhos. Ver o rodapé de Mockups.module.css.
-
-     O que saiu daqui foi a ENTRADA da seção: texto e moldura subindo com fade a
-     cada bloco. Entrada assim em toda seção é o default genérico que denuncia
-     página gerada, e o efeito de acumular quatro delas é o oposto do que cada
-     uma pretendia: em vez de dar ritmo, some com o ritmo, porque nada mais se
-     destaca quando tudo entra igual. A página tem UM momento orquestrado, a
-     cascata do hero, e ele basta. */
-  .icone {
-    transition:
-      transform var(--cp-dur-base) var(--cp-ease-spring),
-      color var(--cp-dur-base) var(--cp-ease-out),
-      box-shadow var(--cp-dur-base) var(--cp-ease-out);
-  }
-
-  /* O ícone da etiqueta acompanha o hover da seção inteira, e só onde existe
-     ponteiro: no toque o realce grudaria na seção tocada. */
-  @media (hover: hover) and (pointer: fine) {
-    .secao:hover .icone {
-      transform: translateY(-3px) rotate(-4deg);
-      color: var(--cp-primary-hover);
-      box-shadow: var(--cp-neu-hover);
-    }
-  }
+/* ---- Centro: texto em cima, tela larga embaixo ---- */
+.centro .texto {
+  max-width: 40rem;
 }
 
-@media (max-width: 760px) {
-  .secao {
-    gap: var(--cp-space-8);
-    padding-block: clamp(64px, 12vw, 88px);
-  }
+/* ---- Campo dourado de ponta a ponta ----
+   Cor viva da marca, e a sequência é o tema dele: é o dourado da chama. Todo
+   texto aqui é navy, nos dois temas, porque o campo não muda de tema e branco
+   sobre esse dourado não passa nem perto de AA. */
+.dourado {
+  background: var(--cp-grad-accent);
+}
 
-  .texto {
-    margin: 0 auto;
-    text-align: center;
-  }
+.dourado .titulo,
+.dourado .descricao,
+.dourado .item {
+  color: var(--cp-navy);
+}
 
-  .etiqueta {
-    justify-content: center;
-  }
+.dourado .item > span,
+.dourado .selo {
+  color: var(--cp-navy);
+}
 
-  .descricao {
-    margin-left: auto;
-    margin-right: auto;
-  }
+.dourado .selo {
+  background: rgba(255, 255, 255, 0.55);
+}
 
-  /* Itens com ícone precisam de uma margem comum à esquerda; o bloco é que se
-     centraliza. */
-  .itens {
-    width: fit-content;
-    margin: var(--cp-space-6) auto 0;
-    gap: var(--cp-space-4);
-  }
+/* O gesto de entrada vem da coreografia única (`useCenas`, `global.css`); aqui
+   só o lado para onde o celular gira, que acompanha o lado do texto. */
+.invertido .midia {
+  --giro: -4deg;
 }

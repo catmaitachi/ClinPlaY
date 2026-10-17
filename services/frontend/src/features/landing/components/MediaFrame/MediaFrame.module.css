@@ -1,62 +1,258 @@
-/* O envelope existe para a aura decorativa poder transbordar a moldura sem
-   empurrar o layout: ela é `position: absolute` aqui dentro. */
 .envelope {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  gap: var(--cp-space-3);
+  width: 100%;
   margin: 0;
-  isolation: isolate;
 }
 
-/* ---- Moldura ---- */
-.frame {
+/* Dentro do celular: a folga de cima é a da ilha, e o mock ocupa o resto. */
+.telaCelular {
+  flex: 1;
+  display: flex;
+}
+
+/* ================= Notebook em 3D =================
+   Visto de frente e de um pouco acima: a tampa reclinada alguns graus, com aro
+   fino, câmera, reflexo no vidro e grossura; embaixo, a mesa do teclado e a
+   borda da frente. É CSS, sem imagem: troca de tema com a página e fica nítido
+   em qualquer densidade.
+
+   Tampa e base são planos de verdade no MESMO espaço 3D (`.cena`), girando na
+   mesma dobradiça (17/10/2026). A base já foi um trapézio desenhado em 2D, e a
+   tampa, que gira em 3D, fechava mais larga que ele e parava no ar, acima da
+   mesa. Agora a mesa tem a profundidade da tampa, e a tampa fechada pousa
+   exatamente sobre ela.
+
+   Tudo é medido em `cqi` do próprio notebook, inclusive a PERSPECTIVA: com ela
+   em px, o mesmo notebook teria outra deformação em cada largura de tela, e a
+   base passaria da goteira no celular. Com 450cqi, a frente da mesa fica 16%
+   mais larga que a tampa (8% de cada lado), e a largura desconta 20% para ela. */
+.notebook {
+  container-type: inline-size;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border-radius: var(--cp-radius-2xl);
-  background: var(--cp-bg);
-  box-shadow: var(--cp-neu-lg);
+  width: min(100% / 1.2, var(--notebook-largura, 58rem));
 }
 
-.chrome {
-  display: flex;
-  gap: 7px;
-  padding: 2px 6px 0;
+/* O olho fica 40cqi acima da dobradiça: é o que mostra a mesa em profundidade
+   sem achatar a tampa aberta. O padding de baixo é o lugar da base, que é
+   posicionada em absoluto e girada para fora do fluxo. */
+.cena {
+  position: relative;
+  padding-bottom: 10cqi;
+  perspective: 450cqi;
+  perspective-origin: 50% 23.5cqi;
+  transform-style: preserve-3d;
 }
 
-.pontoVermelho,
-.pontoAmarelo,
-.pontoVerde {
-  width: 9px;
-  height: 9px;
+/* A luz vem do canto superior esquerdo (regra do sistema): o aro é mais claro
+   ali, e um fio claro por dentro faz o chanfro do metal. O fundo do aro é
+   também a casca de trás, que aparece com a tampa fechada. */
+.tampa {
+  --tampa-grossura: 1.3cqi;
+  position: relative;
+  padding: 1.3cqi;
+  /* Cantos externos RETOS: a borda e a casca são planos retos, e qualquer
+     arredondado na tampa deixava, em 3D, uma ponta sem encontro entre a frente
+     e a casca (17/10/2026). */
+  border-radius: 0;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--cp-navy) 82%, var(--cp-white)) 0%,
+    var(--cp-navy) 22%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cp-white) 14%, transparent);
+  transform-origin: 50% 100%;
+  transform: rotateX(3deg);
+  transform-style: preserve-3d;
+}
+
+/* A casca de trás, recuada pela grossura: com a tampa fechada é ela que fica
+   por cima, na altura certa, e não o plano da tela. Sem ela, a borda subia
+   acima de uma tampa sem volume. */
+.costas {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--cp-navy) 78%, var(--cp-white)) 0%,
+    color-mix(in srgb, var(--cp-navy) 90%, var(--cp-white)) 100%
+  );
+  transform: translateZ(calc(-1 * var(--tampa-grossura)));
+}
+
+/* A grossura da tampa: a face da borda de cima, de ponta a ponta, dobrada 90°
+   para trás até a casca. Com a tampa aberta ela fica atrás da borda, fora de
+   vista; fechando, ela gira até ficar de frente e vira a faixa de cima do
+   aparelho fechado. */
+.espessura {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--tampa-grossura);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cp-navy) 70%, var(--cp-white)) 0%,
+    color-mix(in srgb, var(--cp-navy) 84%, var(--cp-white)) 45%,
+    var(--cp-navy) 100%
+  );
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+}
+
+.camera {
+  position: absolute;
+  top: 0.4cqi;
+  left: 50%;
+  width: 0.55cqi;
+  height: 0.55cqi;
   border-radius: 50%;
+  background: color-mix(in srgb, var(--cp-white) 22%, var(--cp-navy));
+  transform: translateX(-50%);
+  backface-visibility: hidden;
 }
 
-.pontoVermelho {
-  background: #e6a1a1;
-}
-.pontoAmarelo {
-  background: var(--cp-gold-300);
-}
-.pontoVerde {
-  background: var(--cp-green-300);
-}
-
-.palco {
-  /* Proporção reservada ANTES de a mídia carregar: sem isto o bloco muda de
-     altura quando o GIF chega e empurra a página inteira (CLS). */
-  aspect-ratio: 4 / 3;
-  border-radius: var(--cp-radius-xl);
-  /* `clip`, não `hidden`: com `hidden` o palco vira contêiner de rolagem e perde
-     o mínimo automático do `aspect-ratio`, então no celular o 4:3 ficava mais
-     baixo que o mock e cortava a legenda e o placar. Com `clip` ele cresce até
-     caber o conteúdo e continua recortando a mídia nos cantos. */
+/* Proporção reservada ANTES de a mídia carregar (CLS). `clip`, não `hidden`:
+   com `hidden` a caixa vira contêiner de rolagem e perde o mínimo automático do
+   `aspect-ratio`, e o mock seria cortado em vez de a tela crescer. A face de
+   trás é escondida: com a tampa fechada, quem aparece é a casca, não a tela
+   espelhada. */
+.telaNotebook {
+  position: relative;
+  aspect-ratio: 16 / 10;
   overflow: clip;
-  background: var(--cp-bg-sunken);
-  box-shadow: var(--cp-neu-inset);
+  border-radius: 0.9cqi;
+  background: var(--cp-bg);
+  backface-visibility: hidden;
+}
+
+/* A tela escurece enquanto a tampa fecha: ela se vira para longe da luz. Fica
+   parada em zero sem a animação de rolagem (ver o fim do arquivo). */
+.telaNotebook::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--cp-navy);
+  opacity: 0;
+}
+
+/* O vidro: um reflexo largo vindo da luz, por cima de mock, imagem ou vídeo. */
+.telaNotebook::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    color-mix(in srgb, var(--cp-white) 16%, transparent) 0%,
+    transparent 34%
+  );
+}
+
+/* ---- Base ----
+   A mesa é um plano com a profundidade da tampa, deitado a partir da dobradiça
+   e virado para cima, e começa EXATAMENTE nela: um recuo de um fio, que existiu
+   para a tela fechada não piscar sobre a mesa, abria uma linha verde na
+   dobradiça. A piscada não aparece porque a casca da tampa fechada fica por
+   cima das duas. Mais escura junto da tampa, onde ela faz sombra. */
+.base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 10cqi);
+  height: calc(100% - 10cqi);
+  /* Canto reto na dobradiça e pequeno na frente, pelo mesmo motivo da tampa:
+     a borda da frente é um plano reto pendurado nele. */
+  border-radius: 0;
+  background: linear-gradient(
+    180deg,
+    var(--cp-navy) 0%,
+    color-mix(in srgb, var(--cp-navy) 80%, var(--cp-white)) 22%,
+    color-mix(in srgb, var(--cp-navy) 86%, var(--cp-white)) 100%
+  );
+  transform-origin: 50% 0;
+  transform: rotateX(90deg);
+  transform-style: preserve-3d;
+}
+
+/* Fileiras de teclas: duas grades repetidas, baixo contraste. É textura, não
+   teclado legível; a perspectiva da mesa as encurta sozinha. */
+.teclado {
+  position: absolute;
+  top: 9%;
+  left: 11%;
+  right: 11%;
+  height: 44%;
+  border-radius: 0.6cqi;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 0.35cqi,
+      rgba(var(--cp-shadow-tint), 0.55) 0.35cqi 5.6cqi
+    ),
+    rgba(var(--cp-shadow-tint), 0.25);
+  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 15.5%, transparent 15.5% 16.6%);
+  mask-image: repeating-linear-gradient(180deg, #000 0 15.5%, transparent 15.5% 16.6%);
+}
+
+.trackpad {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  width: 34%;
+  height: 30%;
+  border-radius: 1cqi;
+  background: color-mix(in srgb, var(--cp-navy) 76%, var(--cp-white));
+  box-shadow: inset 0 0 0 1px rgba(var(--cp-shadow-tint), 0.3);
+  transform: translateX(-50%);
+}
+
+/* A borda da frente: pendurada na frente da mesa, de pé, virada para quem
+   olha. Mais grossa que a tampa, como num notebook de verdade, com o rebaixo
+   do dedo no meio. */
+.frente {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 1.9cqi;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cp-navy) 70%, var(--cp-white)) 0%,
+    var(--cp-navy) 100%
+  );
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+}
+
+.frente::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 12%;
+  height: 55%;
+  border-radius: 0 0 1cqi 1cqi;
+  background: rgba(var(--cp-shadow-tint), 0.45);
+  transform: translateX(-50%);
+}
+
+/* A sombra de contato, no chão, embaixo da frente: é ela que põe o aparelho em
+   cima de alguma coisa. */
+.cena::after {
+  content: '';
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -1.5cqi;
+  height: 5cqi;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--cp-shadow-tint), 0.4), transparent);
 }
 
 .midia,
@@ -69,40 +265,54 @@
   object-fit: cover;
 }
 
-.legenda {
-  padding-left: 4px;
-  font-size: var(--cp-step--2);
-  font-weight: 700;
-  letter-spacing: var(--cp-tracking-caps);
-  text-transform: uppercase;
-  color: var(--cp-text-muted);
-}
+/* ================= A tampa fecha com a rolagem =================
+   Conforme o notebook sai da tela, a tampa gira na dobradiça até pousar na
+   mesa, e reabre quando se rola de volta (17/10/2026). É animação ligada à
+   ROLAGEM (`view-timeline`), não ao tempo: o progresso é a posição do notebook
+   na janela, sem JS e fora da linha principal.
 
-/* A partir do tablet a moldura alta demais fica estranha; a proporção abre para
-   acompanhar a coluna de texto ao lado. */
-@media (min-width: 900px) {
-  .palco {
-    aspect-ratio: 16 / 11;
-  }
-}
+   A linha do tempo é do `.notebook`, que não gira; medida na própria tampa,
+   ela mudaria com o giro. A faixa começa com o notebook já subindo (60% de
+   `contain`) e termina antes de ele sair (60% de `exit`), para a tampa fechar
+   AINDA visível.
 
-/* ---- Movimento ----
-   A moldura flutua devagar, e só. A aura decorativa que derivava atrás dela em
-   outro ritmo (o que produzia um paralaxe sem nenhum cálculo no scroll) foi
-   removida: o showcase agora é a tela sobre o fundo da página, sem ornamento.
-   Só `transform`, então roda no compositor. */
-@media (prefers-reduced-motion: no-preference) {
-  .frame {
-    animation: flutuarTela 4.6s var(--cp-ease-in-out) infinite;
+   Sem suporte (Firefox, Safari antigo) ou com menos movimento, a tampa fica
+   aberta. A guarda do `data-reduzir-movimento` é obrigatória: o corte global de
+   movimento zera `animation-duration`, e numa animação de rolagem isso a
+   mandaria direto para o fim, com a tampa fechada. */
+@supports (animation-timeline: view()) {
+  .notebook {
+    view-timeline: --notebook block;
   }
 
-  @keyframes flutuarTela {
-    0%,
-    100% {
-      transform: translateY(0);
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-reduzir-movimento='true'])) .tampa,
+    :global(html:not([data-reduzir-movimento='true'])) .telaNotebook::before {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --notebook;
+      animation-range: contain 60% exit 60%;
     }
-    50% {
-      transform: translateY(-10px);
+
+    :global(html:not([data-reduzir-movimento='true'])) .tampa {
+      animation-name: fecharTampa;
+    }
+
+    :global(html:not([data-reduzir-movimento='true'])) .telaNotebook::before {
+      animation-name: apagarTela;
+    }
+  }
+
+  @keyframes fecharTampa {
+    to {
+      transform: rotateX(-90deg);
+    }
+  }
+
+  @keyframes apagarTela {
+    to {
+      opacity: 0.75;
     }
   }
 }

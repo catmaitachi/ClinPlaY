@@ -49,7 +49,7 @@
   width: calc(50% - 8px);
   border-radius: var(--cp-radius-lg);
   background: linear-gradient(180deg, var(--cp-primary-bright), var(--cp-primary));
-  box-shadow: 0 3px 0 var(--cp-primary-deep), var(--cp-shadow-primary);
+  box-shadow: 0 3px 0 var(--cp-primary-deep);
   /* Ela é decoração: quem recebe o clique e o foco é o `button` por cima. */
   pointer-events: none;
 }

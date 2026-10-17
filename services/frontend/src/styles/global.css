@@ -314,3 +314,95 @@ html[data-tamanho-fonte='MAIOR'] {
     scroll-behavior: auto !important;
   }
 }
+
+/* ===== Cenas: a coreografia única da landing (ver `useCenas`) =====
+   `[data-cena]` é a seção observada; `[data-entra]` é o que entra, e o valor dá
+   o gesto. `--ordem` escalona dentro da cena. O estado inicial só se esconde com
+   `.cenas` no `html` (o observador rodou) e sem pedido de menos movimento, por
+   nenhuma das duas vias: sem isso, nada aqui fica invisível. Só `transform` e
+   `opacity`, uma vez por cena.
+
+   A SEÇÃO nunca entra, só o que está dentro dela: uma faixa de cor que nasce
+   invisível deixa um buraco na página enquanto se rola até ela, e ele "estoura"
+   quando o observador dispara. Foi o defeito da trilha navy (17/10/2026). */
+@media (prefers-reduced-motion: no-preference) {
+  html.cenas:not([data-reduzir-movimento='true']) [data-cena]:not([data-entrou]) [data-entra] {
+    opacity: 0;
+  }
+
+  html.cenas:not([data-reduzir-movimento='true']) [data-cena][data-entrou] [data-entra] {
+    animation: var(--cena-gesto, cena-subir) var(--cp-cena-dur) var(--cp-cena-curva)
+      calc(var(--ordem, 0) * var(--cp-cena-passo)) both;
+  }
+
+  [data-entra='subir'] { --cena-gesto: cena-subir; }
+  [data-entra='palco'] { --cena-gesto: cena-palco; }
+  [data-entra='girar'] { --cena-gesto: cena-girar; }
+  [data-entra='tampa'] { --cena-gesto: cena-tampa; }
+  [data-entra='acender'] { --cena-gesto: cena-acender; }
+
+  @keyframes cena-subir {
+    from { opacity: 0; transform: translateY(var(--cp-cena-desloc)); }
+  }
+  @keyframes cena-palco {
+    from { opacity: 0; transform: translateY(var(--cp-cena-desloc)) scale(0.96); }
+  }
+  /* O celular sobe e se endireita, girando para o lado do texto. */
+  @keyframes cena-girar {
+    from { opacity: 0; transform: translateY(12%) rotate(var(--giro, 4deg)); }
+  }
+  /* O notebook abre a tampa. */
+  @keyframes cena-tampa {
+    from { opacity: 0; transform: perspective(1200px) rotateX(-24deg) translateY(8%); }
+  }
+  @keyframes cena-acender {
+    from { opacity: 0; transform: scale(0.6); }
+  }
+}
+
+/* ===== Borda orgânica das faixas de cor =====
+   Faixa de ponta a ponta termina em onda, não em linha reta: a máscara recorta
+   o topo e a base (o que fica por baixo é o fundo da página) e deixa o meio
+   inteiro. São TRÊS pares de ondas (a, b, c), cada uma com cristas de altura e
+   largura diferentes e sem simetria: uma onda só, repetida em toda faixa, virava
+   padrão visível e deixava de parecer orgânica (crítica de 17/10/2026). Cada
+   faixa escolhe o par dela (`.onda-b`, `.onda-c`) e a altura muda junto. O
+   conteúdo não entra na faixa da onda: o padding das seções é maior que ela. */
+:root {
+  --onda-topo-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V70C110 52 190 20 330 24S560 74 720 66 930 18 1080 30 1330 72 1440 48V100Z'/%3E%3C/svg%3E");
+  --onda-base-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0V38C150 64 260 88 420 74S700 30 860 44 1180 92 1440 58V0Z'/%3E%3C/svg%3E");
+  --onda-topo-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V40C160 30 240 72 420 70S690 26 880 34 1170 80 1300 62 1400 30 1440 34V100Z'/%3E%3C/svg%3E");
+  --onda-base-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0V56C120 80 300 70 470 50S760 84 980 76 1290 36 1440 46V0Z'/%3E%3C/svg%3E");
+  --onda-topo-c: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V58C200 78 330 30 520 36S800 70 960 52 1250 16 1440 40V100Z'/%3E%3C/svg%3E");
+  --onda-base-c: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0V44C180 30 300 84 520 80S860 40 1040 56 1320 86 1440 70V0Z'/%3E%3C/svg%3E");
+  --onda-meio: linear-gradient(#000 0 0);
+}
+
+.onda {
+  --onda-topo: var(--onda-topo-a);
+  --onda-base: var(--onda-base-a);
+  --onda-alt-topo: clamp(2rem, 4.5vw, 4rem);
+  --onda-alt-base: clamp(1.5rem, 3.5vw, 3rem);
+  -webkit-mask:
+    var(--onda-topo) top / 100% var(--onda-alt-topo) no-repeat,
+    var(--onda-meio) 0 calc(var(--onda-alt-topo) - 1px) / 100% calc(100% - var(--onda-alt-topo) - var(--onda-alt-base) + 2px) no-repeat,
+    var(--onda-base) bottom / 100% var(--onda-alt-base) no-repeat;
+  mask:
+    var(--onda-topo) top / 100% var(--onda-alt-topo) no-repeat,
+    var(--onda-meio) 0 calc(var(--onda-alt-topo) - 1px) / 100% calc(100% - var(--onda-alt-topo) - var(--onda-alt-base) + 2px) no-repeat,
+    var(--onda-base) bottom / 100% var(--onda-alt-base) no-repeat;
+}
+
+.onda-b {
+  --onda-topo: var(--onda-topo-b);
+  --onda-base: var(--onda-base-b);
+  --onda-alt-topo: clamp(1.5rem, 3vw, 2.75rem);
+  --onda-alt-base: clamp(2.25rem, 5vw, 4.5rem);
+}
+
+.onda-c {
+  --onda-topo: var(--onda-topo-c);
+  --onda-base: var(--onda-base-c);
+  --onda-alt-topo: clamp(2.5rem, 5.5vw, 5rem);
+  --onda-alt-base: clamp(1.75rem, 3vw, 2.5rem);
+}

@@ -1,22 +1,27 @@
 import { SHOWCASES } from '../../content';
-import { Audiences } from '../../components/Audiences';
-import { AuthSection } from '../../components/AuthSection';
-import { FinalCTA } from '../../components/FinalCTA';
-import { Hero } from '../../components/Hero';
-import { LandingFooter } from '../../components/LandingFooter';
-import { LandingHeader } from '../../components/LandingHeader';
-import { Showcase } from '../../components/Showcase';
-import { Steps } from '../../components/Steps';
+import { AuthSection } from '../../components/AuthSection/AuthSection';
+import { CompartilharPaciente } from '../../components/CompartilharPaciente/CompartilharPaciente';
+import { Hero } from '../../components/Hero/Hero';
+import { LandingFooter } from '../../components/LandingFooter/LandingFooter';
+import { LandingHeader } from '../../components/LandingHeader/LandingHeader';
+import { Showcase } from '../../components/Showcase/Showcase';
+import { Steps } from '../../components/Steps/Steps';
+import { LavaLamp } from '../../../../components/background/LavaLamp';
+import { useTemaAtivo } from '../../../../lib/tema';
 import { useAncoraDeChegada } from '../../hooks/useAncoraDeChegada';
+import { useCenas } from '../../hooks/useCenas';
 import styles from './LandingPage.module.css';
 
 /**
  * Tela de apresentação da ClinPlaY — a rota pública `/`.
  *
- * Ordem das seções: promessa (hero), cadastro e login, como funciona, o que a
- * plataforma faz (showcases), para quem é, chamada final. O formulário vem logo
- * na segunda seção: quem se convenceu no título não precisa ir para outra
- * página para começar, e quem ainda não se convenceu continua rolando.
+ * A página fala com a CLÍNICA (17/10/2026), e a ordem segue quem age no
+ * tratamento: o painel de gestão (hero), o trabalho da clínica (trilha), o
+ * profissional e o paciente (vitrines), e só então o cadastro, que é do
+ * fisioterapeuta e fecha a página. "Para quem é" saiu: as três vitrines que
+ * vieram no lugar dele já são os três públicos, cada um com a sua tela. A
+ * chamada final também saiu (17/10/2026): logo depois do cadastro, ela só
+ * repetia o convite que a pessoa tinha acabado de ver.
  *
  * O primeiro elemento focável da página é o link de pular para o conteúdo: sem
  * ele, quem navega por teclado atravessa o cabeçalho inteiro a cada visita.
@@ -25,6 +30,12 @@ export function LandingPage() {
   /* Chegar em `/#entrar` tem de PARAR em `#entrar`. Ver o hook: nem a carga
      direta nem a navegação do React Router rolam a página sozinhas. */
   useAncoraDeChegada();
+  /* A coreografia única das animações: um observador para a página toda. */
+  useCenas();
+  /* A ÚNICA leitura de tema em componente do projeto, e ela é justificada: as cores do
+     shader são uniformes numéricos, e nenhum `var(--cp-*)` chega até lá. Todo o resto
+     desta página troca de cor sozinho, sem render nenhum. Ver `useTemaAtivo`. */
+  const paleta = useTemaAtivo() === 'escuro' ? 'verdeEscuro' : 'verde';
 
   return (
     <div className={styles.pagina}>
@@ -35,27 +46,30 @@ export function LandingPage() {
       <LandingHeader />
 
       <main id="conteudo" className={styles.conteudo} aria-label="Conteúdo principal">
-        <Hero />
-        <AuthSection />
+        {/* As bolhas rolam COM a página: uma lava lamp por trecho claro, atrás
+            dele. Presa à janela, ela parecia papel de parede parado enquanto o
+            conteúdo corria por cima (rejeitada em 17/10/2026). Cada uma para
+            quando sai da tela, então só uma ou duas rodam por vez. */}
+        <div className={styles.trecho}>
+          <LavaLamp className={styles.lava} paleta={paleta} />
+          <Hero />
+        </div>
+
         <Steps />
 
-        <section id="recursos" className={styles.recursos} aria-labelledby="recursos-titulo">
-          <div className={styles.recursosCabecalho}>
-            <h2 id="recursos-titulo" className={styles.recursosTitulo}>
-              O que acontece entre uma consulta e a próxima
-            </h2>
-            <p className={styles.recursosTexto}>
-              É nesse intervalo que o tratamento se ganha ou se perde. A ClinPlaY vive nele.
-            </p>
-          </div>
-
+        <div className={`${styles.recursos} ${styles.trecho}`}>
+          <LavaLamp className={styles.lava} paleta={paleta} />
           {SHOWCASES.map((dados, i) => (
-            <Showcase key={dados.id} dados={dados} indice={i} />
+            <Showcase key={dados.id} dados={dados} indice={i}>
+              {dados.id === 'paciente' && <CompartilharPaciente />}
+            </Showcase>
           ))}
-        </section>
+        </div>
 
-        <Audiences />
-        <FinalCTA />
+        <div className={styles.trecho}>
+          <LavaLamp className={styles.lava} paleta={paleta} />
+          <AuthSection />
+        </div>
       </main>
 
       <LandingFooter />
