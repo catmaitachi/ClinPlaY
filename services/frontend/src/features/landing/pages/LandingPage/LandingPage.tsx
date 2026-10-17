@@ -6,8 +6,6 @@ import { LandingFooter } from '../../components/LandingFooter/LandingFooter';
 import { LandingHeader } from '../../components/LandingHeader/LandingHeader';
 import { Showcase } from '../../components/Showcase/Showcase';
 import { Steps } from '../../components/Steps/Steps';
-import { LavaLamp } from '../../../../components/background/LavaLamp';
-import { useTemaAtivo } from '../../../../lib/tema';
 import { useAncoraDeChegada } from '../../hooks/useAncoraDeChegada';
 import { useCenas } from '../../hooks/useCenas';
 import styles from './LandingPage.module.css';
@@ -32,11 +30,6 @@ export function LandingPage() {
   useAncoraDeChegada();
   /* A coreografia única das animações: um observador para a página toda. */
   useCenas();
-  /* A ÚNICA leitura de tema em componente do projeto, e ela é justificada: as cores do
-     shader são uniformes numéricos, e nenhum `var(--cp-*)` chega até lá. Todo o resto
-     desta página troca de cor sozinho, sem render nenhum. Ver `useTemaAtivo`. */
-  const paleta = useTemaAtivo() === 'escuro' ? 'verdeEscuro' : 'verde';
-
   return (
     <div className={styles.pagina}>
       <a href="#conteudo" className="skip-link">
@@ -46,19 +39,16 @@ export function LandingPage() {
       <LandingHeader />
 
       <main id="conteudo" className={styles.conteudo} aria-label="Conteúdo principal">
-        {/* As bolhas rolam COM a página: uma lava lamp por trecho claro, atrás
-            dele. Presa à janela, ela parecia papel de parede parado enquanto o
-            conteúdo corria por cima (rejeitada em 17/10/2026). Cada uma para
-            quando sai da tela, então só uma ou duas rodam por vez. */}
+        {/* Fundo do hero PARADO (17/10/2026): duas manchas em CSS, sem canvas e
+            sem animação. A lava lamp e as Ghost Fibers continuam no design system
+            para voltar, se for o caso (ver `docs/claude/landing.md`). */}
         <div className={styles.trecho}>
-          <LavaLamp className={styles.lava} paleta={paleta} />
           <Hero />
         </div>
 
         <Steps />
 
-        <div className={`${styles.recursos} ${styles.trecho}`}>
-          <LavaLamp className={styles.lava} paleta={paleta} />
+        <div className={styles.recursos}>
           {SHOWCASES.map((dados, i) => (
             <Showcase key={dados.id} dados={dados} indice={i}>
               {dados.id === 'paciente' && <CompartilharPaciente />}
@@ -66,10 +56,7 @@ export function LandingPage() {
           ))}
         </div>
 
-        <div className={styles.trecho}>
-          <LavaLamp className={styles.lava} paleta={paleta} />
-          <AuthSection />
-        </div>
+        <AuthSection />
       </main>
 
       <LandingFooter />

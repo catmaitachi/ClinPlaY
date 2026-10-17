@@ -43,10 +43,10 @@ export function AuthSection() {
 
           <p className={styles.subtitulo}>
             {hifenizar(
-              'Leva um minuto. Depois é só enviar o link de cadastro aos seus pacientes. Já tem conta?',
+              'Depois, envie o link de cadastro aos seus pacientes. Já tem conta?',
             )}{' '}
             <a href="#entrar">Entre por aqui</a>. É paciente?{' '}
-            <Link to="/paciente">Crie a sua conta aqui</Link>.
+            <Link to="/paciente">Crie a sua aqui</Link>.
           </p>
 
           <ul className={styles.vantagens}>

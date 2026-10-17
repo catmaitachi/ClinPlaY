@@ -29,7 +29,7 @@ export function Hero() {
         <div className={styles.prosa} data-entra="subir" style={ordem(1)}>
           <p className={styles.subtitulo}>
             {hifenizar(
-              'Gestão para clínicas de fisioterapia. O fisioterapeuta prescreve, o paciente faz o exercício em forma de jogo e a clínica acompanha cada execução, sem esperar a próxima consulta.',
+              'Gestão para clínicas de fisioterapia. O paciente faz o exercício em casa, jogando, e a clínica vê cada execução sem esperar a próxima consulta.',
             )}
           </p>
         </div>

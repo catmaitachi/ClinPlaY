@@ -7,11 +7,11 @@
 }
 
 /* A linha do aviso tem altura reservada: o recado aparece sem empurrar o jogo
-   logo abaixo. Navy porque o botão mora no campo dourado. */
+   logo abaixo. Claro porque o botão mora no campo navy da vitrine. */
 .aviso {
   min-height: 1.5em;
   font-size: var(--cp-step--1);
   font-weight: 600;
-  color: var(--cp-navy);
+  color: var(--cp-text-on-dark);
   overflow-wrap: anywhere;
 }

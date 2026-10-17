@@ -5,6 +5,20 @@ import { Mockup } from '../Mockups/Mockups';
 import { VideoTela } from './VideoTela';
 import styles from './MediaFrame.module.css';
 
+/**
+ * Posições das fatias que dão volume aos cantos arredondados do notebook, em
+ * fração da grossura (ver `.fatia` no CSS). Vinte e quatro deixam o passo em
+ * ~0,5px no maior notebook: com poucas, o canto lê como uma pilha de chapas.
+ *
+ * As duas pontas são diferentes de propósito. Na TAMPA as fatias ficam
+ * estritamente entre a frente (0) e a casca (1): uma fatia no plano da casca
+ * disputava a profundidade com ela, e com a tampa fechada o degradê da fatia
+ * vencia e pintava o tampo. Na BASE não há plano no fundo, e a última fatia vai
+ * até a grossura inteira; parando antes, sobrava um degrau no pé da face reta.
+ */
+const FATIAS_TAMPA = Array.from({ length: 24 }, (_, i) => (i + 1) / 25);
+const FATIAS_BASE = Array.from({ length: 24 }, (_, i) => (i + 1) / 24);
+
 type MediaFrameProps = {
   /** GIF/imagem da funcionalidade. Sem ele, a moldura mostra o mock. */
   src?: string;
@@ -75,11 +89,26 @@ export function MediaFrame({
                   recuada pela grossura e a borda de cima ligando as duas, que
                   fica de frente quando ela fecha. */}
               <span className={styles.costas} aria-hidden="true" />
+              {FATIAS_TAMPA.map((z) => (
+                <span
+                  key={z}
+                  className={styles.fatia}
+                  style={{ '--z': z } as CSSProperties}
+                  aria-hidden="true"
+                />
+              ))}
               <span className={styles.espessura} aria-hidden="true" />
               <span className={styles.camera} aria-hidden="true" />
               <div className={styles.telaNotebook}>{conteudo}</div>
             </div>
             <div className={styles.base} aria-hidden="true">
+              {FATIAS_BASE.map((z) => (
+                <span
+                  key={z}
+                  className={styles.fatiaBase}
+                  style={{ '--z': z } as CSSProperties}
+                />
+              ))}
               <span className={styles.teclado} />
               <span className={styles.trackpad} />
               <span className={styles.frente} />

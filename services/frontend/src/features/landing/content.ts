@@ -49,15 +49,18 @@ export type Showcase = {
   titulo: string;
   texto: string;
   itens: Item[];
-  /** A tela da vitrine: um mock num aparelho, ou o mini-jogo jogável. */
-  mock: TipoMock | 'jogo';
+  /**
+   * A tela da vitrine: um mock num aparelho, ou o mini-jogo jogável. Sem ela, a
+   * vitrine é só texto (a do paciente, desde 17/10/2026).
+   */
+  mock?: TipoMock | 'jogo';
   /**
    * Composição do bloco. `lado`: texto e tela lado a lado, alternando; `centro`:
    * texto centralizado em cima e a tela larga embaixo. Vizinhos não repetem.
    */
   arranjo: 'lado' | 'centro';
-  /** Campo de cor viva de ponta a ponta atrás do bloco. */
-  campo?: 'dourado';
+  /** Campo de cor de ponta a ponta atrás do bloco. `navy` é o mesmo da trilha da clínica. */
+  campo?: 'navy';
   /**
    * Caminho do GIF/vídeo da funcionalidade, quando existir. Enquanto for
    * `undefined`, a moldura mostra o mock — a seção nunca fica com buraco.
@@ -79,7 +82,7 @@ export const SHOWCASES: Showcase[] = [
     icone: 'physical_therapy',
     titulo: 'Prescreva uma vez e acompanhe cada execução',
     texto:
-      'Cada exercício vai com objetivo, séries, carga e vídeo de execução, do jeito que você montou. Quando o paciente termina, a nota e o comentário dele chegam para você.',
+      'Cada exercício leva objetivo e vídeo de execução. O retorno do paciente chega a cada sessão.',
     itens: [
       { icone: 'format_list_numbered', texto: 'Séries, carga e observações' },
       { icone: 'reviews', texto: 'Nota e comentário por execução' },
@@ -93,15 +96,13 @@ export const SHOWCASES: Showcase[] = [
     icone: 'sports_esports',
     titulo: 'Para o paciente, o exercício vira jogo',
     texto:
-      'A parte difícil da fisioterapia é fazer em casa, sozinho, no décimo dia. Cada exercício tem um mini-jogo, e os dias seguidos viram uma sequência que ninguém quer zerar.',
+      'O difícil é fazer o exercício em casa, sozinho, no décimo dia. Por isso cada um vira um mini-jogo.',
     itens: [
-      { icone: 'sports_esports', texto: 'Um mini-jogo em cada exercício' },
       { icone: 'local_fire_department', texto: 'Sequência de dias seguidos' },
       { icone: 'link', texto: 'Entra pelo link que você envia' },
     ],
-    mock: 'jogo',
     arranjo: 'centro',
-    campo: 'dourado',
+    campo: 'navy',
   },
 ];
 
@@ -118,21 +119,19 @@ export const PASSOS: Passo[] = [
     numero: '1',
     icone: 'groups',
     titulo: 'Monte a equipe',
-    texto: 'Aprove os fisioterapeutas da clínica e defina o que cada um pode ver e fazer.',
+    texto: 'Aprove os fisioterapeutas e defina o que cada um pode ver.',
   },
   {
     numero: '2',
     icone: 'how_to_reg',
     titulo: 'Aprove os pacientes',
-    texto:
-      'O paciente cria a conta pelo link que você envia e pede o vínculo. A clínica aprova, e só então o tratamento começa.',
+    texto: 'O paciente pede o vínculo pelo link que você envia. O tratamento começa quando a clínica aprova.',
   },
   {
     numero: '3',
     icone: 'history',
     titulo: 'Acompanhe pelo histórico',
-    texto:
-      'Prescrição, execução e avaliação ficam registradas. A próxima consulta começa do ponto em que o tratamento está.',
+    texto: 'Cada prescrição e execução fica registrada, e a consulta seguinte começa de onde o tratamento está.',
   },
 ];
 

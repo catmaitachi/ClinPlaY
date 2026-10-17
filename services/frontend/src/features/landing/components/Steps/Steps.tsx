@@ -22,10 +22,10 @@ export function Steps() {
       <div className={styles.interno}>
         <div className={styles.cabecalho} data-entra="subir">
           <h2 id="passos-titulo" className={styles.titulo}>
-            Como a clínica trabalha na ClinPlaY
+            Como a clínica trabalha
           </h2>
           <p className={styles.subtitulo}>
-            Equipe, pacientes e histórico ficam no mesmo painel.
+            Tudo num painel só.
           </p>
         </div>
 

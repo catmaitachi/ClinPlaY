@@ -1,5 +1,5 @@
 /* Cada vitrine é uma faixa de ponta a ponta com o conteúdo no contêiner. A
-   faixa existe para o campo de cor (`.dourado`) poder ir até as bordas. */
+   faixa existe para o campo de cor (`.navy`) poder ir até as bordas. */
 .secao {
   width: 100%;
 }
@@ -109,27 +109,35 @@
   max-width: 40rem;
 }
 
-/* ---- Campo dourado de ponta a ponta ----
-   Cor viva da marca, e a sequência é o tema dele: é o dourado da chama. Todo
-   texto aqui é navy, nos dois temas, porque o campo não muda de tema e branco
-   sobre esse dourado não passa nem perto de AA. */
-.dourado {
-  background: var(--cp-grad-accent);
+/* ---- Campo navy de ponta a ponta ----
+   O mesmo campo da trilha da clínica (`Steps`), com os mesmos tons de texto: a
+   vitrine do paciente era dourada e passou a navy em 17/10/2026, a pedido do
+   dono, para as duas faixas escuras da página falarem a mesma língua. O verde
+   claro (`--cp-green-300`) é o acento sobre escuro do sistema. */
+.navy {
+  background: var(--cp-grad-moss);
+  color: var(--cp-text-on-dark);
 }
 
-.dourado .titulo,
-.dourado .descricao,
-.dourado .item {
-  color: var(--cp-navy);
+.navy .titulo {
+  color: var(--cp-white);
 }
 
-.dourado .item > span,
-.dourado .selo {
-  color: var(--cp-navy);
+.navy .descricao {
+  color: var(--cp-green-200);
 }
 
-.dourado .selo {
-  background: rgba(255, 255, 255, 0.55);
+.navy .item {
+  color: var(--cp-text-on-dark);
+}
+
+.navy .item > span,
+.navy .selo {
+  color: var(--cp-green-300);
+}
+
+.navy .selo {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 /* O gesto de entrada vem da coreografia única (`useCenas`, `global.css`); aqui

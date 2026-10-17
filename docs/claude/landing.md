@@ -523,6 +523,107 @@ entrada.
   tratamento, 92% de precisão, 12 dias seguidos) ficam: aquilo era resultado
   agregado do produto, isto é campo preenchido de uma ilustração.
 
+### Ajustes da landing minimalista (17/10/2026, vale sobre o que vem abaixo)
+
+- **Escala de texto subiu ~5%** em relação à redução logo abaixo (título do hero com
+  teto de 3.15rem). Continua abaixo da escala do app.
+- **Copy enxuta, passada pelo humanizer.** O texto de cada bloco não repete o que a
+  lista logo abaixo já diz: a vitrine do paciente perdeu o item "Um mini-jogo em
+  cada exercício" (o texto já fala dele) e ficou com dois. "Leva um minuto" saiu
+  do cadastro: era tempo que ninguém mediu. Sem travessão, sem tríade de enfeite.
+- **Notebook com os cantos arredondados, em cima e na frente.** Um raio só
+  (`--raio-canto` na `.cena`, que tampa e base dividem) = raio da tela + aro,
+  concêntrico com a tela. Os cantos de cima da tampa e os da frente da mesa
+  arredondam; os da dobradiça ficam retos, onde as duas peças se encontram. O 3D
+  acompanha assim: a face plana de cada borda (`.espessura` na tampa, `.frente` na
+  base) cobre só o trecho reto entre os raios, e o volume da curva é uma pilha de
+  24 fatias com o mesmo contorno (`.fatia`, `.fatiaBase`), pintadas com o mesmo
+  degradê da face reta. Duas armadilhas já pisadas: com 4 fatias o passo passava de
+  2px e o canto, de frente, lia como uma pilha de chapas; e uma fatia no plano da
+  casca da tampa disputava a profundidade com ela e pintava o tampo fechado. Por
+  isso as da tampa ficam estritamente entre 0 e 1 da grossura, e as da base vão até
+  1 (lá não há plano no fundo). Conferido aberto, fechando e fechado, também
+  ampliado 5×. Mudar grossura ou raio não pede mexer nas fatias, que se posicionam
+  em fração da grossura.
+- **Sem faixa clara ao puxar além do rodapé.** A raiz era `--cp-bg` e o rodapé é
+  `--cp-bg-sunken`, então o elástico do navegador mostrava uma faixa mais clara.
+  Na landing (`html:has(.pagina)`), `overscroll-behavior-y: none` e a raiz com a
+  cor do rodapé, para navegador que ignora a propriedade.
+- O subtítulo da trilha ("Tudo num painel só.") ganhou `margin-inline: auto`: o
+  `p` global tem `max-width: 65ch`, e a frase curta saía fora do eixo do título.
+
+### Landing minimalista (17/10/2026)
+
+O dono pediu a landing mais limpa. Três mudanças:
+
+- **Hero sobre `--cp-bg` puro.** Saíram também as manchas radiais estáticas que
+  tinham substituído o fundo animado (descritas logo abaixo): nada de cor atrás do
+  texto. A cor do hero é o notebook.
+- **A vitrine do paciente é só texto.** Saíram o celular com o `JogoIsometria` e os
+  cartões flutuantes. `mock` virou opcional no `content.ts`; sem ele o `Showcase`
+  não renderiza mídia. O `JogoIsometria` continua no repositório, sem uso.
+- **Escala de texto menor, só na landing.** `.pagina` redefine `--cp-step-0` a
+  `--cp-step-6`, cerca de um degrau abaixo da escala do app (o título do hero quase
+  dois: teto de 3rem em vez de 4.4rem). Os componentes não mudaram, e os degraus
+  negativos ficaram como estão para não perder legibilidade. Tudo em `rem`, então a
+  preferência de tamanho de fonte da conta (`data-tamanho-fonte`) continua valendo.
+
+### Hero sem fundo animado (17/10/2026)
+
+A landing não tem mais canvas nenhum. O hero ganhou um fundo PARADO em CSS
+(`.trecho` em `LandingPage.module.css`): três manchas radiais com os tokens
+`--cp-lava-*`, verde no canto esquerdo, dourado no direito e verde sob o notebook,
+longe do eixo do texto, para que título e parágrafo caiam sobre `--cp-bg` puro.
+`GhostFibers` e `LavaLamp` ficam no design system, sem uso, como as duas versões
+animadas para comparar; a seção abaixo descreve a das fibras. Voltar a qualquer uma é
+repor o componente dentro de `.trecho` com `className` de camada atrás
+(`z-index: -1`) e a máscara de borda que saiu junto com a classe `.lava`.
+
+### Ghost Fibers no lugar da lava lamp do hero (17/10/2026, vale sobre o que vem abaixo)
+
+O fundo do hero passou a ser `GhostFibers` (`components/background/GhostFibers`),
+adaptado do Ghost Fibers do React Bits (MIT): três fitas de fios pontilhados que
+torcem e dobram com profundidade de campo. A `LavaLamp` continua no design system,
+mas hoje SEM USO em lugar nenhum: voltar para ela é trocar uma linha no
+`LandingPage.tsx` (e repor a leitura de `useTemaAtivo` para a paleta). Se a troca
+for aprovada de vez, ela pode sair.
+
+- **Tinta, não luz.** O original é luz com bloom sobre fundo escuro. O hero é claro,
+  então ficou só o caminho de "light mode" dele: a luz somada de cada pixel vira
+  opacidade de tinta verde (`--cp-green-400` perto, `--cp-green-300` atrás) e as
+  dobras e o cintilar acendem em `--cp-gold-400`. Bloom, mouse e pulso de clique
+  saíram: o fundo é decorativo e tem `pointer-events: none`.
+- **O teto de tinta é 0,42, e é o PARÁGRAFO que manda nele.** Medido: `--cp-text`
+  sobre `--cp-green-400` a 42% dá 4,6:1 (piso AA); o título navy fica acima de 9:1.
+  A primeira calibragem (green-500 a 80%) deixava o parágrafo em ~3,4:1 no celular,
+  onde a fita passa inteira por trás dele. Não suba o teto nem escureça o fio sem
+  refazer essa conta.
+- **Posição: `centroY` 0,3.** O hero é alto e o notebook ocupa a metade de baixo; o
+  eixo das fitas sobe para a altura do título por um deslocamento em NDC, depois da
+  projeção, para a perspectiva não mudar. Em tela estreita a fita encolhe até 42%.
+- **Custo é de vértice:** 3 × 56 fios × 208 contas (~35 mil instâncias) a 30 fps, menos
+  de dois terços do original. Precisa de WebGL2; sem ele, uma faixa diagonal estática
+  em `--cp-lava-*`. Segue o contrato de canvas da `LavaLamp` (para fora da tela e com
+  a aba oculta, um quadro sob movimento reduzido, limpa o contexto no unmount).
+- **Não tem paleta escura.** Com o tema escuro desligado, a landing deixou de ler
+  `useTemaAtivo`. Ao religar o tema, as fibras precisam de uma calibragem própria
+  para fundo escuro (provavelmente o modo luz + bloom do original).
+
+### Lava lamp só no hero, paciente em navy (17/10/2026, vale sobre o que vem abaixo)
+
+- **A lava lamp é do hero e de mais ninguém.** Havia uma por trecho claro
+  (hero, vitrines e cadastro); agora há um `LavaLamp` só na página, atrás do
+  `Hero`. O fundo animado abre a página e não compete com o conteúdo das
+  seções. A faixa `.recursos` das vitrines continua com o lavado verde, sem
+  animação, e o `AuthSection` fica direto sobre `--cp-bg`.
+- **A vitrine do paciente saiu do dourado para o navy da trilha da clínica**
+  (`campo: 'navy'` em `content.ts`, `.navy` no `Showcase.module.css`), com os
+  mesmos tons de texto do `Steps`: título branco, texto em `--cp-green-200`,
+  ícones e selo em `--cp-green-300`. O aviso do `CompartilharPaciente` passou de
+  navy para `--cp-text-on-dark`. `campo: 'dourado'` deixou de existir: nenhuma
+  outra vitrine o usava. O dourado continua como acento pontual (a fase final da
+  trilha, o botão do jogo).
+
 ### Landing focada na clínica (17/10/2026, vale sobre o que vem abaixo)
 
 O dono pediu a landing com foco na CLÍNICA, mostrando em detalhe o lado do

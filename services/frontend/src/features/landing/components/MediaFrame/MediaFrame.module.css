@@ -39,6 +39,10 @@
    sem achatar a tampa aberta. O padding de baixo é o lugar da base, que é
    posicionada em absoluto e girada para fora do fluxo. */
 .cena {
+  /* Raio dos cantos arredondados do aparelho, o mesmo em cima (tampa) e na
+     frente (base). É o raio da tela mais o aro, para os cantos de fora e de
+     dentro da tampa serem concêntricos. Mora aqui porque tampa e base são irmãs. */
+  --raio-canto: calc(0.9cqi + 1.3cqi);
   position: relative;
   padding-bottom: 10cqi;
   perspective: 450cqi;
@@ -53,10 +57,11 @@
   --tampa-grossura: 1.3cqi;
   position: relative;
   padding: 1.3cqi;
-  /* Cantos externos RETOS: a borda e a casca são planos retos, e qualquer
-     arredondado na tampa deixava, em 3D, uma ponta sem encontro entre a frente
-     e a casca (17/10/2026). */
-  border-radius: 0;
+  /* Só os cantos de CIMA arredondam (17/10/2026); embaixo a tampa encontra a
+     base reta na dobradiça. Arredondar abria, em 3D, um vão entre a frente e a
+     casca bem no canto, que aparece quando a tampa fecha e a borda de cima fica
+     de frente. Quem fecha o vão são as `.fatia`s, logo abaixo. */
+  border-radius: var(--raio-canto) var(--raio-canto) 0 0;
   background: linear-gradient(
     160deg,
     color-mix(in srgb, var(--cp-navy) 82%, var(--cp-white)) 0%,
@@ -83,6 +88,30 @@
   transform: translateZ(calc(-1 * var(--tampa-grossura)));
 }
 
+/* O volume dos cantos arredondados. Uma face plana não acompanha a curva, então
+   o vão entre a frente e a casca é preenchido por fatias com o mesmo contorno,
+   empilhadas na grossura. De frente elas ficam escondidas atrás da tela; com a
+   tampa fechando, o que aparece é a borda delas nos cantos.
+
+   VINTE E QUATRO, e não quatro (17/10/2026): com quatro, o vão entre fatias
+   passava de 2px e o canto lia como uma pilha de chapas. Com vinte e quatro o
+   passo fica em ~0,5px no maior notebook (a grossura é 1.3cqi, ~12px), e as
+   bordas fundem numa superfície. A quantidade mora em `FATIAS_TAMPA` e `FATIAS_BASE`, no TSX. O fundo é o MESMO degradê horizontal da
+   `.espessura`, para a curva continuar a cor da face reta em vez de virar outra
+   peça. */
+.fatia {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--cp-navy) 70%, var(--cp-white)) 0%,
+    color-mix(in srgb, var(--cp-navy) 84%, var(--cp-white)) 45%,
+    var(--cp-navy) 100%
+  );
+  transform: translateZ(calc(-1 * var(--tampa-grossura) * var(--z)));
+}
+
 /* A grossura da tampa: a face da borda de cima, de ponta a ponta, dobrada 90°
    para trás até a casca. Com a tampa aberta ela fica atrás da borda, fora de
    vista; fechando, ela gira até ficar de frente e vira a faixa de cima do
@@ -90,8 +119,10 @@
 .espessura {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  /* Só o trecho RETO da borda: nos cantos ela passaria da curva e apareceria
+     como uma aba quadrada. A curva é das `.fatia`s. */
+  left: var(--raio-canto);
+  right: var(--raio-canto);
   height: var(--tampa-grossura);
   background: linear-gradient(
     90deg,
@@ -166,9 +197,11 @@
   right: 0;
   top: calc(100% - 10cqi);
   height: calc(100% - 10cqi);
-  /* Canto reto na dobradiça e pequeno na frente, pelo mesmo motivo da tampa:
-     a borda da frente é um plano reto pendurado nele. */
-  border-radius: 0;
+  --base-grossura: 1.9cqi;
+  /* Reto na dobradiça, onde encontra a tampa; arredondado na FRENTE, com o mesmo
+     raio dos cantos de cima da tampa (17/10/2026). A face da frente cobre só o
+     trecho reto, e o volume dos cantos vem das `.fatiaBase`s, como na tampa. */
+  border-radius: 0 0 var(--raio-canto) var(--raio-canto);
   background: linear-gradient(
     180deg,
     var(--cp-navy) 0%,
@@ -212,15 +245,28 @@
   transform: translateX(-50%);
 }
 
+/* O volume dos cantos da frente da base: o mesmo truque da tampa, com as fatias
+   descendo a partir da mesa pela grossura da borda. Cada uma tem o tom da borda
+   da frente NAQUELA altura (claro em cima, navy embaixo), para a curva repetir o
+   degradê vertical da face reta. Por cima ficam escondidas sob a mesa; de frente
+   só aparece a borda delas nos cantos. */
+.fatiaBase {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--cp-navy) calc(70% + 30% * var(--z)), var(--cp-white));
+  transform: translateZ(calc(-1 * var(--base-grossura) * var(--z)));
+}
+
 /* A borda da frente: pendurada na frente da mesa, de pé, virada para quem
    olha. Mais grossa que a tampa, como num notebook de verdade, com o rebaixo
-   do dedo no meio. */
+   do dedo no meio. Só o trecho reto: nos cantos, a curva é das fatias. */
 .frente {
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
-  height: 1.9cqi;
+  left: var(--raio-canto);
+  right: var(--raio-canto);
+  height: var(--base-grossura);
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--cp-navy) 70%, var(--cp-white)) 0%,

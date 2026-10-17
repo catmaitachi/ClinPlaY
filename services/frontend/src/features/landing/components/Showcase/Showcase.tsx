@@ -29,7 +29,7 @@ export function Showcase({ dados, indice, children }: ShowcaseProps) {
     styles.secao,
     styles[dados.arranjo],
     dados.arranjo === 'lado' && indice % 2 === 0 && styles.invertido,
-    dados.campo && styles.dourado,
+    dados.campo && styles[dados.campo],
     dados.campo && 'onda onda-c',
   ];
 
@@ -62,7 +62,7 @@ export function Showcase({ dados, indice, children }: ShowcaseProps) {
           {children}
         </div>
 
-        {dados.mock === 'jogo' ? (
+        {!dados.mock ? null : dados.mock === 'jogo' ? (
           <div className={styles.midia} data-entra="palco" style={{ '--ordem': 1 } as CSSProperties}>
             <JogoIsometria />
           </div>
