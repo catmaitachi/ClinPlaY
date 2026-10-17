@@ -1,0 +1,66 @@
+/* O botão que começa alguma coisa: dourado, com o triângulo da marca, e com
+   espessura de tecla. Aperta de verdade quando clicado. */
+.principal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3.5rem;
+  padding: 0 1.75rem 0 1.5rem;
+  border-radius: 999px;
+  background: var(--cp-dourado-400);
+  color: var(--cp-navy);
+  font-family: var(--cp-fonte-jogo);
+  font-size: 1.1875rem;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow:
+    0 4px 0 var(--cp-dourado-600),
+    0 16px 24px -14px rgb(1 28 20 / 0.8);
+  transition:
+    transform var(--cp-rapido) var(--cp-saida),
+    box-shadow var(--cp-rapido) var(--cp-saida);
+}
+
+.triangulo {
+  transition: transform var(--cp-medio) var(--cp-saida);
+}
+
+.principal:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 5px 0 var(--cp-dourado-600),
+    0 18px 26px -14px rgb(1 28 20 / 0.8);
+}
+
+.principal:hover .triangulo {
+  transform: translateX(3px);
+}
+
+.principal:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 var(--cp-dourado-600),
+    0 8px 14px -10px rgb(1 28 20 / 0.8);
+}
+
+/* A mesma ação, em voz baixa, para a navegação. */
+.discreto {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.15rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  color: var(--campo-texto);
+  font-family: var(--cp-fonte-jogo);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color var(--cp-rapido) var(--cp-saida);
+}
+
+.discreto:hover {
+  background: rgb(255 255 255 / 0.12);
+}

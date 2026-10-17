@@ -1,0 +1,12 @@
+.logo {
+  /* Se a fonte de fallback for mais larga que a Nunito, o texto passa do
+     viewBox. Melhor transbordar do que ser cortado no meio de uma letra. */
+  overflow: visible;
+  user-select: none;
+}
+
+.texto {
+  font-family: var(--cp-fonte-jogo);
+  font-size: 34px;
+  font-weight: 900;
+}

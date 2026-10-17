@@ -1,0 +1,202 @@
+/* A posição vem das medidas que a Abertura escreve no palco: --cx e --cy são
+   o centro da palavra "ritmo", --d o diâmetro, --palco-l e --palco-a o tamanho
+   do palco. */
+.esfera {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--cx) - var(--d) / 2);
+  top: calc(var(--cy) - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  /* O motor troca este transform a cada quadro. */
+  transform: scale(var(--escala-minima));
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Até a primeira medida a esfera não tem onde ficar. */
+.esfera:not([data-pronta='true']) {
+  visibility: hidden;
+}
+
+.lente,
+.volume,
+.veu {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.lente {
+  overflow: hidden;
+}
+
+.refrata {
+  position: absolute;
+  inset: 0;
+  background: var(--campo-fundo);
+}
+
+/* A cópia ocupa o palco inteiro, deslocada para coincidir com o original, e é
+   ampliada em torno do centro da esfera. No tamanho mínimo a ampliação total é
+   1; no máximo, 1 / escala mínima. */
+.copia {
+  position: absolute;
+  left: calc(var(--d) / 2 - var(--cx));
+  top: calc(var(--d) / 2 - var(--cy));
+  width: var(--palco-l);
+  height: var(--palco-a);
+  transform-origin: var(--cx) var(--cy);
+  transform: scale(var(--ampliacao));
+}
+
+/* Quando há número ou botão dentro, um véu da cor do campo cobre só o miolo.
+   O que passa pela borda do vidro continua à vista. */
+.veu {
+  background: radial-gradient(circle, var(--campo-fundo) 0 34%, rgb(7 86 64 / 0) 64%);
+  opacity: 0;
+  transition: opacity var(--cp-medio) var(--cp-saida);
+}
+
+.esfera:is([data-fase='contagem'], [data-fase='descanso'], [data-fase='concluida']) .veu {
+  opacity: 1;
+}
+
+/* O volume do vidro: luz que entra por cima, a cáustica dourada que sai por
+   baixo, a borda mais escura onde o vidro é espesso, e o filete de luz. */
+.volume {
+  background:
+    radial-gradient(115% 115% at 30% 20%, rgb(255 255 255 / 0.17) 0%, rgb(255 255 255 / 0) 48%),
+    radial-gradient(70% 70% at 70% 86%, rgb(252 211 77 / 0.26) 0%, rgb(252 211 77 / 0) 46%),
+    radial-gradient(closest-side, rgb(1 28 20 / 0) 70%, rgb(1 28 20 / 0.42) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.2),
+    inset 0 2px 1px rgb(255 255 255 / 0.42),
+    inset 0 -14px 28px rgb(1 28 20 / 0.34),
+    0 26px 44px -20px rgb(1 28 20 / 0.85),
+    0 8px 16px -8px rgb(1 28 20 / 0.6);
+}
+
+.brilho {
+  position: absolute;
+  left: 15%;
+  top: 8%;
+  width: 40%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0));
+  transform: rotate(-26deg);
+  filter: blur(5px);
+}
+
+.brilho::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  top: 30%;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.9);
+  filter: blur(2px);
+}
+
+.dentro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--campo-texto);
+  font-family: var(--cp-fonte-jogo);
+}
+
+.contagem {
+  display: grid;
+  justify-items: center;
+}
+
+.numeral {
+  font-size: calc(var(--d) * 0.44);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.legenda {
+  margin-top: 0.15em;
+  font-size: calc(var(--d) * 0.085);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.contagem .numeral {
+  font-size: calc(var(--d) * 0.36);
+}
+
+.verDeNovo {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--cp-dourado-400);
+  font-family: var(--cp-fonte-jogo);
+  font-size: 1.625rem;
+  font-weight: 800;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform var(--cp-rapido) var(--cp-saida);
+}
+
+.verDeNovo:hover {
+  transform: scale(1.06);
+}
+
+.verDeNovo:active {
+  transform: scale(0.97);
+}
+
+.filtro {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Com movimento reduzido a esfera fica parada e mostra a fase e a contagem em
+   texto o tempo todo, então o véu fica sempre. */
+@media (prefers-reduced-motion: reduce) {
+  .esfera {
+    transform: scale(0.88);
+  }
+
+  .veu {
+    opacity: 1;
+  }
+}
+
+/* Com transparência reduzida a esfera deixa de imitar vidro: sai a distorção,
+   o volume e o brilho, e fica um disco opaco com aro. A cópia do título
+   continua, porque sem ela o disco taparia as palavras. */
+@media (prefers-reduced-transparency: reduce) {
+  .refrata {
+    filter: none !important;
+  }
+
+  .volume {
+    background: none;
+    box-shadow:
+      inset 0 0 0 2px var(--cp-esmeralda-300),
+      0 8px 16px -8px rgb(1 28 20 / 0.6);
+  }
+
+  .brilho {
+    display: none;
+  }
+}
