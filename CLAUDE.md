@@ -5,8 +5,17 @@ mudança. As decisões por área moram em `docs/claude/`, e **a regra da
 documentação viva continua a mesma**: antes de mexer numa área, leia o arquivo
 dela; ao terminar, registre a decisão NELE, no mesmo commit.
 
+**Spec e plano (17/10/2026).** O que o sistema deve ser está em `spec/`, e o
+caminho do código atual até lá está em `docs/superpowers/plans/`, começando pelo
+plano mestre. **Quando este arquivo ou um de `docs/claude/` contradisser a spec,
+vale a spec**, e a divergência já está listada na seção 3 do plano mestre com a
+tarefa que a resolve. Ao fechar a tarefa, corrija o documento da área no mesmo
+commit. Módulo novo: leia o plano dele antes de escrever código.
+
 | Vai mexer em | Leia |
 |---|---|
+| Qualquer módulo novo (clínicas, assinaturas, minijogos, exercícios, agenda, acompanhamentos, engajamento, pagamentos, notificações) | `spec/modulos/<módulo>.md` e `docs/superpowers/plans/2026-10-17-00-plano-mestre.md` |
+| Testes, CI, migrations (Flyway), cache, tempo real, fronteiras de módulo | `docs/superpowers/plans/2026-10-17-01-fase0-fundacao-e-qualidade.md` (os documentos `docs/claude/qualidade.md` e `docs/claude/tempo-real.md` nascem nele) |
 | Landing, páginas institucionais, cabeçalho público, lava lamp, DotMesh | `docs/claude/landing.md` |
 | Perfil, avatar, desabilitar conta, preferências | `docs/claude/perfil-e-conta.md` |
 | Tema escuro, contraste medido | `docs/claude/tema-escuro.md` |

@@ -1,0 +1,48 @@
+:root {
+  /* Marca: valores de spec/marca/README.md. Não mudam aqui. */
+  --cp-esmeralda-50: #eefaf6;
+  --cp-esmeralda-100: #d6f3e9;
+  --cp-esmeralda-200: #a9e7d3;
+  --cp-esmeralda-300: #6ed8b8;
+  --cp-esmeralda-400: #2bc492;
+  --cp-esmeralda-500: #16b98a;
+  --cp-esmeralda-600: #12a97e;
+  --cp-esmeralda-700: #0e8a66;
+  --cp-esmeralda-800: #0c7a5b;
+  --cp-esmeralda-900: #075640;
+  --cp-dourado-100: #fff6e9;
+  --cp-dourado-200: #fdeec0;
+  --cp-dourado-300: #ffd34d;
+  --cp-dourado-400: #fcd34d;
+  --cp-dourado-500: #f59e0b;
+  --cp-dourado-600: #a86707;
+  --cp-navy: #1f2b3a;
+  --cp-grad-logo: linear-gradient(135deg, #59b89c 10%, #fcd34d 95%);
+
+  /* Usados pela logo. Os valores de tema claro são os da marca. */
+  --cp-ink: var(--cp-navy);
+  --cp-accent-deep: var(--cp-dourado-500);
+  --cp-logo-mark-alfa: 0.3;
+
+  /* Duas vozes: a do jogo (a fonte da logo) e a clínica. */
+  --cp-fonte-jogo: 'Nunito', ui-rounded, system-ui, sans-serif;
+  --cp-fonte-texto: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cp-corpo: 1.125rem;
+  --cp-corpo-grande: 1.3125rem;
+  --cp-miudo: 1rem;
+  --cp-entrelinha: 1.6;
+
+  --cp-e1: 0.25rem;
+  --cp-e2: 0.5rem;
+  --cp-e3: 0.75rem;
+  --cp-e4: 1rem;
+  --cp-e5: 1.5rem;
+  --cp-e6: 2rem;
+  --cp-e7: 3rem;
+  --cp-e8: 4rem;
+  --cp-margem: clamp(1.25rem, 4.4vw, 4rem);
+
+  --cp-saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --cp-rapido: 160ms;
+  --cp-medio: 320ms;
+}

@@ -1,0 +1,32 @@
+/* O campo de ritmo: esmeralda 900 com texto esmeralda 50 (8,1:1). Os outros
+   campos da página (leitura e fecho) chegam com os trechos deles. */
+.landing {
+  --campo-fundo: var(--cp-esmeralda-900);
+  --campo-texto: var(--cp-esmeralda-50);
+  --campo-apoio: var(--cp-esmeralda-200);
+  --campo-regua: rgb(169 231 211 / 0.1);
+
+  /* A logo sobre fundo escuro usa os valores de tema escuro da marca. */
+  --cp-ink: #eaf1f6;
+  --cp-logo-mark-alfa: 0.72;
+
+  background: var(--campo-fundo);
+  color: var(--campo-texto);
+}
+
+.pular {
+  position: fixed;
+  z-index: 20;
+  top: var(--cp-e3);
+  left: var(--cp-e3);
+  padding: var(--cp-e3) var(--cp-e4);
+  border-radius: 12px;
+  background: var(--cp-dourado-400);
+  color: var(--cp-navy);
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+
+.pular:focus-visible {
+  transform: none;
+}

@@ -1,0 +1,23 @@
+.navegacao {
+  position: fixed;
+  z-index: 10;
+  top: max(var(--cp-e3), env(safe-area-inset-top));
+  left: var(--cp-margem);
+  right: var(--cp-margem);
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-e4);
+  min-height: 60px;
+  padding: 0 var(--cp-e2) 0 var(--cp-e5);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 12px;
+}

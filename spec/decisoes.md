@@ -1,0 +1,166 @@
+# Registro de decisões
+
+Cada linha é uma decisão que já existia no repositório (código, `CLAUDE.md`,
+`docs/claude/`, Documento de Visão, diagrama de classes) ou uma divergência
+entre esses documentos e o texto do Lucas de 10/10/2026. A coluna "Resultado" é o
+que vale daqui em diante. Onde o código atual diverge do resultado, o plano
+mestre lista a divergência e a tarefa que a resolve.
+
+Todas as linhas abaixo foram decididas em **10/10/2026**, salvo as que trazem
+uma data própria. Decisão nova entra no fim da tabela correspondente, com a data.
+
+## Arquitetura
+
+| Id | Decisão no código ou nos documentos | Resultado |
+|---|---|---|
+| A1 | Supabase Auth é o único provedor de login; o frontend fala direto com ele e o Spring só valida o JWT | Mantida |
+| A2 | Perfil criado por endpoint, sem trigger nem hook nosso dentro do schema `auth` | Mantida |
+| A3 | Papel e status lidos do banco a cada request, nunca do token | Mantida |
+| A4 | Hibernate cria o schema (`ddl-auto=update`); FKs para `auth.users` e RLS aplicadas à mão | **Mudada:** Flyway; a V1 reproduz o schema existente e, dali em diante, tabelas, FKs e RLS viram migration (ver A11) |
+| A5 | Monólito modular em Spring Boot 4.1 e Java 21 | Mantida; notificações nasce como módulo, não como serviço separado |
+| A6 | Postgres do Supabase, schema `clinplay` | Mantida |
+| A7 | API stateless com Bearer, UUID, ISO-8601, enum como string, erro `{codigo, mensagem, campos}`, identidade sempre do `sub`, `/api/admin/**` protegido por prefixo, nenhuma regra de negócio no cliente | Mantida |
+| A8 | Cache só no cliente; cache no servidor recusado | **Mudada:** cache no servidor em Redis, que também distribui os eventos do WebSocket entre instâncias |
+| A9 | Dispositivos lidos de `auth.sessions`, sem tabela própria; token de sessão encerrada é recusado | Mantida; desabilitar a conta passa a encerrar as outras sessões |
+| A10 | Arquivos no Supabase Storage | Mantida |
+| A11 | Em 10/10/2026 a spec previa refazer o sistema do zero (abandonado em 17/10/2026) | **Abandonada.** O código existente é a base e a spec é o alvo. O plano em `docs/superpowers/plans/` leva do código à spec. A A4 muda de "desde o primeiro commit" para "desde a V1 baseline" |
+| A12 | O código usa "Fisioterapeuta" (`Role.FISIOTERAPEUTA`, tabela `fisioterapeutas`, pacote `profiles`) enquanto o glossário diz "Profissional" (17/10/2026) | O glossário vale também para o código (V12 e regra de nomes da seção 9 do sistema). A renomeação é feita por migration, em tarefa própria da fase 0, e não por busca e troca solta |
+| A13 | A spec pedia duas coisas que se contradizem (17/10/2026): a FK da conta para `auth.users` com exclusão em cascata (PLA-03) e, ao excluir a conta, apagar a credencial mantendo o que a pessoa fez nas clínicas como "conta removida" (IDE-12). Apagada a credencial, a cascata leva a linha da conta | `[R:A13]` **Decisão por delegação:** a exclusão definitiva apaga a credencial no Supabase Auth, e a cascata apaga a linha da conta e com ela os dados pessoais. Toda FK dos outros módulos para a conta é anulável e `on delete set null`, e as telas mostram "Conta removida" quando ela é nula. Só preferências, inscrições de push e aceites acompanham a conta (`on delete cascade`). A cascata de PLA-03 fica como está, e vale também para quem apaga a credencial pelo painel do Supabase |
+| A14 | Em 17/10/2026 existe, fora da `main`, a branch `feat/clinica-exercicios-tratamentos` com clínica, exercícios e tratamentos no modelo do diagrama de classes do grupo ("o diagrama manda", decisão do grupo de 12/10/2026), que diverge desta spec em pontos listados no plano mestre | A branch é a base dos módulos `clinicas`, `exercicios` e `acompanhamentos`: integra-se e alinha-se à spec, sem reescrever. Onde o texto do Lucas e o acordo do grupo conflitam, vale o texto do Lucas, e cada caso espera o "sim" dele (decisões 6 a 10 do plano mestre) |
+
+## Conta e administração
+
+| Id | Decisão no código ou nos documentos | Resultado |
+|---|---|---|
+| P1 | Três papéis (paciente, fisioterapeuta, administrador); uma conta tem um papel só | Mantida |
+| P2 | Status `INATIVO` com dois significados, separados por um campo | **Mudada:** estados explícitos (pendente, ativa, bloqueada, desabilitada) |
+| P3 | Desabilitar em duas etapas: o dono desabilita e pode reativar; exclusão 2 anos depois | Mecanismo mantido; **prazo a rever** (ver pergunta em aberto em `00-sistema.md`) |
+| P4 | Admin se cadastra por caminho escondido (Konami Code), nasce sem acesso, liberação manual no banco | Mantida, com a liberação feita pelo painel |
+| P5 | Fisioterapeuta "não verificado" até ter CPF validado por gov.br | **Removida:** a autenticação com gov.br sai |
+| P6 | E-mail confirmado por código de 6 dígitos; login social só Google | Mantida; Facebook fica fora |
+| P7 | Cinco preferências de apresentação guardadas no servidor | Mantida |
+| P8 | Conselhos mantidos pelo admin; profissional tem registro, conselho e especialidade | Mantida |
+| P9 | Cupom percentual ou fixo, com vigência, limites e restrição a planos por nome | Mantida; planos viram catálogo e o cupom passa a ser aplicado e contado |
+| P10 | Admin convida, edita, troca papel, bloqueia e exclui usuários; outro admin é só leitura | Mantida |
+| P11 | Busca e paginação andam juntas, no servidor quando a lista pode passar de centenas | Mantida |
+
+## Frontend
+
+| Id | Decisão no código ou nos documentos | Resultado |
+|---|---|---|
+| F1 | React 19, TypeScript, Vite, CSS Modules, React Compiler; sem biblioteca de animação, 3D ou gráfico | Mantida |
+| F2 | Cinco critérios: mobile primeiro, contraste AA, orçamento de pacote, pasta por feature, escalabilidade | Mantida como requisito não funcional |
+| F3 | Paleta esmeralda, navy e dourado, e a logo | Mantida e fixa (ver `marca/`); neumorfismo, tecla 3D e tipografia se decidem na spec de frontend |
+| F4 | Regras finas de UI dos documentos antigos | Fora da spec do sistema; referência para a spec de frontend |
+| F5 | Copy sem travessão e sem métrica inventada | Mantida |
+| F6 | O código tem uma landing própria (`features/landing`, com LavaLamp e DotMesh; `docs/claude/landing.md`). Decisão de 10/10/2026, tomada sem considerá-la | A landing vive no frontend do produto e é carregada sob demanda. Animação, vidro e 3D são código próprio: um motor em TypeScript orquestra tudo o que se move, e referência externa é adaptada, não instalada. A F1 continua valendo como está |
+
+## Divergências entre o texto novo e os documentos antigos
+
+| Id | Documentos antigos | Texto de 10/10/2026 | Resultado |
+|---|---|---|---|
+| V1 | Folha de pagamento, contracheque, contrato de trabalho, rescisão | Não cita | Fora |
+| V2 | Agenda com horários, consultas remarcáveis e Google Calendar | Só "data da próxima consulta" | **Dentro**, para o profissional usar e consultar |
+| V3 | Vínculo por solicitação que a clínica aprova | Convite da clínica e busca de clínica pública | **Todo vínculo exige uma aprovação** |
+| V4 | Profissional sem permissão solicita criação ou edição de exercício | Não cita | **Dentro** |
+| V5 | Modo seguro do profissional | Não cita | **Dentro** |
+| V6 | Histórico de eventos da clínica | Não cita | Dentro |
+| V7 | Admin mantém planos e gerencia clínicas | Não está na lista do admin | Dentro |
+| V8 | Termos e política versionados, com registro de aceite | Não cita | Dentro |
+| V9 | Feedback com nota de 0 a 5 | Nível de dificuldade e observação | **Dentro** (ver leitura abaixo) |
+| V10 | Sequência em dias corridos por clínica, com calendário | Streak dinâmica pelos intervalos prescritos | Vale o texto novo |
+| V11 | Sem equivalente | Preço "cobrado do profissional" | Lido como cobrado do **paciente**, com repasse à clínica |
+| V12 | "Fisioterapeuta" e "Tratamento" | "Profissional" e "Acompanhamento" | Glossário único (ver leitura abaixo) |
+| V13 | Preferência de notificação por clínica | Opt-in de push de lembrete | **Dentro, com opções gerais e específicas** |
+
+"Por ora": os itens V2, V4, V5, V6, V7, V8, V9, V11, V12 e V13 ficam na spec por
+enquanto e podem ser revistos.
+
+## Leituras minhas
+
+As respostas de 10/10/2026 foram curtas, e em quatro pontos eu escolhi uma
+leitura. Com a delegação registrada mais abaixo, elas valem como estão escritas
+na coluna "Como li", até o Lucas dizer o contrário.
+
+| Id | Como li | Leitura alternativa |
+|---|---|---|
+| V3 | Convite (clínica chama a pessoa) precisa do aceite da pessoa; solicitação (pessoa pede entrada) precisa da aprovação da clínica. Nenhum vínculo nasce de um lado só. | O convite também passaria por uma segunda aprovação da clínica depois do aceite |
+| V9 | O feedback é o nível de dificuldade numa escala de 0 a 5, mais uma observação. A nota antiga e o "nível de dificuldade" novo são o mesmo campo. | São dois campos: uma nota de 0 a 5 sobre a execução e, à parte, um nível de dificuldade |
+| V12 | Vale o vocabulário do texto novo: "Profissional" e "Acompanhamento". "Fisioterapeuta" e "Tratamento" ficam registrados como sinônimos antigos. | Vale o vocabulário antigo: "Fisioterapeuta" e "Tratamento" |
+| ACO-Q2 | O texto diz "intervalos obrigatórios" e "bloqueado quando em descanso". Com a resposta ACO-Q2, li dois bloqueios: entre uma execução e a próxima, o exercício fica bloqueado até o intervalo passar; dentro da execução, o minijogo não deixa pular o descanso entre as séries. | Só existe o bloqueio entre execuções, e o descanso entre séries pode ser pulado |
+
+## Perguntas respondidas
+
+O id é o da pergunta no arquivo onde ela estava. Cada resposta é citada na spec
+como `[D:id]`.
+
+| Id | Pergunta | Resposta | Data |
+|---|---|---|---|
+| S1 | Onde o paciente usa: PWA, web com app depois, ou app desde a primeira versão | Web na primeira versão, app depois | 10/10/2026 |
+| ACO-Q1 | Como o profissional escreve o intervalo | O intervalo é o tempo até a próxima vez em que o exercício tem de ser feito. Exemplo: 1 dia | 10/10/2026 |
+| ACO-Q2 | Intervalo e descanso são o mesmo valor? | Não. Descanso é o tempo entre séries, dentro de uma execução. Intervalo é o tempo entre uma execução e a próxima | 10/10/2026 |
+| MIN-Q1 | Quais minijogos existem na primeira versão | Dois. Bolha: uma bolha expande e retrai. Dash: um ícone se movimenta da esquerda para a direita e vice-versa | 10/10/2026 |
+| M1 | O MVP cobra dinheiro de verdade? | "Tudo real com mock de teste": assinatura e cobrança do paciente com repasse funcionam de ponta a ponta, sobre um gateway simulado | 10/10/2026 |
+| M2 | O que entra no MVP? | Tudo da spec: os 12 módulos, só em ordem de construção | 10/10/2026 |
+| LAN-Q1 | Quem a landing precisa convencer | Profissionais e clínicas, de 40 anos ou mais | 10/10/2026 |
+| LAN-Q2 | O que o visitante faz ao fim da landing | Cria a conta. O botão não leva a nada por ora | 10/10/2026 |
+| LAN-Q3 | Onde a landing vive, dado que a F1 proíbe biblioteca de animação e 3D | "essa regra pode mudar, a landing page vai viver junto com o projeto, animações devem ser orquestradas por um motor próprio em TS q cordenará o sistema a fim de ter otimização, toda referencia deve ser adaptada" | 10/10/2026 |
+| LAN-Q4 | Que material real a landing pode mostrar | Nenhum: "deixe mocks com esboço do sistema e lembrete interno para trocar com o sistema pronto" | 10/10/2026 |
+| LAN-Q5 | Qual a direção visual da landing | "A contagem": a primeira tela é o minijogo Bolha rodando no ritmo prescrito | 10/10/2026 |
+
+Como li a LAN-Q3: a F1 não precisou mudar. Com motor próprio e referências
+adaptadas, a landing não instala nenhuma biblioteca de animação, 3D ou gráfico.
+A decisão está na linha F6, e o resto da landing em
+[frontend/landing.md](frontend/landing.md).
+
+Como li a M1: o fluxo inteiro existe e é testável (página de pagamento, aviso do
+gateway, repasse, reembolso, renovação), mas nenhum dinheiro circula. O gateway
+de verdade entra depois, trocando uma implementação, sem mudar as regras.
+
+## Delegação de 10/10/2026
+
+Nas palavras do Lucas: "para um mvp mais rápido, deixo para cada questão em
+aberto vc responder o q for mais sensato, se eu n reclamar posteriormente é um
+acerto. se tiver alguma pergunta muito estrutural pergunte agr".
+
+O que foi feito com isso:
+
+- As duas perguntas estruturais foram feitas na hora e são a M1 e a M2 acima.
+- Todas as outras perguntas em aberto, e todas as propostas que ainda não
+  tinham aprovação, foram decididas por mim. Cada uma está na seção "Decisões
+  por delegação" do arquivo onde nasceu, com o id original (`XXX-Qn` para o que
+  era pergunta, `XXX-Pn` para o que era proposta), e é citada na spec como
+  `[R:id]`.
+- São 96 perguntas e 43 propostas, em `00-sistema.md` e nos 12 módulos.
+- Uma decisão por delegação muda como qualquer outra: o Lucas reclama, a linha
+  é corrigida no módulo, e a correção ganha data aqui embaixo.
+
+### As que mais merecem um segundo olhar
+
+Não são dúvidas minhas: são as decisões em que uma opinião diferente da sua
+mudaria mais coisa.
+
+| Id | Decisão | Onde |
+|---|---|---|
+| ACO-Q12 | O intervalo é só em dias inteiros, de 1 a 30. Não existe "três vezes ao dia" no MVP | `modulos/acompanhamentos.md` |
+| ACO-Q11 | O dia vira à meia-noite no fuso da clínica: quem executa às 23h tem o exercício liberado uma hora depois | `modulos/acompanhamentos.md` |
+| ACO-Q3 | O paciente precisa aceitar o acompanhamento antes de ele começar | `modulos/acompanhamentos.md` |
+| ENG-Q1 e ENG-Q2 | Uma streak por paciente: sobe em dia com execução, zera em qualquer prazo perdido, dia de folga é neutro | `modulos/engajamento.md` |
+| MIN-Q2 | O minijogo só conduz o ritmo; o paciente não toca na tela durante as repetições | `modulos/minijogos.md` |
+| EXE-Q1 | Vídeo é link do YouTube ou do Vimeo, sem envio de arquivo | `modulos/exercicios.md` |
+| AGE-Q1 | A data da próxima consulta vem da agenda; não há campo separado | `modulos/agenda.md` |
+| ASS-Q4 | Clínica com assinatura vencida: a equipe só lê, o paciente continua executando | `modulos/clinicas.md` |
+| NOT-Q2 | No máximo um lembrete push por dia, no horário que o paciente escolher | `modulos/notificacoes.md` |
+| S3 | Conta desabilitada é excluída depois de 6 meses (eram 2 anos) | `modulos/identidade.md` |
+| IDE-Q1 | Ninguém confere o registro do profissional no MVP | `modulos/identidade.md` |
+| S4 | A premissa sobre dado de saúde precisa de um advogado antes de dados reais | `00-sistema.md` |
+
+## Correções depois da delegação
+
+Nenhuma até agora.
+
+## Mudanças de rumo depois da delegação
+
+| Data | Mudança | Efeito |
+|---|---|---|
+| 17/10/2026 | O Lucas desistiu de refazer o sistema do zero e pediu que a spec virasse um plano sobre o repositório ClinPlaY existente, com revisão de qualidade, integração, arquitetura e implementação minuciosa do que falta | A11 e A12; a spec ganha a seção "Situação no código" em cada módulo; o plano mestre lista as divergências. Nenhuma decisão funcional de 10/10/2026 mudou |
