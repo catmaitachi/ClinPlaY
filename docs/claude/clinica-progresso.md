@@ -45,8 +45,8 @@ frontend. A clínica não existia e ficou com a gente. Decisões tomadas:
    não): `docker compose up` em `docker/`, entrar como fisioterapeuta, criar e editar
    exercício (com e sem a permissão), gerar convite, abrir o link como paciente, montar e
    finalizar um tratamento, tentar sair da clínica com tratamento.
-2. **Push** da branch `feat/clinica-exercicios-tratamentos` para o `origin`, quando o
-   Isaias autorizar.
+2. ~~Push~~: a branch está no `origin` (`catmaitachi/ClinPlaY`) desde 17/10/2026. O PR,
+   quando o grupo quiser: https://github.com/catmaitachi/ClinPlaY/pull/new/feat/clinica-exercicios-tratamentos
 3. **Levar para o repositório da PUC**, só quando pedido (layout `Codigo/`, branch nova;
    lá, embrulhar dado de paciente no `DadoSensivel` do modo seguro).
 
