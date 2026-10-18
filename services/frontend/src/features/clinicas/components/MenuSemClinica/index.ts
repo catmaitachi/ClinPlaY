@@ -1,1 +1,0 @@
-export { MenuSemClinica } from './MenuSemClinica';

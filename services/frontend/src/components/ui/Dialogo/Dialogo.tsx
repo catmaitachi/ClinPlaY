@@ -12,6 +12,14 @@ type DialogoProps = {
 };
 
 /**
+ * O rodapé de toda janela: as ações à direita, "Cancelar" (link) antes e a
+ * confirmação (tecla) por último, no canto, onde o olho termina a leitura.
+ */
+export function AcoesDoDialogo({ children }: { children: ReactNode }) {
+  return <div className={styles.acoes}>{children}</div>;
+}
+
+/**
  * A janela que desce do topo: o `<dialog>` nativo em modo modal, que já prende o
  * foco, fecha com Esc e devolve o foco a quem abriu. Fecha também tocando fora.
  * O conteúdo só existe aberto, então todo formulário dentro dele começa limpo.

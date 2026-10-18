@@ -42,7 +42,7 @@ export function TextField({ label, hint, icon, id, ...props }: TextFieldProps) {
       </label>
       <div className={styles.control}>
         {icon && <span className={styles.icon}>{icon}</span>}
-        <input id={inputId} ref={inputRef} className={styles.input} {...props} />
+        <input id={inputId} ref={inputRef} className={icon ? `${styles.input} ${styles.comIcone}` : styles.input} {...props} />
         {DIGITAVEIS.has(props.type) && <EcoDoTexto alvo={inputRef} valor={props.value} />}
         {temSugestoes && (
           <button

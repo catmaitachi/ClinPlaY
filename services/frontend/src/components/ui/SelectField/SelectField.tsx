@@ -52,7 +52,7 @@ export function SelectField({
         <select
           id={selectId}
           ref={selectRef}
-          className={styles.select}
+          className={icon ? `${styles.select} ${styles.comIcone}` : styles.select}
           {...(value === undefined ? { defaultValue: '' } : { value })}
           {...props}
         >

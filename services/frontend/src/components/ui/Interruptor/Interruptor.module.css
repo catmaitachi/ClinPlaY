@@ -54,6 +54,57 @@
   transform: translateX(1rem);
 }
 
+/* O quique de desenho animado: o botão estica na direção em que vai, passa do
+   ponto, volta um pouco e assenta. Duas animações com nomes diferentes, uma
+   para cada sentido, para trocar de estado sempre reiniciar o gesto. */
+@media (prefers-reduced-motion: no-preference) {
+  .interruptor[data-tocado][aria-checked='true'] .botao {
+    animation: ir 0.5s linear both;
+  }
+
+  .interruptor[data-tocado][aria-checked='false'] .botao {
+    animation: voltar 0.5s linear both;
+  }
+}
+
+@keyframes ir {
+  0% {
+    transform: translateX(0) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  40% {
+    transform: translateX(0.55rem) scale(1.5, 0.8);
+  }
+  65% {
+    transform: translateX(1.2rem) scale(0.85, 1.15);
+  }
+  82% {
+    transform: translateX(0.92rem) scale(1.08, 0.94);
+  }
+  100% {
+    transform: translateX(1rem) scale(1, 1);
+  }
+}
+
+@keyframes voltar {
+  0% {
+    transform: translateX(1rem) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  40% {
+    transform: translateX(0.45rem) scale(1.5, 0.8);
+  }
+  65% {
+    transform: translateX(-0.2rem) scale(0.85, 1.15);
+  }
+  82% {
+    transform: translateX(0.08rem) scale(1.08, 0.94);
+  }
+  100% {
+    transform: translateX(0) scale(1, 1);
+  }
+}
+
 /* Travado: o estado continua legível, só some a promessa do toque. */
 .interruptor:disabled .trilho {
   opacity: 0.55;

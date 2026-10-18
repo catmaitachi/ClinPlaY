@@ -73,6 +73,14 @@
   color: var(--cp-ink);
 }
 
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--cp-space-4) var(--cp-space-5);
+}
+
 .fechar {
   display: grid;
   flex: none;

@@ -1,0 +1,51 @@
+.pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-4);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  color: var(--cp-text);
+  font: inherit;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.icone {
+  color: var(--cp-primary-text);
+}
+
+.pilula[data-tom='perigo'],
+.pilula[data-tom='perigo'] .icone {
+  color: var(--cp-danger-text);
+}
+
+.pilula:active:not(:disabled) {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.pilula:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.pilula:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pilula:hover:not(:disabled) {
+    border-color: var(--cp-primary);
+  }
+
+  .pilula[data-tom='perigo']:hover:not(:disabled) {
+    border-color: var(--cp-danger-border);
+  }
+}

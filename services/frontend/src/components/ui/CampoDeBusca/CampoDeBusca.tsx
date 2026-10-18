@@ -34,7 +34,7 @@ export function CampoDeBusca({ rotulo, valor, aoMudar, placeholder, className }:
         id={id}
         ref={campo}
         type="search"
-        className={`${fieldStyles.input} ${styles.input}`}
+        className={`${fieldStyles.input} ${fieldStyles.comIcone} ${styles.input}`}
         value={valor}
         placeholder={placeholder}
         autoComplete="off"

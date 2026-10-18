@@ -234,6 +234,13 @@
   --cp-key-accent: 0 6px 0 #c47d05;
   --cp-key-accent-hover: 0 8px 0 #c47d05;
   --cp-key-accent-active: 0 1px 0 #c47d05;
+  /* A tecla de perigo (confirmar o que não se desfaz): o mesmo corpo da verde,
+     em vermelho; branco sobre #c53b3b dá ~5:1. Igual nos dois temas. */
+  --cp-danger-solid: #c53b3b;
+  --cp-danger-solid-bright: #d95050;
+  --cp-key-danger: 0 6px 0 #8a2424;
+  --cp-key-danger-hover: 0 8px 0 #8a2424;
+  --cp-key-danger-active: 0 1px 0 #8a2424;
   /* Brilho interno no topo: é o que dá o aspecto de plástico/vidro da tecla. A
      sombra de baixo é tingida como todas as outras. */
   --cp-key-gloss: inset 0 2px 0 rgba(255, 255, 255, 0.42),

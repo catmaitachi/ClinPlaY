@@ -39,6 +39,7 @@ export type NomeSimbolo =
   | 'more_horiz'
   | 'notifications'
   | 'person'
+  | 'person_add'
   | 'physical_therapy'
   | 'playlist_add'
   | 'privacy_tip'

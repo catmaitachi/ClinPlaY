@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import styles from './Segmentado.module.css';
 
 type Opcao<T extends string> = { value: T; label: string };
@@ -22,15 +22,45 @@ type SegmentadoProps<T extends string> = {
  * Por baixo são RÁDIOS nativos, e não botões com `aria-pressed`: rádio já é anunciado
  * como "1 de 3", anda com as setas e participa de formulário sem nenhuma linha de ARIA.
  * O visual é de abas, a semântica é de escolha.
+ *
+ * A escolhida é uma pílula só, que DESLIZA de uma opção à outra com o quique de
+ * desenho animado dos interruptores (passa do ponto e volta). Ela é o `::before`
+ * do trilho, posicionado pela opção marcada; ao montar, já nasce no lugar.
  */
 export function Segmentado<T extends string>({
   legenda, valor, opcoes, onMudar, legendaOculta, disabled, compacto,
 }: SegmentadoProps<T>) {
   const nome = useId();
+  const trilho = useRef<HTMLDivElement>(null);
+  const [pronto, setPronto] = useState(false);
+
+  // Põe a pílula sob a opção marcada e a reposiciona quando o trilho muda de largura.
+  useLayoutEffect(() => {
+    const t = trilho.current;
+    if (!t) return;
+    const posicionar = () => {
+      const marcada = t.querySelector<HTMLElement>(`.${styles.ativa}`);
+      if (!marcada) return;
+      t.style.setProperty('--pilula-x', `${marcada.offsetLeft}px`);
+      t.style.setProperty('--pilula-y', `${marcada.offsetTop}px`);
+      t.style.setProperty('--pilula-l', `${marcada.offsetWidth}px`);
+      t.style.setProperty('--pilula-a', `${marcada.offsetHeight}px`);
+    };
+    posicionar();
+    const observador = new ResizeObserver(posicionar);
+    observador.observe(t);
+    // Só depois do primeiro lugar a pílula ganha movimento: ao montar, ela não desliza do zero.
+    const quadro = requestAnimationFrame(() => setPronto(true));
+    return () => {
+      observador.disconnect();
+      cancelAnimationFrame(quadro);
+    };
+  }, [valor]);
+
   return (
     <fieldset className={styles.grupo} disabled={disabled}>
       <legend className={legendaOculta ? 'sr-only' : styles.legenda}>{legenda}</legend>
-      <div className={styles.trilho} data-compacto={compacto || undefined}>
+      <div ref={trilho} className={styles.trilho} data-compacto={compacto || undefined} data-pronto={pronto || undefined}>
         {opcoes.map((o) => (
           <label key={o.value} className={`${styles.opcao} ${valor === o.value ? styles.ativa : ''}`}>
             <input
