@@ -256,6 +256,10 @@
     var(--cp-green-400) 100%
   );
   --cp-grad-logo: linear-gradient(135deg, #59b89c 10%, var(--cp-gold-400) 95%);
+  /* O mesmo gradiente da marca, espelhado (verde, dourado, verde) para poder
+     DESLIZAR: com o dobro do tamanho, a primeira metade é exatamente o
+     `--cp-grad-logo`, e andar até a outra ponta inverte os lados (ver `Logo`). */
+  --cp-grad-logo-fluxo: linear-gradient(135deg, #59b89c 5%, var(--cp-gold-400) 50%, #59b89c 95%);
   /* O alfa do triângulo da marca, e ele é TEMA e não constante: o triângulo é um
      sussurro ao lado do logotipo, e o alfa que produz um sussurro depende da
      direção do contraste. Sobre claro, 30% de `--cp-accent-deep` dá um dourado

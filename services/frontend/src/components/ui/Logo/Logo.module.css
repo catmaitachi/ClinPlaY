@@ -23,7 +23,14 @@
 }
 
 .play {
-  background: var(--cp-grad-logo);
+  /* Gradiente que desliza (17/10/2026), adaptado do Gradient Text do React Bits
+     (variante linear, ida e volta, 8 s por trecho): o fundo tem o dobro do
+     tamanho e anda de uma ponta à outra. Parado, mostra a primeira metade, que é
+     o `--cp-grad-logo` de sempre. Em CSS e não no laço de JS do original: o
+     navegador para a animação sozinho fora da tela. */
+  background: var(--cp-grad-logo-fluxo);
+  background-size: 200% 200%;
+  background-position: 0% 0%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -31,13 +38,45 @@
   font-size: var(--logo-size, 40px);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-reduzir-movimento='true'])) .play {
+    animation: logo-fluxo 8s ease-in-out infinite alternate;
+  }
+
+  :global(html:not([data-reduzir-movimento='true'])) .playMark {
+    animation: logo-fluxo-marca 8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes logo-fluxo {
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+@keyframes logo-fluxo-marca {
+  to {
+    background-position: 100% 100%;
+  }
+}
+
 .playMark {
   position: absolute;
   left: calc(95% - 0.1em);
   top: 45%;
   transform: translateY(15%);
-  color: var(--cp-accent-deep);
   opacity: var(--cp-logo-mark-alfa);
+  /* O mesmo gradiente do "PlaY", recortado pelo triângulo do `PlayMark`
+     (contain e centrado, como o SVG com viewBox 256x512 numa caixa quadrada).
+     O tamanho é o QUÁDRUPLO e a posição parte de 2/3: assim o triângulo mostra
+     só o trecho de cor do canto do "PlaY" onde ele se apoia (dourado parado),
+     em vez da faixa inteira dentro de uma peça pequena. A animação anda o mesmo
+     trecho que o canto do texto anda, no mesmo tempo. */
+  background: var(--cp-grad-logo-fluxo);
+  background-size: 400% 400%;
+  background-position: 66.7% 66.7%;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 512'%3E%3Cpath d='M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 512'%3E%3Cpath d='M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* Variante clicável (chave secreta de admin no cadastro) */

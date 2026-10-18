@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react';
-import { PlayMark } from '../icons';
 import styles from './Logo.module.css';
 
 type LogoProps = {
@@ -21,7 +20,14 @@ export function Logo({ size = 40, className }: LogoProps) {
       <span className={styles.clin}>Clin</span>
       <span className={styles.playWrap}>
         <span className={styles.play}>PlaY</span>
-        <PlayMark size={size * 0.6} className={styles.playMark} />
+        {/* O triângulo é um recorte (máscara) sobre o MESMO gradiente que anda no
+            "PlaY", para a marca inteira mudar de cor junto. Um SVG com cor sólida
+            ficaria parado ao lado das letras. */}
+        <span
+          className={styles.playMark}
+          style={{ width: size * 0.6, height: size * 0.6 }}
+          aria-hidden="true"
+        />
       </span>
     </div>
   );
