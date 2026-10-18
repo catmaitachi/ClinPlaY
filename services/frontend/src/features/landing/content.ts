@@ -50,17 +50,18 @@ export type Showcase = {
   texto: string;
   itens: Item[];
   /**
-   * A tela da vitrine: um mock num aparelho, ou o mini-jogo jogável. Sem ela, a
-   * vitrine é só texto (a do paciente, desde 17/10/2026).
+   * A tela da vitrine: um mock num aparelho, o mini-jogo jogável, ou `detalhes`,
+   * três cartões do app flutuando sem aparelho (a do profissional, desde
+   * 17/10/2026). Sem ela, a vitrine é só texto (a do paciente).
    */
-  mock?: TipoMock | 'jogo';
+  mock?: TipoMock | 'jogo' | 'detalhes';
   /**
    * Composição do bloco. `lado`: texto e tela lado a lado, alternando; `centro`:
    * texto centralizado em cima e a tela larga embaixo. Vizinhos não repetem.
    */
   arranjo: 'lado' | 'centro';
-  /** Campo de cor de ponta a ponta atrás do bloco. `navy` é o mesmo da trilha da clínica. */
-  campo?: 'navy';
+  /** O bloco está sobre a faixa verde escura da landing: texto claro. */
+  campo?: 'escuro';
   /**
    * Caminho do GIF/vídeo da funcionalidade, quando existir. Enquanto for
    * `undefined`, a moldura mostra o mock — a seção nunca fica com buraco.
@@ -88,8 +89,9 @@ export const SHOWCASES: Showcase[] = [
       { icone: 'reviews', texto: 'Nota e comentário por execução' },
       { icone: 'visibility_off', texto: 'Modo seguro para dado sensível' },
     ],
-    mock: 'tratamento',
+    mock: 'detalhes',
     arranjo: 'lado',
+    campo: 'escuro',
   },
   {
     id: 'paciente',
@@ -102,7 +104,7 @@ export const SHOWCASES: Showcase[] = [
       { icone: 'link', texto: 'Entra pelo link que você envia' },
     ],
     arranjo: 'centro',
-    campo: 'navy',
+    campo: 'escuro',
   },
 ];
 

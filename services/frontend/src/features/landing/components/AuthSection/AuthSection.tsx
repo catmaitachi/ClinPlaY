@@ -5,6 +5,7 @@ import { hifenizar } from '../../../../lib/hifenizacao';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import type { NomeSimbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import styles from './AuthSection.module.css';
+import { TextoFlutuante } from '../TextoFlutuante/TextoFlutuante';
 
 /**
  * O cartão vem por `lazy` porque ele arrasta o SDK do Supabase (54 kB gzip).
@@ -34,11 +35,11 @@ const VANTAGENS: Array<{ icone: NomeSimbolo; texto: string }> = [
 export function AuthSection() {
 
   return (
-    <section className={styles.secao} aria-labelledby="comecar-titulo" data-cena>
+    <section className={styles.secao} aria-labelledby="comecar-titulo" data-cena data-flutua>
       <div className={styles.conteudo}>
         <div className={styles.texto} data-entra="subir">
           <h2 id="comecar-titulo" className={styles.titulo}>
-            Crie sua conta de fisioterapeuta
+            <TextoFlutuante partes={['Crie sua conta de fisioterapeuta']} />
           </h2>
 
           <p className={styles.subtitulo}>

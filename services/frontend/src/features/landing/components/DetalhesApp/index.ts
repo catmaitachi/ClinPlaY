@@ -1,0 +1,1 @@
+export { DetalhesApp } from './DetalhesApp';

@@ -17,7 +17,8 @@ import styles from './LandingHeader.module.css';
  * cabeçalho.
  *
  * Ela só se FORMA depois do primeiro pixel de rolagem: no topo não há material
- * nenhum e a lava lamp aparece inteira. O menu aberto também a forma, mesmo em
+ * nenhum. E só APARECE ao rolar para cima (17/10/2026): descendo, ela recolhe
+ * acima da tela, e volta com o menu aberto ou com o foco de teclado dentro dela. O menu aberto também a forma, mesmo em
  * `scrollY = 0` — um painel opaco pendurado embaixo de uma marca sem caixa parece
  * ter saído do nada; com a pílula materializada, ele desce de um cabeçalho que
  * existe.
@@ -29,6 +30,7 @@ import styles from './LandingHeader.module.css';
 export function LandingHeader() {
   const [aberto, setAberto] = useState(false);
   const [rolou, setRolou] = useState(false);
+  const [escondido, setEscondido] = useState(false);
   const idPainel = useId();
   /* Quem já tem sessão não deve ver "Criar conta" no topo da própria landing.
      A checagem é assíncrona e fora do caminho crítico: até ela responder,
@@ -40,7 +42,19 @@ export function LandingHeader() {
     /* `passive: true`: avisa ao navegador que o handler não vai chamar
        preventDefault, o que libera a rolagem para continuar na thread do
        compositor em vez de esperar o JavaScript. */
-    const aoRolar = () => setRolou(window.scrollY > 8);
+    let anterior = window.scrollY;
+    const aoRolar = () => {
+      const y = window.scrollY;
+      setRolou(y > 8);
+      /* Some ao descer e volta a QUALQUER subida (17/10/2026): ele só aparece
+         quando a pessoa rola para cima. Perto do topo fica sempre visível, e
+         uma folga de poucos pixels evita que o tremor do trackpad o faça piscar. */
+      const delta = y - anterior;
+      if (y < 120) setEscondido(false);
+      else if (delta > 4) setEscondido(true);
+      else if (delta < -4) setEscondido(false);
+      if (Math.abs(delta) > 4) anterior = y;
+    };
     aoRolar();
     window.addEventListener('scroll', aoRolar, { passive: true });
     return () => window.removeEventListener('scroll', aoRolar);
@@ -68,9 +82,11 @@ export function LandingHeader() {
   }, [aberto]);
 
   const formada = rolou || aberto;
+  /* Com o menu aberto ele nunca some: o painel desce dele. */
+  const recolhido = escondido && !aberto;
 
   return (
-    <header className={styles.header}>
+    <header className={[styles.header, recolhido && styles.recolhido].filter(Boolean).join(' ')}>
       <div className={styles.barra}>
         {/* A pílula. Uma só, e é ela que carrega o material: os filhos abaixo são
             só posição dentro dela. */}

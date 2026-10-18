@@ -2,9 +2,11 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { hifenizar } from '../../../../lib/hifenizacao';
 import type { Showcase as DadosShowcase } from '../../content';
+import { DetalhesApp } from '../DetalhesApp/DetalhesApp';
 import { JogoIsometria } from '../JogoIsometria/JogoIsometria';
 import { MediaFrame } from '../MediaFrame/MediaFrame';
 import styles from './Showcase.module.css';
+import { TextoFlutuante } from '../TextoFlutuante/TextoFlutuante';
 
 type ShowcaseProps = {
   dados: DadosShowcase;
@@ -37,6 +39,7 @@ export function Showcase({ dados, indice, children }: ShowcaseProps) {
       id={dados.id}
       className={classes.filter(Boolean).join(' ')}
       data-cena
+      data-flutua
       aria-labelledby={idTitulo}
     >
       <div className={styles.interno}>
@@ -45,7 +48,7 @@ export function Showcase({ dados, indice, children }: ShowcaseProps) {
             <Simbolo nome={dados.icone} tamanho={1.75} cheio />
           </span>
           <h3 id={idTitulo} className={styles.titulo}>
-            {dados.titulo}
+            <TextoFlutuante partes={[dados.titulo]} />
           </h3>
           <p className={styles.descricao}>{hifenizar(dados.texto)}</p>
 
@@ -61,8 +64,12 @@ export function Showcase({ dados, indice, children }: ShowcaseProps) {
           {children}
         </div>
 
-        {!dados.mock ? null : dados.mock === 'jogo' ? (
-          <div className={styles.midia} data-entra="palco" style={{ '--ordem': 1 } as CSSProperties}>
+        {!dados.mock ? null : dados.mock === 'detalhes' ? (
+          <div className={styles.midia} data-entra="subir" style={{ '--ordem': 1 } as CSSProperties}>
+            <DetalhesApp />
+          </div>
+        ) : dados.mock === 'jogo' ? (
+          <div className={styles.midia} data-entra="subir" style={{ '--ordem': 1 } as CSSProperties}>
             <JogoIsometria />
           </div>
         ) : (

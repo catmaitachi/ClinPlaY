@@ -9,7 +9,8 @@
 .secao {
   position: relative;
   isolation: isolate;
-  background: var(--cp-grad-moss);
+  /* Sem fundo próprio: a trilha fica na faixa verde da landing (`.faixaVerde`
+     no `LandingPage`), que vem do hero e segue pelas duas vitrines. */
   color: var(--cp-text-on-dark);
 }
 
@@ -41,7 +42,7 @@
   font-size: var(--cp-step-1);
   line-height: var(--cp-leading-1);
   letter-spacing: var(--cp-tracking-1);
-  color: var(--cp-green-200);
+  color: var(--cp-text-on-dark);
 }
 
 .trilha {
@@ -67,7 +68,8 @@
 }
 
 .trilha::before {
-  background: linear-gradient(90deg, var(--cp-green-400), var(--cp-accent));
+  /* Do branco dos nós ao dourado da última fase. */
+  background: linear-gradient(90deg, var(--cp-white), var(--cp-accent));
   opacity: 0.55;
 }
 
@@ -89,8 +91,9 @@
   border-radius: 50%;
   /* Flat, sem espessura nem halo (17/10/2026): a fase só se LÊ, e relevo
      prometia um botão. */
-  background: linear-gradient(180deg, var(--cp-green-400), var(--cp-primary));
-  color: var(--cp-navy);
+  /* Branco com o ícone em verde fundo: um nó verde sumiria no campo verde. */
+  background: var(--cp-white);
+  color: var(--cp-green-800);
 }
 
 /* O número da fase fica num selo pequeno no canto do nó: a ordem continua
@@ -105,7 +108,8 @@
   height: 1.75rem;
   border-radius: 50%;
   background: var(--cp-white);
-  box-shadow: 0 0 0 3px var(--cp-navy);
+  /* O anel tem a cor do campo: é o que separa o selo do nó. */
+  box-shadow: 0 0 0 3px var(--cp-green-800);
   font-family: var(--cp-font-display);
   font-size: var(--cp-step--1);
   font-weight: 900;
@@ -145,7 +149,7 @@
   height: 2.5rem;
   margin-top: var(--cp-space-6);
   border-radius: var(--cp-radius-pill);
-  background: linear-gradient(180deg, var(--cp-green-400), rgba(255, 255, 255, 0.12));
+  background: linear-gradient(180deg, var(--cp-white), rgba(255, 255, 255, 0.12));
 }
 
 @media (min-width: 900px) {
@@ -167,5 +171,26 @@
     width: auto;
     height: 0.5rem;
     margin-left: 0;
+  }
+}
+
+/* O traço do desktop é pseudo-elemento da lista, fora da coreografia
+   `[data-entra]`: sem isto ele aparecia sozinho antes do resto da seção (os
+   conectores do celular são da própria fase e já entram com ela). Entra junto, depois do
+   primeiro nó, e fica parado. Mesmas guardas da coreografia das cenas. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.cenas:not([data-reduzir-movimento='true'])) :global([data-cena]:not([data-entrou])) .trilha::before {
+    opacity: 0;
+  }
+
+  :global(html.cenas:not([data-reduzir-movimento='true'])) :global([data-cena][data-entrou]) .trilha::before {
+    animation: tracar var(--cp-cena-dur) var(--cp-cena-curva) var(--cp-cena-passo) both;
+  }
+}
+
+@keyframes tracar {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
   }
 }

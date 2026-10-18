@@ -523,7 +523,102 @@ entrada.
   tratamento, 92% de precisão, 12 dias seguidos) ficam: aquilo era resultado
   agregado do produto, isto é campo preenchido de uma ilustração.
 
-### Uma borda orgânica só (17/10/2026, vale sobre o que vem abaixo)
+### Cabeçalho só aparece ao rolar para cima (17/10/2026, vale sobre o que vem abaixo)
+
+A pílula flutuante recolhe acima da tela quando a página desce e volta a qualquer
+subida (`.recolhido` no `LandingHeader`, `translateY` com a transição base). Nos
+primeiros 120px ela fica sempre visível, e variações de até 4px não contam, para o
+tremor do trackpad não a fazer piscar. Nunca recolhe com o menu do celular aberto
+(o painel desce dela), e o foco de teclado dentro dela a traz de volta
+(`:focus-within`): tabular até um link invisível seria pior do que ela reaparecer.
+Medido: 92px de base visível subindo, −16px recolhida descendo.
+
+### Rodapé com a marca gigante (17/10/2026)
+
+A pedido do dono, tudo no eixo do centro: no topo o direito autoral e, abaixo
+dele, Privacidade e Termos de uso numa linha (um traço separador foi tentado e
+saiu); o topo do rodapé entra em onda (`.onda-so-topo`), no lugar do fio reto;
+embaixo a marca toda em branco, palavra e triângulo (o triângulo em absoluto, na
+posição do `Logo`, para não tirar a palavra do centro; `line-height: 1` para a
+máscara não cortar o pingo do "i"),
+como marca d'água, centrada (`clamp(4.5rem, 16vw, 11rem)`, tipografia e tracking do `Logo`).
+A palavra fica INTEIRA dentro da página, com folga embaixo, e uma máscara a apaga
+de cima para baixo (branco cheio no topo, sumindo na base). Uma versão em que a
+borda da página cortava a base da palavra foi recusada. Branco sobre o
+fundo do rodapé é contraste baixo de propósito: não é texto a ler, e fica em
+`aria-hidden`, porque a marca já está no cabeçalho. Uma primeira versão usava o
+`LogoHorizontal` colorido na largura toda; o dono pediu menor, branca e sem o
+triângulo. A coluna de
+CONTATO saiu: os valores dela ainda eram de trabalho (`CONTATOS` em `content.ts`,
+que continua lá) e voltam quando houver canais que alguém atende. Isso revoga a
+regra antiga de que o rodapé responde "com quem eu falo" (ver mais abaixo); a outra
+pergunta, "o que rege o uso disto", segue respondida pelos documentos. Os links têm
+44px de alvo de toque.
+
+### Vitrine do profissional sem aparelho (17/10/2026)
+
+O celular saiu da vitrine do profissional. No lugar, `DetalhesApp` (`mock:
+'detalhes'`): três cartões brancos soltos sobre a faixa verde, um para cada item da
+lista ao lado. O exercício como é prescrito (vídeo, séries, carga, observação), o
+retorno do paciente (nota e comentário) e o modo seguro ligado com o nome mascarado.
+A grade de 12 colunas os sobrepõe SÓ nas bordas: o retorno encosta na beira do vídeo
+(decorativo) e o modo seguro na quina de baixo do exercício. Nenhum cartão cobre
+texto de outro; a primeira versão cobria o comentário e a observação, e foi
+refeita. Inclinações e ritmos de flutuação diferentes (6,5 s, 8 s e 7,2 s,
+defasados, em `translate` para somar com o `rotate`), parados fora da tela e sob
+menos movimento. Abaixo de 30rem o modo seguro ganha duas colunas, senão o rótulo
+quebrava. A peça é `aria-hidden`: o texto da seção já diz o mesmo. O `MockTratamento`
+e o `JogoIsometria` ficam no repositório, sem uso na landing.
+
+### Marca com gradiente que anda, títulos que flutuam, faixa verde (17/10/2026)
+
+- **Gradiente da marca em movimento** (adaptado do Gradient Text do React Bits,
+  variante linear, ida e volta, 8 s por trecho). Vale para as duas formas da marca
+  e inclui o triângulo de play. No `Logo` empilhado (HTML), o "PlaY" usa
+  `--cp-grad-logo-fluxo` (verde, dourado, verde) com o dobro do tamanho e anda de
+  uma ponta à outra; parado, mostra a primeira metade, que é o `--cp-grad-logo`. O
+  triângulo é uma máscara sobre o mesmo gradiente, com tamanho 400% e posição
+  calibrada para mostrar só a cor do canto do "PlaY" onde ele se apoia, no mesmo
+  tempo. No `LogoHorizontal` (SVG), um gradiente só em `userSpaceOnUse` cobre
+  "PlaY" e triângulo juntos (o triângulo é um retângulo recortado pelo contorno,
+  porque dentro do `scale` o espaço do gradiente seria o do símbolo), e anda por
+  `animateTransform` (SMIL, já que gradiente de SVG não anima por CSS). As duas vias
+  de menos movimento param tudo: CSS pela media query e por
+  `data-reduzir-movimento`, SVG sem renderizar o `animateTransform`.
+- **Float ao carregar a seção, uma vez, e depois parado** (adaptado do Scroll Float
+  do React Bits, efeito `float`). Quando uma seção chega à tela (o `data-entrou` da
+  coreografia das cenas), ela entra INTEIRA: as letras do título sobem flutuando
+  (`TextoFlutuante`: começam invisíveis, 55% abaixo e esticadas 12%, assentam em
+  0,5 s com uma curva que passa pouco do lugar, 14 ms entre letras com teto de
+  300 ms) e os blocos `[data-entra]` das seções `data-flutua` usam o mesmo gesto em
+  escala de bloco (`flutuar-bloco` em `global.css`: 1.5rem, 4%, 0,45 s, 60 ms entre
+  blocos). A distorção do original (2.3x, vindo de 120% abaixo) e a primeira
+  calibragem (0,9 s) foram recusadas por lentas e distorcidas demais; os tempos
+  ficam no bloco, não na seção, para o notebook do hero manter os dele. Depois
+  disso a seção fica parada; rolar de volta não desfaz. Vale para o hero (título e
+  parágrafo), a trilha, as vitrines e o cadastro. O palco do notebook do hero fica
+  de fora e mantém o gesto próprio. Duas versões recusadas no mesmo dia: um Fold
+  Text que desdobrava as letras, e este mesmo float LIGADO À ROLAGEM, que deixava a
+  seção pela metade enquanto ela não subia o bastante ("sem meios-termos, a seção
+  carrega inteira"). O traço entre as fases da trilha, que é pseudo-elemento e
+  fica fora do `[data-entra]`, entra junto com a seção, para não aparecer sozinho
+  antes dela. Sem observador ou com menos movimento, tudo aparece parado. Leitor de
+  tela lê o título numa cópia `sr-only`. Sem GSAP: o original custaria ~25 kB no
+  pacote inicial.
+- **Faixa verde do hero até o cadastro.** O palco do hero escurece para baixo
+  (500 → 700 → 800, num degradê de altura fixa de 18rem, com o 800 de cor de fundo
+  depois dele, porque o palco desce uma tela além do hero). Logo abaixo, a
+  `.faixaVerde` do `LandingPage` leva a trilha da clínica e as DUAS vitrines num
+  degradê só (800 → 900), sem fundo próprio nas seções e por isso sem costura
+  entre elas. A base dela é em onda (`.onda-so-base`), a entrada orgânica do
+  cadastro. São os verdes mais fundos porque o texto em cima é claro: o 800 dá
+  5,4:1 com branco; os verdes claros do hero não passam de 3:1. Nós das fases
+  brancos com ícone em verde-800, anel do selo na cor do campo, traço do branco ao
+  dourado. Nas vitrines (`campo: 'escuro'`, que substituiu o `navy`), texto em
+  `--cp-text-on-dark` e ícones em `--cp-green-200`: o 200 como TEXTO dá 3,8:1 sobre
+  o verde e não passa.
+
+### Uma borda orgânica só (17/10/2026)
 
 A onda ficou só no TOPO do palco verde do hero (`.onda .onda-so-topo`; a classe
 nova em `global.css` zera a altura da onda de baixo). A base do verde e as duas
@@ -544,8 +639,12 @@ desce uma tela além do campo (`bottom: -100svh`) e o `.hero` o corta com
 `overflow-y: clip`; o topo da faixa continua ancorado no notebook (36% do campo).
 No desktop nada muda, porque lá o hero já passa da dobra.
 
-"Ver como funciona" perdeu a seta (`expand_more`). O ícone saiu também da lista do
-`Simbolo` e da URL da fonte no `index.html`, porque ninguém mais o usava.
+O hero NÃO tem botões (17/10/2026): "Criar conta" e "Ver como funciona" saíram a
+pedido do dono. O cadastro continua no "Criar conta" do cabeçalho e na seção de
+cadastro no fim da página; a navegação, nas âncoras do cabeçalho. O respiro de baixo
+agora vai do parágrafo até o notebook, igual ao de cima (65/67px medidos). O ícone
+`expand_more`, que só a seta do "Ver como funciona" usava, saiu da lista do
+`Simbolo` e da URL da fonte no `index.html`.
 
 ### Ajustes da landing minimalista (17/10/2026)
 

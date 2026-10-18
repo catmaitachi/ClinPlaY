@@ -360,6 +360,40 @@ html[data-tamanho-fonte='MAIOR'] {
   }
 }
 
+/* ===== Seções que flutuam ao carregar (17/10/2026) =====
+   Nas seções marcadas com `data-flutua` (o hero e todas as seguintes), o gesto
+   de entrada dos blocos `[data-entra]` é o do Scroll Float do React Bits em
+   escala de bloco: sobem de baixo esticados na vertical e assentam com a curva
+   de ida e volta. Pelo RELÓGIO, uma vez, quando a seção chega à tela (é a mesma
+   coreografia das cenas de cima): a seção carrega inteira e fica parada. Já foi
+   ligado à posição da rolagem, e o meio-termo de uma seção pela metade na tela
+   foi recusado. O palco do notebook do hero fica de fora: ele mantém o gesto
+   próprio dele. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Mais rápido que a cena comum: a seção inteira assenta em menos de 0,8 s.
+     Os tempos ficam no BLOCO, e não na seção, para o notebook do hero manter
+     os dele. */
+  [data-flutua] [data-entra]:not([data-entra='palco']) {
+    --cena-gesto: flutuar-bloco;
+    --cp-cena-dur: 0.45s;
+    --cp-cena-passo: 60ms;
+  }
+}
+
+/* Distorção mínima (17/10/2026): sobe 1.5rem e estica 4%, assentando com um
+   passo curto além do lugar. A primeira versão (4rem, 1.3x) foi recusada. */
+@keyframes flutuar-bloco {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.995, 1.04);
+    animation-timing-function: cubic-bezier(0.34, 1.3, 0.64, 1);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ===== Borda orgânica das faixas de cor =====
    Faixa de ponta a ponta termina em onda, não em linha reta: a máscara recorta
    o topo e a base (o que fica por baixo é o fundo da página) e deixa o meio
@@ -393,10 +427,15 @@ html[data-tamanho-fonte='MAIOR'] {
     var(--onda-base) bottom / 100% var(--onda-alt-base) no-repeat;
 }
 
-/* Só o topo em onda; a base fica reta. É o palco verde do hero, a ÚNICA borda
-   orgânica da landing desde 17/10/2026 (o resto voltou a ser reto). */
+/* Só o topo em onda; a base fica reta. É o palco verde do hero. */
 .onda-so-topo {
   --onda-alt-base: 0px;
+}
+
+/* Só a base em onda; o topo fica reto. É a faixa verde da landing, que entra
+   no cadastro em onda (17/10/2026). */
+.onda-so-base {
+  --onda-alt-topo: 0px;
 }
 
 .onda-b {

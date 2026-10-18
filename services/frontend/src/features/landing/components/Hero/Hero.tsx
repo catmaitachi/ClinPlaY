@@ -1,9 +1,8 @@
 import type { CSSProperties } from 'react';
-import { ButtonLink } from '../../../../components/ui/Button/Button';
-import { PlayMark } from '../../../../components/ui/icons';
 import { hifenizar } from '../../../../lib/hifenizacao';
 import { HERO_MIDIA } from '../../content';
 import { MediaFrame } from '../MediaFrame/MediaFrame';
+import { TextoFlutuante } from '../TextoFlutuante/TextoFlutuante';
 import styles from './Hero.module.css';
 
 /** Posição na coreografia das cenas (ver `useCenas`): o passo vem do token. */
@@ -19,10 +18,13 @@ const ordem = (n: number) => ({ '--ordem': n }) as CSSProperties;
  */
 export function Hero() {
   return (
-    <section id="hero" className={styles.hero} aria-labelledby="hero-titulo" data-cena>
+    <section id="hero" className={styles.hero} aria-labelledby="hero-titulo" data-cena data-flutua>
       <div className={styles.conteudo}>
-        <h1 id="hero-titulo" className={styles.titulo} data-entra="subir" style={ordem(0)}>
-          Veja o tratamento acontecer <span className={styles.destaque}>em casa</span>.
+        {/* As letras do título flutuam uma a uma; o bloco não entra junto. */}
+        <h1 id="hero-titulo" className={styles.titulo}>
+          <TextoFlutuante
+            partes={['Veja o tratamento acontecer ', { texto: 'em casa', className: styles.destaque }, '.']}
+          />
         </h1>
 
         <div className={styles.prosa} data-entra="subir" style={ordem(1)}>
@@ -32,25 +34,11 @@ export function Hero() {
             )}
           </p>
         </div>
-
-        <div className={styles.ctas} data-entra="subir" style={ordem(2)}>
-          {/* Âncora, não rota: o formulário está logo abaixo, na própria página. */}
-          <ButtonLink href="#comecar" variant="primary" size="lg" inline>
-            {/* O triângulo da marca, não uma seta genérica: o "Y" de ClinPlaY
-                é um play, e é ele que aparece no botão que começa tudo. */}
-            <PlayMark size={16} aria-hidden="true" />
-            Criar conta
-          </ButtonLink>
-          {/* Tecla sozinha: ao lado dela, link, nunca outra caixa. */}
-          <ButtonLink href="#clinica" variant="link" size="lg" inline>
-            Ver como funciona
-          </ButtonLink>
-        </div>
       </div>
 
       {/* O palco: uma faixa de verde vivo de ponta a ponta, com borda em onda e
           o notebook nascendo do fundo claro para dentro dela. */}
-      <div className={styles.campo} data-entra="palco" style={ordem(3)}>
+      <div className={styles.campo} data-entra="palco" style={ordem(2)}>
         <div className={`${styles.palco} onda onda-so-topo`} />
         <MediaFrame
           mock="painel"

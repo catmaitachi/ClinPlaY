@@ -1,0 +1,46 @@
+/* O recorte do original (`overflow: hidden` no título): a letra nasce abaixo da
+   linha e aparece subindo. Com folga em cima e embaixo, para acento e
+   descendente não serem cortados com a letra parada. */
+.visual {
+  display: inline-block;
+  clip-path: inset(-0.35em -0.2em -0.3em -0.2em);
+}
+
+.palavra {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.letra {
+  display: inline-block;
+  transform-origin: 50% 0%;
+}
+
+/* As mesmas guardas da coreografia das cenas (`global.css`): só esconde depois
+   que o observador rodou e sem nenhuma das duas vias de menos movimento pedindo.
+   Sem isso o título é texto parado, inteiro desde o começo. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.cenas:not([data-reduzir-movimento='true'])) :global([data-cena]:not([data-entrou])) .letra {
+    opacity: 0;
+  }
+
+  :global(html.cenas:not([data-reduzir-movimento='true'])) :global([data-cena][data-entrou]) .letra {
+    animation: flutuar 0.5s linear var(--atraso) both;
+  }
+}
+
+/* Bem mais contido que o original (17/10/2026): ele esticava a letra 2.3x na
+   vertical e a fazia vir de 120% abaixo, e a distorção foi recusada. Fica um
+   resto do gesto (sobe meia altura, estica 12%) e uma curva que passa só um
+   pouco do lugar ao assentar. */
+@keyframes flutuar {
+  from {
+    opacity: 0;
+    transform: translateY(55%) scale(0.97, 1.12);
+    animation-timing-function: cubic-bezier(0.34, 1.3, 0.64, 1);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,7 +1,7 @@
 .hero {
   position: relative;
   /* UM respiro, usado duas vezes (17/10/2026): da pílula do cabeçalho até o
-     título, e dos botões até o notebook. Iguais, o texto fica centrado entre as
+     título, e do texto até o notebook. Iguais, o texto fica centrado entre as
      duas peças em vez de grudar numa delas.
 
      O cabeçalho é fixo, então o topo soma onde a pílula TERMINA na tela
@@ -89,15 +89,6 @@
 
 /* Gap generoso: a tecla 3D tem 6px de espessura embaixo e mais uma sombra
    colorida, então um `gap` apertado a faz encostar no elemento seguinte. */
-.ctas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--cp-space-4) var(--cp-space-5);
-  margin-top: var(--cp-space-5);
-}
-
 /* ---- Palco de cor viva com o notebook ----
    Faixa verde de PONTA A PONTA, com o TOPO em onda (`.onda .onda-so-topo`) e a
    base reta, que começa a um terço da tela: o topo do notebook fica sobre o
@@ -122,7 +113,15 @@
   bottom: -100svh;
   z-index: -1;
   isolation: isolate;
-  background: var(--cp-grad-banner);
+  /* Claro onde o notebook pousa e ESCURECENDO para baixo, até o verde-800 da
+     trilha da clínica, que continua a faixa sem costura (17/10/2026). O degradê
+     tem altura fixa e não a do palco: o palco desce uma tela além do hero (ver
+     acima), e um degradê esticado nele nunca chegaria ao fim na parte visível.
+     Depois dos 18rem, a cor de fundo segura o verde-800 até o fim do hero. */
+  background:
+    linear-gradient(180deg, var(--cp-green-500) 0%, var(--cp-green-700) 55%, var(--cp-green-800) 100%)
+      top / 100% 18rem no-repeat,
+    var(--cp-green-800);
 }
 
 /* Maior que o notebook das vitrines: no hero ele é o assunto. */

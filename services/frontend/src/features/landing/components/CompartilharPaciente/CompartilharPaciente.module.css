@@ -7,7 +7,7 @@
 }
 
 /* A linha do aviso tem altura reservada: o recado aparece sem empurrar o jogo
-   logo abaixo. Claro porque o botão mora no campo navy da vitrine. */
+   logo abaixo. Claro porque o botão mora na faixa verde da landing. */
 .aviso {
   min-height: 1.5em;
   font-size: var(--cp-step--1);

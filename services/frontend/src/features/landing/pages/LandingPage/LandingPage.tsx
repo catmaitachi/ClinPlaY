@@ -46,9 +46,11 @@ export function LandingPage() {
           <Hero />
         </div>
 
-        <Steps />
-
-        <div className={styles.recursos}>
+        {/* A faixa verde: continua o palco do hero e leva a trilha da clínica e
+            as duas vitrines num degradê só, sem costura entre as seções. Termina
+            em onda, que é a entrada do cadastro. */}
+        <div className={`${styles.faixaVerde} onda onda-so-base`}>
+          <Steps />
           {SHOWCASES.map((dados, i) => (
             <Showcase key={dados.id} dados={dados} indice={i}>
               {dados.id === 'paciente' && <CompartilharPaciente />}

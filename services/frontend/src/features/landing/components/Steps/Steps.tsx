@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { PASSOS } from '../../content';
 import styles from './Steps.module.css';
+import { TextoFlutuante } from '../TextoFlutuante/TextoFlutuante';
 
 /**
  * O trabalho da CLÍNICA como uma TRILHA DE FASES num campo navy de ponta a
@@ -18,11 +19,11 @@ import styles from './Steps.module.css';
  */
 export function Steps() {
   return (
-    <section id="clinica" className={styles.secao} aria-labelledby="passos-titulo" data-cena>
+    <section id="clinica" className={styles.secao} aria-labelledby="passos-titulo" data-cena data-flutua>
       <div className={styles.interno}>
         <div className={styles.cabecalho} data-entra="subir">
           <h2 id="passos-titulo" className={styles.titulo}>
-            Como a clínica trabalha
+            <TextoFlutuante partes={['Como a clínica trabalha']} />
           </h2>
           <p className={styles.subtitulo}>
             Tudo num painel só.

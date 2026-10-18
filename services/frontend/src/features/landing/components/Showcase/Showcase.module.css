@@ -1,5 +1,5 @@
 /* Cada vitrine é uma faixa de ponta a ponta com o conteúdo no contêiner. A
-   faixa existe para o campo de cor (`.navy`) poder ir até as bordas. */
+   faixa vai até as bordas porque é a faixa verde da landing que pinta o fundo. */
 .secao {
   width: 100%;
 }
@@ -109,34 +109,34 @@
   max-width: 40rem;
 }
 
-/* ---- Campo navy de ponta a ponta ----
-   O mesmo campo da trilha da clínica (`Steps`), com os mesmos tons de texto: a
-   vitrine do paciente era dourada e passou a navy em 17/10/2026, a pedido do
-   dono, para as duas faixas escuras da página falarem a mesma língua. O verde
-   claro (`--cp-green-300`) é o acento sobre escuro do sistema. */
-.navy {
-  background: var(--cp-grad-moss);
+/* ---- Vitrine sobre a faixa verde ----
+   Desde 17/10/2026 as duas vitrines ficam na faixa verde da landing, que pinta o
+   fundo (`.faixaVerde` no `LandingPage`); aqui só os tons de texto. O texto é
+   `--cp-text-on-dark` (5:1 sobre o verde-800, mais sobre o 900) e os ícones são
+   `--cp-green-200` (3,8:1). O `--cp-green-200` não serve para TEXTO aqui: sobre
+   navy ele passava, sobre verde fica em 3,8:1. */
+.escuro {
   color: var(--cp-text-on-dark);
 }
 
-.navy .titulo {
+.escuro .titulo {
   color: var(--cp-white);
 }
 
-.navy .descricao {
-  color: var(--cp-green-200);
-}
-
-.navy .item {
+.escuro .descricao {
   color: var(--cp-text-on-dark);
 }
 
-.navy .item > span,
-.navy .selo {
-  color: var(--cp-green-300);
+.escuro .item {
+  color: var(--cp-text-on-dark);
 }
 
-.navy .selo {
+.escuro .item > span,
+.escuro .selo {
+  color: var(--cp-green-200);
+}
+
+.escuro .selo {
   background: rgba(255, 255, 255, 0.08);
 }
 

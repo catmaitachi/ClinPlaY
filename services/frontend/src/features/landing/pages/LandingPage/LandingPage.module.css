@@ -46,17 +46,13 @@
 .conteudo {
   min-height: 100vh;
 }
-/* ---- Faixa de recursos ---- */
-.recursos {
-  /* Faixa de tom levemente diferente: separa o miolo do produto do resto da
-     página sem precisar de linha divisória. O tom NÃO é o do fundo — é o lavado
-     verde de `--cp-band-rgb`, e por isso ele tem token próprio: no claro ele
-     LEVANTA um passo a partir do fundo, no escuro ele levanta a partir de um
-     fundo escuro, e a conta de qual tom faz isso é diferente nos dois. */
-  background: linear-gradient(
-    180deg,
-    rgba(var(--cp-band-rgb), 0) 0%,
-    rgba(var(--cp-band-rgb), 0.75) 22%,
-    rgba(var(--cp-band-rgb), 0) 100%
-  );
+/* ---- Faixa verde ----
+   Do fim do hero até o cadastro (17/10/2026): trilha da clínica e as duas
+   vitrines num fundo só. Começa no verde-800 em que o palco do hero termina, e é
+   isso que apaga a costura entre os dois. Fica nos verdes fundos (800 e 900) de
+   propósito: o texto em cima é claro, e o 800 dá 5,4:1 com branco, enquanto os
+   verdes do hero (400 a 600) não passam de 3:1. A base em onda (`.onda-so-base`)
+   é a entrada orgânica do cadastro, que aparece por baixo dela. */
+.faixaVerde {
+  background: linear-gradient(180deg, var(--cp-green-800) 0%, var(--cp-green-900) 100%);
 }
