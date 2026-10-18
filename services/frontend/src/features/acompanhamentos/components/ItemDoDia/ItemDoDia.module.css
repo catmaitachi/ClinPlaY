@@ -1,0 +1,151 @@
+/* O exercício da vez: placa em relevo com fio (o usuário manipula), sobre o
+   fundo médio, onde o neumorfismo funciona. */
+.destaque {
+  display: grid;
+  gap: var(--cp-space-4);
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border-soft);
+  box-shadow: var(--cp-neu-sm);
+}
+
+.cabeca {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--cp-space-3);
+}
+
+.nome {
+  margin: 0;
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  letter-spacing: var(--cp-tracking-3);
+  font-weight: 800;
+}
+
+.origem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--cp-space-2);
+  margin: var(--cp-space-1) 0 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.ponto {
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-2) var(--cp-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--cp-step-0);
+  color: var(--cp-text);
+}
+
+.detalhes li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+/* Os ícones (o `Simbolo` é um span) no verde de texto da marca. */
+.detalhes li > span {
+  color: var(--cp-primary-text);
+}
+
+/* A tecla anda sozinha na linha dela. */
+.tecla {
+  justify-self: start;
+}
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  flex: none;
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* O dourado da tela: recompensa e urgência boa. Texto navy sobre o dourado. */
+.etiqueta[data-tom='ultimo'] {
+  background: var(--cp-accent);
+  color: var(--cp-ink);
+}
+
+.etiqueta[data-tom='atencao'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+/* As outras: linhas inteiras clicáveis, em relevo discreto. */
+.linha {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-height: var(--cp-touch-target);
+  padding: var(--cp-space-3) var(--cp-space-4);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border-soft);
+  box-shadow: var(--cp-neu-xs);
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--cp-dur-fast) var(--cp-ease-out), box-shadow var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.texto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.nomeLinha {
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.texto .origem {
+  margin: 0;
+}
+
+.duracao {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.seta {
+  color: var(--cp-text-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .linha:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--cp-neu-sm);
+  }
+}
+
+.linha:active {
+  transform: none;
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.linha:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+}

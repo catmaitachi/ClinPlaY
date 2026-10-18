@@ -1,0 +1,110 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { ButtonLink } from '../../../../components/ui/Button/Button';
+import { Callout } from '../../../../components/ui/Callout/Callout';
+import { api, ApiError } from '../../../../lib/api';
+import { Jogador } from '../../../minijogo/components/Jogador/Jogador';
+import { caminhoDoAcompanhamento, CAMINHO_STREAK, concluirExecucao, iniciarExecucao, mensagemDeErro } from '../../api';
+import type { AcompanhamentoDto, InicioDeExecucaoDto, StreakDto } from '../../types';
+import styles from './ExecucaoPage.module.css';
+
+type Etapa =
+  | { tag: 'iniciando' }
+  | { tag: 'jogando'; inicio: InicioDeExecucaoDto; exercicio: string; instrucoes: string; streakAntes: number }
+  | { tag: 'concluindo' }
+  | { tag: 'falha'; mensagem: string };
+
+/**
+ * A execução de um exercício, em tela de foco: o servidor libera (ou recusa), o
+ * minijogo conduz o ritmo com os tempos da prescrição, e a conclusão é
+ * registrada no fim de todas as séries. Sair no meio não cria execução (ACO-A07).
+ * Depois da conclusão, o feedback (ACO-A08).
+ */
+export function ExecucaoPage() {
+  const { acompanhamentoId = '', prescricaoId = '' } = useParams();
+  const navigate = useNavigate();
+  const [etapa, setEtapa] = useState<Etapa>({ tag: 'iniciando' });
+
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      try {
+        const acompanhamento = await api<AcompanhamentoDto>(caminhoDoAcompanhamento(acompanhamentoId));
+        const prescricao = acompanhamento.prescricoes.find((p) => p.id === prescricaoId);
+        if (!prescricao) throw new ApiError(404, 'NAO_ENCONTRADO', 'Não encontramos este exercício.');
+        // Feedback pendente: ele vem antes da próxima execução (ACO-A08).
+        if (prescricao.estado.feedbackPendente) {
+          const pendente = acompanhamento.execucoes.find((e) => e.prescricaoId === prescricaoId && e.dificuldade === null);
+          if (pendente && vivo) {
+            navigate(`/execucoes/${pendente.id}/feedback`, { replace: true, state: { exercicio: prescricao.exercicio.nome } });
+            return;
+          }
+        }
+        const [inicio, streak] = await Promise.all([iniciarExecucao(prescricaoId), api<StreakDto>(CAMINHO_STREAK)]);
+        if (vivo) {
+          setEtapa({
+            tag: 'jogando',
+            inicio,
+            exercicio: prescricao.exercicio.nome,
+            instrucoes: prescricao.exercicio.instrucoes,
+            streakAntes: streak.atual,
+          });
+        }
+      } catch (erro) {
+        if (vivo) setEtapa({ tag: 'falha', mensagem: mensagemDeErro(erro) });
+      }
+    })();
+    return () => {
+      vivo = false;
+    };
+  }, [acompanhamentoId, prescricaoId, navigate]);
+
+  async function aoConcluir() {
+    if (etapa.tag !== 'jogando') return;
+    const { inicio, exercicio, streakAntes } = etapa;
+    setEtapa({ tag: 'concluindo' });
+    try {
+      await concluirExecucao(inicio.execucaoId);
+      navigate(`/execucoes/${inicio.execucaoId}/feedback`, { replace: true, state: { exercicio, streakAntes } });
+    } catch (erro) {
+      setEtapa({ tag: 'falha', mensagem: mensagemDeErro(erro) });
+    }
+  }
+
+  return (
+    <main className={styles.pagina}>
+      {etapa.tag === 'jogando' && (
+        <>
+          <header className={styles.cabeca}>
+            <h1 className={styles.titulo}>{etapa.exercicio}</h1>
+            <p className={styles.instrucoes}>{etapa.instrucoes}</p>
+          </header>
+          <Jogador
+            minijogo={etapa.inicio.minijogo}
+            config={etapa.inicio.config}
+            modo="execucao"
+            aoConcluir={() => void aoConcluir()}
+            aoSair={() => navigate(-1)}
+          />
+        </>
+      )}
+
+      {(etapa.tag === 'iniciando' || etapa.tag === 'concluindo') && (
+        <p className={styles.espera} role="status">
+          {etapa.tag === 'iniciando' ? 'Preparando o exercício…' : 'Registrando…'}
+        </p>
+      )}
+
+      {etapa.tag === 'falha' && (
+        <div className={styles.falha}>
+          <Callout tom="erro" role="alert">
+            {etapa.mensagem}
+          </Callout>
+          <ButtonLink to="/dashboard" variant="secondary" inline>
+            Voltar ao início
+          </ButtonLink>
+        </div>
+      )}
+    </main>
+  );
+}

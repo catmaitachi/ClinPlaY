@@ -1,0 +1,62 @@
+.pagina {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-height: 100dvh;
+  padding: clamp(2rem, 8vh, 5rem) var(--cp-gutter) var(--cp-space-10);
+  background: var(--cp-bg);
+}
+
+.cartao {
+  display: grid;
+  gap: var(--cp-space-6);
+  width: 100%;
+  max-width: 32rem;
+}
+
+.cabeca {
+  display: grid;
+  gap: var(--cp-space-2);
+  text-align: center;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-5);
+  line-height: var(--cp-leading-5);
+  letter-spacing: var(--cp-tracking-5);
+  font-weight: 800;
+}
+
+.subtitulo {
+  margin: 0 auto;
+  color: var(--cp-text-soft);
+  text-wrap: balance;
+}
+
+.nivel {
+  display: grid;
+  gap: var(--cp-space-2);
+}
+
+.extremos {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.erroCampo {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-danger-text);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-4);
+}

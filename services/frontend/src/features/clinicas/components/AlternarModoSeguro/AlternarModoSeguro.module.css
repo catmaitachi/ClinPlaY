@@ -1,0 +1,78 @@
+.envoltorio {
+  display: grid;
+  justify-items: end;
+  gap: var(--cp-space-1);
+}
+
+/* Um interruptor é peça que o usuário manipula: relevo discreto com fio. */
+.interruptor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  min-height: var(--cp-touch-target);
+  padding: var(--cp-space-2) var(--cp-space-3) var(--cp-space-2) var(--cp-space-4);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  color: var(--cp-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.interruptor:active:not(:disabled) {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.interruptor:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+}
+
+.interruptor[aria-checked='true'] {
+  color: var(--cp-primary-text);
+}
+
+.trilho {
+  position: relative;
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.botao {
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: var(--cp-surface);
+  box-shadow: var(--cp-neu-xs);
+  transition: transform var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.interruptor[aria-checked='true'] .trilho {
+  background: var(--cp-primary);
+}
+
+.interruptor[aria-checked='true'] .botao {
+  transform: translateX(1rem);
+}
+
+.dica,
+.erro {
+  margin: 0;
+  font-size: var(--cp-step--1);
+}
+
+.dica {
+  color: var(--cp-text-soft);
+}
+
+.erro {
+  color: var(--cp-danger-text);
+}

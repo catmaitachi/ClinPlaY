@@ -1,0 +1,13 @@
+.pagina {
+  min-height: 100dvh;
+  background: var(--cp-bg);
+}
+
+/* Folga embaixo para o selo da demonstração, quando houver, não cobrir o fim da
+   página; fora da demo ela é só respiro. */
+.conteudo {
+  width: 100%;
+  max-width: var(--cp-container);
+  margin-inline: auto;
+  padding: var(--cp-space-5) var(--cp-gutter) var(--cp-space-10);
+}

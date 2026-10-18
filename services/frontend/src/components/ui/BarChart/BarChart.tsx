@@ -20,6 +20,12 @@ type BarChartProps = {
   /** O que mostrar quando não há nada a medir. */
   vazio?: string;
   className?: string;
+  /**
+   * Topo fixo da escala. Sem ele, a proporção é do maior valor (comparação); com
+   * ele, de uma régua conhecida, como 100 para porcentagem e 5 para dificuldade,
+   * onde uma semana de 60% não pode aparecer cheia.
+   */
+  maximo?: number;
 };
 
 /**
@@ -62,7 +68,7 @@ type BarChartProps = {
  * responde "que fatia cada um representa", que é pergunta de gráfico de pizza, e
  * com uma dezena de itens deixaria todas as colunas curtas e indistinguíveis.
  */
-export function BarChart({ dados, unidade, vazio = 'Nada a medir ainda.', className }: BarChartProps) {
+export function BarChart({ dados, unidade, vazio = 'Nada a medir ainda.', className, maximo }: BarChartProps) {
   if (dados.length === 0) {
     return <p className={styles.vazio}>{vazio}</p>;
   }
@@ -70,7 +76,7 @@ export function BarChart({ dados, unidade, vazio = 'Nada a medir ainda.', classN
   /* Piso de 1: com todos os valores em zero, dividir pelo maior seria divisão por
      zero e a coluna viraria `NaN%`. Com o piso, todas ficam vazias, que é a
      leitura correta de "ninguém tem nenhum". */
-  const maior = Math.max(1, ...dados.map((d) => d.valor));
+  const maior = maximo ?? Math.max(1, ...dados.map((d) => d.valor));
 
   return (
     /* A área rola na horizontal quando as colunas não cabem: com trinta conselhos

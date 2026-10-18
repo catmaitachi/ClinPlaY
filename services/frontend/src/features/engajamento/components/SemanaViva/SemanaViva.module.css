@@ -1,0 +1,153 @@
+/* A faixa da semana é um poço: a área que recebe os dias. */
+.semana {
+  display: grid;
+  gap: var(--cp-space-5);
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-3);
+}
+
+/* A chama é o dourado da tela (um acento por tela): recompensa. */
+.chama {
+  color: var(--cp-accent-deep);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  letter-spacing: var(--cp-tracking-3);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.numero {
+  font-size: var(--cp-step-5);
+  line-height: var(--cp-leading-5);
+  letter-spacing: var(--cp-tracking-5);
+  font-variant-numeric: tabular-nums;
+}
+
+.recorde {
+  margin: 0 0 0 auto;
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  color: var(--cp-text-soft);
+}
+
+.dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--cp-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dia {
+  display: grid;
+  justify-items: center;
+  gap: var(--cp-space-2);
+}
+
+.disco {
+  display: grid;
+  place-items: center;
+  width: min(100%, 2.75rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--cp-border);
+  color: transparent;
+}
+
+/* Fez: verde cheio com a marca. */
+.dia[data-estado='fez'] .disco {
+  border-color: var(--cp-primary);
+  background: var(--cp-primary);
+  color: var(--cp-surface);
+}
+
+/* Perdeu: um traço apagado no lugar do disco. */
+.dia[data-estado='perdeu'] .disco {
+  border-style: dashed;
+  border-color: var(--cp-text-faint);
+  background: transparent;
+}
+
+/* Hoje: anel dourado, ainda vazio enquanto nada foi feito. */
+.dia[data-hoje] .disco {
+  border-color: var(--cp-accent-deep);
+  outline: 3px solid var(--cp-accent);
+  outline-offset: 2px;
+}
+
+.dia[data-hoje][data-estado='fez'] .disco {
+  border-color: var(--cp-primary);
+}
+
+.inicial {
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.dia[data-hoje] .inicial {
+  color: var(--cp-ink);
+}
+
+/* O disco de hoje assenta quando o primeiro exercício do dia termina. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-reduzir-movimento='true'])) .dia[data-acabou] .disco {
+    animation: assentar var(--cp-dur-slow) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes assentar {
+  from {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-2) var(--cp-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+.legenda li::before {
+  content: '';
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--cp-border);
+}
+
+.legenda li[data-estado='fez']::before {
+  border-color: var(--cp-primary);
+  background: var(--cp-primary);
+}
+
+.legenda li[data-estado='perdeu']::before {
+  border-style: dashed;
+  border-color: var(--cp-text-faint);
+}

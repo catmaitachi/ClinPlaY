@@ -1,0 +1,44 @@
+/* Tela de foco: nada além do exercício. Fundo médio, coluna central, e espaço
+   embaixo para o selo da demonstração quando houver. */
+.pagina {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--cp-space-6);
+  min-height: 100dvh;
+  padding: clamp(2rem, 6vh, 4rem) var(--cp-gutter) var(--cp-space-10);
+  background: var(--cp-bg);
+}
+
+.cabeca {
+  display: grid;
+  gap: var(--cp-space-2);
+  max-width: 30rem;
+  text-align: center;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  font-weight: 800;
+}
+
+.instrucoes {
+  margin: 0 auto;
+  color: var(--cp-text-soft);
+  text-wrap: balance;
+}
+
+.espera {
+  margin: auto 0;
+  color: var(--cp-text-soft);
+}
+
+.falha {
+  display: grid;
+  justify-items: center;
+  gap: var(--cp-space-5);
+  max-width: 28rem;
+}

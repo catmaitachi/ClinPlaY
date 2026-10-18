@@ -1,0 +1,11 @@
+/* O mesmo poço do campo de uma linha (`.input`), com o respiro esquerdo do campo
+   sem ícone: textarea nunca leva ícone, e os 46px do `.input` sobrariam vazios. */
+.textarea {
+  composes: input from '../fieldStyles.module.css';
+  display: block;
+  padding: var(--cp-space-3) var(--cp-space-4);
+  min-height: 6.5rem;
+  line-height: var(--cp-leading-0);
+  resize: vertical;
+  font-family: inherit;
+}

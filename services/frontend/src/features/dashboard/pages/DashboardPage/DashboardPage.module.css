@@ -1,23 +1,12 @@
-.page {
-  min-height: 100dvh;
-  /* `--cp-bg`, e não o legado `--cp-bg-cool`: é o fundo médio em que o relevo do
-     sistema nasce, e o mesmo da administração. Duas telas logadas com fundos
-     diferentes leem como dois produtos. */
-  background: var(--cp-bg);
-}
-
-/* O cabeçalho é o `CabecalhoApp`, compartilhado com a administração. A faixa
-   branca com borda que existia aqui, a etiqueta de papel e o "Sair" solto saíram
-   com ele. */
+/* O fundo e o cabeçalho vêm do `AppLayout` desde que o início ganhou as telas
+   dos módulos (demonstração, 18/10/2026). */
 
 .conteudo {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 48px 24px;
+  max-width: 40rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
+  gap: var(--cp-space-4);
 }
 
 .titulo {

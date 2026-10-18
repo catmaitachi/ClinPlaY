@@ -115,10 +115,42 @@ export const routes: RouteObject[] = [
         element: <ProtectedRoute />,
         children: [
           {
-            path: '/dashboard',
+            /* A casca das telas de paciente e profissional (cabeçalho do app). */
+            lazy: async () => ({ Component: (await import('./AppLayout')).AppLayout }),
+            children: [
+              {
+                path: '/dashboard',
+                lazy: async () => ({
+                  Component: (await import('../features/dashboard/pages/DashboardPage/DashboardPage'))
+                    .DashboardPage,
+                }),
+              },
+              {
+                path: '/acompanhamentos/:acompanhamentoId',
+                lazy: async () => ({
+                  Component: (await import('../features/acompanhamentos/pages/AcompanhamentoPage/AcompanhamentoPage'))
+                    .AcompanhamentoPage,
+                }),
+              },
+              {
+                path: '/clinicas/:clinicaId',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/ClinicaPage/ClinicaPage')).ClinicaPage,
+                }),
+              },
+            ],
+          },
+          {
+            /* Execução e feedback em tela de foco, sem o cabeçalho do app. */
+            path: '/acompanhamentos/:acompanhamentoId/prescricoes/:prescricaoId/executar',
             lazy: async () => ({
-              Component: (await import('../features/dashboard/pages/DashboardPage/DashboardPage'))
-                .DashboardPage,
+              Component: (await import('../features/acompanhamentos/pages/ExecucaoPage/ExecucaoPage')).ExecucaoPage,
+            }),
+          },
+          {
+            path: '/execucoes/:execucaoId/feedback',
+            lazy: async () => ({
+              Component: (await import('../features/acompanhamentos/pages/FeedbackPage/FeedbackPage')).FeedbackPage,
             }),
           },
           {

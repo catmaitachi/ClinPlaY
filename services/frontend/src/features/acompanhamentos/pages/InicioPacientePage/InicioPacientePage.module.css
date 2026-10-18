@@ -1,0 +1,112 @@
+.pagina {
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  font-weight: 800;
+}
+
+/* Semana e hoje numa coluna larga; os acompanhamentos ao lado quando cabe.
+   `auto-fit` decide sozinho: no celular, uma coluna, sem media query. */
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--cp-space-7) var(--cp-space-8);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .grade {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+}
+
+.principal,
+.lateral,
+.secao {
+  display: grid;
+  gap: var(--cp-space-4);
+  min-width: 0;
+}
+
+.principal {
+  gap: var(--cp-space-7);
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+}
+
+.lista {
+  display: grid;
+  gap: var(--cp-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* O exercício da vez pede mais ar do que a fila. */
+.lista > li:first-child {
+  margin-bottom: var(--cp-space-3);
+}
+
+.vazio {
+  display: grid;
+  justify-items: center;
+  gap: var(--cp-space-2);
+  padding: var(--cp-space-7) var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-inset);
+  text-align: center;
+}
+
+.vazioIcone {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--cp-primary);
+  color: var(--cp-surface);
+}
+
+.vazioTitulo {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.vazioTexto {
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+/* Esqueletos do mesmo tamanho do que vem, para nada pular quando chega. */
+.esqueletoSemana,
+.esqueletoLista {
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.esqueletoSemana {
+  min-height: 12rem;
+}
+
+.esqueletoLista {
+  min-height: 14rem;
+}

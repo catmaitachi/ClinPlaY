@@ -1,0 +1,31 @@
+import { Outlet } from 'react-router-dom';
+import { CabecalhoApp } from '../components/layout/CabecalhoApp/CabecalhoApp';
+import { LogoHorizontal } from '../components/ui/Logo/LogoHorizontal';
+import { useAuth } from '../features/auth/useAuth';
+import { ROTULO_PAPEL } from '../features/profile/constants';
+import styles from './AppLayout.module.css';
+
+/**
+ * A casca das telas logadas de paciente e profissional: o cabeçalho do app e o
+ * fundo médio do sistema. A administração tem a sua (`AdminLayout`), o perfil
+ * tem a capa própria, e a execução do exercício fica fora, em tela de foco.
+ */
+export function AppLayout() {
+  const { usuario, sair } = useAuth();
+  if (!usuario) return null;
+
+  return (
+    <div className={styles.pagina}>
+      <a href="#conteudo-app" className="skip-link">
+        Pular para o conteúdo
+      </a>
+      <CabecalhoApp nome={usuario.nome} papel={ROTULO_PAPEL[usuario.papel]} avatar={usuario.avatar} onSair={() => void sair()}>
+        {/* 36, o mesmo da landing: a mesma marca em dois tamanhos lê como dois produtos. */}
+        <LogoHorizontal height={36} />
+      </CabecalhoApp>
+      <div id="conteudo-app" className={styles.conteudo}>
+        <Outlet />
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,62 @@
+.barra {
+  display: grid;
+  gap: var(--cp-space-2);
+}
+
+/* Poço: a área que recebe o progresso. */
+.trilho {
+  position: relative;
+  height: 0.75rem;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.barra[data-tamanho='grande'] .trilho {
+  height: 1.125rem;
+}
+
+.preenchimento {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--cp-primary);
+  transform-origin: left center;
+  transform: scaleX(var(--feito));
+}
+
+/* A marca de hoje: um traço navy que atravessa o trilho. */
+.marca {
+  position: absolute;
+  top: -0.25rem;
+  bottom: -0.25rem;
+  left: var(--hoje);
+  width: 0.1875rem;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-ink);
+  transform: translateX(-50%);
+}
+
+.legenda {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--cp-space-3);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.percentual {
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.esperado {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.semDado {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
