@@ -326,7 +326,7 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 
 ### Task 9: Telas do profissional
 
-> **Andamento (18/10/2026):** o acompanhamento visto pelo profissional (adesão e dificuldade por semana, execuções com a marca de não visto, `POST /api/feedbacks/{execucaoId}/visto`) existe desde a demonstração, na mesma `AcompanhamentoPage`.
+> **Andamento (18/10/2026):** o acompanhamento visto pelo profissional (adesão e dificuldade por semana, execuções com a marca de não visto, `POST /api/feedbacks/{execucaoId}/visto`) existe desde a demonstração, na mesma `AcompanhamentoPage`. Desde a terceira rodada do painel, também renomear, ajustar e adicionar prescrição e finalizar (`PUT /api/acompanhamentos/{id}`, `POST /api/acompanhamentos/{id}/prescricoes`, `PUT /api/prescricoes/{id}`, `POST /api/acompanhamentos/{id}/finalizar`, biblioteca em `GET /api/clinicas/{id}/exercicios`), com `podeEditar` no `AcompanhamentoDto`. A demo altera a prescrição no lugar; o backend deste plano cria a versão nova com `substitui_id`, e a tela não muda.
 
 
 **Files:** (estende `TratamentosPage`, `TratamentoPage`, `SeletorPaciente` e `SeletorExercicio` da branch, renomeadas para acompanhamentos)

@@ -14,9 +14,12 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
 - **Grade:** `menu | conteúdo | trilho` sob o cabeçalho. Menu e trilho grudam e
   rolam por dentro; o conteúdo rola com a página. Abaixo de 60rem, menu e trilho
   somem e entram as abas (`AbasDoCelular`).
-- **Menu e trilho são painéis**: fio `--cp-border-faint` em volta e fundo
-  `--cp-painel-lateral` (um tom acima da base), com separadores entre as seções. A
-  coluna só segura o painel, com respiro. Sutil de propósito: separa sem virar caixa.
+- **Menu e trilho se separam do meio por UM fio** (`--cp-border-soft`, o mesmo do
+  cabeçalho), no fundo da página, sem caixa. A versão com painel de fio em volta e
+  fundo próprio foi recusada na terceira rodada (18/10/2026): pesava. No trilho,
+  as seções têm respiro e um fio entre elas. `--cp-border-faint` não serve para
+  linha estrutural: sobre `--cp-bg` ele quase some.
+- **A marca leva ao início** (`/dashboard`), no painel e no `AppLayout`.
 - **O menu responde à própria largura**, por container query (`menu-da-clinica`),
   e não à tela: ele estreita pela escolha da pessoa e pela faixa de 60 a 75rem, e
   a regra de "só ícones" é uma só. O `AlternarModoSeguro` também lê esse contêiner.
@@ -83,6 +86,35 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   `CalendarioDoMes` é uma `<table>` com botões por dia, e por container query vira
   pontos no celular) ou lista por dia (`ListaDeConsultas`). A escolha fica em
   `clinplay:agenda-modo`. Consulta de outro profissional é só leitura.
+- **Busca nas listas** (Tratamentos, Pacientes, Profissionais, Exercícios):
+  `busca.ts` (pura, testada) filtra no navegador o que o painel trouxe, sem acento
+  e por palavras; o campo é o `CampoDeBusca` do design system, à direita do título.
+  Profissionais também acha pela permissão; Exercícios, pelo minijogo. Em
+  Tratamentos, com busca, o bloco de encerrados abre sozinho.
+- **As listas usam a largura do meio**: nada de `max-width` na página; a linha
+  responde à largura da lista (contêiner `tabela`, `--colunas`) e, larga, espalha
+  os dados em colunas alinhadas de linha a linha. Quem limita medida é texto corrido.
+- **Histórico com filtros** (`historico.ts`, puro e testado): categoria em
+  pílulas com contagem (só as que têm evento), quem fez e termo livre, com
+  "Limpar filtros". O tratamento como alvo vira link quando o cargo o abre.
+- **Agenda**: os seletores (Minhas/Da equipe, Calendário/Lista) ficam na faixa do
+  mês, à esquerda do "Hoje", e não ao lado do título.
+- **Tratamento visto pelo profissional** (`VistaDoProfissional`): barra até a
+  consulta e adesão por semana lado a lado; cada exercício (`PrescricaoDetalhada`)
+  com receita, estado de hoje, números (`resumo.ts`, testado: feitas, média,
+  tendência pelas 2 últimas notas contra as 2 anteriores), instruções e cuidados
+  a um toque, e a própria linha de dificuldade. Gráfico de evolução é LINHA
+  (`LineChart`); barra fica para comparar coisas lado a lado.
+- **Mudar o tratamento** (`podeEditar` vem do servidor: o profissional dele ou
+  quem tem a permissão, enquanto proposto ou ativo): renomear e finalizar na
+  cabeça (`CabecaDoTratamento`, finalizar com confirmação que diz a
+  consequência), ajustar cada exercício e adicionar da biblioteca
+  (`FormularioDePrescricao`, que copia os tempos recomendados ao escolher). Tudo
+  entra no histórico. Remover exercício ficou de fora: no backend ele é
+  `removida_em` (plano 08), e a demo não tem como tirar uma prescrição sem
+  reescrever o passado.
+- **A tela do tratamento avisa o painel** por `useClinicaAbertaSeHouver`: fora do
+  painel (paciente) não há contexto, e dentro ele recarrega a lista da clínica.
 - **"Tratamentos" é o nome na tela** para acompanhamento, inclusive a permissão
   `ACOMPANHAMENTOS`; a spec e o contrato continuam dizendo acompanhamento.
 

@@ -4,7 +4,10 @@ Decisão F12 (18/10/2026). O Lucas achou o painel antigo ruim de usar: uma lista
 de clínicas, depois a clínica com abas, e cada ação a vários cliques. O desenho
 pedido é o do notebook do hero da landing. Uma segunda rodada de retorno, no
 mesmo dia, refinou o trilho e o seletor e pediu as páginas de detalhe, a agenda
-em calendário e o histórico com ícones; o texto abaixo já está nessa versão.
+em calendário e o histórico com ícones. A terceira, também no mesmo dia, tirou as
+caixas das laterais, pôs busca nas listas e filtros no histórico, e pediu o
+tratamento detalhado e editável, com gráficos de linha. O texto abaixo já está
+nessa versão.
 
 ## O que é
 
@@ -31,7 +34,8 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   do seletor tem ícone do cargo, nome e o número de pendências (ou a marca da
   aberta), e termina em "Criar uma clínica" e "Entrar em uma clínica". Trocar
   mantém a seção.
-- **Menu lateral** (um painel com fio fino e fundo um tom acima da base): só o que
+- **A marca** leva ao início (`/dashboard`).
+- **Menu lateral** (sem caixa: um fio o separa do conteúdo): só o que
   o cargo libera; o que não é permitido some. Tratamentos e Agenda sempre;
   Pacientes, Profissionais, Exercícios, Histórico e Clínica conforme o cargo. No
   pé, separados por fio, o modo seguro (sem descrição) e "Recolher menu" (só
@@ -44,11 +48,15 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   visto) ou "Marcar consulta" (dia e horário). Resolvida, a linha desliza para o
   bloco certo. A linha inteira leva ao acompanhamento, que abre no meio sem tirar
   o menu nem o trilho.
-- **Trilho ao vivo** (painel igual ao do menu): cada seção recolhe e expande, e a
+- **Trilho ao vivo** (sem caixa, separado do conteúdo por um fio; seções com
+  respiro e um fio entre elas): cada seção recolhe e expande, e a
   escolha fica lembrada. Pedidos para entrar (aprovar e recusar em botões só de
   ícone, para quem tem a permissão), consultas de hoje e "Feito em casa", em duas
   linhas por evento (quem e quando; exercício e nota), com o que chega novo aceso
   por um instante e anunciado ao leitor de tela.
+- **Busca:** Tratamentos, Pacientes, Profissionais e Exercícios têm um campo de
+  busca à direita do título (sem acento, por palavras). As listas usam a largura
+  do meio, com os dados em colunas quando há espaço.
 - **Pacientes, Profissionais e Exercícios:** listas em que cada item abre a página
   de detalhe. Paciente: contato (escondido no modo seguro), tratamentos na clínica
   e o vínculo (desativar pede confirmação e diz a consequência). Profissional:
@@ -58,13 +66,23 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   tempos e vídeo, editável por quem tem a permissão.
 - **Agenda:** calendário do mês por padrão (hoje marcado; o dia escolhido mostra a
   lista dele), ou lista por dia; a escolha fica lembrada. Com a permissão de
-  agenda, "Minhas" ou "Da equipe".
-- **Histórico:** por dia, em linha do tempo, com o ícone da ação. O nome de quem
-  fez e o do alvo levam à gestão do profissional, do paciente ou do exercício
-  quando o cargo abre essa tela.
+  agenda, "Minhas" ou "Da equipe". Os dois seletores ficam na faixa do mês, à
+  esquerda do "Hoje".
+- **Histórico:** por dia, em linha do tempo, com o ícone da ação. Filtra por
+  categoria (vínculos, permissões, tratamentos, exercícios, clínica), por quem fez
+  e por termo. O nome de quem fez e o do alvo levam à gestão do profissional, do
+  paciente, do exercício ou ao tratamento quando o cargo abre essa tela.
+- **Tratamento:** a barra até a consulta e a adesão por semana lado a lado, em
+  linha. Cada exercício mostra tempos, intervalo, objetivo, o estado de hoje,
+  quantas vezes foi feito, a dificuldade média e a tendência, as instruções e os
+  cuidados, e a própria linha de dificuldade por semana. O profissional do
+  tratamento, ou quem tem a permissão de acompanhamentos, renomeia, ajusta cada
+  exercício (vale dali em diante, ACO-Q8), adiciona exercício da biblioteca (com
+  os tempos recomendados já preenchidos) e finaliza com confirmação. Tudo entra
+  no histórico.
 - **Clínica:** dados completos (tag, CNPJ opcional, cidade, fuso), visibilidade na
   busca, responsável e contagens de hoje; quem tem a permissão de clínica edita.
-- **Celular:** abas embaixo (Pacientes, Agenda, Ao vivo, Mais). "Ao vivo" é o
+- **Celular:** abas embaixo (Tratamentos, Agenda, Ao vivo, Mais). "Ao vivo" é o
   trilho; "Mais" tem o resto do menu e o modo seguro. O seletor fica no cabeçalho.
 - **Sem clínica:** o início mostra as duas portas, criar ou entrar.
 
@@ -89,10 +107,16 @@ e `GET /api/me/solicitacoes`; e, para detalhe e gestão,
 `PUT .../profissionais/{vinculoId}/permissoes`,
 `POST .../pacientes|profissionais/{vinculoId}/desativar|reativar`,
 `GET|PUT /api/clinicas/{id}/exercicios/{exercicioId}` e `PUT /api/clinicas/{id}`.
-Formatos em `features/clinicas/types.ts`.
+Para mudar o tratamento (plano 08): `PUT /api/acompanhamentos/{id}` (nome),
+`POST /api/acompanhamentos/{id}/prescricoes`, `PUT /api/prescricoes/{id}`,
+`POST /api/acompanhamentos/{id}/finalizar` e a biblioteca para prescrever,
+`GET /api/clinicas/{id}/exercicios`, que todo profissional ativo da clínica lê.
+Formatos em `features/clinicas/types.ts` e `features/acompanhamentos/types.ts`.
 
 ## Fora desta entrega
 
-Prescrever, convidar, criar e arquivar exercício, solicitação de exercício
-(EXE-04), remarcar e cancelar consulta, passagem de posse, editar o fuso da
-clínica, e plano e conta de recebimento na aba Clínica.
+Propor tratamento novo, remover exercício do tratamento (no backend é
+`removida_em`, plano 08), passar o tratamento a outro profissional, convidar,
+criar e arquivar exercício, solicitação de exercício (EXE-04), remarcar e
+cancelar consulta, passagem de posse, editar o fuso da clínica, e plano e conta
+de recebimento na aba Clínica.

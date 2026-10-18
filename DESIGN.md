@@ -219,7 +219,7 @@ Paleta fixa da marca (esmeralda, navy, dourado) sobre neutros frios puxados para
 - **Navy** (`navy`, `--cp-ink`): títulos e números de destaque; também a tinta de toda sombra (`--cp-shadow-tint`).
 - **Névoa fria** (`cool-mist`, `--cp-bg`): fundo do app e base de toda peça em relevo.
 - **Poço frio** (`cool-well`, `--cp-bg-sunken`): trilhos, poços e etiqueta neutra.
-- **Painel lateral** (`--cp-painel-lateral`, `--cp-surface` a 45% sobre `--cp-bg`): o fundo dos painéis de menu e trilho do painel do profissional, sempre com fio `--cp-border-faint` em volta. Separa a coluna do conteúdo sem caixa pesada.
+- **Painel lateral** (`--cp-painel-lateral`, `--cp-surface` a 45% sobre `--cp-bg`): um tom acima da base, hoje o fundo do calendário da agenda. Menu e trilho do painel do profissional NÃO usam caixa: um fio `--cp-border-soft` os separa do meio (a versão em painel foi recusada em 18/10/2026). Linha estrutural é `--cp-border-soft`; `--cp-border-faint` some sobre `--cp-bg` e fica para divisória interna de lista.
 - **Branco** (`--cp-surface`): card flat, foco de campo, núcleo do `Bezel`.
 - **Texto** (`--cp-text` ~6:1, `--cp-text-soft` ~4,9:1, `--cp-text-muted` ~4,7:1, o piso legível). `--cp-text-faint` é decorativo (separador, ícone inerte) e nunca carrega texto.
 - **Bordas** (`--cp-border`, `--cp-border-soft` para o fio das peças em relevo, `--cp-border-faint` para divisória de lista).
@@ -327,7 +327,12 @@ Tátil e físico; a tecla é a assinatura do produto. Importe `components/ui/But
 - **`Bezel`:** bandeja em poço com placa branca em relevo e raios concêntricos; `fundo` para superfície grande.
 - **`Callout`:** faixa flat de estado (`info`, `sucesso`, `aviso`, `erro`), raio lg, ícone alinhado à primeira linha.
 
+### Gráficos
+- **`BarChart`** compara coisas lado a lado; **`LineChart`** mostra o que anda no tempo (adesão e dificuldade por semana). Os dois deixam o dado em texto no DOM, uma lista lida pelo leitor de tela, e o desenho é decoração.
+- **Linha:** traço `--cp-primary` de 2,5px que não estica, área embaixo em `--cp-primary` a 12%, régua tracejada em `--cp-border-soft` com o valor em `--cp-text-muted`, marcador vazado e o último ponto cheio. Valor ausente interrompe a linha em vez de cair a zero. `compacto` mostra só o último valor e, com mais de cinco pontos, só o primeiro e o último rótulo.
+
 ### Inputs / Fields
+- **`CampoDeBusca`:** o mesmo poço dos campos, lupa à esquerda, "limpar" de 44px à direita quando há termo; rótulo só para o leitor de tela. Nas listas, fica à direita do título.
 - **Style:** `--cp-field-bg`, fio `--cp-border`, raio lg, `--cp-neu-inset`, 44px mínimo, ícone à esquerda, valor em Inter 600 `--cp-step-0`.
 - **Focus:** borda `--cp-primary`, fundo `--cp-surface`, `--cp-neu-inset` mais `--cp-ring-focus` (o poço não sai da superfície).
 - **Label:** Inter 700 `--cp-step--1` em `--cp-text`; dica em `--cp-text-muted`.
