@@ -122,7 +122,7 @@ export function CabecalhoPublico() {
             <LogoHorizontal height={36} />
           </Link>
 
-          <nav className={styles.navDesktop} aria-label="Seções da página">
+          <nav className={styles.navDesktop} aria-label={naLanding ? 'Seções da página' : 'Seções da apresentação'}>
             {SECOES_PUBLICAS.map((secao) => (
               <LinkDeSecao key={secao.id} naLanding={naLanding} id={secao.id} className={styles.link}>
                 {secao.rotulo}
@@ -167,7 +167,7 @@ export function CabecalhoPublico() {
           fora existe só para dar ao painel a mesma goteira da barra. */}
       <div className={styles.painelCaixa}>
         <div id={idPainel} className={styles.painel} hidden={!aberto}>
-          <nav aria-label="Seções da página (menu)">
+          <nav aria-label={naLanding ? 'Seções da página (menu)' : 'Seções da apresentação (menu)'}>
             {SECOES_PUBLICAS.map((secao) => (
               <LinkDeSecao
                 key={secao.id}

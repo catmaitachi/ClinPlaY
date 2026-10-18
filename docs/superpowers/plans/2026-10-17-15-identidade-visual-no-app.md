@@ -32,39 +32,47 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 | V8 | Dois títulos sem o par de tracking e leading do degrau (`PerfilCabecalho`, `admin.module.css`) | 4 |
 | V9 | Copy fora da direção: "Olá, Fulano!" com exclamação, parágrafos que repetem o título | 4 |
 
+## Andamento (17/10/2026)
+
+Tarefas 1 a 3 fechadas e verificadas no navegador. Tarefa 4 fechada nas telas
+públicas; as logadas receberam só as trocas mecânicas (variante, tokens, guarda
+de hover) sem verificação visual. Detector do impeccable sem achado bloqueante:
+os três avisos são da curva com passo além do lugar do float, aprovada na landing.
+
 ## Tarefas
 
 ### Task 1: Tipografia única
 
-- [ ] Inter e a escala da landing viram os valores de `theme.css`; `--cp-font-display` passa a ser a Nunito da marca; sai o override de `.pagina`.
-- [ ] Sai a Space Grotesk da URL de fontes do `index.html` (uma família a menos no caminho crítico).
-- [ ] Conferir no navegador a landing (não pode mudar) e uma tela de conta e uma pública.
-- [ ] `docs/claude/design-system.md`: seção de tipografia.
-- [ ] Commit `feat(tema): Inter e a escala da landing no site inteiro`
+- [x] Inter e a escala da landing viram os valores de `theme.css`; `--cp-font-display` passa a ser a Nunito da marca; sai o override de `.pagina`.
+- [x] Sai a Space Grotesk da URL de fontes do `index.html` (uma família a menos no caminho crítico).
+- [x] Conferir no navegador a landing (não pode mudar) e uma tela de conta e uma pública.
+- [x] `docs/claude/design-system.md`: seção de tipografia.
+- [x] Commit `feat(tema): Inter e a escala da landing no site inteiro`
 
 ### Task 2: Chrome público compartilhado
 
-- [ ] `LandingHeader` vira `components/layout/CabecalhoPublico`, `LandingFooter` vira `components/layout/RodapePublico`, `useSessaoExistente` vai para `hooks/`. Fora de `/`, as âncoras viram `Link` para `/#secao`.
-- [ ] `PaginaDocumento` usa os dois; a 404 enxuga o texto e troca o `neu` por `link`.
-- [ ] Conferir no navegador as três páginas, no celular e no desktop, e a landing.
-- [ ] `docs/claude/landing.md`: onde moram as peças.
-- [ ] Commit `feat(institucional): cabeçalho e rodapé da landing nas páginas públicas`
+- [x] `LandingHeader` vira `components/layout/CabecalhoPublico`, `LandingFooter` vira `components/layout/RodapePublico`, `useSessaoExistente` vai para `hooks/`. Fora de `/`, as âncoras viram `Link` para `/#secao`.
+- [x] `PaginaDocumento` usa os dois; a 404 enxuga o texto e troca o `neu` por `link`.
+- [x] Conferir no navegador as três páginas, no celular e no desktop, e a landing.
+- [x] `docs/claude/landing.md`: onde moram as peças.
+- [x] Commit `feat(institucional): cabeçalho e rodapé da landing nas páginas públicas`
 
 ### Task 3: A tecla anda sozinha no resto do app
 
-- [ ] Trocar por `link` toda ação secundária ao lado de `primary` ou `accent`. Ação que fica sozinha, ou ao lado de outra ação de apoio, continua como está.
-- [ ] `docs/claude/design-system.md`: tirar o "o resto do app ainda usa".
-- [ ] Commit `refactor(ui): ação secundária ao lado da tecla 3D vira link`
+- [x] Trocar por `link` toda ação secundária ao lado de `primary` ou `accent`. Ação que fica sozinha, ou ao lado de outra ação de apoio, continua como está.
+- [x] `docs/claude/design-system.md`: tirar o "o resto do app ainda usa".
+- [x] Commit `refactor(ui): ação secundária ao lado da tecla 3D vira link`
 
 ### Task 4: Telas de conta, painel, perfil e administração
 
-- [ ] Dívida mecânica: V6, V7, V8.
-- [ ] Copy: V9, pelo humanizer, sem mudar o que a tela diz.
-- [ ] Respiro e ícones onde a direção pede, sem mudar estrutura nem comportamento.
-- [ ] Conferir no navegador. As telas logadas pedem uma sessão: o Lucas entra no painel do navegador.
-- [ ] Commit por grupo de telas.
+- [x] Dívida mecânica: V6, V7, V8.
+- [x] Copy: V9, a exclamação do painel e o texto da 404. As demais telas de conta já estavam curtas.
+- [x] Respiro nas telas de conta públicas (cabeçalho, título e frase de apoio).
+- [ ] Conferir no navegador. Feito para recuperação de senha e cadastro de paciente; as telas logadas (painel, perfil, administração, conta em análise e desabilitada) pedem backend e sessão e ainda não foram abertas.
+- [ ] Respiro e ícones nas telas logadas, depois de vê-las: fica para quando houver sessão, ou para os planos de identidade e administração, que as refazem.
+- [x] Commit por grupo de telas.
 
 ### Task 5: Fechamento
 
-- [ ] `npm run lint && npm run build`, detector do impeccable sobre as pastas alteradas, revisão do diff.
-- [ ] Atualizar este plano e o plano mestre.
+- [x] `npm run lint && npm run build`, detector do impeccable sobre as pastas alteradas, revisão do diff.
+- [x] Atualizar este plano e o plano mestre.
