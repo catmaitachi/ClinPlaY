@@ -1,0 +1,107 @@
+.jogador {
+  display: grid;
+  justify-items: center;
+  gap: var(--cp-space-6);
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.palco {
+  width: 100%;
+}
+
+/* A leitura da fase. No modo de texto (menos movimento), ela É o minijogo, e
+   cresce para ocupar o lugar do desenho. */
+.leitura {
+  display: grid;
+  justify-items: center;
+  gap: var(--cp-space-2);
+  text-align: center;
+}
+
+.fase {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-5);
+  font-weight: 800;
+  line-height: var(--cp-leading-5);
+  letter-spacing: var(--cp-tracking-5);
+  color: var(--cp-ink);
+}
+
+.fase[data-fase='descanso'] {
+  color: var(--cp-primary-text);
+}
+
+.contagem {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-4);
+  font-weight: 800;
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+  min-height: 1lh;
+}
+
+.leitura[data-modo='texto'] .fase {
+  font-size: var(--cp-step-6);
+  line-height: var(--cp-leading-6);
+  letter-spacing: var(--cp-tracking-6);
+}
+
+.leitura[data-modo='texto'] .contagem {
+  font-size: var(--cp-step-6);
+  line-height: var(--cp-leading-6);
+  letter-spacing: var(--cp-tracking-6);
+  color: var(--cp-primary-text);
+}
+
+.posicao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-3);
+  margin: 0;
+  font-size: var(--cp-step-0);
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.separador {
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* A execução inteira: poço fino com o preenchimento verde por `transform`. */
+.barra {
+  position: relative;
+  width: 100%;
+  height: 0.5rem;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-inset);
+  overflow: hidden;
+}
+
+.preenchimento {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--cp-primary);
+  transform-origin: left center;
+  transform: scaleX(var(--feito));
+}
+
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--cp-space-4);
+}
