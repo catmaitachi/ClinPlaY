@@ -44,7 +44,7 @@ simulado.
 | [00-sistema.md](00-sistema.md) | Objetivo, atores, glossário, mapa de módulos, modelo de domínio, regras transversais, arquitetura, limites, critérios de sucesso |
 | [decisoes.md](decisoes.md) | Registro de cada decisão: o que veio do código e dos documentos anteriores, o que o Lucas respondeu, o que foi delegado |
 | [modulos/](modulos/) | Um arquivo por módulo: requisitos, regras, entidades, tempo real, decisões por delegação, critérios de aceite e a situação no código |
-| [frontend/](frontend/) | Spec de frontend: a [identidade visual](frontend/identidade-visual.md) do produto e a [landing](frontend/landing.md) |
+| [frontend/](frontend/) | Spec de frontend: a [identidade visual](frontend/identidade-visual.md) do produto, a [landing](frontend/landing.md) e a [demonstração](frontend/demo.md) |
 | [marca/](marca/) | Arquivos da logo e valores fixos da marca. **Não podem ser alterados.** |
 
 ## Módulos, na ordem de construção

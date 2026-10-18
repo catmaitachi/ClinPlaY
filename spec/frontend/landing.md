@@ -27,6 +27,7 @@ visitante é o ator Visitante de [../00-sistema.md](../00-sistema.md).
 | LAN-02 | O tom é profissional com detalhes de gamificação, minimalista, com pouco texto, ícones e respiro | `[T]` `[D:F8]` |
 | LAN-03 | Toda referência externa é adaptada ao projeto, não instalada | `[D:LAN-Q3]` |
 | LAN-04 | A ação principal é Criar conta, no cabeçalho e na seção de cadastro que fecha a página. O cartão cadastra só profissional; o paciente entra pelo link que o profissional envia | `[D:LAN-Q2]` `[D:F7]` |
+| LAN-09 | O hero tem uma tecla 3D, "Ver demonstração", que abre a [demonstração](demo.md) | `[D:F10]` |
 | LAN-05 | O que a página mostra do sistema são mocks com o esboço das telas, cada um numa lista interna de pendências para ser trocado quando a tela real existir | `[D:LAN-Q4]` `[D:F7]` |
 | LAN-06 | Nenhuma métrica, depoimento, preço ou logotipo de cliente enquanto não existirem de verdade | (regra R12) `[D:F5]` |
 
@@ -36,7 +37,7 @@ visitante é o ator Visitante de [../00-sistema.md](../00-sistema.md).
 
 | # | Trecho | O que mostra |
 |---|---|---|
-| 1 | Hero | Título, uma frase e o notebook com o painel da clínica. Sem botões: a ação fica no cabeçalho |
+| 1 | Hero | Título, uma frase, a tecla "Ver demonstração" e o notebook com o painel da clínica |
 | 2 | A clínica | A trilha de três passos: montar a equipe, aprovar os pacientes, acompanhar pelo histórico |
 | 3 | O profissional | Prescrição, retorno do paciente e modo seguro |
 | 4 | O paciente | O exercício como jogo, a sequência de dias e o envio do link ao paciente |
