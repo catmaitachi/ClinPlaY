@@ -1,0 +1,85 @@
+.editor {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--cp-space-2) var(--cp-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.permissao {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cp-space-3);
+  min-height: var(--cp-touch-target);
+  padding: var(--cp-space-2) var(--cp-space-3);
+  border-radius: var(--cp-radius-md);
+  cursor: pointer;
+}
+
+.permissao[data-travada] {
+  cursor: default;
+}
+
+.permissao:has(.caixa:focus-visible) {
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .permissao:not([data-travada]):hover {
+    background: var(--cp-surface);
+  }
+}
+
+.caixa {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  accent-color: var(--cp-primary);
+}
+
+.caixa:focus-visible {
+  outline: none;
+}
+
+.texto {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.nome {
+  color: var(--cp-ink);
+  font-weight: 700;
+}
+
+.permissao[data-travada] .nome {
+  color: var(--cp-text);
+}
+
+.detalhe {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.nota {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-4);
+}
+
+.tecla {
+  min-height: var(--cp-touch-target);
+}

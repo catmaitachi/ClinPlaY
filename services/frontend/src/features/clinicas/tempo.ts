@@ -18,3 +18,10 @@ export function quandoFoi(quando: string, agora: Date): string {
   const [, mes, dia] = data.split('-');
   return `${dia}/${mes}`;
 }
+
+const DATA_COMPLETA = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** "17 de outubro de 2025", para datas de ficha (paciente desde, vínculo desde). */
+export function dataCompleta(iso: string): string {
+  return DATA_COMPLETA.format(new Date(`${iso.slice(0, 10)}T12:00:00`));
+}

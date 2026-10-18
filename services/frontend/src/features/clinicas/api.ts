@@ -1,5 +1,16 @@
 import { api, ApiError } from '../../lib/api';
-import type { ClinicaPublica, ConsultaDaAgenda, MinhaClinica, NovaClinica } from './types';
+import type {
+  ClinicaPublica,
+  ConsultaDaAgenda,
+  DadosDaClinica,
+  DetalheDoExercicio,
+  DetalheDoProfissional,
+  EdicaoDaClinica,
+  EdicaoDeExercicio,
+  MinhaClinica,
+  NovaClinica,
+  Permissao,
+} from './types';
 
 /* Os endpoints da área clínica do profissional (plano 03), a agenda (plano 07) e o
    modo seguro (plano 02, tarefa 6). O painel junta numa resposta o que o cargo
@@ -9,6 +20,9 @@ export const CAMINHO_MINHAS_CLINICAS = '/api/me/clinicas';
 export const caminhoDoPainel = (clinicaId: string) => `/api/clinicas/${clinicaId}/painel`;
 export const caminhoDoAoVivo = (clinicaId: string) => `/api/clinicas/${clinicaId}/ao-vivo`;
 export const caminhoDaBusca = (q: string) => `/api/clinicas/busca?q=${encodeURIComponent(q)}`;
+export const caminhoDoPaciente = (clinicaId: string, vinculoId: string) => `/api/clinicas/${clinicaId}/pacientes/${vinculoId}`;
+export const caminhoDoProfissional = (clinicaId: string, vinculoId: string) => `/api/clinicas/${clinicaId}/profissionais/${vinculoId}`;
+export const caminhoDoExercicio = (clinicaId: string, exercicioId: string) => `/api/clinicas/${clinicaId}/exercicios/${exercicioId}`;
 
 export function definirModoSeguro(ligado: boolean) {
   return api<{ ligado: boolean }>('/api/me/modo-seguro', { method: 'PUT', body: { ligado } });
@@ -32,6 +46,23 @@ export function criarClinica(nova: NovaClinica) {
 
 export function pedirVinculo(clinicaId: string) {
   return api<{ id: string }>('/api/vinculos/solicitacoes', { method: 'POST', body: { clinicaId } });
+}
+
+/** Desativar ou reativar o vínculo de um paciente ou profissional com a clínica (plano 03, tarefa 7). */
+export function alterarVinculo(caminhoDoVinculo: string, ativar: boolean) {
+  return api<void>(`${caminhoDoVinculo}/${ativar ? 'reativar' : 'desativar'}`, { method: 'POST' });
+}
+
+export function alterarPermissoes(clinicaId: string, vinculoId: string, permissoes: Permissao[]) {
+  return api<DetalheDoProfissional>(`${caminhoDoProfissional(clinicaId, vinculoId)}/permissoes`, { method: 'PUT', body: { permissoes } });
+}
+
+export function editarExercicio(clinicaId: string, exercicioId: string, edicao: EdicaoDeExercicio) {
+  return api<DetalheDoExercicio>(caminhoDoExercicio(clinicaId, exercicioId), { method: 'PUT', body: edicao });
+}
+
+export function editarClinica(clinicaId: string, edicao: EdicaoDaClinica) {
+  return api<DadosDaClinica>(`/api/clinicas/${clinicaId}`, { method: 'PUT', body: edicao });
 }
 
 export type { ClinicaPublica };

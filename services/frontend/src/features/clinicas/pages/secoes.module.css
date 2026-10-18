@@ -93,6 +93,24 @@ a.registro:focus-visible {
   color: var(--cp-primary-text);
 }
 
+/* Iniciais (ou ícone) da pessoa ou do exercício na linha. */
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+}
+
+.avatar[data-inativo] {
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text-soft);
+}
+
 .principal {
   display: grid;
   min-width: 0;
@@ -134,9 +152,9 @@ a.registro:focus-visible {
   white-space: nowrap;
 }
 
-.chip[data-responsavel] {
-  background: var(--cp-accent);
-  color: var(--cp-ink);
+.chip[data-tom='ok'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
 }
 
 .vazio {

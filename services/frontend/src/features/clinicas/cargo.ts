@@ -5,9 +5,9 @@ import type { Cargo, PainelDaClinica, Permissao } from './types.ts';
 export const NOME_DA_PERMISSAO: Record<Permissao, string> = {
   EXERCICIOS: 'Exercícios',
   PACIENTES: 'Pacientes',
-  PROFISSIONAIS: 'Equipe',
+  PROFISSIONAIS: 'Profissionais',
   CLINICA: 'Dados da clínica',
-  ACOMPANHAMENTOS: 'Acompanhamentos',
+  ACOMPANHAMENTOS: 'Tratamentos',
   AGENDA: 'Agenda',
 };
 
@@ -47,9 +47,20 @@ export const ITENS_DO_MENU: Record<ItemDoMenu, { rotulo: string; icone: NomeSimb
  */
 export function itensDoMenu(painel: Partial<PainelDaClinica>): ItemDoMenu[] {
   const itens: ItemDoMenu[] = ['tratamentos', 'agenda'];
+  if (painel.pacientes) itens.push('pacientes');
   if (painel.equipe) itens.push('profissionais');
   if (painel.exercicios) itens.push('exercicios');
   if (painel.historico) itens.push('historico');
   if (painel.dados) itens.push('clinica');
   return itens;
 }
+
+/** O que cada permissão deixa gerir, em uma frase curta (spec/modulos/clinicas.md). */
+export const O_QUE_A_PERMISSAO_GERE: Record<Permissao, string> = {
+  EXERCICIOS: 'A biblioteca de exercícios',
+  PACIENTES: 'Vínculos e pedidos de pacientes',
+  PROFISSIONAIS: 'Vínculos, pedidos e permissões da equipe',
+  CLINICA: 'Os dados da clínica',
+  ACOMPANHAMENTOS: 'Tratamentos de outros profissionais',
+  AGENDA: 'A agenda de outros profissionais',
+};

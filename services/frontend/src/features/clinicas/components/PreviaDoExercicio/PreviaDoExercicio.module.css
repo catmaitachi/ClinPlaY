@@ -1,0 +1,50 @@
+/* Um poço: é a área que recebe o jogo. */
+.caixa {
+  display: grid;
+  min-height: 8rem;
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.caixa[data-rodando] {
+  min-height: 22rem;
+}
+
+.parada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-4);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.texto {
+  display: grid;
+  flex: 1;
+  min-width: 10rem;
+}
+
+.nome {
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.detalhe {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.tecla {
+  min-height: var(--cp-touch-target);
+}

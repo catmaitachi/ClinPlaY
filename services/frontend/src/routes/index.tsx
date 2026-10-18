@@ -184,9 +184,33 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                path: 'exercicios/:exercicioId',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/ExercicioPage/ExercicioPage')).ExercicioPage,
+                }),
+              },
+              {
+                path: 'pacientes',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/PacientesPage/PacientesPage')).PacientesPage,
+                }),
+              },
+              {
+                path: 'pacientes/:vinculoId',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/PacientePage/PacientePage')).PacientePage,
+                }),
+              },
+              {
                 path: 'profissionais',
                 lazy: async () => ({
-                  Component: (await import('../features/clinicas/pages/EquipePage/EquipePage')).EquipePage,
+                  Component: (await import('../features/clinicas/pages/ProfissionaisPage/ProfissionaisPage')).ProfissionaisPage,
+                }),
+              },
+              {
+                path: 'profissionais/:vinculoId',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/ProfissionalPage/ProfissionalPage')).ProfissionalPage,
                 }),
               },
               {
