@@ -221,3 +221,29 @@ sem ninguém notar, porque nada quebra.
 Foram 34 propriedades faltando em 14 arquivos, achadas com uma varredura que
 cruza `font-size: var(--cp-step-N)` com a presença de `letter-spacing` e
 `line-height` no mesmo bloco. **Título novo declara o par do próprio degrau.**
+
+### A marca tem o gradiente em movimento (17/10/2026)
+
+O "PlaY" e o triângulo de play das duas formas da marca (`Logo` e `LogoHorizontal`)
+mostram o gradiente da marca deslizando ida e volta (8 s por trecho), parado sob
+qualquer pedido de menos movimento. Parado, ele é exatamente o `--cp-grad-logo` de
+sempre. Como cada forma faz isso (CSS no HTML, SMIL e `userSpaceOnUse` no SVG) está
+em `docs/claude/landing.md`, "Marca com gradiente que anda". Mexeu no gradiente de
+uma, mexa na outra: as duas formas carregam os MESMOS valores.
+
+## Direção visual do produto (17/10/2026, pedido do dono)
+
+O tom é **profissional mesclado com gamificação**: a seriedade de um produto de
+saúde para clínica, com o jogo aparecendo em detalhes (a tecla 3D, o play da
+marca, o gradiente que anda, as entradas com movimento), nunca como enfeite que
+disputa a leitura. Quatro regras práticas, que valem para toda tela nova:
+
+- **Minimalista.** Cada peça precisa justificar o lugar. Fundo limpo, um assunto
+  por seção, nada de mancha, textura ou efeito de fundo só para preencher.
+- **Pouco texto.** Frase curta, sem repetir no parágrafo o que a lista ou o título
+  já dizem. Na dúvida, corte.
+- **Ícones para indicar.** Item de lista, ação e estado levam ícone (Material 3 via
+  `Simbolo`), porque o ícone diz do que se trata antes da leitura. Ícone
+  decorativo sem função, não.
+- **Respiro.** Espaçamento generoso entre seções e entre blocos; quando houver
+  dúvida entre apertar e respirar, respire.
