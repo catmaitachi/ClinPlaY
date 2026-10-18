@@ -1,1 +1,1 @@
-export { AuthDeTeste } from './AuthDeTeste';
+export { SessaoDeDemonstracao } from './SessaoDeDemonstracao';

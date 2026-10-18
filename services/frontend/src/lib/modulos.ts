@@ -1,0 +1,21 @@
+import { perfilDaDemo } from './demo/sessao';
+
+/**
+ * Quais módulos o backend real já serve. As telas desses módulos existem desde a
+ * demonstração (spec/frontend/demo.md, F11), mas fora dela só aparecem quando o
+ * servidor responde aos endpoints: antes disso, a pessoa logada de verdade
+ * veria um erro onde hoje vê o painel provisório.
+ *
+ * Quem fecha o backend de um módulo liga a chave dele aqui, no mesmo commit.
+ */
+const NO_SERVIDOR = {
+  acompanhamentos: false,
+  clinicas: false,
+} as const;
+
+export type ModuloComTela = keyof typeof NO_SERVIDOR;
+
+/** A tela do módulo pode aparecer: o servidor real a serve, ou é a demonstração. */
+export function moduloDisponivel(modulo: ModuloComTela): boolean {
+  return NO_SERVIDOR[modulo] || perfilDaDemo() !== null;
+}

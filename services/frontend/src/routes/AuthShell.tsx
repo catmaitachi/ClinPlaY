@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import { AuthProvider } from '../features/auth/AuthContext';
-import { AuthDeTeste } from '../features/auth/components/AuthDeTeste/AuthDeTeste';
-import { perfilDeTesteAtivo } from '../lib/perfilDeTeste';
+import { SessaoDeDemonstracao } from '../features/auth/components/SessaoDeDemonstracao/SessaoDeDemonstracao';
+import { perfilDaDemo } from '../lib/demo/sessao';
 import { AplicarPreferencias } from '../features/auth/components/AplicarPreferencias/AplicarPreferencias';
 
 /**
@@ -16,11 +16,11 @@ import { AplicarPreferencias } from '../features/auth/components/AplicarPreferen
  * Toda rota nova que leia sessão, perfil ou papel precisa ficar dentro deste
  * ramo — fora dele, `useAuth` lança por não achar o contexto.
  */
-/* Perfil de teste (`?mock=<nome>`), só em `vite dev`: lido uma vez, quando este
-   módulo carrega, porque trocar de perfil pede uma carga nova da página (o cliente
-   do Supabase decide na carga se lê a sessão real). No build de produção a
-   condição é constante falsa e o `AuthDeTeste` sai do pacote. */
-const PERFIL_DE_TESTE = import.meta.env.DEV ? perfilDeTesteAtivo() : null;
+/* Demonstração (`?demo=<perfil>`, spec/frontend/demo.md): lida uma vez, quando
+   este módulo carrega, porque trocar de perfil pede uma carga nova da página (o
+   cliente do Supabase decide na carga se lê a sessão real). Os perfis públicos
+   valem em produção; os de estado da conta, só no `vite dev`. */
+const PERFIL_DA_DEMO = perfilDaDemo();
 
 export function AuthShell() {
   const conteudo = (
@@ -32,8 +32,8 @@ export function AuthShell() {
     </>
   );
 
-  if (import.meta.env.DEV && PERFIL_DE_TESTE) {
-    return <AuthDeTeste nome={PERFIL_DE_TESTE}>{conteudo}</AuthDeTeste>;
+  if (PERFIL_DA_DEMO) {
+    return <SessaoDeDemonstracao nome={PERFIL_DA_DEMO}>{conteudo}</SessaoDeDemonstracao>;
   }
   return <AuthProvider>{conteudo}</AuthProvider>;
 }

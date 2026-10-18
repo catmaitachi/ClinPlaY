@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { routes } from './routes'
 import { iniciarTema } from './lib/tema'
-import { perfilDeTesteAtivo } from './lib/perfilDeTeste'
+import { perfilDaDemo } from './lib/demo/sessao'
 import './styles/global.css'
 
 /* Antes de qualquer render: o script inline do `index.html` já pintou o primeiro
@@ -13,10 +13,10 @@ import './styles/global.css'
    vive fora do `AuthProvider`. */
 iniciarTema()
 
-/* Só em `vite dev`: lê o `?mock=` de TODA carga, inclusive da landing, que pode
-   nem chegar a carregar o Supabase. Sem isso o `?mock=sair` em `/` não limparia o
-   perfil de teste, e ele voltaria na próxima tela logada. Ver `lib/perfilDeTeste.ts`. */
-if (import.meta.env.DEV) perfilDeTesteAtivo()
+/* Lê o `?demo=` de TODA carga, inclusive da landing, que pode nem chegar a
+   carregar o Supabase. Sem isso o `?demo=sair` em `/` não limparia a demo, e ela
+   voltaria na próxima tela logada. Ver `lib/demo/sessao.ts`. */
+perfilDaDemo()
 
 /* Data router: a árvore em `routes` usa `lazy` por rota, que é recurso do data
    router. Ele também servia à prop `viewTransition` dos <Link> entre login e

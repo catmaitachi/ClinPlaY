@@ -1,9 +1,10 @@
 import type { Perfil, Preferencias } from '../../types';
 
 /**
- * Os perfis de teste do `?mock=<nome>` (ver `lib/perfilDeTeste.ts`). Um por papel
- * e um por estado da conta que tem tela própria. Dados inventados de propósito,
- * sem foto: nada aqui sai para a rede.
+ * Os perfis da demonstração (`?demo=<nome>`, ver `lib/demo/sessao.ts`).
+ * `paciente` e `profissional` são as pessoas do mundo da demo (Marina e Rafael,
+ * em `lib/demo/mundo.ts`) e são públicos. Os demais existem só no `vite dev`,
+ * um por estado da conta que tem tela própria. Tudo inventado, sem foto.
  */
 const PREFERENCIAS: Preferencias = {
   tamanhoFonte: 'PADRAO',
@@ -19,26 +20,31 @@ const base = {
   preferencias: PREFERENCIAS,
 } satisfies Partial<Perfil>;
 
-export const PERFIS_DE_TESTE: Record<string, Perfil> = {
+export const PERFIS_DA_DEMO: Record<string, Perfil> = {
   paciente: {
     ...base,
-    id: 'teste-paciente',
-    email: 'paciente@teste.local',
+    id: 'marina',
+    email: 'marina.duarte@exemplo.com',
     nome: 'Marina Duarte',
+    telefone: '(11) 98123-4567',
+    nascimento: '1979-03-14',
     papel: 'PACIENTE',
     status: 'ATIVO',
   },
-  fisioterapeuta: {
+  profissional: {
     ...base,
-    id: 'teste-fisioterapeuta',
-    email: 'fisio@teste.local',
+    id: 'rafael',
+    email: 'rafael.moreira@exemplo.com',
     nome: 'Rafael Moreira',
+    telefone: '(11) 97654-3210',
+    nascimento: '1984-08-02',
     papel: 'FISIOTERAPEUTA',
     status: 'ATIVO',
+    modoSeguro: false,
     dadosProfissionais: {
       registro: '128734-F',
       especialidade: 'Ortopedia e traumatologia',
-      conselho: { id: 'teste-crefito-3', nome: 'CREFITO', numero: '3', uf: 'SP' },
+      conselho: { id: 'demo-crefito-3', nome: 'CREFITO', numero: '3', uf: 'SP' },
       verificado: false,
     },
   },

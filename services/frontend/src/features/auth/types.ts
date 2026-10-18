@@ -75,6 +75,8 @@ export type Perfil = {
   exclusaoPrevistaEm?: string;
   preferencias: Preferencias;
   dadosProfissionais?: DadosProfissionais;
+  /** Modo seguro do profissional (IDE-18); ausente para paciente e administrador. */
+  modoSeguro?: boolean;
 };
 
 /** Tradução do papel escolhido na UI para o que a API espera. */

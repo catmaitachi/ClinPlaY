@@ -1,28 +1,68 @@
-/* Selo do perfil de teste: navy sobre qualquer tela, no canto, pequeno. Só existe
-   em `vite dev`. */
+/* Selo da demonstração: navy no canto inferior, pequeno, sempre visível. Não
+   pode ser confundido com a tela: é o aviso de que nada aqui é de verdade. */
 .selo {
   position: fixed;
-  left: var(--cp-space-4);
+  left: 50%;
   bottom: var(--cp-space-4);
   z-index: var(--cp-z-overlay);
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: var(--cp-space-2) var(--cp-space-4);
+  gap: var(--cp-space-1) var(--cp-space-5);
+  width: max-content;
   max-width: calc(100% - 2 * var(--cp-space-4));
-  margin: 0;
-  padding: var(--cp-space-2) var(--cp-space-4);
-  border-radius: var(--cp-radius-pill);
+  padding: var(--cp-space-2) var(--cp-space-5);
+  border-radius: var(--cp-radius-xl);
   background: var(--cp-ink);
   color: var(--cp-text-on-dark);
   font-size: var(--cp-step--1);
   line-height: var(--cp-leading--1);
   letter-spacing: var(--cp-tracking--1);
+  transform: translateX(-50%);
 }
 
-.sair {
+.texto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-weight: 600;
+}
+
+.marca {
+  color: var(--cp-accent);
+  flex: none;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-4);
+}
+
+/* Alvo de toque de 44px na altura, sem engordar o selo: o padding vertical
+   negativo compensa o que a altura mínima acrescenta. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cp-touch-target);
+  margin-block: calc((var(--cp-touch-target) - 1lh) / -2);
   color: inherit;
   font-weight: 700;
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 0.22em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.link:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus-dark);
+  border-radius: var(--cp-radius-sm);
 }

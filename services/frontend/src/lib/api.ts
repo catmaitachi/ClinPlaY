@@ -1,3 +1,4 @@
+import { perfilDaDemo } from './demo/sessao';
 import { supabase } from './supabase';
 
 const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
@@ -24,6 +25,20 @@ type Opcoes = Omit<RequestInit, 'body'> & { body?: unknown };
  * do Supabase, que o `supabase-js` mantém renovada sozinho.
  */
 export async function api<T>(caminho: string, { body, headers, ...opcoes }: Opcoes = {}): Promise<T> {
+  /* Na demonstração (spec/frontend/demo.md, F11) a resposta vem da API de
+     demonstração, carregada só aqui e só então: quem não abre a demo não baixa
+     nada dela. As telas não sabem a diferença. */
+  const perfil = perfilDaDemo();
+  if (perfil) {
+    const { responderNaDemo, ErroDaDemo } = await import('./demo/cliente');
+    try {
+      return (await responderNaDemo(perfil, opcoes.method ?? 'GET', caminho, body)) as T;
+    } catch (erro) {
+      if (erro instanceof ErroDaDemo) throw new ApiError(erro.status, erro.codigo, erro.message);
+      throw erro;
+    }
+  }
+
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
 
