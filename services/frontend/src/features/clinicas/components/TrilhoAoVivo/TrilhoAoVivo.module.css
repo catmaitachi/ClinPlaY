@@ -1,12 +1,8 @@
-/* Um painel discreto: fundo um tom acima da base, fio fino em volta, seções
-   separadas por fio. Texto um passo menor, sem cartões. */
+/* Discreto: sem caixa, no fundo da página, as seções separadas por respiro e um
+   fio. Texto um passo menor, sem cartões. */
 .trilho {
   display: grid;
   align-content: start;
-  min-height: 100%;
-  border: 1px solid var(--cp-border-faint);
-  border-radius: var(--cp-radius-xl);
-  background: var(--cp-painel-lateral);
   font-size: var(--cp-step--1);
   line-height: var(--cp-leading--1);
 }
@@ -18,7 +14,9 @@
 }
 
 .secao + .secao {
-  border-top: 1px solid var(--cp-border-faint);
+  margin-top: var(--cp-space-4);
+  padding-top: var(--cp-space-4);
+  border-top: 1px solid var(--cp-border-soft);
 }
 
 .titulo {
@@ -33,9 +31,9 @@
   gap: var(--cp-space-2);
   width: 100%;
   min-height: var(--cp-touch-target);
-  padding: var(--cp-space-2) var(--cp-space-4);
+  padding: var(--cp-space-2);
   border: none;
-  border-radius: var(--cp-radius-xl);
+  border-radius: var(--cp-radius-md);
   background: none;
   color: var(--cp-ink);
   font: inherit;
@@ -78,7 +76,7 @@
 }
 
 .corpo {
-  padding: 0 var(--cp-space-4) var(--cp-space-4);
+  padding: var(--cp-space-1) var(--cp-space-2) var(--cp-space-2);
 }
 
 .corpo[hidden] {

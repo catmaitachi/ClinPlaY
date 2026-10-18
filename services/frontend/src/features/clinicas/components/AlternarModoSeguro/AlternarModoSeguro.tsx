@@ -44,7 +44,6 @@ export function AlternarModoSeguro({ aoMudar }: Props) {
           <span className={styles.botao} />
         </span>
       </button>
-      {ligado && <p className={styles.dica}>Sobrenomes e observações escondidos.</p>}
       {acao.erro && (
         <p className={styles.erro} role="alert">
           {acao.erro}

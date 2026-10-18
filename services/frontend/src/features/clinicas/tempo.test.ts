@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { dataCompleta, quandoFoi } from './tempo.ts';
+import { dataAbreviada, dataCompleta, quandoFoi } from './tempo.ts';
 
 const agora = new Date(2026, 9, 18, 10, 30);
 
@@ -26,5 +26,7 @@ describe('data completa', () => {
   it('dia, mês por extenso e ano', () => {
     assert.equal(dataCompleta('2025-03-07'), '7 de março de 2025');
     assert.equal(dataCompleta('2026-10-18T09:30:00'), '18 de outubro de 2026');
+    assert.equal(dataAbreviada('2025-03-07'), '7 mar 2025');
+    assert.equal(dataAbreviada('2026-12-31T23:00:00'), '31 dez 2026');
   });
 });

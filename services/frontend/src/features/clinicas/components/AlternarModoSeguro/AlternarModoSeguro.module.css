@@ -29,10 +29,6 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-
-  .dica {
-    display: none;
-  }
 }
 
 /* Um interruptor é peça que o usuário manipula: relevo discreto com fio. */
@@ -94,14 +90,9 @@
   transform: translateX(1rem);
 }
 
-.dica,
 .erro {
   margin: 0;
   font-size: var(--cp-step--1);
-}
-
-.dica {
-  color: var(--cp-text-soft);
 }
 
 .erro {

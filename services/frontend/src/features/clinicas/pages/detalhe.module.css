@@ -3,7 +3,6 @@
 .pagina {
   display: grid;
   gap: var(--cp-space-6);
-  max-width: 52rem;
 }
 
 .voltar {
@@ -194,7 +193,6 @@ a.item:focus-visible {
 
 .esqueleto {
   height: 20rem;
-  max-width: 52rem;
   border-radius: var(--cp-radius-xl);
   background: var(--cp-bg-sunken);
 }

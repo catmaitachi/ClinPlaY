@@ -1,0 +1,1 @@
+export { CampoDeBusca } from './CampoDeBusca';

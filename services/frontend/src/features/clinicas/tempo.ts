@@ -25,3 +25,11 @@ const DATA_COMPLETA = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 
 export function dataCompleta(iso: string): string {
   return DATA_COMPLETA.format(new Date(`${iso.slice(0, 10)}T12:00:00`));
 }
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+/** "7 mar 2025": a mesma data em coluna de lista, onde a forma por extenso quebraria a linha. */
+export function dataAbreviada(iso: string): string {
+  const [ano, mes, dia] = iso.slice(0, 10).split('-').map(Number);
+  return `${dia} ${MESES[mes - 1]} ${ano}`;
+}

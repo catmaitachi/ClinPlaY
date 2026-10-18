@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import { CabecalhoApp } from '../components/layout/CabecalhoApp/CabecalhoApp';
 import { LogoHorizontal } from '../components/ui/Logo/LogoHorizontal';
 import { useAuth } from '../features/auth/useAuth';
@@ -20,8 +20,11 @@ export function AppLayout() {
         Pular para o conteúdo
       </a>
       <CabecalhoApp nome={usuario.nome} papel={ROTULO_PAPEL[usuario.papel]} avatar={usuario.avatar} onSair={() => void sair()}>
-        {/* 36, o mesmo da landing: a mesma marca em dois tamanhos lê como dois produtos. */}
-        <LogoHorizontal height={36} />
+        {/* 36, o mesmo da landing: a mesma marca em dois tamanhos lê como dois produtos.
+            Ela leva ao início de cada papel. */}
+        <Link to="/dashboard" className={styles.marca} aria-label="ClinPlaY, início">
+          <LogoHorizontal height={36} />
+        </Link>
       </CabecalhoApp>
       {/* O marco principal é da casca, e não de cada tela: assim a mesma tela (o
           acompanhamento) cabe aqui e dentro do painel do profissional, que tem o seu. */}

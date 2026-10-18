@@ -44,13 +44,19 @@
   justify-content: space-between;
   gap: var(--cp-space-4);
   padding-inline: var(--cp-space-5);
-  border-bottom: 1px solid var(--cp-border-faint);
+  border-bottom: 1px solid var(--cp-border-soft);
   background: var(--cp-bg);
 }
 
 .marca {
   display: inline-flex;
   flex: none;
+  border-radius: var(--cp-radius-sm);
+}
+
+.marca:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
 }
 
 .acoes {
@@ -74,16 +80,18 @@
   scrollbar-color: var(--cp-border-soft) transparent;
 }
 
-/* As colunas laterais só seguram o painel de cada uma (fio fino e fundo um tom
-   acima da base, nos próprios componentes), com um respiro em volta. */
+/* As colunas laterais se separam do conteúdo por um fio só, sem caixa: o mesmo
+   fundo da página, como o fio embaixo do cabeçalho. */
 .menu {
   grid-area: menu;
-  padding: var(--cp-space-3) 0 var(--cp-space-3) var(--cp-space-3);
+  padding: var(--cp-space-4) var(--cp-space-3);
+  border-right: 1px solid var(--cp-border-soft);
 }
 
 .trilho {
   grid-area: trilho;
-  padding: var(--cp-space-3) var(--cp-space-3) var(--cp-space-3) 0;
+  padding: var(--cp-space-4) var(--cp-space-4) var(--cp-space-6);
+  border-left: 1px solid var(--cp-border-soft);
 }
 
 .conteudo {

@@ -23,6 +23,7 @@ import type {
   EdicaoDeExercicio,
   EventoAoVivo,
   EventoDoHistorico,
+  ExercicioDaBiblioteca,
   MinhaClinica,
   NovaClinica,
   PainelDaClinica,
@@ -335,6 +336,27 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     };
   }
 
+  function membroDaEquipe(v: Mundo['vinculos'][number]) {
+    return {
+      id: v.pessoaId,
+      vinculoId: v.id,
+      nome: nomeDe(v.pessoaId),
+      cargo: { responsavel: v.responsavel, permissoes: v.permissoes },
+      ativo: v.ativo,
+      desde: paraISO(v.desde),
+      tratamentosAtivos: tratamentosAtivosDe((a) => a.clinicaId === v.clinicaId && a.profissionalId === v.pessoaId),
+    };
+  }
+
+  const exercicioDaBiblioteca = (e: Mundo['exercicios'][number]): ExercicioDaBiblioteca => ({
+    id: e.id,
+    nome: e.nome,
+    minijogo: e.minijogo,
+    prescricoesAtivas: prescricoesAtivasDe(e.id),
+    tempos: e.tempos,
+    intervaloDias: e.intervalo,
+  });
+
   function eventoDoHistorico(h: Evento): EventoDoHistorico {
     const autor = mundo.vinculos.find((v) => v.clinicaId === h.clinicaId && v.pessoaId === h.autorId);
     return {
@@ -391,7 +413,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       resposta.equipe = mundo.vinculos
         .filter((v) => v.clinicaId === clinicaId)
         .sort((x, y) => Number(y.responsavel) - Number(x.responsavel) || Number(y.ativo) - Number(x.ativo) || nomeDe(x.pessoaId).localeCompare(nomeDe(y.pessoaId), 'pt-BR'))
-        .map((v) => ({ id: v.pessoaId, vinculoId: v.id, nome: nomeDe(v.pessoaId), cargo: { responsavel: v.responsavel, permissoes: v.permissoes }, ativo: v.ativo }));
+        .map(membroDaEquipe);
     }
     if (pode(cargo, 'PACIENTES')) {
       resposta.pacientes = mundo.vinculosPaciente
@@ -400,16 +422,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
         .sort((x, y) => Number(y.ativo) - Number(x.ativo) || x.nome.localeCompare(y.nome, 'pt-BR'));
     }
     if (pode(cargo, 'EXERCICIOS')) {
-      resposta.exercicios = mundo.exercicios
-        .filter((e) => e.clinicaId === clinicaId)
-        .map((e) => ({
-          id: e.id,
-          nome: e.nome,
-          minijogo: e.minijogo,
-          prescricoesAtivas: mundo.prescricoes.filter(
-            (p) => p.exercicioId === e.id && ativo(mundo.acompanhamentos.find((a) => a.id === p.acompanhamentoId)!),
-          ).length,
-        }));
+      resposta.exercicios = mundo.exercicios.filter((e) => e.clinicaId === clinicaId).map(exercicioDaBiblioteca);
     }
     if (pode(cargo, 'AGENDA')) {
       resposta.agendaDaEquipe = daClinica.filter(comConsultaDesde(hoje)).sort(porHorario).map(consultaDto);
@@ -580,14 +593,8 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const cargo = exigir(clinicaId, 'PROFISSIONAIS');
     const v = vinculoProfissional(clinicaId, vinculoId);
     return {
-      id: v.pessoaId,
-      vinculoId: v.id,
-      nome: nomeDe(v.pessoaId),
-      cargo: { responsavel: v.responsavel, permissoes: v.permissoes },
-      ativo: v.ativo,
+      ...membroDaEquipe(v),
       email: pessoa(v.pessoaId)!.email,
-      desde: paraISO(v.desde),
-      tratamentosAtivos: tratamentosAtivosDe((a) => a.clinicaId === clinicaId && a.profissionalId === v.pessoaId),
       podeEditar: !v.responsavel && v.pessoaId !== pessoaId,
       podeDarProfissionais: cargo.responsavel,
     };
@@ -637,15 +644,10 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     exigir(clinicaId, 'EXERCICIOS');
     const e = exercicioDa(clinicaId, exercicioId);
     return {
-      id: e.id,
-      nome: e.nome,
-      minijogo: e.minijogo,
-      prescricoesAtivas: prescricoesAtivasDe(e.id),
+      ...exercicioDaBiblioteca(e),
       instrucoes: e.instrucoes,
       cuidados: e.cuidados,
       video: e.video,
-      tempos: e.tempos,
-      intervaloDias: e.intervalo,
       podeEditar: true,
     };
   }

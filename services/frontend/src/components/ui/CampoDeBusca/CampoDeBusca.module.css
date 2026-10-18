@@ -1,0 +1,45 @@
+.campo {
+  position: relative;
+  width: 100%;
+}
+
+/* O "x" próprio substitui o do navegador, que muda de cara em cada um. */
+.input {
+  padding-right: 3rem;
+}
+
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.limpar {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--cp-touch-target);
+  height: var(--cp-touch-target);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--cp-text-soft);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.limpar:active {
+  background: var(--cp-bg-sunken);
+}
+
+.limpar:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .limpar:hover {
+    color: var(--cp-ink);
+  }
+}

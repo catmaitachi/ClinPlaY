@@ -51,7 +51,7 @@ export type AcompanhamentoNaClinica = {
 };
 
 /** Um profissional da clínica. `id` é a pessoa; `vinculoId` é o vínculo dela com a clínica, que abre o detalhe. */
-export type MembroDaEquipe = { id: string; vinculoId: string; nome: string; cargo: Cargo; ativo: boolean };
+export type MembroDaEquipe = { id: string; vinculoId: string; nome: string; cargo: Cargo; ativo: boolean; desde: string; tratamentosAtivos: number };
 
 /** Um paciente vinculado à clínica (permissão de pacientes, CLI-12). */
 export type PacienteDaClinica = { vinculoId: string; id: string; nome: string; ativo: boolean; desde: string; tratamentosAtivos: number };
@@ -76,8 +76,6 @@ export type DetalheDoPaciente = PacienteDaClinica & {
 
 export type DetalheDoProfissional = MembroDaEquipe & {
   email: string;
-  desde: string;
-  tratamentosAtivos: number;
   /** Tem a permissão de profissionais e o alvo não é o responsável nem ele mesmo. */
   podeEditar: boolean;
   /** Só o responsável dá e tira a permissão de profissionais. */
@@ -97,6 +95,10 @@ export type TipoDeEvento =
   | 'EXERCICIO_EDITADO'
   | 'TRATAMENTO_PROPOSTO'
   | 'TRATAMENTO_INICIADO'
+  | 'TRATAMENTO_EDITADO'
+  | 'TRATAMENTO_FINALIZADO'
+  | 'PRESCRICAO_ADICIONADA'
+  | 'PRESCRICAO_ALTERADA'
   | 'CLINICA_CRIADA'
   | 'CLINICA_EDITADA';
 
@@ -114,7 +116,15 @@ export type EventoDoHistorico = {
   alvo?: { tipo: 'PACIENTE' | 'PROFISSIONAL' | 'EXERCICIO' | 'TRATAMENTO'; id: string | null; nome: string };
 };
 
-export type ExercicioDaBiblioteca = { id: string; nome: string; minijogo: MinijogoId; prescricoesAtivas: number };
+/** Um exercício da biblioteca, com os tempos recomendados que a prescrição copia (EXE-Q4). */
+export type ExercicioDaBiblioteca = {
+  id: string;
+  nome: string;
+  minijogo: MinijogoId;
+  prescricoesAtivas: number;
+  tempos: ConfiguracaoDeTempos;
+  intervaloDias: number;
+};
 
 /** O exercício completo (spec/modulos/exercicios.md, "Campos do exercício"). */
 export type DetalheDoExercicio = ExercicioDaBiblioteca & {
@@ -122,8 +132,6 @@ export type DetalheDoExercicio = ExercicioDaBiblioteca & {
   cuidados: string | null;
   /** Link do YouTube ou do Vimeo. */
   video: string | null;
-  tempos: ConfiguracaoDeTempos;
-  intervaloDias: number;
   podeEditar: boolean;
 };
 

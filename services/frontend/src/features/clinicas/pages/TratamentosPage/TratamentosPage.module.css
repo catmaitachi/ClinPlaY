@@ -1,15 +1,33 @@
 .pagina {
   display: grid;
   gap: var(--cp-space-6);
-  max-width: 64rem;
 }
 
 .cabeca {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--cp-space-2) var(--cp-space-5);
+  gap: var(--cp-space-4) var(--cp-space-6);
+}
+
+.titulos {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.busca {
+  flex: 0 1 22rem;
+  min-width: min(100%, 16rem);
+}
+
+.nadaAchado {
+  margin: 0;
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-text-soft);
 }
 
 .titulo {
@@ -29,7 +47,6 @@
 
 .esqueleto {
   height: 24rem;
-  max-width: 64rem;
   border-radius: var(--cp-radius-xl);
   background: var(--cp-bg-sunken);
 }

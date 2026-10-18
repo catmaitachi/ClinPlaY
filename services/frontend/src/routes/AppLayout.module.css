@@ -11,3 +11,13 @@
   margin-inline: auto;
   padding: var(--cp-space-5) var(--cp-gutter) var(--cp-space-10);
 }
+
+.marca {
+  display: inline-flex;
+  border-radius: var(--cp-radius-sm);
+}
+
+.marca:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}

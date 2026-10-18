@@ -1,17 +1,15 @@
 .pagina {
   display: grid;
   gap: var(--cp-space-5);
-  max-width: 64rem;
 }
 
 .esqueleto {
   height: 28rem;
-  max-width: 64rem;
   border-radius: var(--cp-radius-xl);
   background: var(--cp-bg-sunken);
 }
 
-.cabeca {
+.barra {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -32,7 +30,9 @@
 .controles {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--cp-space-3);
+  margin-left: auto;
 }
 
 .mes {
@@ -72,7 +72,6 @@
 }
 
 .hoje {
-  margin-left: auto;
   padding-inline: var(--cp-space-4);
   border-color: var(--cp-border-soft);
   font-size: var(--cp-step--1);

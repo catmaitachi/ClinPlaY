@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { CampoDeBusca } from '../../../../components/ui/CampoDeBusca/CampoDeBusca';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { hojeISO } from '../../../acompanhamentos/formato';
 import { porAtencao } from '../../atencao';
+import { combina } from '../../busca';
 import { LinhaDePaciente, type PainelDaLinha } from '../../components/LinhaDePaciente/LinhaDePaciente';
 import { useClinicaAberta } from '../../contexto';
 import type { AcompanhamentoNaClinica } from '../../types';
@@ -18,6 +20,7 @@ import styles from './TratamentosPage.module.css';
 export function TratamentosPage() {
   const { painel, carregando, erro, recarregar, clinicaId } = useClinicaAberta();
   const [aberto, setAberto] = useState<{ id: string; painel: PainelDaLinha } | null>(null);
+  const [busca, setBusca] = useState('');
   const lista = useListaComTransicao(painel?.meusAcompanhamentos ?? null, (a) => a.id);
   const hoje = hojeISO();
 
@@ -25,7 +28,8 @@ export function TratamentosPage() {
   if (erro) return <Callout tom="erro">{erro}</Callout>;
   if (!painel || !lista) return null;
 
-  const { atencao, demais, encerrados } = porAtencao(lista);
+  const achados = lista.filter((a) => combina(busca, a.paciente.nome, a.titulo));
+  const { atencao, demais, encerrados } = porAtencao(achados);
 
   function concluir() {
     setAberto(null);
@@ -48,10 +52,17 @@ export function TratamentosPage() {
   return (
     <div className={styles.pagina}>
       <header className={styles.cabeca}>
-        <h1 className={styles.titulo}>Tratamentos</h1>
-        {/* Com o bloco "Pedem sua atenção" na tela, ele mesmo conta; o resumo só fala quando não há ninguém. */}
-        {atencao.length === 0 && lista.length > 0 && <p className={styles.resumo}>Ninguém pedindo atenção agora.</p>}
+        <div className={styles.titulos}>
+          <h1 className={styles.titulo}>Tratamentos</h1>
+          {/* Com o bloco "Pedem sua atenção" na tela, ele mesmo conta; o resumo só fala quando não há ninguém. */}
+          {atencao.length === 0 && lista.length > 0 && !busca && <p className={styles.resumo}>Ninguém pedindo atenção agora.</p>}
+        </div>
+        {lista.length > 0 && (
+          <CampoDeBusca rotulo="Buscar tratamentos" placeholder="Paciente ou tratamento" valor={busca} aoMudar={setBusca} className={styles.busca} />
+        )}
       </header>
+
+      {lista.length > 0 && achados.length === 0 && <p className={styles.nadaAchado}>Nenhum tratamento com “{busca.trim()}”.</p>}
 
       {lista.length === 0 && (
         <div className={styles.vazio}>
@@ -79,7 +90,8 @@ export function TratamentosPage() {
       )}
 
       {encerrados.length > 0 && (
-        <details className={styles.encerrados}>
+        // Com busca, o encerrado achado já aparece aberto: senão ele ficaria escondido.
+        <details className={styles.encerrados} open={busca ? true : undefined}>
           <summary className={styles.resumoEncerrados}>
             <Simbolo nome="expand_more" tamanho={1.2} className={styles.seta} />
             Encerrados <span className={styles.contagem}>{encerrados.length}</span>

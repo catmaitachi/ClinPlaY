@@ -63,8 +63,23 @@ export function AgendaPage() {
 
   return (
     <div className={styles.pagina}>
-      <header className={styles.cabeca}>
-        <h1 className={styles.titulo}>Agenda</h1>
+      <h1 className={styles.titulo}>Agenda</h1>
+
+      {/* Uma faixa só: o mês à esquerda; à direita, o que se vê e como, e o "Hoje" por último. */}
+      <div className={styles.barra}>
+        {modo === 'calendario' && (
+          <div className={styles.mes}>
+            <button type="button" className={styles.navegar} onClick={() => andar(-1)} aria-label="Mês anterior">
+              <Simbolo nome="chevron_right" tamanho={1.3} className={styles.voltar} />
+            </button>
+            <h2 className={styles.nomeDoMes} aria-live="polite">
+              {nomeDoMes(mes.ano, mes.mes)}
+            </h2>
+            <button type="button" className={styles.navegar} onClick={() => andar(1)} aria-label="Próximo mês">
+              <Simbolo nome="chevron_right" tamanho={1.3} />
+            </button>
+          </div>
+        )}
         <div className={styles.controles}>
           {painel.agendaDaEquipe && (
             <Segmentado<Escopo>
@@ -88,21 +103,7 @@ export function AgendaPage() {
             ]}
             onMudar={mudarModo}
           />
-        </div>
-      </header>
-
-      {modo === 'calendario' ? (
-        <>
-          <div className={styles.mes}>
-            <button type="button" className={styles.navegar} onClick={() => andar(-1)} aria-label="Mês anterior">
-              <Simbolo nome="chevron_right" tamanho={1.3} className={styles.voltar} />
-            </button>
-            <h2 className={styles.nomeDoMes} aria-live="polite">
-              {nomeDoMes(mes.ano, mes.mes)}
-            </h2>
-            <button type="button" className={styles.navegar} onClick={() => andar(1)} aria-label="Próximo mês">
-              <Simbolo nome="chevron_right" tamanho={1.3} />
-            </button>
+          {modo === 'calendario' && (
             <button
               type="button"
               className={styles.hoje}
@@ -113,8 +114,12 @@ export function AgendaPage() {
             >
               Hoje
             </button>
-          </div>
+          )}
+        </div>
+      </div>
 
+      {modo === 'calendario' ? (
+        <>
           <CalendarioDoMes ano={mes.ano} mes={mes.mes} consultas={consultas} hoje={hoje} selecionado={selecionado} aoSelecionar={setSelecionado} />
 
           {/* A lista já diz o dia no cabeçalho; vazia, o rótulo da seção diz qual é. */}

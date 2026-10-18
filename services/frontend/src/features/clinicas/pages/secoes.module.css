@@ -1,14 +1,28 @@
-/* O vocabulário das seções de leitura do painel (agenda, exercícios, equipe,
-   histórico, clínica): título, e registros flat separados por fio. */
+/* O vocabulário das seções de leitura do painel (pacientes, profissionais,
+   exercícios, clínica): título, e registros flat separados por fio. A página usa
+   a largura toda do meio; quem limita a medida é o texto corrido, não a coluna. */
 .pagina {
   display: grid;
   gap: var(--cp-space-6);
-  max-width: 56rem;
 }
 
 .cabeca {
   display: grid;
   gap: var(--cp-space-1);
+}
+
+/* Título e resumo à esquerda, a busca à direita na mesma faixa. */
+.cabecaComBusca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--cp-space-4) var(--cp-space-6);
+}
+
+.busca {
+  flex: 0 1 22rem;
+  min-width: min(100%, 16rem);
 }
 
 .titulo {
@@ -48,7 +62,11 @@
   color: var(--cp-text-soft);
 }
 
+/* A lista responde à própria largura: estreita, cada linha é avatar, nome (com o
+   dado secundário embaixo) e a etiqueta; larga, os dados viram colunas alinhadas
+   de linha a linha. `--colunas` é quantas colunas vêm depois do nome. */
 .tabela {
+  container: tabela / inline-size;
   display: grid;
   margin: 0;
   padding: 0;
@@ -57,7 +75,7 @@
 
 .registro {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--cp-space-2) var(--cp-space-4);
   min-height: 3.5rem;
@@ -91,6 +109,37 @@ a.registro:focus-visible {
 
 .icone {
   color: var(--cp-primary-text);
+}
+
+.coluna {
+  display: none;
+  min-width: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.coluna strong {
+  color: var(--cp-ink);
+  font-weight: 700;
+}
+
+@container tabela (min-width: 46rem) {
+  .registro {
+    grid-template-columns: 2.5rem minmax(0, 1.6fr) repeat(var(--colunas, 2), minmax(0, 1fr));
+  }
+
+  .coluna {
+    display: block;
+  }
+
+  .soEstreita {
+    display: none;
+  }
+
+  .chips {
+    justify-content: flex-end;
+  }
 }
 
 /* Iniciais (ou ícone) da pessoa ou do exercício na linha. */

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Outlet, useParams } from 'react-router-dom';
+import { Link, Outlet, useParams } from 'react-router-dom';
 import { MenuUsuario } from '../../../../components/layout/CabecalhoApp/MenuUsuario';
 import { LogoHorizontal } from '../../../../components/ui/Logo/LogoHorizontal';
 import { useConsulta } from '../../../../hooks/useConsulta';
@@ -93,9 +93,10 @@ export function PainelProfissional() {
         </a>
 
         <header className={styles.cabeca}>
-          <span className={styles.marca}>
+          {/* A marca leva ao início, que abre a última clínica (ou o "criar ou entrar"). */}
+          <Link to="/dashboard" className={styles.marca} aria-label="ClinPlaY, início">
             <LogoHorizontal height={32} />
-          </span>
+          </Link>
           <div className={styles.acoes}>
             <SeletorDeClinica atual={clinicaAtual} clinicas={clinicas ?? []} />
             <MenuUsuario nome={usuario.nome} papel={ROTULO_PAPEL[usuario.papel]} avatar={usuario.avatar} onSair={() => void sair()} />
