@@ -1,0 +1,246 @@
+package com.clinplay.api.modules.payroll;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.jayway.jsonpath.JsonPath;
+
+import jakarta.persistence.EntityManager;
+
+/**
+ * A folha de pagamento de ponta a ponta, pela API, contra o Postgres de verdade: o que só o
+ * banco responde (a trava do contracheque, a unicidade da competência, as cascatas e a RLS
+ * das tabelas novas).
+ *
+ * <p>Mesmo contrato do {@code AreaClinicaIT}: cada teste roda numa transação desfeita no
+ * fim, as identidades são dois fisioterapeutas que já existem (usados só como autor), e sem
+ * eles o teste é pulado, não reprovado.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class FolhaDePagamentoIT {
+
+    @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired EntityManager em;
+
+    private UUID dono;
+    private UUID colega;
+    private final String competencia = YearMonth.now(ZoneId.of("America/Sao_Paulo")).toString();
+
+    @BeforeEach
+    void identidades() {
+        List<UUID> fisios = jdbc.query("""
+                select u.id from clinplay.usuarios u join clinplay.fisioterapeutas f on f.id = u.id
+                where u.deletado_em is null order by u.id limit 2""", (rs, n) -> rs.getObject(1, UUID.class));
+        assumeTrue(fisios.size() == 2, "Requer dois fisioterapeutas com perfil");
+        dono = fisios.get(0);
+        colega = fisios.get(1);
+    }
+
+    // ---------------------------------------------------------------- apoio
+
+    private static RequestPostProcessor fisio(UUID id) {
+        return jwt().jwt(j -> j.subject(id.toString())).authorities(new SimpleGrantedAuthority("ROLE_FISIOTERAPEUTA"));
+    }
+
+    private String chamar(MockHttpServletRequestBuilder req, UUID quem, int status) throws Exception {
+        MvcResult r = mvc.perform(req.with(fisio(quem))).andReturn();
+        String corpo = r.getResponse().getContentAsString();
+        assertThat(r.getResponse().getStatus()).as("%s %s -> %s", req.buildRequest(null).getMethod(),
+                req.buildRequest(null).getRequestURI(), corpo).isEqualTo(status);
+        em.flush();
+        em.clear();
+        return corpo;
+    }
+
+    private static MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder req, String corpo) {
+        return req.contentType(MediaType.APPLICATION_JSON).content(corpo);
+    }
+
+    private static <T> T ler(String corpo, String caminho) {
+        return JsonPath.read(corpo, caminho);
+    }
+
+    private static double numero(String corpo, String caminho) {
+        return ((Number) JsonPath.read(corpo, caminho)).doubleValue();
+    }
+
+    private static String cnpj() {
+        int[] d = new int[14];
+        for (int i = 0; i < 12; i++) d[i] = ThreadLocalRandom.current().nextInt(10);
+        d[12] = dv(d, new int[] {5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2});
+        d[13] = dv(d, new int[] {6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2});
+        StringBuilder sb = new StringBuilder();
+        for (int x : d) sb.append(x);
+        return sb.toString();
+    }
+
+    private static int dv(int[] d, int[] pesos) {
+        int soma = 0;
+        for (int i = 0; i < pesos.length; i++) soma += d[i] * pesos[i];
+        int resto = soma % 11;
+        return resto < 2 ? 0 : 11 - resto;
+    }
+
+    /** O dono cria a clínica, o colega entra por pedido aprovado (sem permissão nenhuma). */
+    private String clinica() throws Exception {
+        String tag = "it-folha-" + UUID.randomUUID().toString().substring(0, 8);
+        String criada = chamar(json(post("/api/clinicas"), """
+                {"nome":"Clínica Folha IT","cnpj":"%s","tag":"%s","uf":"MG","cidade":"Belo Horizonte","especialidade":"Ortopedia"}
+                """.formatted(cnpj(), tag)), dono, 201);
+        String clinicaId = ler(criada, "$.clinica.id");
+        chamar(json(post("/api/vinculos/solicitacoes"), "{\"tag\":\"@" + tag + "\",\"mensagem\":null}"), colega, 201);
+        String fila = chamar(get("/api/clinicas/" + clinicaId + "/solicitacoes"), dono, 200);
+        List<String> ids = ler(fila, "$[?(@.tipo == 'PROFISSIONAL')].id");
+        chamar(post("/api/clinicas/" + clinicaId + "/solicitacoes/" + ids.getFirst() + "/aprovar"), dono, 200);
+        return clinicaId;
+    }
+
+    private String vinculoDe(String clinicaId, UUID pessoa) throws Exception {
+        String equipe = chamar(get("/api/clinicas/" + clinicaId + "/profissionais"), dono, 200);
+        List<String> ids = ler(equipe, "$[?(@.usuarioId == '" + pessoa + "')].id");
+        return ids.getFirst();
+    }
+
+    // ---------------------------------------------------------------- fluxos
+
+    @Test
+    @DisplayName("contrato, folha e descontos: do cadastro ao líquido, com as recusas no caminho")
+    void cicloDaFolha() throws Exception {
+        String clinicaId = clinica();
+        String base = "/api/clinicas/" + clinicaId;
+        String vinculoDono = vinculoDe(clinicaId, dono);
+
+        String lista = chamar(get(base + "/contratos"), dono, 200);
+        assertThat((List<?>) ler(lista, "$")).as("a equipe inteira, com e sem contrato").hasSize(2);
+
+        chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + competencia + "\"}"), dono, 409);
+
+        String contrato = chamar(json(put(base + "/contratos/" + vinculoDono),
+                "{\"cargo\":\"Fisioterapeuta\",\"salarioBase\":3000.00,\"admissao\":\"2024-03-01\"}"), dono, 200);
+        assertThat(numero(contrato, "$.contrato.salarioBase")).isEqualTo(3000.0);
+
+        String folha = chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + competencia + "\"}"), dono, 201);
+        List<String> contracheques = ler(folha, "$.contracheques[*].id");
+        assertThat(contracheques).as("só quem tem contrato entra").hasSize(1);
+        String cc = contracheques.getFirst();
+        assertThat(numero(folha, "$.contracheques[0].valorLiquido")).isEqualTo(3000.0);
+        chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + competencia + "\"}"), dono, 200);
+
+        String descontos = base + "/contracheques/" + cc + "/descontos";
+        String comFalta = chamar(json(post(descontos),
+                "{\"categoria\":\"FALTA_INJUSTIFICADA\",\"descricao\":null,\"tipo\":\"PERCENTUAL\",\"valor\":100,\"quantidade\":2}"),
+                dono, 201);
+        assertThat(numero(comFalta, "$.totalDescontos")).isEqualTo(200.0);
+        assertThat(numero(comFalta, "$.valorLiquido")).isEqualTo(2800.0);
+        String faltaId = ler(comFalta, "$.lancamentos[0].id");
+
+        String estouro = chamar(json(post(descontos),
+                "{\"categoria\":\"ADIANTAMENTO_SALARIAL\",\"descricao\":null,\"tipo\":\"FIXO\",\"valor\":2900,\"quantidade\":1}"),
+                dono, 409);
+        assertThat((String) ler(estouro, "$.codigo")).isEqualTo("DESCONTO_EXCEDE_PROVENTOS");
+        assertThat((String) ler(estouro, "$.mensagem")).contains("2.800,00");
+
+        String editada = chamar(json(put(descontos + "/" + faltaId),
+                "{\"categoria\":\"FALTA_INJUSTIFICADA\",\"descricao\":\"dias 12 a 14\",\"tipo\":\"PERCENTUAL\",\"valor\":100,\"quantidade\":3}"),
+                dono, 200);
+        assertThat(numero(editada, "$.totalDescontos")).isEqualTo(300.0);
+
+        String comAdiantamento = chamar(json(post(descontos),
+                "{\"categoria\":\"ADIANTAMENTO_SALARIAL\",\"descricao\":null,\"tipo\":\"FIXO\",\"valor\":1000,\"quantidade\":1}"),
+                dono, 201);
+        assertThat(numero(comAdiantamento, "$.valorLiquido")).isEqualTo(1700.0);
+
+        /* Com R$ 1.000 a falta vira 100 (ela é percentual do dia), mas o adiantamento continua
+           1.000 fixo: 1.100 de descontos num salário de 1.000. */
+        String reducao = chamar(json(put(base + "/contratos/" + vinculoDono),
+                "{\"cargo\":\"Fisioterapeuta\",\"salarioBase\":1000.00,\"admissao\":\"2024-03-01\"}"), dono, 409);
+        assertThat((String) ler(reducao, "$.codigo")).isEqualTo("LIQUIDO_NEGATIVO");
+
+        String reajuste = chamar(json(put(base + "/contratos/" + vinculoDono),
+                "{\"cargo\":\"Fisioterapeuta\",\"salarioBase\":4500.00,\"admissao\":\"2024-03-01\"}"), dono, 200);
+        assertThat(numero(reajuste, "$.contrato.salarioBase")).isEqualTo(4500.0);
+        String relida = chamar(get(base + "/folhas/" + ler(folha, "$.id")), dono, 200);
+        /* 4.500 menos três faltas (450) menos o adiantamento (1.000). */
+        assertThat(numero(relida, "$.contracheques[0].valorLiquido")).as("o reajuste refaz a folha aberta").isEqualTo(3050.0);
+
+        String semFalta = chamar(delete(descontos + "/" + faltaId), dono, 200);
+        assertThat(numero(semFalta, "$.valorLiquido")).isEqualTo(3500.0);
+
+        chamar(delete(base + "/contratos/" + vinculoDono), dono, 409);
+
+        jdbc.update("update clinplay.folhas_pagamento set fechada = true where id = ?::uuid", (String) ler(folha, "$.id"));
+        String fechada = chamar(json(post(descontos),
+                "{\"categoria\":\"ATRASO\",\"descricao\":null,\"tipo\":\"PERCENTUAL\",\"valor\":100,\"quantidade\":1}"), dono, 409);
+        assertThat((String) ler(fechada, "$.codigo")).isEqualTo("FOLHA_FECHADA");
+
+        List<String> eventos = jdbc.queryForList("""
+                select descricao from clinplay.eventos_historico
+                where clinica_id = ?::uuid and entidade in ('FOLHA', 'CONTRATO')""", String.class, clinicaId);
+        assertThat(eventos).isNotEmpty().noneMatch(e -> e.contains("R$") || e.toLowerCase().contains("falta"));
+    }
+
+    @Test
+    @DisplayName("a folha é de quem tem a permissão: sem ela 403, de fora 404, e o contracheque de outra clínica não existe")
+    void fronteira() throws Exception {
+        String clinicaId = clinica();
+        String base = "/api/clinicas/" + clinicaId;
+        String vinculoColega = vinculoDe(clinicaId, colega);
+
+        chamar(get(base + "/folhas"), colega, 403);
+        chamar(get(base + "/contratos"), colega, 403);
+
+        chamar(json(put(base + "/profissionais/" + vinculoColega + "/permissoes"), """
+                {"dono":false,"adminExercicios":false,"adminPacientes":false,"adminProfissionais":false,
+                 "adminClinica":false,"adminTratamentos":false,"adminAgenda":false,"adminFolha":true}"""), dono, 200);
+        chamar(json(put(base + "/contratos/" + vinculoColega),
+                "{\"cargo\":\"Fisioterapeuta\",\"salarioBase\":2500.00,\"admissao\":\"2024-03-01\"}"), colega, 200);
+        String folha = chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + competencia + "\"}"), colega, 201);
+        String cc = ler(folha, "$.contracheques[0].id");
+
+        String outra = clinica();
+        chamar(json(post("/api/clinicas/" + outra + "/contracheques/" + cc + "/descontos"),
+                "{\"categoria\":\"ATRASO\",\"descricao\":null,\"tipo\":\"PERCENTUAL\",\"valor\":100,\"quantidade\":1}"), dono, 404);
+        chamar(get(base + "/folhas"), UUID.randomUUID(), 404);
+    }
+
+    @Test
+    @DisplayName("as tabelas da folha nascem com RLS ligada: elas guardam salário")
+    void rls() {
+        List<Boolean> rls = jdbc.queryForList("""
+                select c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                where n.nspname = 'clinplay'
+                  and c.relname in ('contratos_trabalho', 'folhas_pagamento', 'contracheques', 'lancamentos_folha')""",
+                Boolean.class);
+        assertThat(rls).hasSize(4).containsOnly(true);
+    }
+
+}

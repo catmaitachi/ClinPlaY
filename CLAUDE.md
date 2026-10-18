@@ -24,6 +24,7 @@ commit. Módulo novo: leia o plano dele antes de escrever código.
 | React Compiler, `npm run doctor`, linha de base de achados | `docs/claude/react-compiler-e-doctor.md` |
 | Spring, Supabase, e-mail, FKs, RLS, Storage, pendências do painel | `docs/claude/auth-e-supabase.md` |
 | Clínica, vínculos, convites, exercícios, tratamentos, permissões | `docs/claude/clinica-exercicios-tratamentos.md` |
+| Gestão da clínica (`/clinicas/:id/gestao`), folha de pagamento, contratos, descontos | `docs/claude/folha-de-pagamento.md` |
 
 **O modelo segue o DIAGRAMA de classes e o modelo de dados** (`Artefatos/Modelagens/` no
 repositório da PUC), não os protótipos de tela, que são de baixa e média fidelidade

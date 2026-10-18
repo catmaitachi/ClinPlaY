@@ -1,0 +1,180 @@
+# Gestão da clínica e folha de pagamento
+
+Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão. Cobre a
+página do gerente (`/clinicas/:id/gestao`) e a folha de pagamento: contratos, folhas,
+contracheques e os lançamentos do RF25 (descontos). Os números de RF são os da lista de
+requisitos atual, `Artefatos/Requistos.pdf` no repositório da PUC, e não os do
+`docs/Documento de Visao.md`, que ficou para trás.
+
+### A spec deste repositório tirou a folha do MVP, e esta área existe mesmo assim
+
+**Leia isto antes de qualquer outra coisa.** A decisão V1 de `spec/decisoes.md` (Lucas,
+10/10/2026) diz "folha de pagamento, contracheque, contrato de trabalho, rescisão: fora", e
+a divergência D21 do plano mestre manda tirar a permissão de folha. A lista de requisitos da
+disciplina continua pedindo o RF24 a RF29, e o Davi pediu RF24, RF25 e RF27 em 18/10/2026.
+O código foi feito; **a spec não foi alterada**, porque mudar uma decisão do Lucas não é
+efeito colateral de uma task. Enquanto alguém não decidir, a spec e este módulo se
+contradizem, e quem integrar precisa escolher um dos dois.
+
+### Gerente é permissão no vínculo, e a página dele mostra só o que ele administra
+
+Não existe papel de gerente na conta (ver `clinica-exercicios-tratamentos.md`): o "Gerente
+Clínica" dos casos de uso é um vínculo de equipe com `dono`, e quem tem só `adminFolha` é
+gerente da folha e de nada mais. Por isso:
+
+- "Gestão" entra na navegação da clínica só para quem administra alguma coisa ali
+  (`temGestao`). Para quem só atende, ela levaria a uma página que diria "nada aqui é seu".
+- A página é o mapa das doze áreas do gerente, em três grupos (folha, pessoas, clínica), e
+  **cada pessoa vê só os cartões das permissões que tem**: a regra do painel da clínica, "a
+  ausência é a mensagem". O dono vê os doze.
+- As áreas que já existem em outra página (pacientes, equipe, histórico) **levam até ela**,
+  em vez de virar uma segunda porta para a mesma coisa. As que ainda não existem aparecem
+  inertes com "Em breve", pela decisão da home do administrador: quem procura "rescisão"
+  precisa saber que o lugar dela é aqui.
+- O mapa é o `MapaDeAreas`, que subiu para o design system ao ganhar o segundo dono. O
+  `AreasAdmin` continua com a versão própria; migrá-lo é troca mecânica, para quando aquele
+  arquivo for aberto por outro motivo.
+
+### A cadeia é a do diagrama, inteira, e o contrato veio junto
+
+`FolhaPagamento` (clínica, competência, fechada) → `Contracheque` (folha, contrato, três
+totais) → `LancamentoFolha`. O `ContratoTrabalho` (cargo, salário base, admissão,
+demissão) é do vínculo, um por vínculo.
+
+**Manter contrato não é um RF da lista, e existe porque sem ele nenhum dos três RFs da
+folha que dependem de salário teria sobre o que calcular.** É o mínimo: criar, editar e
+excluir (só o que nunca entrou numa folha). A demissão não se edita no contrato; ela é
+consequência da rescisão (RF27).
+
+**Com isso a folha funciona sem dado de exemplo.** Um fisioterapeuta sozinho cria a
+clínica, cadastra o próprio contrato, abre a folha do mês e lança descontos: é o caminho
+de teste manual mais curto. Uma versão anterior desta entrega tinha um endpoint de dados de
+exemplo ligado por variável de ambiente; ele saiu, porque o fluxo real ficou mais curto que
+ele.
+
+### Abrir a folha cria os contracheques, e abrir de novo completa
+
+`POST /folhas` com a competência cria a folha e um contracheque para cada contrato que
+vigora em algum dia do mês. Na mesma competência e com a folha aberta, a chamada
+**completa** a folha com quem foi contratado depois (200 em vez de 201) e não mexe no que já
+estava: é o mesmo gesto, sem um segundo botão para a mesma ideia. Folha fechada recusa
+(`FOLHA_FECHADA`), e folha nova sem contrato vigente também (`SEM_CONTRATOS`), para não
+nascer vazia.
+
+A competência vai de janeiro de 2000 ao mês que vem, no fuso de São Paulo (regra R14; a
+clínica ainda não tem fuso próprio). Na tela é um `<select>` dos últimos doze meses mais o
+próximo, e não `<input type="month">`, que Firefox e Safari de desktop mostram como texto
+livre.
+
+**Fechar a folha é o RF28 e não existe.** Toda folha nasce e fica aberta; a regra de folha
+fechada já está em todas as escritas e testada, para o RF28 só precisar virar o campo.
+
+### O lançamento guarda a REGRA, e o servidor faz a conta
+
+O lançamento guarda categoria, tipo, valor e quantidade, e não o resultado em reais: uma
+pensão de 20% tem de continuar valendo 20% do salário novo depois de um reajuste. O total
+sai de `LancamentoFolha.total`, e os três totais do contracheque são regravados a cada
+escrita, a partir das linhas do banco. **Nenhum total entra pelo corpo da requisição**, e a
+tela não mostra prévia de total: uma segunda cópia da regra de arredondamento divergiria
+no centavo.
+
+**A categoria é um campo a mais em relação ao diagrama**, e a razão é o texto do RF25:
+"faltas injustificadas, atrasos, adiantamentos salariais e pensão alimentícia". Com só
+descrição livre, a falta seria um percentual digitado à mão (3,33% por dia, com o centavo
+perdido na dízima). A categoria decide duas coisas que não podem ficar com o cliente:
+
+- a **natureza** (falta nunca é provento), e o endpoint de descontos recusa a categoria da
+  outra (`CATEGORIA_INVALIDA`);
+- a **unidade da quantidade**, que é a base do percentual: mês (o salário), dia (um trinta
+  avos) e hora (um duzentos e vinte avos). Os divisores são os da CLT para mensalista.
+
+O `tipo` continua sendo `FIXO` ou `PERCENTUAL`, como decidido com o Davi: FIXO é reais por
+unidade, PERCENTUAL é pontos percentuais da base da unidade. A falta nasce como 100% do dia
+por dia de falta; o atraso, 100% da hora por hora. Quem lança pode trocar.
+
+**A conta é uma fração arredondada uma vez, no fim**: salário × valor × quantidade ÷ (100 ×
+divisor), em `BigDecimal`, meio centavo para cima. Três faltas sobre R$ 2.000 dão R$ 200,00,
+e não 200,01 (arredondando a diária antes) nem 199,98 (truncando). A `quantidade` é
+`BigDecimal`, e o diagrama diz `double`: ela multiplica dinheiro, e meia hora tem de ser
+exatamente meia.
+
+"Outro desconto" pede descrição (`DESCRICAO_OBRIGATORIA`); nas categorias nomeadas ela é
+complemento opcional. O percentual de desconto vai até 100% da base.
+
+### As quatro portas de toda escrita, nesta ordem
+
+1. a pessoa tem `adminFolha` (ou é dona) NESTA clínica, conferido no `AcessoClinica`;
+2. o contracheque é desta clínica, buscado pelo par e **travado** até o fim da transação;
+3. a folha dele está aberta;
+4. depois da mudança, o líquido não fica negativo.
+
+As duas primeiras vêm antes de qualquer leitura: "folha fechada" dito a quem nem é da
+clínica confirmaria que o contracheque existe. A trava é dos totais: sem ela, duas pessoas
+lançando ao mesmo tempo somariam cada uma só o próprio lançamento, e a última gravação
+apagaria o total da outra.
+
+**Líquido negativo é recusado**, e não aceito com aviso: contracheque negativo diria que a
+pessoa deve à clínica por ter trabalhado, e não é um estado que a folha possa fechar. A
+recusa do desconto diz quanto cabe (`DESCONTO_EXCEDE_PROVENTOS` leva o teto na mensagem, a
+exceção declarada à regra de traduzir pelo código, como a contagem de `CONSELHO_EM_USO`).
+Pelo mesmo motivo, **reduzir o salário de um contrato** que tem contracheque aberto com
+descontos que não cabem no salário novo é recusado inteiro (`LIQUIDO_NEGATIVO`, com a
+competência).
+
+### O histórico registra que o contracheque mudou, e não o quê
+
+Ação de gestão entra no histórico (regra R8): contrato cadastrado, alterado e excluído,
+folha aberta ou completada, contracheque alterado. **O texto não leva valor nem categoria,
+de propósito.** O histórico é lido por quem tem a permissão de CLÍNICA, que não é a de
+FOLHA, e "pensão alimentícia de R$ 900 para a Ana" entregaria salário e vida familiar a
+quem só cuida do cadastro da clínica.
+
+### Frontend (`features/clinica/gestao`)
+
+Subpasta da área clínica, e não feature própria: ela vive dentro do `ClinicaLayout` e usa a
+clínica aberta dele (`useClinicaAtual`). Tem os próprios `types`, `api`, `constants`,
+`formato` e `mensagens`, para a folha não inchar os arquivos da área clínica (e para as
+branches que mexem nos dois lados não colidirem no mesmo arquivo).
+
+- **A folha escolhida é derivada**: sem escolha explícita, é a mais recente da lista. Um
+  efeito que a preenchesse quando a lista chegasse gastaria um render mostrando "nenhuma".
+- **O contracheque devolvido entra por cima do detalhe** (`useFolha`). Toda escrita de
+  lançamento devolve o contracheque somado; reler a folha inteira apagaria todos os cartões
+  enquanto a resposta não volta. A substituição tem a chave da folha, então trocar de
+  competência a descarta sem efeito nenhum.
+- **Lançamentos são lista, não tabela**, porque a edição acontece no lugar da linha e um
+  `<form>` não pode ser filho de `<tr>`. O item em edição troca de chave (`editar-…`), pela
+  lição do botão que trocava de `type` em `admin-e-listas.md`. Os contratos são tabela, com a
+  edição numa linha a mais embaixo, como as permissões na tela de equipe.
+- O formulário do lançamento troca rótulos pela unidade da categoria ("Dias", "Horas",
+  "Percentual da hora") e preenche o cálculo padrão dela; não há prévia de total.
+- A guarda de permissão da folha é de TELA e é conveniência, como a do `/admin`. Ela mora
+  num componente à parte para os hooks da folha só existirem para quem pode usá-la.
+- `adminFolha` entrou na lista de permissões da tela de equipe ("Folha"), que antes a
+  escondia por não haver nada que a usasse.
+- Ícones novos no `Simbolo` (e no `index.html`, na mesma ordem alfabética): `calculate`,
+  `leaderboard`, `money_off`, `payments`, `picture_as_pdf`, `redeem`, `work_off`. Os
+  cartões inertes do mapa já usam os do RF24 e do RF27, para as branches deles não
+  precisarem mexer de novo na lista.
+
+**Custo medido** (`vite build`, 18/10/2026): `FolhaPage` 9,49 kB gzip de JS, `GestaoPage`
+1,70 kB; nada da folha entra no pacote de entrada.
+
+### Pendências
+
+- **Tabelas novas** (`contratos_trabalho`, `folhas_pagamento`, `contracheques`,
+  `lancamentos_folha`) nascem com a RLS fechada sozinha na subida (`NegacaoPorPadrao`). Elas
+  guardam salário: confira com
+  `select relname, relrowsecurity from pg_class where relname in ('contratos_trabalho','folhas_pagamento','contracheques','lancamentos_folha')`.
+- **Tirar alguém da equipe leva o contrato e os contracheques dele** (cascata, pela regra
+  "toda FK nova tem `@OnDelete`" da área clínica). Se o grupo quiser guardar o histórico de
+  pagamento de quem saiu, o caminho é a mesma trava que os tratamentos usam
+  (`TratamentosDoVinculo`), com uma interface `ContratosDoVinculo`.
+- O contracheque lê o salário do contrato, e não guarda uma cópia. Enquanto toda folha é
+  aberta isso é o certo (o reajuste refaz as abertas); quando o RF28 fechar folhas, um
+  reajuste posterior mudaria o "salário base" mostrado num contracheque fechado, embora os
+  totais guardados não mudem. O RF28 deve gravar o salário no fechamento.
+- Mudar a admissão de um contrato não tira o contracheque de uma folha aberta em que ele
+  deixou de vigorar.
+- RF24 (benefícios e adicionais) e RF27 (rescisões) estão em branches próprias, empilhadas
+  sobre esta. RF26, RF28, RF29, RF22, RF33 e RF36 são os cartões "Em breve".

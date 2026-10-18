@@ -17,9 +17,9 @@ import lombok.Setter;
  * na conta, porque gerenciar é um atributo do vínculo, não da pessoa. A mesma pessoa
  * gerencia a clínica dela e atende como funcionária em outra.
  *
- * <p>{@code adminAgenda} e {@code adminFolha} existem no diagrama e são guardadas desde já
- * para a tela de permissões não mudar de forma quando agenda e folha chegarem, mas nada as
- * consulta ainda.
+ * <p>{@code adminAgenda} existe no diagrama e é guardada desde já para a tela de permissões
+ * não mudar de forma quando a agenda chegar, mas nada a consulta ainda. {@code adminFolha}
+ * abre a folha de pagamento (módulo {@code payroll}).
  */
 @Getter
 @Setter

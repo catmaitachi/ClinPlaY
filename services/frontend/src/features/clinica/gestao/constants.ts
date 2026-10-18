@@ -1,0 +1,100 @@
+import type { AreaDoMapa } from '../../../components/ui/MapaDeAreas/MapaDeAreas';
+import type { MinhaClinica, Permissoes } from '../types';
+import type { CategoriaLancamento, NaturezaLancamento, TipoLancamento, UnidadeLancamento } from './types';
+
+/**
+ * As áreas do gerente da clínica: uma por requisito do gerente na lista de requisitos
+ * (`Artefatos/Requistos.pdf`), agrupadas pelo assunto.
+ *
+ * Em arquivo de dados pela regra da landing: revisar um texto ou acender uma área não deve
+ * exigir abrir componente. As que ainda não existem aparecem visíveis e inertes ("Em
+ * breve"), pela decisão da home do administrador: quem chega procurando "rescisão" precisa
+ * saber que o lugar dela é aqui. As que já existem em outra página (pacientes, equipe,
+ * histórico) levam até ela, em vez de virar uma segunda porta para a mesma coisa.
+ *
+ * Cada área tem a permissão que a abre, e quem não a tem NÃO vê o cartão: é a regra do
+ * painel da clínica ("a ausência é a mensagem"). Dono alcança tudo.
+ */
+export type AreaGestao = Omit<AreaDoMapa, 'href'> & {
+  /** Caminho dentro da clínica (`/gestao/folha`). Ausente enquanto a área não existe. */
+  rota?: string;
+  permissao: keyof Permissoes;
+};
+
+export type GrupoGestao = { id: string; titulo: string; areas: readonly AreaGestao[] };
+
+export const GRUPOS_GESTAO: readonly GrupoGestao[] = [
+  {
+    id: 'folha',
+    titulo: 'Folha de pagamento',
+    areas: [
+      { id: 'descontos', titulo: 'Descontos', descricao: 'Faltas, atrasos, adiantamentos e pensão alimentícia.', rota: '/gestao/folha', permissao: 'adminFolha' },
+      { id: 'beneficios', titulo: 'Benefícios e adicionais', descricao: 'Vales, plano de saúde, horas extras e adicionais.', permissao: 'adminFolha' },
+      { id: 'calculo', titulo: 'Cálculo do salário', descricao: 'Proventos, descontos legais e líquido de cada um.', permissao: 'adminFolha' },
+      { id: 'rescisoes', titulo: 'Rescisões', descricao: 'Saldo de salário, aviso prévio, férias e multa.', permissao: 'adminFolha' },
+      { id: 'fechamento', titulo: 'Fechar a folha', descricao: 'Encerra o mês e trava os lançamentos.', permissao: 'adminFolha' },
+      { id: 'contracheques', titulo: 'Contracheque em PDF', descricao: 'O comprovante de cada profissional.', permissao: 'adminFolha' },
+    ],
+  },
+  {
+    id: 'pessoas',
+    titulo: 'Pessoas',
+    areas: [
+      { id: 'pacientes', titulo: 'Pacientes', descricao: 'Pedidos de vínculo, convites e pacientes.', rota: '/pacientes', permissao: 'adminPacientes' },
+      { id: 'equipe', titulo: 'Equipe e permissões', descricao: 'Profissionais e o que cada um pode gerir.', rota: '/equipe', permissao: 'adminProfissionais' },
+    ],
+  },
+  {
+    id: 'clinica',
+    titulo: 'Clínica',
+    areas: [
+      { id: 'historico', titulo: 'Histórico', descricao: 'O que mudou na clínica, e quem mudou.', rota: '', permissao: 'adminClinica' },
+      { id: 'horarios', titulo: 'Horários de agendamento', descricao: 'A agenda dos profissionais da clínica.', permissao: 'adminAgenda' },
+      { id: 'estatisticas', titulo: 'Estatísticas', descricao: 'Pacientes, equipe e tratamentos ativos.', permissao: 'adminClinica' },
+      { id: 'ranking', titulo: 'Pacientes mais ativos', descricao: 'Quem mais cumpre os exercícios.', permissao: 'dono' },
+    ],
+  },
+];
+
+/** Tem pelo menos uma área de gestão? É o que acende "Gestão" na navegação da clínica. */
+export function temGestao(minha: MinhaClinica) {
+  const p = minha.permissoes;
+  return !!p && GRUPOS_GESTAO.some((g) => g.areas.some((a) => p.dono || p[a.permissao]));
+}
+
+/**
+ * Como cada categoria se apresenta e o cálculo que ela costuma ter.
+ *
+ * O `padrao` só PREENCHE o formulário (falta = 100% do dia): quem lança pode trocar, e quem
+ * calcula o total é o servidor. A natureza e a unidade espelham `CategoriaLancamento` no
+ * Spring, que é quem decide de verdade.
+ */
+export type DefinicaoCategoria = {
+  rotulo: string;
+  natureza: NaturezaLancamento;
+  unidade: UnidadeLancamento;
+  padrao: { tipo: TipoLancamento; valor: string };
+  exigeDescricao?: boolean;
+};
+
+export const CATEGORIAS: Record<CategoriaLancamento, DefinicaoCategoria> = {
+  FALTA_INJUSTIFICADA: { rotulo: 'Falta injustificada', natureza: 'DESCONTO', unidade: 'DIA', padrao: { tipo: 'PERCENTUAL', valor: '100' } },
+  ATRASO: { rotulo: 'Atraso', natureza: 'DESCONTO', unidade: 'HORA', padrao: { tipo: 'PERCENTUAL', valor: '100' } },
+  ADIANTAMENTO_SALARIAL: { rotulo: 'Adiantamento salarial', natureza: 'DESCONTO', unidade: 'MES', padrao: { tipo: 'FIXO', valor: '' } },
+  PENSAO_ALIMENTICIA: { rotulo: 'Pensão alimentícia', natureza: 'DESCONTO', unidade: 'MES', padrao: { tipo: 'PERCENTUAL', valor: '' } },
+  OUTRO_DESCONTO: { rotulo: 'Outro desconto', natureza: 'DESCONTO', unidade: 'MES', padrao: { tipo: 'FIXO', valor: '' }, exigeDescricao: true },
+};
+
+export function categoriasDe(natureza: NaturezaLancamento) {
+  return (Object.keys(CATEGORIAS) as CategoriaLancamento[]).filter((c) => CATEGORIAS[c].natureza === natureza);
+}
+
+/** Os rótulos de cada unidade: o que a quantidade conta, e de que é o percentual. */
+export const UNIDADES: Record<UnidadeLancamento, { quantidade: string; base: string; porUnidade: string }> = {
+  MES: { quantidade: 'Quantidade', base: 'do salário', porUnidade: '' },
+  DIA: { quantidade: 'Dias', base: 'do dia', porUnidade: 'por dia' },
+  HORA: { quantidade: 'Horas', base: 'da hora', porUnidade: 'por hora' },
+};
+
+/** O teto do percentual, espelho do `LancamentoService`: o servidor recusa acima dele. */
+export const TETO_PERCENTUAL: Record<NaturezaLancamento, number> = { DESCONTO: 100, PROVENTO: 300 };

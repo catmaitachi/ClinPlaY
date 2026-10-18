@@ -2,11 +2,16 @@ import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router-dom'
 import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { SelectField } from '../../../../components/ui/SelectField/SelectField';
+import { temGestao } from '../../gestao/constants';
 import { podeCom, useClinicaConsulta, type ClinicaAtual } from '../../hooks/useClinica';
 import type { MinhaClinica } from '../../types';
 import styles from './ClinicaLayout.module.css';
 
-/** As áreas da clínica, para quem é da equipe. O paciente vê só a primeira. */
+/**
+ * As áreas da clínica, para quem é da equipe. O paciente vê só a primeira. "Gestão" só
+ * aparece para quem administra alguma coisa ali (`temGestao`): para quem só atende, ela
+ * seria uma porta para uma página que diria "nada aqui é seu".
+ */
 const AREAS = [
   { sub: '', rotulo: 'Painel' },
   { sub: '/pacientes', rotulo: 'Pacientes' },
@@ -14,6 +19,7 @@ const AREAS = [
   { sub: '/tratamentos', rotulo: 'Tratamentos' },
   { sub: '/exercicios', rotulo: 'Exercícios' },
 ] as const;
+const GESTAO = { sub: '/gestao', rotulo: 'Gestão' } as const;
 
 /**
  * Uma clínica aberta. Lê `/api/clinicas` UMA vez e entrega às páginas filhas, pelo
@@ -67,7 +73,7 @@ export function ClinicaLayout() {
       </header>
       {equipe && (
         <nav className={styles.navegacao} aria-label="Áreas da clínica">
-          {AREAS.map((a) => (
+          {(temGestao(minha) ? [...AREAS, GESTAO] : AREAS).map((a) => (
             <NavLink key={a.sub} to={`${base}${a.sub}`} end={a.sub === ''}
               className={({ isActive }) => `${styles.link} ${isActive ? styles.selecionado : ''}`}>
               {a.rotulo}

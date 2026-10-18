@@ -26,9 +26,9 @@ export const ROTULO_SOLICITACAO: Record<TipoSolicitacao, string> = {
 };
 
 /**
- * As permissões, na ordem em que aparecem na tela de equipe. `adminAgenda` e
- * `adminFolha` ficam de fora: são guardadas pelo backend, mas nada as usa ainda, e um
- * interruptor que não muda nada seria uma mentira na tela.
+ * As permissões, na ordem em que aparecem na tela de equipe. `adminAgenda` fica de fora:
+ * é guardada pelo backend, mas nada a usa ainda, e um interruptor que não muda nada seria
+ * uma mentira na tela. `adminFolha` entrou com a folha de pagamento (RF25).
  */
 export const PERMISSOES: readonly { chave: keyof Permissoes; rotulo: string; descricao: string }[] = [
   { chave: 'dono', rotulo: 'Dono', descricao: 'Tudo, inclusive excluir a clínica e passar a posse.' },
@@ -37,6 +37,7 @@ export const PERMISSOES: readonly { chave: keyof Permissoes; rotulo: string; des
   { chave: 'adminProfissionais', rotulo: 'Equipe', descricao: 'Aprovar, convidar e gerenciar profissionais.' },
   { chave: 'adminExercicios', rotulo: 'Exercícios', descricao: 'Editar a biblioteca e aprovar propostas.' },
   { chave: 'adminTratamentos', rotulo: 'Tratamentos', descricao: 'Ver e gerenciar os tratamentos de todos.' },
+  { chave: 'adminFolha', rotulo: 'Folha', descricao: 'Contratos, folha de pagamento e descontos da equipe.' },
 ];
 
 export const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR',
