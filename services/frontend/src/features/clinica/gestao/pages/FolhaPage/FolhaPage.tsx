@@ -9,7 +9,7 @@ import styles from '../../gestao.module.css';
 
 /**
  * A folha de pagamento da clínica: contratos em cima, a folha do mês embaixo, e em cada
- * contracheque os lançamentos (descontos do RF25).
+ * contracheque os lançamentos (benefícios e adicionais do RF24, descontos do RF25).
  *
  * A guarda de permissão é de TELA e é conveniência, como a do `/admin`: quem protege os
  * dados é o servidor, que confere `adminFolha` a cada requisição. Ela fica num componente

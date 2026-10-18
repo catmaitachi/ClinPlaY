@@ -29,7 +29,7 @@ export const GRUPOS_GESTAO: readonly GrupoGestao[] = [
     titulo: 'Folha de pagamento',
     areas: [
       { id: 'descontos', titulo: 'Descontos', descricao: 'Faltas, atrasos, adiantamentos e pensão alimentícia.', rota: '/gestao/folha', permissao: 'adminFolha' },
-      { id: 'beneficios', titulo: 'Benefícios e adicionais', descricao: 'Vales, plano de saúde, horas extras e adicionais.', permissao: 'adminFolha' },
+      { id: 'beneficios', titulo: 'Benefícios e adicionais', descricao: 'Vales, plano de saúde, horas extras e adicionais.', rota: '/gestao/folha', permissao: 'adminFolha' },
       { id: 'calculo', titulo: 'Cálculo do salário', descricao: 'Proventos, descontos legais e líquido de cada um.', permissao: 'adminFolha' },
       { id: 'rescisoes', titulo: 'Rescisões', descricao: 'Saldo de salário, aviso prévio, férias e multa.', permissao: 'adminFolha' },
       { id: 'fechamento', titulo: 'Fechar a folha', descricao: 'Encerra o mês e trava os lançamentos.', permissao: 'adminFolha' },
@@ -83,6 +83,17 @@ export const CATEGORIAS: Record<CategoriaLancamento, DefinicaoCategoria> = {
   ADIANTAMENTO_SALARIAL: { rotulo: 'Adiantamento salarial', natureza: 'DESCONTO', unidade: 'MES', padrao: { tipo: 'FIXO', valor: '' } },
   PENSAO_ALIMENTICIA: { rotulo: 'Pensão alimentícia', natureza: 'DESCONTO', unidade: 'MES', padrao: { tipo: 'PERCENTUAL', valor: '' } },
   OUTRO_DESCONTO: { rotulo: 'Outro desconto', natureza: 'DESCONTO', unidade: 'MES', padrao: { tipo: 'FIXO', valor: '' }, exigeDescricao: true },
+  VALE_TRANSPORTE: { rotulo: 'Vale-transporte', natureza: 'PROVENTO', unidade: 'MES', padrao: { tipo: 'FIXO', valor: '' } },
+  VALE_REFEICAO: { rotulo: 'Vale-refeição', natureza: 'PROVENTO', unidade: 'MES', padrao: { tipo: 'FIXO', valor: '' } },
+  PLANO_DE_SAUDE: { rotulo: 'Plano de saúde', natureza: 'PROVENTO', unidade: 'MES', padrao: { tipo: 'FIXO', valor: '' } },
+  ADICIONAL_NOTURNO: { rotulo: 'Adicional noturno', natureza: 'PROVENTO', unidade: 'HORA', padrao: { tipo: 'PERCENTUAL', valor: '20' } },
+  PERICULOSIDADE: { rotulo: 'Periculosidade', natureza: 'PROVENTO', unidade: 'MES', padrao: { tipo: 'PERCENTUAL', valor: '30' } },
+  /* Em reais: a base legal é o salário mínimo (CLT, art. 192), que o sistema não guarda. */
+  INSALUBRIDADE: { rotulo: 'Insalubridade', natureza: 'PROVENTO', unidade: 'MES', padrao: { tipo: 'FIXO', valor: '' } },
+  COMISSAO: { rotulo: 'Comissão', natureza: 'PROVENTO', unidade: 'MES', padrao: { tipo: 'FIXO', valor: '' } },
+  HORA_EXTRA: { rotulo: 'Hora extra', natureza: 'PROVENTO', unidade: 'HORA', padrao: { tipo: 'PERCENTUAL', valor: '150' } },
+  DECIMO_TERCEIRO: { rotulo: 'Décimo terceiro', natureza: 'PROVENTO', unidade: 'AVO', padrao: { tipo: 'PERCENTUAL', valor: '100' } },
+  OUTRO_PROVENTO: { rotulo: 'Outro provento', natureza: 'PROVENTO', unidade: 'MES', padrao: { tipo: 'FIXO', valor: '' }, exigeDescricao: true },
 };
 
 export function categoriasDe(natureza: NaturezaLancamento) {
@@ -94,6 +105,7 @@ export const UNIDADES: Record<UnidadeLancamento, { quantidade: string; base: str
   MES: { quantidade: 'Quantidade', base: 'do salário', porUnidade: '' },
   DIA: { quantidade: 'Dias', base: 'do dia', porUnidade: 'por dia' },
   HORA: { quantidade: 'Horas', base: 'da hora', porUnidade: 'por hora' },
+  AVO: { quantidade: 'Meses (avos)', base: 'de 1/12 do salário', porUnidade: 'por avo' },
 };
 
 /** O teto do percentual, espelho do `LancamentoService`: o servidor recusa acima dele. */

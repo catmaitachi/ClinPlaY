@@ -26,7 +26,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Os lançamentos de um contracheque, de uma natureza por vez: o endpoint de descontos (RF25)
- * chama com {@code DESCONTO}.
+ * chama com {@code DESCONTO}, e o de benefícios e adicionais (RF24) com {@code PROVENTO}.
  *
  * <p><b>Toda escrita passa pelas mesmas quatro portas, nesta ordem</b>, e a ordem é a regra:
  *

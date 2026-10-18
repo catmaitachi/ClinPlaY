@@ -8,14 +8,20 @@ export type NaturezaLancamento = 'PROVENTO' | 'DESCONTO';
 /** FIXO: reais por unidade. PERCENTUAL: pontos percentuais da base da unidade. */
 export type TipoLancamento = 'FIXO' | 'PERCENTUAL';
 
-/** Divide o salário: o mês inteiro, um trinta avos (dia) ou um duzentos e vinte avos (hora). */
-export type UnidadeLancamento = 'MES' | 'DIA' | 'HORA';
+/** Divide o salário: o mês inteiro, um trinta avos (dia), um duzentos e vinte avos (hora) ou um doze avos. */
+export type UnidadeLancamento = 'MES' | 'DIA' | 'HORA' | 'AVO';
 
 /** RF25. */
 export type CategoriaDesconto =
   | 'FALTA_INJUSTIFICADA' | 'ATRASO' | 'ADIANTAMENTO_SALARIAL' | 'PENSAO_ALIMENTICIA' | 'OUTRO_DESCONTO';
 
-export type CategoriaLancamento = CategoriaDesconto;
+/** RF24: três benefícios e seis adicionais, mais "outro". */
+export type CategoriaProvento =
+  | 'VALE_TRANSPORTE' | 'VALE_REFEICAO' | 'PLANO_DE_SAUDE'
+  | 'ADICIONAL_NOTURNO' | 'PERICULOSIDADE' | 'INSALUBRIDADE' | 'COMISSAO' | 'HORA_EXTRA' | 'DECIMO_TERCEIRO'
+  | 'OUTRO_PROVENTO';
+
+export type CategoriaLancamento = CategoriaDesconto | CategoriaProvento;
 
 export type Lancamento = {
   id: string; natureza: NaturezaLancamento; categoria: CategoriaLancamento; descricao: string | null;

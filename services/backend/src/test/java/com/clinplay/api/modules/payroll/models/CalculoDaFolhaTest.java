@@ -62,6 +62,24 @@ class CalculoDaFolhaTest {
                 .isEqualByComparingTo(esperado);
     }
 
+    @ParameterizedTest(name = "{0} {1} {2} x {3} sobre salário {4} = {5}")
+    @CsvSource({
+            "HORA_EXTRA,        PERCENTUAL, 150.00, 10, 2200.00, 150.00",
+            "HORA_EXTRA,        PERCENTUAL, 200.00, 4,  2200.00, 80.00",
+            "ADICIONAL_NOTURNO, PERCENTUAL, 20.00,  10, 2200.00, 20.00",
+            "PERICULOSIDADE,    PERCENTUAL, 30.00,  1,  2200.00, 660.00",
+            "DECIMO_TERCEIRO,   PERCENTUAL, 100.00, 6,  3000.00, 1500.00",
+            "DECIMO_TERCEIRO,   PERCENTUAL, 100.00, 12, 3000.00, 3000.00",
+            "VALE_REFEICAO,     FIXO,       35.00,  22, 3000.00, 770.00",
+            "INSALUBRIDADE,     FIXO,       303.60, 1,  3000.00, 303.60",
+    })
+    @DisplayName("benefícios e adicionais (RF24): hora extra e noturno sobre a hora, o décimo terceiro em avos")
+    void totalDoProvento(CategoriaLancamento categoria, TipoLancamento tipo, String valor, String quantidade,
+            String salario, String esperado) {
+        assertThat(lancamento(categoria, NaturezaLancamento.PROVENTO, tipo, valor, quantidade).total(new BigDecimal(salario)))
+                .isEqualByComparingTo(esperado);
+    }
+
     @Test
     @DisplayName("a falta é UMA fração arredondada no fim: três faltas sobre R$ 2.000 dão R$ 200,00, não R$ 199,98")
     void faltaSemDizima() {

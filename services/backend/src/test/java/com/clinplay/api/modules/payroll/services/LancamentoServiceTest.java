@@ -47,7 +47,7 @@ import com.clinplay.api.modules.payroll.repositories.ContrachequeRepository;
 import com.clinplay.api.modules.payroll.repositories.LancamentoFolhaRepository;
 import com.clinplay.api.modules.shared.errors.ApiException;
 
-/** As quatro portas do {@link LancamentoService}, com os descontos do RF25. */
+/** As quatro portas do {@link LancamentoService}, com os descontos do RF25 e os proventos do RF24. */
 @ExtendWith(MockitoExtension.class)
 class LancamentoServiceTest {
 
@@ -231,6 +231,64 @@ class LancamentoServiceTest {
         assertThat(resposta.totalDescontos()).isEqualByComparingTo("100.00");
         assertThat(resposta.lancamentos()).extracting(ContrachequeResponse.LancamentoResponse::id).containsExactly(falta.getId());
         verify(lancamentos).delete(adiantamento);
+    }
+
+    // ---------------------------------------------------------------- RF24, proventos
+
+    @Test
+    @DisplayName("lançar hora extra soma do lado dos proventos, sobre a hora normal")
+    void criaHoraExtra() {
+        contrachequeAberto();
+
+        ContrachequeResponse resposta = servico.criar(clinica.getId(), usuario, contracheque.getId(),
+                NaturezaLancamento.PROVENTO, pedido(CategoriaLancamento.HORA_EXTRA, null, TipoLancamento.PERCENTUAL, "150", "10"));
+
+        /* 10 horas a 150% de 3000/220 = 204,545... */
+        assertThat(resposta.totalProventos()).isEqualByComparingTo("3204.55");
+        assertThat(resposta.totalDescontos()).isEqualByComparingTo("0.00");
+        assertThat(resposta.lancamentos()).singleElement()
+                .satisfies(l -> assertThat(l.natureza()).isEqualTo(NaturezaLancamento.PROVENTO));
+    }
+
+    @Test
+    @DisplayName("provento percentual vai até 300% da base; acima disso é recusado")
+    void tetoDoProvento() {
+        aberto();
+
+        assertThatThrownBy(() -> servico.criar(clinica.getId(), usuario, contracheque.getId(), NaturezaLancamento.PROVENTO,
+                pedido(CategoriaLancamento.HORA_EXTRA, null, TipoLancamento.PERCENTUAL, "300.01", "1")))
+                .satisfies(e -> {
+                    assertThat(codigo(e)).isEqualTo("PERCENTUAL_INVALIDO");
+                    assertThat(e.getMessage()).contains("300%");
+                });
+    }
+
+    @Test
+    @DisplayName("benefício pelo caminho de descontos é recusado")
+    void beneficioPeloCaminhoErrado() {
+        aberto();
+
+        assertThatThrownBy(() -> servico.criar(clinica.getId(), usuario, contracheque.getId(), DESCONTO,
+                pedido(CategoriaLancamento.VALE_TRANSPORTE, null, TipoLancamento.FIXO, "200", "1")))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("CATEGORIA_INVALIDA"));
+    }
+
+    @Test
+    @DisplayName("tirar o provento que sustentava os descontos é recusado, e a linha fica")
+    void removerProventoQueSustenta() {
+        LancamentoFolha comissao = salvo(contracheque, CategoriaLancamento.COMISSAO, TipoLancamento.FIXO, "1000", "1");
+        LancamentoFolha adiantamento = salvo(contracheque, CategoriaLancamento.ADIANTAMENTO_SALARIAL, TipoLancamento.FIXO, "3500", "1");
+        contrachequeAberto(comissao, adiantamento);
+        when(lancamentos.findByIdAndContrachequeIdAndNatureza(comissao.getId(), contracheque.getId(), NaturezaLancamento.PROVENTO))
+                .thenReturn(Optional.of(comissao));
+
+        assertThatThrownBy(() -> servico.excluir(clinica.getId(), usuario, contracheque.getId(), comissao.getId(),
+                NaturezaLancamento.PROVENTO))
+                .satisfies(e -> {
+                    assertThat(codigo(e)).isEqualTo("LIQUIDO_NEGATIVO");
+                    assertThat(e.getMessage()).contains("outubro de 2026");
+                });
+        verify(lancamentos, never()).delete(any());
     }
 
 }

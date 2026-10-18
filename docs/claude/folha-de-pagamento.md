@@ -2,7 +2,7 @@
 
 Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão. Cobre a
 página do gerente (`/clinicas/:id/gestao`) e a folha de pagamento: contratos, folhas,
-contracheques e os lançamentos do RF25 (descontos). Os números de RF são os da lista de
+contracheques e os lançamentos do RF24 (benefícios e adicionais) e do RF25 (descontos). Os números de RF são os da lista de
 requisitos atual, `Artefatos/Requistos.pdf` no repositório da PUC, e não os do
 `docs/Documento de Visao.md`, que ficou para trás.
 
@@ -120,6 +120,34 @@ enum que vai crescer (o `TipoEvento` do histórico é o próximo candidato) prec
 tratamento, ou de um `alter table ... drop constraint` no dia em que crescer. Com o Flyway
 (fase 0 do plano), isso vira migration.
 
+### Benefícios e adicionais (RF24) são proventos, num caminho próprio
+
+O RF24 pede "benefícios (vale-transporte, vale-refeição, plano de saúde) e adicionais
+(noturno, periculosidade, insalubridade, comissões, horas extra, décimo terceiro)". São as
+dez categorias de natureza `PROVENTO` (as nove do texto e "outro provento"), lançadas por
+`/contracheques/{id}/proventos`, gêmeo do caminho de descontos: mesmo serviço, mesmas
+portas, e cada caminho recusa a categoria do outro. A natureza nunca viaja no corpo.
+
+As unidades fazem a conta legal sem a pessoa dividir nada:
+
+| Categoria | Padrão | Conta |
+|---|---|---|
+| Hora extra | 150% da hora | salário ÷ 220 × 1,5 × horas |
+| Adicional noturno | 20% da hora | salário ÷ 220 × 0,2 × horas |
+| Periculosidade | 30% do salário | CLT, art. 193 |
+| Décimo terceiro | 100% de 1/12 por mês | salário ÷ 12 × avos (meses) |
+| Insalubridade | em reais | a base legal é o salário mínimo (art. 192), que o sistema não guarda |
+| Vales, plano, comissão | em reais | valor × quantidade (35 reais × 22 dias, por exemplo) |
+
+O teto do percentual de provento é 300% da base (hora extra de domingo paga 200%, com
+folga). **Tirar um provento pode deixar o líquido negativo**, quando ele sustentava os
+descontos, e a remoção é recusada (`LIQUIDO_NEGATIVO`) com a linha intacta.
+
+**Simplificações deliberadas**, que o RF26 (cálculo com os descontos legais) deve rever: o
+benefício é tratado como provento que entra no líquido (o vale pago em cartão, fora do
+holerite, não se lança aqui); o DSR sobre horas extras e adicional noturno não é calculado;
+e o décimo terceiro é lançado como provento do mês, sem separar primeira e segunda parcela.
+
 ### As quatro portas de toda escrita, nesta ordem
 
 1. a pessoa tem `adminFolha` (ou é dona) NESTA clínica, conferido no `AcessoClinica`;
@@ -195,5 +223,5 @@ branches que mexem nos dois lados não colidirem no mesmo arquivo).
   totais guardados não mudem. O RF28 deve gravar o salário no fechamento.
 - Mudar a admissão de um contrato não tira o contracheque de uma folha aberta em que ele
   deixou de vigorar.
-- RF24 (benefícios e adicionais) e RF27 (rescisões) estão em branches próprias, empilhadas
-  sobre esta. RF26, RF28, RF29, RF22, RF33 e RF36 são os cartões "Em breve".
+- RF27 (rescisões) está em branch própria, empilhada sobre a do RF25. RF26, RF28, RF29,
+  RF22, RF33 e RF36 são os cartões "Em breve".

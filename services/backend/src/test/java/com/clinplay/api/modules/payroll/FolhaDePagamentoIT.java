@@ -233,6 +233,36 @@ class FolhaDePagamentoIT {
     }
 
     @Test
+    @DisplayName("benefícios e adicionais (RF24): somam nos proventos, e o que sustenta os descontos não sai")
+    void proventos() throws Exception {
+        String clinicaId = clinica();
+        String base = "/api/clinicas/" + clinicaId;
+        chamar(json(put(base + "/contratos/" + vinculoDe(clinicaId, dono)),
+                "{\"cargo\":\"Fisioterapeuta\",\"salarioBase\":3000.00,\"admissao\":\"2024-03-01\"}"), dono, 200);
+        String folha = chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + competencia + "\"}"), dono, 201);
+        String cc = base + "/contracheques/" + ler(folha, "$.contracheques[0].id");
+
+        String comHoraExtra = chamar(json(post(cc + "/proventos"),
+                "{\"categoria\":\"HORA_EXTRA\",\"descricao\":null,\"tipo\":\"PERCENTUAL\",\"valor\":150,\"quantidade\":10}"),
+                dono, 201);
+        assertThat(numero(comHoraExtra, "$.totalProventos")).isEqualTo(3204.55);
+        String horaExtra = ler(comHoraExtra, "$.lancamentos[0].id");
+
+        chamar(json(post(cc + "/descontos"),
+                "{\"categoria\":\"VALE_TRANSPORTE\",\"descricao\":null,\"tipo\":\"FIXO\",\"valor\":200,\"quantidade\":1}"),
+                dono, 400);
+
+        String comAdiantamento = chamar(json(post(cc + "/descontos"),
+                "{\"categoria\":\"ADIANTAMENTO_SALARIAL\",\"descricao\":null,\"tipo\":\"FIXO\",\"valor\":3100,\"quantidade\":1}"),
+                dono, 201);
+        assertThat(numero(comAdiantamento, "$.valorLiquido")).isEqualTo(104.55);
+
+        String recusa = chamar(delete(cc + "/proventos/" + horaExtra), dono, 409);
+        assertThat((String) ler(recusa, "$.codigo")).isEqualTo("LIQUIDO_NEGATIVO");
+        chamar(delete(cc + "/descontos/" + horaExtra), dono, 404);
+    }
+
+    @Test
     @DisplayName("as tabelas da folha nascem com RLS ligada: elas guardam salário")
     void rls() {
         List<Boolean> rls = jdbc.queryForList("""
