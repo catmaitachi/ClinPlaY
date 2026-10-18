@@ -1,3 +1,4 @@
+import { Interruptor } from '../../../../components/ui/Interruptor/Interruptor';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useAcao } from '../../../../hooks/useAcao';
 import { useAuth } from '../../../auth/useAuth';
@@ -30,20 +31,10 @@ export function AlternarModoSeguro({ aoMudar }: Props) {
 
   return (
     <div className={styles.envoltorio}>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={ligado}
-        className={styles.interruptor}
-        onClick={() => void alternar()}
-        disabled={acao.enviando}
-      >
+      <Interruptor ligado={ligado} aoAlternar={() => void alternar()} disabled={acao.enviando} className={styles.pilula}>
         <Simbolo nome="visibility_off" tamanho={1.15} />
         <span className={styles.rotulo}>Modo seguro</span>
-        <span className={styles.trilho} aria-hidden="true">
-          <span className={styles.botao} />
-        </span>
-      </button>
+      </Interruptor>
       {acao.erro && (
         <p className={styles.erro} role="alert">
           {acao.erro}

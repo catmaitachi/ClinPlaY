@@ -1,16 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link, Outlet, useParams } from 'react-router-dom';
-import { MenuUsuario } from '../../../../components/layout/CabecalhoApp/MenuUsuario';
-import { LogoHorizontal } from '../../../../components/ui/Logo/LogoHorizontal';
+import { Outlet, useParams } from 'react-router-dom';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { useUltimoValor } from '../../../../hooks/useUltimoValor';
 import { useAuth } from '../../../auth/useAuth';
-import { ROTULO_PAPEL } from '../../../profile/constants';
 import { CAMINHO_MINHAS_CLINICAS, caminhoDoAoVivo, caminhoDoPainel, mensagemDeErro } from '../../api';
 import { lembrarClinicaAtiva } from '../../clinicaAtiva';
 import { AbasDoCelular } from '../../components/AbasDoCelular/AbasDoCelular';
+import { CabecaDoPainel } from '../../components/CabecaDoPainel/CabecaDoPainel';
 import { MenuDaClinica } from '../../components/MenuDaClinica/MenuDaClinica';
-import { SeletorDeClinica } from '../../components/SeletorDeClinica/SeletorDeClinica';
 import { TrilhoAoVivo } from '../../components/TrilhoAoVivo/TrilhoAoVivo';
 import { ContextoDaClinica, type ClinicaAberta } from '../../contexto';
 import type { MinhaClinica, PainelDaClinica } from '../../types';
@@ -38,7 +35,7 @@ function lerRecolhido() {
  */
 export function PainelProfissional() {
   const { clinicaId = '' } = useParams();
-  const { usuario, sair } = useAuth();
+  const { usuario } = useAuth();
   const clinicasConsulta = useConsulta<MinhaClinica[]>(CAMINHO_MINHAS_CLINICAS, mensagemDeErro);
   const painelConsulta = useConsulta<PainelDaClinica>(caminhoDoPainel(clinicaId), mensagemDeErro);
   const clinicas = useUltimoValor(clinicasConsulta.dados);
@@ -93,14 +90,7 @@ export function PainelProfissional() {
         </a>
 
         <header className={styles.cabeca}>
-          {/* A marca leva ao início, que abre a última clínica (ou o "criar ou entrar"). */}
-          <Link to="/dashboard" className={styles.marca} aria-label="ClinPlaY, início">
-            <LogoHorizontal height={32} />
-          </Link>
-          <div className={styles.acoes}>
-            <SeletorDeClinica atual={clinicaAtual} clinicas={clinicas ?? []} />
-            <MenuUsuario nome={usuario.nome} papel={ROTULO_PAPEL[usuario.papel]} avatar={usuario.avatar} onSair={() => void sair()} />
-          </div>
+          <CabecaDoPainel atual={clinicaAtual} clinicas={clinicas ?? []} />
         </header>
 
         <nav className={styles.menu} aria-label="Menu da clínica">
@@ -108,7 +98,7 @@ export function PainelProfissional() {
         </nav>
 
         <main id="conteudo-clinica" className={styles.conteudo}>
-          <Outlet />
+          <Outlet key={clinicaId} />
         </main>
 
         <aside className={styles.trilho} aria-label="Ao vivo na clínica">

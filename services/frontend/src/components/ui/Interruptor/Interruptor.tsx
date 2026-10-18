@@ -1,0 +1,27 @@
+import type { ReactNode } from 'react';
+import styles from './Interruptor.module.css';
+
+type InterruptorProps = {
+  ligado: boolean;
+  aoAlternar: () => void;
+  /** O que fica à esquerda do trilho: ícone, nome e o que mais o contexto pedir. */
+  children: ReactNode;
+  disabled?: boolean;
+  className?: string;
+};
+
+/**
+ * Liga e desliga, e vale na hora: um `<button role="switch">` com o conteúdo à
+ * esquerda e o trilho à direita. Ligado, o trilho fica verde e o botão desliza.
+ * Para uma escolha que só vale depois de "Salvar", use caixa de seleção.
+ */
+export function Interruptor({ ligado, aoAlternar, children, disabled, className }: InterruptorProps) {
+  return (
+    <button type="button" role="switch" aria-checked={ligado} className={[styles.interruptor, className].filter(Boolean).join(' ')} onClick={aoAlternar} disabled={disabled}>
+      {children}
+      <span className={styles.trilho} aria-hidden="true">
+        <span className={styles.botao} />
+      </span>
+    </button>
+  );
+}

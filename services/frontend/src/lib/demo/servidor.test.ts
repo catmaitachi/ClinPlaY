@@ -179,12 +179,17 @@ describe('profissional na demonstração', () => {
     assert.equal(jorge.faltaMarcarConsulta, true);
   });
 
-  it('o modo seguro esconde o sobrenome e a observação', () => {
+  it('o modo seguro esconde o sobrenome, a foto e a observação', () => {
     const { api } = comoProfissional();
+    const comFoto = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel');
+    assert.ok(comFoto.meusAcompanhamentos.find((a) => a.paciente.id === 'marina')!.paciente.avatar);
+    assert.ok(comFoto.pacientes!.some((p) => p.avatar));
     api({ metodo: 'PUT', caminho: '/api/me/modo-seguro', corpo: { ligado: true } });
     const movimento = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel');
     const marina = movimento.meusAcompanhamentos.find((a) => a.paciente.id === 'marina')!;
     assert.equal(marina.paciente.nome, 'Marina D.');
+    assert.equal(marina.paciente.avatar, null);
+    assert.ok(movimento.pacientes!.every((p) => p.avatar === null));
     const detalhe = get<AcompanhamentoDto>(api, `/api/acompanhamentos/${marina.id}`);
     assert.ok(detalhe.execucoes.every((e) => e.observacao === null));
   });

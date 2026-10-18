@@ -1,65 +1,64 @@
 .editor {
   display: grid;
-  gap: var(--cp-space-4);
+  gap: var(--cp-space-3);
 }
 
+/* Uma permissão por linha, separadas por fio; a lista ocupa até uma medida legível. */
 .lista {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: var(--cp-space-2) var(--cp-space-4);
+  max-width: 40rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.lista > li + li {
+  border-top: 1px solid var(--cp-border-faint);
+}
+
 .permissao {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--cp-space-3);
-  min-height: var(--cp-touch-target);
-  padding: var(--cp-space-2) var(--cp-space-3);
-  border-radius: var(--cp-radius-md);
-  cursor: pointer;
-}
-
-.permissao[data-travada] {
-  cursor: default;
-}
-
-.permissao:has(.caixa:focus-visible) {
-  box-shadow: var(--cp-ring-focus);
+  width: 100%;
+  min-height: 4rem;
+  padding: var(--cp-space-3) var(--cp-space-2);
+  border-radius: var(--cp-radius-sm);
+  transition: background var(--cp-dur-fast) var(--cp-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .permissao:not([data-travada]):hover {
+  .permissao:not(:disabled):hover {
     background: var(--cp-surface);
   }
 }
 
-.caixa {
+.icone {
+  display: grid;
   flex: none;
-  width: 1.15rem;
-  height: 1.15rem;
-  margin-top: 0.15rem;
-  accent-color: var(--cp-primary);
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text-soft);
+  transition:
+    background var(--cp-dur-fast) var(--cp-ease-out),
+    color var(--cp-dur-fast) var(--cp-ease-out);
 }
 
-.caixa:focus-visible {
-  outline: none;
+/* Ligada, o ícone acende junto com o trilho. */
+.permissao[aria-checked='true'] .icone {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
 }
 
 .texto {
   display: grid;
   gap: 0.1rem;
+  min-width: 0;
 }
 
 .nome {
   color: var(--cp-ink);
   font-weight: 700;
-}
-
-.permissao[data-travada] .nome {
-  color: var(--cp-text);
 }
 
 .detalhe {
@@ -71,15 +70,4 @@
   margin: 0;
   font-size: var(--cp-step--1);
   color: var(--cp-text-soft);
-}
-
-.acoes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cp-space-4);
-}
-
-.tecla {
-  min-height: var(--cp-touch-target);
 }

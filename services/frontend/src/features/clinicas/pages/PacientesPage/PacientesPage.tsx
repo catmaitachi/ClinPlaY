@@ -1,45 +1,62 @@
 import { useState, type CSSProperties } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { CampoDeBusca } from '../../../../components/ui/CampoDeBusca/CampoDeBusca';
 import { combina } from '../../busca';
+import { BarraDaAba, GrupoDeFiltro } from '../../components/BarraDaAba/BarraDaAba';
+import { RetratoDoPaciente } from '../../components/RetratoDoPaciente/RetratoDoPaciente';
 import { useClinicaAberta } from '../../contexto';
 import { dataAbreviada } from '../../tempo';
-import { iniciais } from '../iniciais';
 import { quantos } from '../quantos';
 import styles from '../secoes.module.css';
 
+type Situacao = 'todos' | 'ativos' | 'desativados';
+
 /**
  * Os pacientes vinculados à clínica (CLI-12), para quem tem a permissão de
- * pacientes. Nos moldes da lista de profissionais: busca pelo nome, e cada um
- * leva ao detalhe, onde se gere o vínculo.
+ * pacientes. Busca pelo nome e filtra pela situação do vínculo; cada um leva ao
+ * detalhe, onde se gere o vínculo.
  */
 export function PacientesPage() {
   const { painel, clinicaId } = useClinicaAberta();
   const [busca, setBusca] = useState('');
+  const [situacao, setSituacao] = useState<Situacao>('todos');
   if (!painel) return null;
   if (!painel.pacientes) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
-  const ativos = painel.pacientes.filter((p) => p.ativo).length;
-  const achados = painel.pacientes.filter((p) => combina(busca, p.nome));
+  const todos = painel.pacientes;
+  const ativos = todos.filter((p) => p.ativo).length;
+  const achados = todos.filter((p) => combina(busca, p.nome) && (situacao === 'todos' || p.ativo === (situacao === 'ativos')));
 
   return (
     <div className={styles.pagina}>
-      <header className={styles.cabecaComBusca}>
-        <div className={styles.cabeca}>
-          <h1 className={styles.titulo}>Pacientes</h1>
-          <p className={styles.resumo}>{quantos(ativos, 'paciente ativo', 'pacientes ativos')} na clínica.</p>
-        </div>
-        <CampoDeBusca rotulo="Buscar pacientes" placeholder="Buscar pelo nome" valor={busca} aoMudar={setBusca} className={styles.busca} />
-      </header>
+      <BarraDaAba
+        titulo="Pacientes"
+        busca={{ rotulo: 'Buscar pacientes', placeholder: 'Buscar pelo nome', valor: busca, aoMudar: setBusca }}
+        filtros={{
+          ativos: situacao === 'todos' ? 0 : 1,
+          aoLimpar: () => setSituacao('todos'),
+          conteudo: (
+            <GrupoDeFiltro<Situacao>
+              legenda="Situação"
+              valor={situacao}
+              aoMudar={setSituacao}
+              opcoes={[
+                { id: 'todos', nome: 'Todos', n: todos.length },
+                { id: 'ativos', nome: 'Ativos', n: ativos },
+                { id: 'desativados', nome: 'Desativados', n: todos.length - ativos },
+              ]}
+            />
+          ),
+        }}
+      />
 
       {achados.length === 0 ? (
-        <p className={styles.vazio}>{busca ? `Nenhum paciente com “${busca.trim()}”.` : 'Nenhum paciente vinculado ainda.'}</p>
+        <p className={styles.vazio}>{todos.length === 0 ? 'Nenhum paciente vinculado ainda.' : 'Nenhum paciente com essa busca.'}</p>
       ) : (
         <ul className={styles.tabela} style={{ '--colunas': 3 } as CSSProperties}>
           {achados.map((p) => (
             <li key={p.vinculoId}>
               <Link to={`/clinicas/${clinicaId}/pacientes/${p.vinculoId}`} className={styles.registro}>
                 <span className={styles.avatar} data-inativo={!p.ativo || undefined} aria-hidden="true">
-                  {iniciais(p.nome)}
+                  <RetratoDoPaciente nome={p.nome} avatar={p.avatar} />
                 </span>
                 <span className={styles.principal}>
                   {p.nome}

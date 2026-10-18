@@ -44,6 +44,18 @@
   box-shadow: var(--cp-shadow-primary);
 }
 
+/* Compacto: o trilho inteiro mede o alvo de toque, como o botão ao lado. */
+.trilho[data-compacto] {
+  padding: 2px;
+  border-radius: var(--cp-radius-pill);
+}
+
+.trilho[data-compacto] .opcao {
+  min-height: calc(var(--cp-touch-target) - 4px);
+  padding-block: 0;
+  border-radius: var(--cp-radius-pill);
+}
+
 /* O foco do rádio escondido aparece na pílula que o contém. */
 .opcao:has(input:focus-visible) { box-shadow: var(--cp-ring-focus); }
 .ativa:has(input:focus-visible) { box-shadow: var(--cp-shadow-primary), var(--cp-ring-focus); }

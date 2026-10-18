@@ -102,6 +102,9 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     return ultimo ? `${primeiro} ${ultimo[0]}.` : primeiro;
   };
 
+  /** A foto do paciente, que o modo seguro não envia (IDE-18): sem ela, a tela mostra as iniciais. */
+  const avatarVisivel = (id: string) => (modoSeguro() && id !== pessoaId ? null : (pessoa(id)?.avatar ?? null));
+
   /** Vínculo desativado não dá acesso à clínica (CLI-Q6). */
   const meuVinculo = (clinicaId: string) => mundo.vinculos.find((x) => x.clinicaId === clinicaId && x.pessoaId === pessoaId && x.ativo);
   const cargoEm = (clinicaId: string): Cargo | null => {
@@ -312,7 +315,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       id: a.id,
       titulo: a.titulo,
       situacao: a.situacao,
-      paciente: { id: a.pacienteId, nome: nomeVisivel(a.pacienteId), vinculoId: vinculoDoPaciente(a.clinicaId, a.pacienteId) },
+      paciente: { id: a.pacienteId, nome: nomeVisivel(a.pacienteId), avatar: avatarVisivel(a.pacienteId), vinculoId: vinculoDoPaciente(a.clinicaId, a.pacienteId) },
       barra: barraDto(a),
       ultimoFeedback: ultimo ? { dia: paraISO(ultimo.dia), dificuldade: ultimo.dificuldade as number } : null,
       feedbacksNovos: comFeedback
@@ -347,6 +350,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       vinculoId: v.id,
       id: v.pacienteId,
       nome: nomeVisivel(v.pacienteId),
+      avatar: avatarVisivel(v.pacienteId),
       ativo: v.ativo,
       desde: paraISO(v.desde),
       tratamentosAtivos: tratamentosAtivosDe((a) => a.clinicaId === v.clinicaId && a.pacienteId === v.pacienteId),

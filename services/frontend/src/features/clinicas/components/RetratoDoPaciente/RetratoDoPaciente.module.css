@@ -1,0 +1,8 @@
+/* A foto preenche o círculo de quem a contém, recortada no centro. */
+.foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}

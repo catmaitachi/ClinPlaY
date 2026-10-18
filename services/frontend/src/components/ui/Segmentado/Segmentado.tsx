@@ -11,6 +11,8 @@ type SegmentadoProps<T extends string> = {
   /** Esconde a legenda visualmente quando o contexto já a diz; ela continua para leitor de tela. */
   legendaOculta?: boolean;
   disabled?: boolean;
+  /** Na altura de um botão comum (44px no total, trilho incluso), para dividir uma barra com ele. */
+  compacto?: boolean;
 };
 
 /**
@@ -22,13 +24,13 @@ type SegmentadoProps<T extends string> = {
  * O visual é de abas, a semântica é de escolha.
  */
 export function Segmentado<T extends string>({
-  legenda, valor, opcoes, onMudar, legendaOculta, disabled,
+  legenda, valor, opcoes, onMudar, legendaOculta, disabled, compacto,
 }: SegmentadoProps<T>) {
   const nome = useId();
   return (
     <fieldset className={styles.grupo} disabled={disabled}>
       <legend className={legendaOculta ? 'sr-only' : styles.legenda}>{legenda}</legend>
-      <div className={styles.trilho}>
+      <div className={styles.trilho} data-compacto={compacto || undefined}>
         {opcoes.map((o) => (
           <label key={o.value} className={`${styles.opcao} ${valor === o.value ? styles.ativa : ''}`}>
             <input

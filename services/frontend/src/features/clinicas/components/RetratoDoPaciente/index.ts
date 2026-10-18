@@ -1,0 +1,1 @@
+export { RetratoDoPaciente } from './RetratoDoPaciente';

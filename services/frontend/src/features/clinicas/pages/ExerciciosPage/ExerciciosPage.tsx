@@ -1,37 +1,57 @@
 import { useState, type CSSProperties } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { CampoDeBusca } from '../../../../components/ui/CampoDeBusca/CampoDeBusca';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { intervaloPorExtenso, resumoDaConfig } from '../../../acompanhamentos/formato';
 import { metadadosDe } from '../../../minijogo/catalogo';
 import { combina } from '../../busca';
+import { BarraDaAba, GrupoDeFiltro } from '../../components/BarraDaAba/BarraDaAba';
 import { useClinicaAberta } from '../../contexto';
 import { quantos } from '../quantos';
 import styles from '../secoes.module.css';
 
 /**
  * A biblioteca de exercícios da clínica, para quem tem a permissão (plano 06).
- * Busca pelo nome ou pelo minijogo; cada um leva ao detalhe, com a prévia.
+ * Busca pelo nome ou pelo minijogo e filtra pelo minijogo; cada um leva ao
+ * detalhe, com a prévia.
  */
 export function ExerciciosPage() {
   const { painel, clinicaId } = useClinicaAberta();
   const [busca, setBusca] = useState('');
+  const [minijogo, setMinijogo] = useState('todos');
   if (!painel) return null;
   if (!painel.exercicios) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
-  const achados = painel.exercicios.filter((e) => combina(busca, e.nome, metadadosDe(e.minijogo)?.nome));
+  const biblioteca = painel.exercicios;
+  const jogos = [...new Set(biblioteca.map((e) => e.minijogo as string))];
+  const achados = biblioteca.filter((e) => combina(busca, e.nome, metadadosDe(e.minijogo)?.nome) && (minijogo === 'todos' || e.minijogo === minijogo));
 
   return (
     <div className={styles.pagina}>
-      <header className={styles.cabecaComBusca}>
-        <div className={styles.cabeca}>
-          <h1 className={styles.titulo}>Exercícios</h1>
-          <p className={styles.resumo}>{quantos(painel.exercicios.length, 'exercício', 'exercícios')} na biblioteca da clínica.</p>
-        </div>
-        <CampoDeBusca rotulo="Buscar exercícios" placeholder="Buscar pelo nome ou minijogo" valor={busca} aoMudar={setBusca} className={styles.busca} />
-      </header>
+      <BarraDaAba
+        titulo="Exercícios"
+        busca={{ rotulo: 'Buscar exercícios', placeholder: 'Buscar pelo nome ou minijogo', valor: busca, aoMudar: setBusca }}
+        filtros={
+          jogos.length > 1
+            ? {
+                ativos: Number(minijogo !== 'todos'),
+                aoLimpar: () => setMinijogo('todos'),
+                conteudo: (
+                  <GrupoDeFiltro
+                    legenda="Minijogo"
+                    valor={minijogo}
+                    aoMudar={setMinijogo}
+                    opcoes={[
+                      { id: 'todos', nome: 'Todos', n: biblioteca.length },
+                      ...jogos.map((j) => ({ id: j, nome: metadadosDe(j)?.nome ?? j, n: biblioteca.filter((e) => e.minijogo === j).length })),
+                    ]}
+                  />
+                ),
+              }
+            : undefined
+        }
+      />
 
       {achados.length === 0 ? (
-        <p className={styles.vazio}>{busca ? `Nenhum exercício com “${busca.trim()}”.` : 'A biblioteca ainda está vazia.'}</p>
+        <p className={styles.vazio}>{biblioteca.length === 0 ? 'A biblioteca ainda está vazia.' : 'Nenhum exercício com essa busca.'}</p>
       ) : (
         <ul className={styles.tabela} style={{ '--colunas': 3 } as CSSProperties}>
           {achados.map((e) => (

@@ -25,6 +25,14 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   a regra de "só ícones" é uma só. O `AlternarModoSeguro` também lê esse contêiner.
 - **A linha do paciente responde à largura da lista** (contêiner `pacientes`): o
   meio muda de largura com o menu recolhido e com o trilho.
+- **Fora de uma clínica** (criar e procurar), a casca é `PainelSemClinica`: a
+  mesma grade com `data-sem-trilho`, o mesmo cabeçalho (`CabecaDoPainel`, extraído
+  para as duas) e `MenuSemClinica`, que reusa o CSS do menu da clínica e, no
+  celular, vira uma faixa no topo (não há abas embaixo).
+- **A aba entra animada**: os filhos da página (`.conteudo > * > *`) sobem com o
+  gesto `flutuar-bloco` da landing, escalonados em 60 ms. Só no mount; o `Outlet`
+  tem `key={clinicaId}` para trocar de clínica também remontar. As duas vias de
+  menos movimento zeram no `global.css`.
 - **O marco `<main>` é da casca**, nas duas cascas (`AppLayout` e o painel): o
   acompanhamento é a mesma tela nos dois lados, e com `<main>` próprio ele ficaria
   aninhado dentro do painel.
@@ -72,9 +80,14 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
 - **Desativar pede confirmação e diz a consequência** (`GestaoDoVinculo`):
   tratamentos suspensos para paciente; tratamentos a repassar para profissional.
   Reativar é direto, porque devolve tudo.
-- **Permissões** (`EditorDePermissoes`): a caixa trava o que a pessoa não pode
-  mudar e diz por quê; o servidor confere de novo. Depois de salvar, a chave do
-  componente muda e ele remonta a partir do que foi gravado.
+- **Permissões** (`EditorDePermissoes`): uma por linha, com o ícone do item do
+  menu que ela abre (`ICONE_DA_PERMISSAO`) e o `Interruptor` do design system, o
+  mesmo do modo seguro. Vale no toque: muda na hora, grava e, se o servidor
+  recusar, volta. O travado diz por quê; o responsável aparece com tudo ligado e
+  travado. Depois de gravar, a chave do componente muda e ele remonta do servidor.
+- **Foto do paciente** (`RetratoDoPaciente`): a foto quando o servidor manda
+  `avatar`, senão as iniciais. O modo seguro anula `avatar` no servidor (IDE-18);
+  a tela não decide nada. Na demo, cinco pacientes têm uma silhueta em SVG.
 - **Prévia do exercício** (`PreviaDoExercicio`): um poço com o resumo e "Ver
   prévia"; tocado, o mesmo `Jogador` do paciente roda ali dentro, sem registrar nada.
 - **Criar e editar clínica usam o mesmo formulário** (`FormularioDaClinica`),
@@ -82,29 +95,48 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
 - **Histórico tipado**: o ícone sai de `tipo`, e autor e alvo viram link só quando
   o cargo abre a tela de destino (pacientes, profissionais, exercícios); sem a
   permissão, ficam como texto, para não levar a um 403.
-- **Agenda**: calendário do mês por padrão (`calendario.ts`, função pura testada;
+- **Agenda**: só o calendário do mês (`calendario.ts`, função pura testada;
   `CalendarioDoMes` é uma `<table>` com botões por dia, e por container query vira
-  pontos no celular) ou lista por dia (`ListaDeConsultas`). A escolha fica em
-  `clinplay:agenda-modo`. Consulta de outro profissional é só leitura.
-- **Busca nas listas** (Tratamentos, Pacientes, Profissionais, Exercícios):
-  `busca.ts` (pura, testada) filtra no navegador o que o painel trouxe, sem acento
-  e por palavras; o campo é o `CampoDeBusca` do design system, à direita do título.
-  Profissionais também acha pela permissão; Exercícios, pelo minijogo. Em
-  Tratamentos, com busca, o bloco de encerrados abre sozinho.
+  pontos no celular), com as consultas do dia escolhido embaixo
+  (`ListaDeConsultas`). A lista por dia saiu na quarta rodada; a chave
+  `clinplay:agenda-modo` ficou órfã nos navegadores, sem efeito. Consulta de outro
+  profissional é só leitura.
+- **Toda aba começa pela `BarraDaAba`** (`components/BarraDaAba`): o h1 só para o
+  leitor de tela (o menu já mostra a aba), e a primeira linha na ordem fixa busca,
+  "Filtros", ações à direita. Os filtros ficam recolhidos atrás do botão, que
+  conta os que valem; `GrupoDeFiltro` é a linha de pílulas (rádios). No celular o
+  botão fica só no ícone para caber ao lado da busca. Sem resumo nem contagem.
+  A Agenda não usa a barra: o painel de controle dela é a faixa do mês.
+- **Busca nas listas**: `busca.ts` (pura, testada) filtra no navegador o que o
+  painel trouxe, sem acento e por palavras. Profissionais também acha pela
+  permissão; Exercícios, pelo minijogo. Em Tratamentos, com busca, o bloco de
+  encerrados abre sozinho. Filtros: situação (Pacientes), situação e o que gere
+  (Profissionais), minijogo (Exercícios, só com mais de um).
 - **As listas usam a largura do meio**: nada de `max-width` na página; a linha
   responde à largura da lista (contêiner `tabela`, `--colunas`) e, larga, espalha
-  os dados em colunas alinhadas de linha a linha. Quem limita medida é texto corrido.
-- **Histórico com filtros** (`historico.ts`, puro e testado): categoria em
-  pílulas com contagem (só as que têm evento), quem fez e termo livre, com
-  "Limpar filtros". O tratamento como alvo vira link quando o cargo o abre.
-- **Agenda**: os seletores (Minhas/Da equipe, Calendário/Lista) ficam na faixa do
-  mês, à esquerda do "Hoje", e não ao lado do título.
+  os dados em colunas alinhadas de linha a linha. Cada linha tem 4.5rem de altura
+  mínima: respiro pedido na quarta rodada.
+- **Histórico** (`historico.ts`, puro e testado): termo na barra; categoria em
+  pílulas com contagem (só as que têm evento) e quem fez, dentro dos filtros. A
+  linha de resultado com "Limpar filtros" aparece enquanto algo filtra. O
+  tratamento como alvo vira link quando o cargo o abre.
+- **Agenda**: "Minhas/Da equipe" é o `Segmentado` `compacto`, na altura do "Hoje".
 - **Tratamento visto pelo profissional** (`VistaDoProfissional`): barra até a
-  consulta e adesão por semana lado a lado; cada exercício (`PrescricaoDetalhada`)
-  com receita, estado de hoje, números (`resumo.ts`, testado: feitas, média,
-  tendência pelas 2 últimas notas contra as 2 anteriores), instruções e cuidados
-  a um toque, e a própria linha de dificuldade. Gráfico de evolução é LINHA
-  (`LineChart`); barra fica para comparar coisas lado a lado.
+  consulta de ponta a ponta e a adesão por semana embaixo, em coluna. Cada
+  exercício (`PrescricaoDetalhada`): minijogo, estado de hoje e tendência
+  (`resumo.ts`, testado: 2 últimas notas contra as 2 anteriores) em etiquetas sob
+  o nome; largo, duas metades da mesma altura, a ficha e o poço dos números à
+  esquerda (grade `auto-fit`, então o poço tem a largura exata da ficha; os
+  números em flex, cada um na largura do próprio texto) e o `LineChart`
+  `preencher` à direita; instruções e cuidados a um toque, embaixo. Gráfico de
+  evolução é LINHA; barra fica para comparar coisas lado a lado.
+- **Execuções** (`ListaDeExecucoes`): a nova traz "novo" e o botão redondo de
+  visto (só ícone, `aria-label` com exercício e dia) à esquerda da nota. "Marcar
+  todos como vistos" é link no título da seção, com a etiqueta de quantos são
+  novos, e só aparece com mais de um. A faixa separada de "feedbacks novos" saiu.
+- **Prévia ao prescrever**: `FormularioDePrescricao` mostra `PreviaDoExercicio`
+  com os tempos do formulário (chave pelos tempos: mudou um, a prévia volta ao
+  início), ao ajustar e, ao adicionar, depois de escolher o exercício.
 - **Mudar o tratamento** (`podeEditar` vem do servidor: o profissional dele ou
   quem tem a permissão, enquanto proposto ou ativo): renomear e finalizar na
   cabeça (`CabecaDoTratamento`, finalizar com confirmação que diz a
@@ -124,5 +156,9 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
 clínica aberta (`clinicaAtiva.ts`, `localStorage`), em Tratamentos, ou à primeira;
 sem clínica, mostra criar ou entrar. As seções: `tratamentos`, `agenda`,
 `pacientes`, `profissionais`, `exercicios`, `historico`, `clinica`, `ao-vivo`, com
-`/:id` nas quatro primeiras listas que têm detalhe. `/clinicas/nova` e `/clinicas/procurar` vivem no
-`AppLayout`, fora do painel: são tarefas de uma tela só.
+`/:id` nas quatro primeiras listas que têm detalhe. `/clinicas/nova` e
+`/clinicas/procurar` são filhas de `/clinicas`, na casca `PainelSemClinica`
+(quarta rodada; antes viviam no `AppLayout`).
+- **Aba Clínica**: as contagens levam às abas (Tratamentos sempre, porque todo
+  profissional a vê); visibilidade na busca e responsável (só o nome) entraram na
+  ficha, e as duas seções de texto saíram.

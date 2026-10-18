@@ -55,6 +55,16 @@ export function itensDoMenu(painel: Partial<PainelDaClinica>): ItemDoMenu[] {
   return itens;
 }
 
+/** O ícone de cada permissão: o mesmo do item do menu que ela abre. */
+export const ICONE_DA_PERMISSAO: Record<Permissao, NomeSimbolo> = {
+  ACOMPANHAMENTOS: 'clinical_notes',
+  AGENDA: 'calendar_month',
+  PACIENTES: 'groups',
+  PROFISSIONAIS: 'badge',
+  EXERCICIOS: 'physical_therapy',
+  CLINICA: 'domain',
+};
+
 /** O que cada permissão deixa gerir, em uma frase curta (spec/modulos/clinicas.md). */
 export const O_QUE_A_PERMISSAO_GERE: Record<Permissao, string> = {
   EXERCICIOS: 'A biblioteca de exercícios',

@@ -8,7 +8,7 @@ const base = (nome: string, extra: Partial<AcompanhamentoNaClinica> = {}): Acomp
   id: nome,
   titulo: 't',
   situacao: 'ATIVO',
-  paciente: { id: nome, nome, vinculoId: `v-${nome}` },
+  paciente: { id: nome, nome, avatar: null, vinculoId: `v-${nome}` },
   barra: barra(80, 80),
   ultimoFeedback: null,
   feedbacksNovos: [],

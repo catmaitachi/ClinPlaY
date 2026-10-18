@@ -1,65 +1,9 @@
-/* O vocabulário das seções de leitura do painel (pacientes, profissionais,
-   exercícios, clínica): título, e registros flat separados por fio. A página usa
+/* O vocabulário das listas do painel (pacientes, profissionais, exercícios):
+   a barra da aba e registros flat separados por fio. A página usa
    a largura toda do meio; quem limita a medida é o texto corrido, não a coluna. */
 .pagina {
   display: grid;
   gap: var(--cp-space-6);
-}
-
-.cabeca {
-  display: grid;
-  gap: var(--cp-space-1);
-}
-
-/* Título e resumo à esquerda, a busca à direita na mesma faixa. */
-.cabecaComBusca {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--cp-space-4) var(--cp-space-6);
-}
-
-.busca {
-  flex: 0 1 22rem;
-  min-width: min(100%, 16rem);
-}
-
-.titulo {
-  margin: 0;
-  font-family: var(--cp-font-display);
-  font-size: var(--cp-step-4);
-  line-height: var(--cp-leading-4);
-  letter-spacing: var(--cp-tracking-4);
-  font-weight: 800;
-  color: var(--cp-ink);
-}
-
-.tituloSecao {
-  margin: var(--cp-space-4) 0 0;
-  font-family: var(--cp-font-display);
-  font-size: var(--cp-step-2);
-  line-height: var(--cp-leading-2);
-  font-weight: 800;
-  color: var(--cp-ink);
-}
-
-.resumo {
-  margin: 0;
-  color: var(--cp-text-soft);
-}
-
-.bloco {
-  display: grid;
-  gap: var(--cp-space-2);
-}
-
-.subtitulo {
-  margin: 0;
-  font-family: var(--cp-font-body);
-  font-size: var(--cp-step--1);
-  font-weight: 700;
-  color: var(--cp-text-soft);
 }
 
 /* A lista responde à própria largura: estreita, cada linha é avatar, nome (com o
@@ -78,8 +22,8 @@
   grid-template-columns: 2.5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--cp-space-2) var(--cp-space-4);
-  min-height: 3.5rem;
-  padding: var(--cp-space-2) 0;
+  min-height: 4.5rem;
+  padding: var(--cp-space-3) 0;
   border-bottom: 1px solid var(--cp-border-faint);
   color: inherit;
   text-decoration: none;
@@ -105,10 +49,6 @@ a.registro:focus-visible {
   a.registro:hover {
     background: var(--cp-surface);
   }
-}
-
-.icone {
-  color: var(--cp-primary-text);
 }
 
 .coluna {
@@ -177,13 +117,6 @@ a.registro:focus-visible {
   color: var(--cp-text-soft);
 }
 
-.hora {
-  min-width: 3rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--cp-ink);
-}
-
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -215,29 +148,3 @@ a.registro:focus-visible {
   color: var(--cp-text-soft);
 }
 
-/* Ficha de dados: rótulo e valor em duas colunas que se resolvem sozinhas. */
-.ficha {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--cp-space-4) var(--cp-space-6);
-  margin: 0;
-}
-
-.ficha div {
-  display: grid;
-  gap: var(--cp-space-1);
-  padding-bottom: var(--cp-space-3);
-  border-bottom: 1px solid var(--cp-border-faint);
-}
-
-.ficha dt {
-  font-size: var(--cp-step--1);
-  color: var(--cp-text-soft);
-}
-
-.ficha dd {
-  margin: 0;
-  color: var(--cp-ink);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}

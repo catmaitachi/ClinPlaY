@@ -30,7 +30,7 @@ export function SeletorDeClinica({ atual, clinicas }: Props) {
   return (
     <div className={styles.area} ref={d.areaRef}>
       <button type="button" className={styles.gatilho} onClick={d.alternar} {...d.gatilho}>
-        <span className={styles.nome}>{atual?.nome ?? 'Clínica'}</span>
+        <span className={styles.nome}>{atual?.nome ?? 'Suas clínicas'}</span>
         {outrasChamando && (
           <span className={styles.ponto}>
             <span className="sr-only">, outra clínica pede atenção</span>

@@ -6,11 +6,11 @@ import { useConsulta } from '../../../../hooks/useConsulta';
 import { useUltimoValor } from '../../../../hooks/useUltimoValor';
 import { caminhoDoPaciente, mensagemDeErro } from '../../api';
 import { GestaoDoVinculo } from '../../components/GestaoDoVinculo/GestaoDoVinculo';
+import { RetratoDoPaciente } from '../../components/RetratoDoPaciente/RetratoDoPaciente';
 import { useClinicaAberta } from '../../contexto';
 import { dataCompleta } from '../../tempo';
 import type { DetalheDoPaciente, TratamentoDoPaciente } from '../../types';
 import styles from '../detalhe.module.css';
-import { iniciais } from '../iniciais';
 
 const SITUACAO: Record<TratamentoDoPaciente['situacao'], string> = {
   ATIVO: 'Ativo',
@@ -46,7 +46,7 @@ export function PacientePage() {
         <>
           <header className={styles.cabeca}>
             <span className={styles.avatar} data-inativo={!p.ativo || undefined} aria-hidden="true">
-              {iniciais(p.nome)}
+              <RetratoDoPaciente nome={p.nome} avatar={p.avatar} />
             </span>
             <div className={styles.identidade}>
               <h1 className={styles.titulo}>{p.nome}</h1>

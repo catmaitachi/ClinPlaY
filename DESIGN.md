@@ -329,10 +329,13 @@ Tátil e físico; a tecla é a assinatura do produto. Importe `components/ui/But
 
 ### Gráficos
 - **`BarChart`** compara coisas lado a lado; **`LineChart`** mostra o que anda no tempo (adesão e dificuldade por semana). Os dois deixam o dado em texto no DOM, uma lista lida pelo leitor de tela, e o desenho é decoração.
-- **Linha:** traço `--cp-primary` de 2,5px que não estica, área embaixo em `--cp-primary` a 12%, régua tracejada em `--cp-border-soft` com o valor em `--cp-text-muted`, marcador vazado e o último ponto cheio. Valor ausente interrompe a linha em vez de cair a zero. `compacto` mostra só o último valor e, com mais de cinco pontos, só o primeiro e o último rótulo.
+- **Linha:** traço `--cp-primary` de 2,5px que não estica, área embaixo em `--cp-primary` a 12%, régua tracejada em `--cp-border-soft` com o valor em `--cp-text-muted`, marcador vazado e o último ponto cheio. Valor ausente interrompe a linha em vez de cair a zero. `compacto` mostra só o último valor e, com mais de cinco pontos, só o primeiro e o último rótulo. `preencher` estica a área na altura do contêiner (o gráfico ao lado de uma ficha, da altura dela), sem ficar menor que a de sempre.
 
 ### Inputs / Fields
-- **`CampoDeBusca`:** o mesmo poço dos campos, lupa à esquerda, "limpar" de 44px à direita quando há termo; rótulo só para o leitor de tela. Nas listas, fica à direita do título.
+- **`CampoDeBusca`:** o mesmo poço dos campos, lupa à esquerda, "limpar" de 44px à direita quando há termo; rótulo só para o leitor de tela. No painel, é o primeiro item da barra da aba.
+- **`Interruptor`:** `<button role="switch">` com o conteúdo à esquerda e o trilho à direita (poço; ligado, `--cp-primary`, com o botão branco deslizando). Vale no toque; para o que só vale depois de "Salvar", caixa de seleção. Travado, o trilho a 55%.
+- **`Segmentado compacto`:** o trilho inteiro mede 44px, para dividir uma barra com um botão comum na mesma altura.
+- **Barra da aba (painel do profissional):** a primeira linha de toda aba, sem título visível, na ordem busca, "Filtros" (pílula em relevo que afunda quando aberta, com contador verde), ações à direita. As opções de filtro são pílulas-rádio, recolhidas até o botão abrir.
 - **Style:** `--cp-field-bg`, fio `--cp-border`, raio lg, `--cp-neu-inset`, 44px mínimo, ícone à esquerda, valor em Inter 600 `--cp-step-0`.
 - **Focus:** borda `--cp-primary`, fundo `--cp-surface`, `--cp-neu-inset` mais `--cp-ring-focus` (o poço não sai da superfície).
 - **Label:** Inter 700 `--cp-step--1` em `--cp-text`; dica em `--cp-text-muted`.

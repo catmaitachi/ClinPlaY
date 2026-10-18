@@ -132,14 +132,24 @@ export const routes: RouteObject[] = [
                     .AcompanhamentoPage,
                 }),
               },
+            ],
+          },
+          {
+            /* Criar e procurar clínica: a casca do painel do profissional, com o
+               mesmo cabeçalho e menu lateral, sem o trilho. */
+            path: '/clinicas',
+            lazy: async () => ({
+              Component: (await import('../features/clinicas/layouts/PainelSemClinica/PainelSemClinica')).PainelSemClinica,
+            }),
+            children: [
               {
-                path: '/clinicas/nova',
+                path: 'nova',
                 lazy: async () => ({
                   Component: (await import('../features/clinicas/pages/NovaClinicaPage/NovaClinicaPage')).NovaClinicaPage,
                 }),
               },
               {
-                path: '/clinicas/procurar',
+                path: 'procurar',
                 lazy: async () => ({
                   Component: (await import('../features/clinicas/pages/ProcurarClinicaPage/ProcurarClinicaPage'))
                     .ProcurarClinicaPage,

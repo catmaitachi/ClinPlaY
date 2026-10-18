@@ -40,7 +40,8 @@ export type AcompanhamentoNaClinica = {
   titulo: string;
   situacao: SituacaoDoAcompanhamento;
   /** `vinculoId` é o vínculo do paciente com a clínica: é ele que a agenda usa para marcar consulta. */
-  paciente: { id: string; nome: string; vinculoId: string };
+  /** `avatar` é a foto do paciente; nula sem foto ou com o modo seguro ligado (IDE-18). */
+  paciente: { id: string; nome: string; avatar: string | null; vinculoId: string };
   /** A barra até a consulta, a mesma que o paciente vê; `null` fora de ATIVO. */
   barra: BarraDto | null;
   ultimoFeedback: { dia: string; dificuldade: number } | null;
@@ -54,7 +55,7 @@ export type AcompanhamentoNaClinica = {
 export type MembroDaEquipe = { id: string; vinculoId: string; nome: string; cargo: Cargo; ativo: boolean; desde: string; tratamentosAtivos: number };
 
 /** Um paciente vinculado à clínica (permissão de pacientes, CLI-12). */
-export type PacienteDaClinica = { vinculoId: string; id: string; nome: string; ativo: boolean; desde: string; tratamentosAtivos: number };
+export type PacienteDaClinica = { vinculoId: string; id: string; nome: string; avatar: string | null; ativo: boolean; desde: string; tratamentosAtivos: number };
 
 export type TratamentoDoPaciente = {
   id: string;

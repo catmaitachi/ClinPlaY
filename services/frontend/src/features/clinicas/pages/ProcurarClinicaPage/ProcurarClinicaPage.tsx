@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
-import { TextField } from '../../../../components/ui/TextField/TextField';
 import { useAcao } from '../../../../hooks/useAcao';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { useUltimoValor } from '../../../../hooks/useUltimoValor';
 import { caminhoDaBusca, mensagemDeErro, pedirVinculo, type ClinicaPublica } from '../../api';
+import { BarraDaAba } from '../../components/BarraDaAba/BarraDaAba';
 import styles from '../formularios.module.css';
 
 function Resultado({ c, aoPedir }: { c: ClinicaPublica; aoPedir: () => void }) {
@@ -17,7 +16,9 @@ function Resultado({ c, aoPedir }: { c: ClinicaPublica; aoPedir: () => void }) {
   }
   return (
     <li className={styles.resultado}>
-      <Simbolo nome="domain" tamanho={1.3} className={styles.icone} />
+      <span className={styles.icone} aria-hidden="true">
+        <Simbolo nome="domain" tamanho={1.2} />
+      </span>
       <span className={styles.texto}>
         <span className={styles.nome}>{c.nome}</span>
         <span className={styles.detalhe}>
@@ -46,7 +47,7 @@ function Resultado({ c, aoPedir }: { c: ClinicaPublica; aoPedir: () => void }) {
 /**
  * Procurar uma clínica pública e pedir para entrar (CLI-07, CLI-09). O pedido só
  * vira vínculo quando alguém da clínica com a permissão aprovar (CLI-10); até lá,
- * a busca mostra "Pedido enviado".
+ * a busca mostra "Pedido enviado". A volta fica no menu lateral.
  */
 export function ProcurarClinicaPage() {
   const [texto, setTexto] = useState('');
@@ -62,21 +63,10 @@ export function ProcurarClinicaPage() {
 
   return (
     <div className={styles.pagina}>
-      <header className={styles.cabeca}>
-        <h1 className={styles.titulo}>Entrar em uma clínica</h1>
-        <p className={styles.resumo}>Procure pelo nome, cidade, especialidade ou tag. A clínica aprova o seu pedido.</p>
-      </header>
-
-      <div className={styles.busca} role="search">
-        <TextField
-          label="Procurar clínica"
-          type="search"
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          icon={<Simbolo nome="search" tamanho={1.2} />}
-          autoFocus
-        />
-      </div>
+      <BarraDaAba
+        titulo="Entrar em clínica"
+        busca={{ rotulo: 'Procurar clínica', placeholder: 'Nome, cidade, especialidade ou tag', valor: texto, aoMudar: setTexto }}
+      />
 
       {resultado.erro && <Callout tom="erro">{resultado.erro}</Callout>}
       {clinicas && clinicas.length === 0 && <p className={styles.vazio}>Nenhuma clínica pública encontrada com esse termo.</p>}
@@ -87,10 +77,6 @@ export function ProcurarClinicaPage() {
           ))}
         </ul>
       )}
-
-      <ButtonLink to="/dashboard" variant="link" inline>
-        Voltar
-      </ButtonLink>
     </div>
   );
 }

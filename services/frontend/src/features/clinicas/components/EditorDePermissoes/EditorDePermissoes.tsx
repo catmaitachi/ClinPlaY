@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Interruptor } from '../../../../components/ui/Interruptor/Interruptor';
+import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useAcao } from '../../../../hooks/useAcao';
 import { alterarPermissoes, mensagemDeErro } from '../../api';
-import { NOME_DA_PERMISSAO, O_QUE_A_PERMISSAO_GERE } from '../../cargo';
+import { ICONE_DA_PERMISSAO, NOME_DA_PERMISSAO, O_QUE_A_PERMISSAO_GERE } from '../../cargo';
 import type { DetalheDoProfissional, Permissao } from '../../types';
 import styles from './EditorDePermissoes.module.css';
 
@@ -12,61 +13,59 @@ const ORDEM: Permissao[] = ['ACOMPANHAMENTOS', 'AGENDA', 'PACIENTES', 'PROFISSIO
 type Props = { clinicaId: string; profissional: DetalheDoProfissional; aoSalvar: () => void };
 
 /**
- * As permissões de um profissional na clínica (CLI-11). Só edita quem tem a
- * permissão de profissionais, e nunca as do responsável nem as próprias; a de
- * profissionais só o responsável dá e tira. O servidor confere tudo de novo.
+ * As permissões de um profissional na clínica (CLI-11), uma por linha, com o
+ * ícone do item do menu que ela abre e um interruptor, como o do modo seguro:
+ * vale no toque, sem "Salvar". Só edita quem tem a permissão de profissionais, e
+ * nunca as do responsável nem as próprias; a de profissionais só o responsável
+ * dá e tira. O servidor confere tudo de novo; se recusar, o interruptor volta.
  */
 export function EditorDePermissoes({ clinicaId, profissional: p, aoSalvar }: Props) {
   const [marcadas, setMarcadas] = useState<Permissao[]>(p.cargo.permissoes);
   const acao = useAcao(mensagemDeErro);
-  const mudou = ORDEM.some((x) => marcadas.includes(x) !== p.cargo.permissoes.includes(x));
 
-  if (p.cargo.responsavel) return <p className={styles.nota}>Responsável pela clínica: tem todas as permissões.</p>;
-
-  async function salvar() {
-    const r = await acao.executar(() => alterarPermissoes(clinicaId, p.vinculoId, marcadas), '');
+  async function alternar(perm: Permissao) {
+    if (acao.enviando) return;
+    const antes = marcadas;
+    const depois = marcadas.includes(perm) ? marcadas.filter((x) => x !== perm) : [...marcadas, perm];
+    setMarcadas(depois);
+    const r = await acao.executar(() => alterarPermissoes(clinicaId, p.vinculoId, depois), '');
     if (r.ok) aoSalvar();
+    else setMarcadas(antes);
   }
 
   return (
     <div className={styles.editor}>
       <ul className={styles.lista}>
         {ORDEM.map((perm) => {
-          const travada = !p.podeEditar || (perm === 'PROFISSIONAIS' && !p.podeDarProfissionais);
+          const travada = p.cargo.responsavel || !p.podeEditar || (perm === 'PROFISSIONAIS' && !p.podeDarProfissionais);
           return (
             <li key={perm}>
-              <label className={styles.permissao} data-travada={travada || undefined}>
-                <input
-                  type="checkbox"
-                  className={styles.caixa}
-                  checked={marcadas.includes(perm)}
-                  disabled={travada || acao.enviando}
-                  onChange={(e) => setMarcadas((m) => (e.target.checked ? [...m, perm] : m.filter((x) => x !== perm)))}
-                />
+              <Interruptor
+                ligado={p.cargo.responsavel || marcadas.includes(perm)}
+                aoAlternar={() => void alternar(perm)}
+                disabled={travada}
+                className={styles.permissao}
+              >
+                <span className={styles.icone} aria-hidden="true">
+                  <Simbolo nome={ICONE_DA_PERMISSAO[perm]} tamanho={1.15} />
+                </span>
                 <span className={styles.texto}>
                   <span className={styles.nome}>{NOME_DA_PERMISSAO[perm]}</span>
                   <span className={styles.detalhe}>{O_QUE_A_PERMISSAO_GERE[perm]}</span>
                 </span>
-              </label>
+              </Interruptor>
             </li>
           );
         })}
       </ul>
-      {!p.podeEditar && <p className={styles.nota}>Você não pode mudar as suas próprias permissões.</p>}
-      {p.podeEditar && !p.podeDarProfissionais && <p className={styles.nota}>Só o responsável dá ou tira a permissão de profissionais.</p>}
-      {acao.erro && <Callout tom="erro">{acao.erro}</Callout>}
-      {p.podeEditar && (
-        <div className={styles.acoes}>
-          <Button type="button" variant="primary" size="sm" inline onClick={() => void salvar()} disabled={!mudou || acao.enviando} className={styles.tecla}>
-            {acao.enviando ? 'Salvando…' : 'Salvar permissões'}
-          </Button>
-          {mudou && (
-            <Button type="button" variant="link" inline onClick={() => setMarcadas(p.cargo.permissoes)} disabled={acao.enviando}>
-              Desfazer
-            </Button>
-          )}
-        </div>
+      {p.cargo.responsavel ? (
+        <p className={styles.nota}>Responsável pela clínica: tem todas.</p>
+      ) : !p.podeEditar ? (
+        <p className={styles.nota}>Você não pode mudar as suas próprias permissões.</p>
+      ) : (
+        !p.podeDarProfissionais && <p className={styles.nota}>Só o responsável dá ou tira a permissão de profissionais.</p>
       )}
+      {acao.erro && <Callout tom="erro">{acao.erro}</Callout>}
     </div>
   );
 }

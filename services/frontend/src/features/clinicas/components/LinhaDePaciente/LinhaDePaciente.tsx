@@ -6,6 +6,7 @@ import type { AcompanhamentoNaClinica } from '../../types';
 import { FeedbacksNovos } from '../FeedbacksNovos/FeedbacksNovos';
 import { MarcarConsulta } from '../MarcarConsulta/MarcarConsulta';
 import styles from './LinhaDePaciente.module.css';
+import { RetratoDoPaciente } from '../RetratoDoPaciente/RetratoDoPaciente';
 
 export type PainelDaLinha = 'feedback' | 'consulta' | null;
 
@@ -16,11 +17,6 @@ type Props = {
   aberto: PainelDaLinha;
   aoAbrir: (painel: PainelDaLinha) => void;
   aoConcluir: () => void;
-};
-
-const iniciais = (nome: string) => {
-  const partes = nome.replace(/\./g, '').split(/\s+/).filter(Boolean);
-  return ((partes[0]?.[0] ?? '') + (partes.length > 1 ? partes.at(-1)![0] : '')).toUpperCase();
 };
 
 /** O que a linha diz ao lado do nome: o motivo de atenção, o estado do acompanhamento ou a próxima consulta. */
@@ -63,7 +59,7 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
     <div className={styles.linha} data-aberta={aberto ? true : undefined} data-encerrada={a.situacao !== 'ATIVO' && a.situacao !== 'PROPOSTO' ? true : undefined}>
       <div className={styles.topo}>
         <span className={styles.avatar} aria-hidden="true">
-          {iniciais(a.paciente.nome)}
+          <RetratoDoPaciente nome={a.paciente.nome} avatar={a.paciente.avatar} />
         </span>
 
         <span className={styles.quem}>

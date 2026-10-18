@@ -1,0 +1,26 @@
+.marca {
+  display: inline-flex;
+  flex: none;
+  border-radius: var(--cp-radius-sm);
+}
+
+.marca:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-width: 0;
+}
+
+/* A marca encolhe no celular para o nome da clínica caber: é ele que diz onde a
+   pessoa está. */
+@media (max-width: 59.99rem) {
+  .marca svg {
+    width: auto;
+    height: 1.5rem;
+  }
+}

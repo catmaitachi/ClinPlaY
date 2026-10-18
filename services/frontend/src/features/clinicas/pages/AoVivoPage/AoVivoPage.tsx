@@ -1,3 +1,4 @@
+import { BarraDaAba } from '../../components/BarraDaAba/BarraDaAba';
 import { TrilhoAoVivo } from '../../components/TrilhoAoVivo/TrilhoAoVivo';
 import styles from '../secoes.module.css';
 
@@ -5,9 +6,7 @@ import styles from '../secoes.module.css';
 export function AoVivoPage() {
   return (
     <div className={styles.pagina}>
-      <header className={styles.cabeca}>
-        <h1 className={styles.titulo}>Ao vivo</h1>
-      </header>
+      <BarraDaAba titulo="Ao vivo" />
       <TrilhoAoVivo />
     </div>
   );

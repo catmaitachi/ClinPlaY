@@ -1,10 +1,10 @@
 import { useId, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { CampoDeBusca } from '../../../../components/ui/CampoDeBusca/CampoDeBusca';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import fieldStyles from '../../../../components/ui/fieldStyles.module.css';
 import { ChevronDownIcon } from '../../../../components/ui/icons';
 import { hojeISO } from '../../../acompanhamentos/formato';
+import { BarraDaAba, GrupoDeFiltro } from '../../components/BarraDaAba/BarraDaAba';
 import { useClinicaAberta } from '../../contexto';
 import {
   autoresDoHistorico,
@@ -65,7 +65,6 @@ export function HistoricoPage() {
   const { painel, clinicaId } = useClinicaAberta();
   const [filtro, setFiltro] = useState<FiltroDoHistorico>(SEM_FILTRO);
   const idQuem = useId();
-  const grupo = useId();
   if (!painel) return null;
   if (!painel.historico) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
   const hoje = hojeISO();
@@ -78,50 +77,51 @@ export function HistoricoPage() {
 
   return (
     <div className={styles.pagina}>
-      <header className={styles.cabeca}>
-        <h1 className={styles.titulo}>Histórico</h1>
-        <p className={styles.resumo}>O que mudou na clínica, do mais recente ao mais antigo.</p>
-      </header>
-
-      {todos.length > 0 && (
-        <div className={styles.filtros}>
-          <fieldset className={styles.categorias}>
-            <legend className="sr-only">Categoria</legend>
-            {[{ id: 'tudo' as const, nome: 'Tudo', n: todos.length }, ...CATEGORIAS.map((c) => ({ ...c, n: contagem[c.id] }))]
-              .filter((c) => c.id === 'tudo' || c.n > 0)
-              .map((c) => (
-                <label key={c.id} className={styles.categoria} data-ativa={filtro.categoria === c.id || undefined}>
-                  <input type="radio" className="sr-only" name={grupo} checked={filtro.categoria === c.id} onChange={() => mudar({ categoria: c.id })} />
-                  {c.nome}
-                  <span className={styles.numero}>{c.n}</span>
-                </label>
-              ))}
-          </fieldset>
-
-          <div className={styles.refinar}>
-            <div className={`${fieldStyles.control} ${styles.quem}`}>
-              <label htmlFor={idQuem} className="sr-only">
-                Quem fez
-              </label>
-              <span className={fieldStyles.icon} aria-hidden="true">
-                <Simbolo nome="person" tamanho={1.15} />
-              </span>
-              <select id={idQuem} className={fieldStyles.select} value={filtro.autor} onChange={(e) => mudar({ autor: e.target.value })}>
-                <option value="">Qualquer pessoa</option>
-                {autoresDoHistorico(todos).map((a) => (
-                  <option key={a} value={a}>
-                    {a}
-                  </option>
-                ))}
-              </select>
-              <span className={fieldStyles.selectArrow} aria-hidden="true">
-                <ChevronDownIcon size={18} />
-              </span>
-            </div>
-            <CampoDeBusca rotulo="Buscar no histórico" placeholder="Buscar no histórico" valor={filtro.busca} aoMudar={(busca) => mudar({ busca })} className={styles.termo} />
-          </div>
-        </div>
-      )}
+      <BarraDaAba
+        titulo="Histórico"
+        busca={todos.length > 0 ? { rotulo: 'Buscar no histórico', placeholder: 'Buscar no histórico', valor: filtro.busca, aoMudar: (busca) => mudar({ busca }) } : undefined}
+        filtros={
+          todos.length > 0
+            ? {
+                ativos: Number(filtro.categoria !== 'tudo') + Number(filtro.autor !== ''),
+                aoLimpar: () => mudar({ categoria: 'tudo', autor: '' }),
+                conteudo: (
+                  <>
+                    <GrupoDeFiltro<FiltroDoHistorico['categoria']>
+                      legenda="Categoria"
+                      valor={filtro.categoria}
+                      aoMudar={(categoria) => mudar({ categoria })}
+                      opcoes={[{ id: 'tudo' as const, nome: 'Tudo', n: todos.length }, ...CATEGORIAS.map((c) => ({ ...c, n: contagem[c.id] }))].filter(
+                        (c) => c.id === 'tudo' || c.n > 0,
+                      )}
+                    />
+                    <div className={styles.grupo}>
+                      <label htmlFor={idQuem} className={styles.legenda}>
+                        Quem fez
+                      </label>
+                      <div className={`${fieldStyles.control} ${styles.quem}`}>
+                        <span className={fieldStyles.icon} aria-hidden="true">
+                          <Simbolo nome="person" tamanho={1.15} />
+                        </span>
+                        <select id={idQuem} className={fieldStyles.select} value={filtro.autor} onChange={(e) => mudar({ autor: e.target.value })}>
+                          <option value="">Qualquer pessoa</option>
+                          {autoresDoHistorico(todos).map((a) => (
+                            <option key={a} value={a}>
+                              {a}
+                            </option>
+                          ))}
+                        </select>
+                        <span className={fieldStyles.selectArrow} aria-hidden="true">
+                          <ChevronDownIcon size={18} />
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                ),
+              }
+            : undefined
+        }
+      />
 
       {todos.length === 0 && <p className={styles.vazio}>Nada registrado ainda.</p>}
 

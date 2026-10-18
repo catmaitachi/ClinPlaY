@@ -11,7 +11,14 @@ import type { SituacaoDoAcompanhamento } from '../../features/acompanhamentos/ty
  * É o "banco" da API de demonstração: as telas nunca leem daqui, só da API.
  */
 
-export type Pessoa = { id: string; nome: string; email: string; telefone: string; nascimento: string };
+/** `avatar` é a foto que a pessoa subiu; o modo seguro a esconde do profissional (IDE-18). */
+export type Pessoa = { id: string; nome: string; email: string; telefone: string; nascimento: string; avatar?: string };
+
+/** Na demo, a foto do paciente é uma silhueta em SVG: o bastante para ver o modo seguro trocá-la pelas iniciais. */
+const retrato = (fundo: string, pele: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${fundo}"/><circle cx="32" cy="25" r="11" fill="${pele}"/><path d="M11 64c2-13 10-20 21-20s19 7 21 20z" fill="${pele}"/></svg>`,
+  )}`;
 
 export type Clinica = {
   id: string;
@@ -143,7 +150,7 @@ export function criarMundo(hoje: Dia): Mundo {
   const id = (prefixo: string) => `${prefixo}-${proximoId++}`;
 
   const pessoas: Pessoa[] = [
-    { id: 'marina', nome: 'Marina Duarte', email: 'marina.duarte@exemplo.com', telefone: '(11) 98123-4567', nascimento: '1979-03-14' },
+    { id: 'marina', nome: 'Marina Duarte', email: 'marina.duarte@exemplo.com', telefone: '(11) 98123-4567', nascimento: '1979-03-14', avatar: retrato('#cfe8df', '#b07a5c') },
     { id: 'rafael', nome: 'Rafael Moreira', email: 'rafael.moreira@exemplo.com', telefone: '(11) 97654-3210', nascimento: '1984-08-02' },
     { id: 'livia', nome: 'Lívia Barros', email: 'livia@exemplo.com', telefone: '(19) 99812-0045', nascimento: '1981-11-20' },
     { id: 'caio', nome: 'Caio Tanaka', email: 'caio@exemplo.com', telefone: '(11) 99771-2030', nascimento: '1988-01-09' },
@@ -157,10 +164,10 @@ export function criarMundo(hoje: Dia): Mundo {
     { id: 'otavio', nome: 'Otávio Pinto', email: 'otavio@exemplo.com', telefone: '(19) 99654-3322', nascimento: '1950-10-30' },
     { id: 'lucia', nome: 'Lúcia Fernandes', email: 'lucia@exemplo.com', telefone: '(11) 99410-2277', nascimento: '1968-03-22' },
     { id: 'pedro', nome: 'Pedro Nunes', email: 'pedro@exemplo.com', telefone: '(11) 98230-6644', nascimento: '1997-08-17' },
-    { id: 'eduardo', nome: 'Eduardo Farias', email: 'eduardo@exemplo.com', telefone: '(11) 98112-3409', nascimento: '1983-01-25' },
-    { id: 'gabriela', nome: 'Gabriela Nunes', email: 'gabriela@exemplo.com', telefone: '(11) 99087-1123', nascimento: '1971-09-08' },
-    { id: 'tereza', nome: 'Tereza Lopes', email: 'tereza@exemplo.com', telefone: '(11) 98455-0912', nascimento: '1966-11-03' },
-    { id: 'carla', nome: 'Carla Mendes', email: 'carla@exemplo.com', telefone: '(11) 98761-5520', nascimento: '1987-04-02' },
+    { id: 'eduardo', nome: 'Eduardo Farias', email: 'eduardo@exemplo.com', telefone: '(11) 98112-3409', nascimento: '1983-01-25', avatar: retrato('#dbe4f3', '#8a5a3c') },
+    { id: 'gabriela', nome: 'Gabriela Nunes', email: 'gabriela@exemplo.com', telefone: '(11) 99087-1123', nascimento: '1971-09-08', avatar: retrato('#f3e6cf', '#d0a07e') },
+    { id: 'tereza', nome: 'Tereza Lopes', email: 'tereza@exemplo.com', telefone: '(11) 98455-0912', nascimento: '1966-11-03', avatar: retrato('#f1dcdc', '#e0b394') },
+    { id: 'carla', nome: 'Carla Mendes', email: 'carla@exemplo.com', telefone: '(11) 98761-5520', nascimento: '1987-04-02', avatar: retrato('#e6dcf3', '#c58c68') },
   ];
 
   const clinicas: Clinica[] = [

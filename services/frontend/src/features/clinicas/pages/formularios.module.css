@@ -1,40 +1,26 @@
-/* Criar e procurar clínica: telas de uma tarefa, estreitas, dentro do cabeçalho do app. */
+/* Criar e procurar clínica, dentro da casca do painel: a barra da aba em cima e o
+   conteúdo na largura do meio; o formulário fica numa medida de leitura. */
 .pagina {
   display: grid;
   gap: var(--cp-space-6);
+}
+
+.formulario {
+  display: grid;
+  gap: var(--cp-space-4);
   max-width: 44rem;
 }
 
-.cabeca {
-  display: grid;
-  gap: var(--cp-space-2);
-}
-
-.titulo {
+.nota {
   margin: 0;
-  font-family: var(--cp-font-display);
-  font-size: var(--cp-step-5);
-  line-height: var(--cp-leading-5);
-  letter-spacing: var(--cp-tracking-5);
-  font-weight: 800;
-  color: var(--cp-ink);
-}
-
-.resumo {
-  margin: 0;
-  max-width: 56ch;
+  font-size: var(--cp-step--1);
   color: var(--cp-text-soft);
 }
 
-/* ---- Busca ---- */
-
-.busca {
-  max-width: 32rem;
-}
+/* ---- Busca: resultados como os registros das listas do painel ---- */
 
 .resultados {
   display: grid;
-  gap: var(--cp-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -42,15 +28,22 @@
 
 .resultado {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--cp-space-2) var(--cp-space-4);
-  padding: var(--cp-space-4);
+  min-height: 4.5rem;
+  padding: var(--cp-space-3) 0;
   border-bottom: 1px solid var(--cp-border-faint);
 }
 
 .icone {
-  color: var(--cp-primary-text);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
 }
 
 .texto {
@@ -116,6 +109,10 @@
 
 .vazio {
   margin: 0;
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
   color: var(--cp-text-soft);
 }
 
