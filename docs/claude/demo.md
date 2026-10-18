@@ -84,10 +84,15 @@ Endpoints que as telas usam e que os planos não listavam, já registrados neles
 - `GET /api/me/streak` devolve também os últimos 7 dias, com o estado de cada um
   (plano 09, tarefa 4).
 - `PUT /api/me/modo-seguro` (plano 02, tarefa 6), e `modoSeguro` no perfil.
-- Do painel do profissional (F12), registrados nos planos 03 e 07:
+- Do painel do profissional (F12), registrados nos planos 03, 06 e 07:
   `GET /api/clinicas/{id}/ao-vivo`, aprovar e recusar pedido, marcar consulta,
-  criar clínica, buscar clínica e pedir vínculo. Ver
-  `docs/claude/painel-profissional.md`.
+  criar clínica, buscar clínica e pedir vínculo; detalhe de paciente, de
+  profissional e de exercício, permissões, desativar e reativar vínculo, editar
+  exercício e editar clínica. Ver `docs/claude/painel-profissional.md`.
+- No mundo, vínculos de paciente e de profissional têm id, estado e data; aprovar
+  um pedido cria a pessoa e o vínculo; o histórico é tipado (`tipo`, `autorId`,
+  `acao`, `alvo`). Nenhum exercício tem vídeo: um link inventado mostraria o vídeo
+  de verdade de outra pessoa.
 
 ### O paciente fictício do trilho ao vivo
 

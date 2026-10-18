@@ -219,6 +219,7 @@ Paleta fixa da marca (esmeralda, navy, dourado) sobre neutros frios puxados para
 - **Navy** (`navy`, `--cp-ink`): títulos e números de destaque; também a tinta de toda sombra (`--cp-shadow-tint`).
 - **Névoa fria** (`cool-mist`, `--cp-bg`): fundo do app e base de toda peça em relevo.
 - **Poço frio** (`cool-well`, `--cp-bg-sunken`): trilhos, poços e etiqueta neutra.
+- **Painel lateral** (`--cp-painel-lateral`, `--cp-surface` a 45% sobre `--cp-bg`): o fundo dos painéis de menu e trilho do painel do profissional, sempre com fio `--cp-border-faint` em volta. Separa a coluna do conteúdo sem caixa pesada.
 - **Branco** (`--cp-surface`): card flat, foco de campo, núcleo do `Bezel`.
 - **Texto** (`--cp-text` ~6:1, `--cp-text-soft` ~4,9:1, `--cp-text-muted` ~4,7:1, o piso legível). `--cp-text-faint` é decorativo (separador, ícone inerte) e nunca carrega texto.
 - **Bordas** (`--cp-border`, `--cp-border-soft` para o fio das peças em relevo, `--cp-border-faint` para divisória de lista).

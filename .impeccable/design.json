@@ -14,6 +14,7 @@
       "navy": { "role": "neutral", "displayName": "Navy dos títulos", "canonical": "#1f2b3a", "token": "--cp-ink / --cp-shadow-tint", "tonalRamp": ["#141c26", "#1f2b3a", "#4d5b6b", "#5b6b7c", "#b7c4ce", "#dce4e9", "#e3ebed", "#eef3f4"] },
       "cool-mist": { "role": "neutral", "displayName": "Névoa fria", "canonical": "#eef3f4", "token": "--cp-bg" },
       "cool-well": { "role": "neutral", "displayName": "Poço frio", "canonical": "#e3ebed", "token": "--cp-bg-sunken" },
+      "side-panel": { "role": "neutral", "displayName": "Painel lateral", "canonical": "#f5f8f9", "token": "--cp-painel-lateral" },
       "field-bg": { "role": "neutral", "displayName": "Fundo de campo", "canonical": "#f5f8fa", "token": "--cp-field-bg" },
       "white": { "role": "neutral", "displayName": "Superfície branca", "canonical": "#ffffff", "token": "--cp-surface" },
       "text-body": { "role": "neutral", "displayName": "Texto de corpo", "canonical": "#4d5b6b", "token": "--cp-text" },
