@@ -523,6 +523,31 @@ entrada.
   tratamento, 92% de precisão, 12 dias seguidos) ficam: aquilo era resultado
   agregado do produto, isto é campo preenchido de uma ilustração.
 
+### Cabeçalho, rodapé e entrada saíram da feature (17/10/2026, spec F9)
+
+As páginas públicas (Privacidade, Termos e a rota não encontrada) usam as mesmas
+peças da landing, então elas subiram para o design system com outro nome. Onde
+este documento diz `LandingHeader` e `LandingFooter`, leia:
+
+| Antes, em `features/landing` | Agora |
+|---|---|
+| `components/LandingHeader` | `components/layout/CabecalhoPublico` |
+| `components/LandingFooter` | `components/layout/RodapePublico` |
+| `components/TextoFlutuante` | `components/ui/TextoFlutuante` |
+| `hooks/useCenas`, `useAncoraDeChegada`, `useSessaoExistente` | `src/hooks/` |
+| `SECOES_NAV` em `content.ts` | `SECOES_PUBLICAS` em `CabecalhoPublico/secoes.ts` |
+
+- **As âncoras mudam de forma conforme a página.** Na landing são `#secao`
+  puras: o navegador rola e dispara `hashchange`, que é o que troca a aba do
+  cartão em `#entrar`. Fora dela são `Link` para `/#secao`, sem recarregar o app,
+  e o `useAncoraDeChegada` da landing rola até a seção na chegada.
+- **A altura do cabeçalho virou token** (`--cp-fim-cabecalho-publico`, 74px e 80px
+  a partir de 860px): o hero e a `PaginaDocumento` somam-na ao respiro.
+- **A regra do elástico mora no rodapé** (`:global(html):has(.rodape)`), e não
+  mais na `.pagina` da landing: onde houver rodapé, a raiz tem a cor dele e o
+  `body` fica transparente, então quem usa o rodapé põe `--cp-bg` no próprio
+  invólucro.
+
 ### Cabeçalho só aparece ao rolar para cima (17/10/2026, vale sobre o que vem abaixo)
 
 A pílula flutuante recolhe acima da tela quando a página desce e volta a qualquer
@@ -1060,6 +1085,12 @@ também para o parágrafo da chamada final (branco a 86% sobre o gradiente, 2,6:
 de ser `Navigate` para a landing: o redirecionamento mudo fazia a pessoa achar
 que tinha clicado no link errado e apagava da barra o endereço digitado antes de
 ela poder conferir o próprio erro.
+
+**Desde 17/10/2026 elas usam o chrome da landing** (`CabecalhoPublico`,
+`RodapePublico`) e a mesma entrada: o título flutua com `TextoFlutuante` e o
+resumo sobe como bloco. A abertura é centrada como na landing; o corpo, que é
+leitura, fica à esquerda. A 404 ficou com uma frase e a entrada em `link` ao lado
+da tecla.
 
 O texto dos dois documentos descreve o que o produto de fato coleta, lido do
 modelo, e traz aviso de documento em preparação. **A redação jurídica definitiva

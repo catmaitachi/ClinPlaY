@@ -22,7 +22,7 @@ export function useSessaoExistente(): boolean {
 
     const checar = async () => {
       try {
-        const { supabase } = await import('../../../lib/supabase');
+        const { supabase } = await import('../lib/supabase');
         const { data } = await supabase.auth.getSession();
         if (ativo) setLogado(Boolean(data.session));
       } catch {

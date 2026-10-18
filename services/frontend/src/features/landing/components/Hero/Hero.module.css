@@ -5,13 +5,10 @@
      duas peças em vez de grudar numa delas.
 
      O cabeçalho é fixo, então o topo soma onde a pílula TERMINA na tela
-     (`--fim-cabecalho`, medido: 74px no celular e 80px a partir de 860px, o
-     mesmo corte do `LandingHeader`) ao respiro. Mudou a altura da pílula, mude
-     aqui. Embaixo é zero: sobra no fim de uma primeira dobra faz a página
-     parecer que acabou. */
-  --fim-cabecalho: 74px;
+     (`--cp-fim-cabecalho-publico`, token em `theme.css`) ao respiro. Embaixo é
+     zero: sobra no fim de uma primeira dobra faz a página parecer que acabou. */
   --respiro: clamp(3.5rem, 9vh, 6rem);
-  padding: calc(var(--fim-cabecalho) + var(--respiro)) 0 0;
+  padding: calc(var(--cp-fim-cabecalho-publico) + var(--respiro)) 0 0;
   /* Corta o palco verde, que desce além do notebook (ver `.palco`), no fim do
      hero. Só na vertical: `clip`, ao contrário de `hidden`, não cria rolagem nem
      obriga o outro eixo. */
@@ -26,12 +23,6 @@
 @media (max-width: 859px) {
   .hero {
     min-height: 100svh;
-  }
-}
-
-@media (min-width: 860px) {
-  .hero {
-    --fim-cabecalho: 80px;
   }
 }
 

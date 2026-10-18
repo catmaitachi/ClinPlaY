@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { hifenizar } from '../../../../lib/hifenizacao';
 import { HERO_MIDIA } from '../../content';
 import { MediaFrame } from '../MediaFrame/MediaFrame';
-import { TextoFlutuante } from '../TextoFlutuante/TextoFlutuante';
+import { TextoFlutuante } from '../../../../components/ui/TextoFlutuante/TextoFlutuante';
 import styles from './Hero.module.css';
 
 /** Posição na coreografia das cenas (ver `useCenas`): o passo vem do token. */

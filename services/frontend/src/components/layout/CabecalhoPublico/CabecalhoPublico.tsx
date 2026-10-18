@@ -1,14 +1,20 @@
-import { useEffect, useId, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ButtonLink } from '../../../../components/ui/Button/Button';
-import { LogoHorizontal } from '../../../../components/ui/Logo/LogoHorizontal';
-import { CloseIcon, MenuIcon } from '../../../../components/ui/icons';
-import { useSessaoExistente } from '../../hooks/useSessaoExistente';
-import { SECOES_NAV } from '../../content';
-import styles from './LandingHeader.module.css';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { ButtonLink } from '../../ui/Button/Button';
+import { LogoHorizontal } from '../../ui/Logo/LogoHorizontal';
+import { CloseIcon, MenuIcon } from '../../ui/icons';
+import { useSessaoExistente } from '../../../hooks/useSessaoExistente';
+import { SECOES_PUBLICAS } from './secoes';
+import styles from './CabecalhoPublico.module.css';
 
 /**
- * Cabeçalho da tela de apresentação: UMA PÍLULA, não uma barra.
+ * Cabeçalho das páginas públicas (landing, privacidade, termos e a rota não
+ * encontrada; spec F9): UMA PÍLULA, não uma barra.
+ *
+ * As âncoras apontam para seções da landing. Nela, são `#secao` puras (o
+ * navegador rola e dispara `hashchange`, que troca a aba do cartão em
+ * `#entrar`); fora dela viram `Link` para `/#secao`, e o `useAncoraDeChegada` da
+ * landing rola até a seção na chegada.
  *
  * Marca, âncoras de seção e ações moram na mesma peça, que ocupa a largura do
  * conteúdo da página e portanto tem as pontas nas goteiras. Ela já foi três ilhas
@@ -27,7 +33,27 @@ import styles from './LandingHeader.module.css';
  * qualquer link e ao voltar para a largura de desktop; sem esse último caso o
  * menu ficaria aberto e invisível, prendendo o scroll da página.
  */
-export function LandingHeader() {
+/** Destino de uma âncora da landing, de onde quer que o cabeçalho esteja. */
+function destino(naLanding: boolean, id: string) {
+  return naLanding ? { href: `#${id}` } : { to: `/#${id}` };
+}
+
+type LinkDeSecaoProps = { naLanding: boolean; id: string; className: string; onClick?: () => void; children: ReactNode };
+
+/** Âncora pura na landing; rota do React Router fora dela, para não recarregar o app. */
+function LinkDeSecao({ naLanding, id, className, onClick, children }: LinkDeSecaoProps) {
+  return naLanding ? (
+    <a href={`#${id}`} className={className} onClick={onClick}>
+      {children}
+    </a>
+  ) : (
+    <Link to={`/#${id}`} className={className} onClick={onClick}>
+      {children}
+    </Link>
+  );
+}
+
+export function CabecalhoPublico() {
   const [aberto, setAberto] = useState(false);
   const [rolou, setRolou] = useState(false);
   const [escondido, setEscondido] = useState(false);
@@ -37,6 +63,7 @@ export function LandingHeader() {
      aparecem os botões de visitante — o caso da esmagadora maioria de quem
      chega aqui. */
   const logado = useSessaoExistente();
+  const naLanding = useLocation().pathname === '/';
 
   useEffect(() => {
     /* `passive: true`: avisa ao navegador que o handler não vai chamar
@@ -96,10 +123,10 @@ export function LandingHeader() {
           </Link>
 
           <nav className={styles.navDesktop} aria-label="Seções da página">
-            {SECOES_NAV.map((secao) => (
-              <a key={secao.href} href={secao.href} className={styles.link}>
+            {SECOES_PUBLICAS.map((secao) => (
+              <LinkDeSecao key={secao.id} naLanding={naLanding} id={secao.id} className={styles.link}>
                 {secao.rotulo}
-              </a>
+              </LinkDeSecao>
             ))}
           </nav>
 
@@ -112,10 +139,10 @@ export function LandingHeader() {
               <>
                 {/* Âncoras, não rotas: o formulário está na própria página. */}
                 {/* Tecla sozinha: ao lado dela, link, nunca outra caixa. */}
-                <ButtonLink href="#entrar" variant="link" size="sm" inline>
+                <ButtonLink {...destino(naLanding, 'entrar')} variant="link" size="sm" inline>
                   Entrar
                 </ButtonLink>
-                <ButtonLink href="#comecar" variant="primary" size="sm" inline>
+                <ButtonLink {...destino(naLanding, 'comecar')} variant="primary" size="sm" inline>
                   Criar conta
                 </ButtonLink>
               </>
@@ -141,15 +168,16 @@ export function LandingHeader() {
       <div className={styles.painelCaixa}>
         <div id={idPainel} className={styles.painel} hidden={!aberto}>
           <nav aria-label="Seções da página (menu)">
-            {SECOES_NAV.map((secao) => (
-              <a
-                key={secao.href}
-                href={secao.href}
+            {SECOES_PUBLICAS.map((secao) => (
+              <LinkDeSecao
+                key={secao.id}
+                naLanding={naLanding}
+                id={secao.id}
                 className={styles.linkPainel}
                 onClick={() => setAberto(false)}
               >
                 {secao.rotulo}
-              </a>
+              </LinkDeSecao>
             ))}
           </nav>
 
@@ -160,10 +188,10 @@ export function LandingHeader() {
               </ButtonLink>
             ) : (
               <>
-                <ButtonLink href="#entrar" variant="link" onClick={() => setAberto(false)}>
+                <ButtonLink {...destino(naLanding, 'entrar')} variant="link" onClick={() => setAberto(false)}>
                   Entrar
                 </ButtonLink>
-                <ButtonLink href="#comecar" variant="primary" onClick={() => setAberto(false)}>
+                <ButtonLink {...destino(naLanding, 'comecar')} variant="primary" onClick={() => setAberto(false)}>
                   Criar conta
                 </ButtonLink>
               </>

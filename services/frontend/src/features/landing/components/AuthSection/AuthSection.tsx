@@ -5,7 +5,7 @@ import { hifenizar } from '../../../../lib/hifenizacao';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import type { NomeSimbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import styles from './AuthSection.module.css';
-import { TextoFlutuante } from '../TextoFlutuante/TextoFlutuante';
+import { TextoFlutuante } from '../../../../components/ui/TextoFlutuante/TextoFlutuante';
 
 /**
  * O cartão vem por `lazy` porque ele arrasta o SDK do Supabase (54 kB gzip).

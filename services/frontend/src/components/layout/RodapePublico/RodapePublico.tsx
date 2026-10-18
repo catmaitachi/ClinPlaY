@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { PlayMark } from '../../../../components/ui/icons';
-import styles from './LandingFooter.module.css';
+import { PlayMark } from '../../ui/icons';
+import styles from './RodapePublico.module.css';
 
 /**
  * Rodapé da tela de apresentação (17/10/2026, a pedido do dono): uma linha com os
@@ -18,7 +18,7 @@ import styles from './LandingFooter.module.css';
  * da página, e não a logo colorida repetida em tamanho grande. Usa a tipografia,
  * o tracking e a posição do triângulo do `Logo`.
  */
-export function LandingFooter() {
+export function RodapePublico() {
   return (
     /* O topo em onda é a entrada orgânica do rodapé, a mesma das outras faixas. */
     <footer className={`${styles.rodape} onda onda-so-topo`}>

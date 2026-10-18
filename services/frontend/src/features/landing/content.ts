@@ -150,9 +150,4 @@ export const CONTATOS = [
   { rotulo: '(11) 90000-0000', href: 'tel:+5511900000000', tipo: 'telefone' },
 ] as const;
 
-/** Âncoras da navegação do cabeçalho: os três lados do tratamento, na ordem da página. */
-export const SECOES_NAV = [
-  { href: '#clinica', rotulo: 'Clínica' },
-  { href: '#profissional', rotulo: 'Profissional' },
-  { href: '#paciente', rotulo: 'Paciente' },
-] as const;
+/* As âncoras do cabeçalho moram com ele: `components/layout/CabecalhoPublico/secoes.ts`. */

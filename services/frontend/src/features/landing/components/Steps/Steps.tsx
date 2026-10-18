@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { PASSOS } from '../../content';
 import styles from './Steps.module.css';
-import { TextoFlutuante } from '../TextoFlutuante/TextoFlutuante';
+import { TextoFlutuante } from '../../../../components/ui/TextoFlutuante/TextoFlutuante';
 
 /**
  * O trabalho da CLÍNICA como uma TRILHA DE FASES num campo navy de ponta a

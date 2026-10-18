@@ -315,7 +315,7 @@ html[data-tamanho-fonte='MAIOR'] {
   }
 }
 
-/* ===== Cenas: a coreografia única da landing (ver `useCenas`) =====
+/* ===== Cenas: a coreografia única da landing e das páginas públicas (ver `useCenas`) =====
    `[data-cena]` é a seção observada; `[data-entra]` é o que entra, e o valor dá
    o gesto. `--ordem` escalona dentro da cena. O estado inicial só se esconde com
    `.cenas` no `html` (o observador rodou) e sem pedido de menos movimento, por

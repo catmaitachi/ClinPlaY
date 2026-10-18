@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { ButtonLink } from '../../../../components/ui/Button/Button';
-import { LogoHorizontal } from '../../../../components/ui/Logo/LogoHorizontal';
-import { ArrowLeftIcon } from '../../../../components/ui/icons';
+import type { CSSProperties, ReactNode } from 'react';
+import { CabecalhoPublico } from '../../../../components/layout/CabecalhoPublico/CabecalhoPublico';
+import { RodapePublico } from '../../../../components/layout/RodapePublico/RodapePublico';
+import { TextoFlutuante } from '../../../../components/ui/TextoFlutuante/TextoFlutuante';
+import { useCenas } from '../../../../hooks/useCenas';
 import styles from './PaginaDocumento.module.css';
 
 type PaginaDocumentoProps = {
@@ -26,40 +26,49 @@ type PaginaDocumentoProps = {
  * Fica FORA do `AuthShell`: são páginas públicas, e ninguém precisa de sessão
  * para ler uma política de privacidade. Isso também as mantém longe do SDK do
  * Supabase no pacote.
+ *
+ * Usa o cabeçalho, o rodapé e a entrada da landing (17/10/2026, spec F9): quem
+ * sai da apresentação para ler os termos continua no mesmo site, e a pílula já
+ * oferece o caminho de volta pelas seções e por "Criar conta". A abertura
+ * (título e resumo) é centrada, como na landing; o corpo é leitura e fica
+ * alinhado à esquerda, que é onde o olho procura o começo de cada linha.
  */
+const ordem = (n: number) => ({ '--ordem': n }) as CSSProperties;
+
 export function PaginaDocumento({
   titulo,
   resumo,
   atualizadoEm,
   children,
 }: PaginaDocumentoProps) {
+  useCenas();
+
   return (
     <div className={styles.pagina}>
       {/* O skip link é o primeiro elemento focável da página, como na landing:
-          quem navega por teclado pula a barra e cai direto no texto. */}
+          quem navega por teclado pula a pílula e cai direto no texto. */}
       <a href="#documento" className="skip-link">
         Pular para o conteúdo
       </a>
 
-      <header className={styles.topo}>
-        <Link to="/" aria-label="ClinPlaY, ir para a página inicial">
-          <LogoHorizontal height={30} />
-        </Link>
-
-        <ButtonLink to="/" variant="ghost" size="sm" inline>
-          <ArrowLeftIcon size={16} aria-hidden="true" />
-          Voltar ao início
-        </ButtonLink>
-      </header>
+      <CabecalhoPublico />
 
       <main id="documento" className={styles.conteudo}>
-        <h1 className={styles.titulo}>{titulo}</h1>
-        <p className={styles.resumo}>{resumo}</p>
+        <header className={styles.abertura} data-cena data-flutua>
+          <h1 className={styles.titulo}>
+            <TextoFlutuante partes={[titulo]} />
+          </h1>
+          <p className={styles.resumo} data-entra="subir" style={ordem(1)}>
+            {resumo}
+          </p>
+        </header>
 
         <div className={styles.corpo}>{children}</div>
 
         {atualizadoEm && <p className={styles.atualizado}>Última revisão: {atualizadoEm}.</p>}
       </main>
+
+      <RodapePublico />
     </div>
   );
 }

@@ -12,20 +12,6 @@
   isolation: isolate;
 }
 
-/* Puxar a página além do rodapé mostrava o fundo da raiz (`--cp-bg`), mais claro
-   que o rodapé (`--cp-bg-sunken`), e a faixa lia como branca (17/10/2026). Só na
-   landing: sem elástico vertical, e onde o navegador ignora isso a raiz já tem a
-   cor do rodapé. O topo não sofre com a troca, porque sem elástico não há área
-   acima do cabeçalho para aparecer, e a página em si continua em `--cp-bg`. */
-:global(html):has(.pagina) {
-  overscroll-behavior-y: none;
-  background-color: var(--cp-bg-sunken);
-}
-
-:global(html):has(.pagina) :global(body) {
-  background: transparent;
-}
-
 .conteudo {
   min-height: 100vh;
 }

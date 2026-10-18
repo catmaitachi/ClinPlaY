@@ -111,3 +111,21 @@
   transform: translateY(15%);
   color: var(--cp-white);
 }
+
+/* Puxar a página além do rodapé mostrava o fundo da raiz (`--cp-bg`), mais claro
+   que o rodapé (`--cp-bg-sunken`), e a faixa lia como branca (17/10/2026). Onde
+   houver este rodapé: sem elástico vertical, e onde o navegador ignora isso a raiz
+   já tem a cor do rodapé. O topo não sofre com a troca, porque sem elástico não há
+   área acima do cabeçalho para aparecer.
+
+   Mora no rodapé, e não na página, desde que ele passou a servir também às páginas
+   públicas: quem o usa precisa pôr `--cp-bg` no próprio invólucro, porque o `body`
+   fica transparente aqui. */
+:global(html):has(.rodape) {
+  overscroll-behavior-y: none;
+  background-color: var(--cp-bg-sunken);
+}
+
+:global(html):has(.rodape) :global(body) {
+  background: transparent;
+}

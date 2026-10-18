@@ -154,16 +154,17 @@ pontos ou ponto. E nenhuma métrica de resultado inventada (ver "Tela inicial").
 src/
   components/
     background/   LavaLamp (metaballs em raymarching, WebGL), DotMesh
-    layout/       AuthLayout, AuthBanner
+    layout/       AuthLayout, CabecalhoApp, CabecalhoPublico e RodapePublico (landing e páginas públicas)
     ui/           Button/ButtonLink, Surface, Bezel, Tag, Callout, campos, Logo, icons,
-                  Simbolo (ícones Material 3: a lista de nomes espelha o index.html)
+                  Simbolo (ícones Material 3: a lista de nomes espelha o index.html),
+                  TextoFlutuante (título que entra letra a letra)
   features/
     auth/         sessão, cadastro, recuperação
     landing/      tela de apresentação pública
     profile/      perfil do próprio usuário (/perfil)
     institucional/ privacidade, termos e rota não encontrada
     dashboard/
-  hooks/          usePrefersReducedMotion, useRevelarAoEntrar, useAvatarPreview
+  hooks/          usePrefersReducedMotion, useAvatarPreview, useCenas, useAncoraDeChegada, useSessaoExistente
   lib/            supabase, api, storage
   routes/         árvore de rotas + AuthShell + ProtectedRoute
   styles/         theme.css (tokens), global.css, transitions.css
