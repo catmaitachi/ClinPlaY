@@ -22,7 +22,7 @@ const semana = (iso: string) => dataCurta(iso).split(', ')[1];
 
 /**
  * O tratamento visto pelo profissional (ACO-08, ACO-13): a barra até a consulta
- * e a adesão por semana lado a lado; cada exercício com o que foi prescrito, como
+ * e, embaixo dela, a adesão por semana; cada exercício com o que foi prescrito, como
  * está e a dificuldade em linha; e as execuções, com a marca do que ainda não foi
  * visto. Quem pode mudar o tratamento ajusta e adiciona exercícios ali mesmo.
  */
@@ -69,17 +69,6 @@ export function VistaDoProfissional({ a, hoje, aoMudar }: Props) {
         </figure>
       </section>
 
-      {naoVistos.length > 0 && (
-        <div className={styles.barraDeAcao}>
-          <p className={styles.naoVistos}>
-            <Simbolo nome="mark_chat_unread" tamanho={1.15} />
-            {naoVistos.length === 1 ? '1 feedback novo' : `${naoVistos.length} feedbacks novos`}
-          </p>
-          <Button type="button" variant="secondary" inline size="sm" disabled={acao.enviando} onClick={() => void ver(naoVistos.map((e) => e.id))}>
-            Marcar todos como vistos
-          </Button>
-        </div>
-      )}
       {acao.erro && <Callout tom="erro">{acao.erro}</Callout>}
 
       <section className={styles.secao} aria-labelledby="exercicios">
@@ -133,9 +122,22 @@ export function VistaDoProfissional({ a, hoje, aoMudar }: Props) {
       </section>
 
       <section className={styles.secao} aria-labelledby="execucoes">
-        <h2 id="execucoes" className={styles.subtitulo}>
-          Execuções
-        </h2>
+        <div className={styles.cabecaDaSecao}>
+          <h2 id="execucoes" className={styles.subtitulo}>
+            Execuções{' '}
+            {naoVistos.length > 0 && (
+              <span className={styles.novos}>
+                {naoVistos.length === 1 ? '1 novo' : `${naoVistos.length} novos`}
+              </span>
+            )}
+          </h2>
+          {naoVistos.length > 1 && (
+            <Button type="button" variant="link" inline size="sm" disabled={acao.enviando} onClick={() => void ver(naoVistos.map((e) => e.id))}>
+              <Simbolo nome="check" tamanho={1.05} />
+              Marcar todos como vistos
+            </Button>
+          )}
+        </div>
         <ListaDeExecucoes execucoes={a.execucoes} aoVer={(id) => void ver([id])} />
       </section>
     </>

@@ -26,6 +26,8 @@ type LineChartProps = {
   vazio?: string;
   /** Mais baixo e com menos rótulos, para caber ao lado de outros dados. */
   compacto?: boolean;
+  /** Estica na altura do contêiner (que precisa ter altura): o gráfico ao lado de um bloco de texto, da altura dele. */
+  preencher?: boolean;
   className?: string;
 };
 
@@ -46,7 +48,7 @@ const MARGEM = 5;
  *
  * Sem biblioteca, pelo mesmo motivo do `BarChart`.
  */
-export function LineChart({ pontos, rotulo, maximo, minimo = 0, marcas = [], formatar = String, vazio = 'Nada a medir ainda.', compacto, className }: LineChartProps) {
+export function LineChart({ pontos, rotulo, maximo, minimo = 0, marcas = [], formatar = String, vazio = 'Nada a medir ainda.', compacto, preencher, className }: LineChartProps) {
   if (pontos.every((p) => p.valor === null)) return <p className={styles.vazio}>{vazio}</p>;
 
   const n = pontos.length;
@@ -65,7 +67,7 @@ export function LineChart({ pontos, rotulo, maximo, minimo = 0, marcas = [], for
   const todosOsRotulos = !compacto || n <= 5;
 
   return (
-    <div className={[styles.area, className].filter(Boolean).join(' ')} data-compacto={compacto || undefined}>
+    <div className={[styles.area, className].filter(Boolean).join(' ')} data-compacto={compacto || undefined} data-preencher={preencher || undefined}>
       <div className={styles.plot}>
         <div className={styles.grade} aria-hidden="true">
           {marcas.map((m) => (

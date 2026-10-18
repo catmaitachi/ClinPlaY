@@ -35,7 +35,6 @@ export type NomeSimbolo =
   | 'local_fire_department'
   | 'lock'
   | 'mail'
-  | 'mark_chat_unread'
   | 'monitoring'
   | 'more_horiz'
   | 'notifications'

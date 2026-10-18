@@ -1,4 +1,5 @@
 .lista {
+  container: execucoes / inline-size;
   display: grid;
   margin: 0;
   padding: 0;
@@ -7,17 +8,51 @@
 
 .execucao {
   display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--cp-space-2) var(--cp-space-4);
-  padding: var(--cp-space-3) 0;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-5);
+  min-height: 4rem;
+  padding: var(--cp-space-4) 0;
   border-bottom: 1px solid var(--cp-border-faint);
 }
 
-/* Feedback que o profissional ainda não viu: uma etiqueta junto da data. */
+.data {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Estreita: o dia e a nota numa linha, o exercício embaixo, inteiro. */
+@container execucoes (max-width: 30rem) {
+  .execucao {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'data lado'
+      'corpo corpo';
+  }
+
+  .data {
+    grid-area: data;
+  }
+
+  .lado {
+    grid-area: lado;
+  }
+
+  .corpo {
+    grid-area: corpo;
+  }
+}
+
+/* À direita: a etiqueta e o "visto" (quando é novo) e, por último, a nota. */
+.lado {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+}
+
+/* Feedback que o profissional ainda não viu: etiqueta flat, só se lê. */
 .novo {
-  display: inline-block;
-  margin-top: var(--cp-space-1);
   padding: 0 var(--cp-space-2);
   border-radius: var(--cp-radius-pill);
   background: var(--cp-tag-bg);
@@ -28,17 +63,41 @@
   text-transform: uppercase;
 }
 
+/* O "visto": peça que se manipula, redonda, com o alvo de 44px por fora. */
 .ver {
-  grid-column: 2 / -1;
-  justify-self: start;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--cp-border-soft);
+  border-radius: 50%;
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  color: var(--cp-primary-text);
+  cursor: pointer;
 }
 
-.data {
-  display: grid;
-  justify-items: start;
-  font-size: var(--cp-step--1);
-  color: var(--cp-text-soft);
-  font-variant-numeric: tabular-nums;
+.ver::after {
+  content: '';
+  position: absolute;
+  inset: -0.375rem;
+}
+
+.ver:active {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.ver:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ver:hover {
+    border-color: var(--cp-primary);
+  }
 }
 
 .corpo {

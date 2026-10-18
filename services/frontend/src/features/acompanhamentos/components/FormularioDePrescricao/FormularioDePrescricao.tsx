@@ -7,6 +7,7 @@ import { useAcao } from '../../../../hooks/useAcao';
 import { ApiError } from '../../../../lib/api';
 import { validar } from '../../../../lib/minijogos/limites';
 import type { CampoDeTempo, ConfiguracaoDeTempos } from '../../../../lib/minijogos/roteiro';
+import { PreviaDoExercicio } from '../../../clinicas/components/PreviaDoExercicio/PreviaDoExercicio';
 import type { ExercicioDaBiblioteca } from '../../../clinicas/types';
 import { metadadosDe } from '../../../minijogo/catalogo';
 import { adicionarPrescricao, alterarPrescricao, mensagemDeErro } from '../../api';
@@ -32,7 +33,8 @@ type Props = { aoSalvar: (a: AcompanhamentoDto) => void; aoCancelar: () => void 
  * (ACO-03, ACO-04). Ao escolher o exercício, os tempos recomendados dele vêm
  * preenchidos (EXE-Q4) e o profissional ajusta para o paciente. Os limites são
  * os dos minijogos; o servidor confere de novo e o erro volta no campo. Mudar a
- * prescrição vale dali em diante (ACO-Q8), e o formulário diz isso.
+ * prescrição vale dali em diante (ACO-Q8), e o formulário diz isso. Embaixo, a
+ * prévia da execução com os tempos que estão no formulário.
  */
 export function FormularioDePrescricao(props: Props) {
   const inicial: EdicaoDePrescricao & { exercicioId: string } =
@@ -69,6 +71,7 @@ export function FormularioDePrescricao(props: Props) {
   const temposValidos = Object.keys(validar(dados.config)).length === 0;
   const escolhido = props.modo === 'adicionar' && props.biblioteca.find((e) => e.id === dados.exercicioId);
   const prontoParaEnviar = props.modo === 'ajustar' || Boolean(dados.exercicioId);
+  const minijogo = props.modo === 'ajustar' ? props.prescricao.minijogo : escolhido ? escolhido.minijogo : null;
 
   return (
     <form className={styles.form} onSubmit={(ev) => void enviar(ev)} noValidate>
@@ -130,6 +133,13 @@ export function FormularioDePrescricao(props: Props) {
         {temposValidos ? `Cerca de ${duracaoAproximada(dados.config)} por execução.` : 'Confira os tempos para ver a duração.'}
         {props.modo === 'ajustar' && ' A mudança vale a partir de hoje; o que já foi feito não muda.'}
       </p>
+
+      {/* A prévia roda com os tempos do formulário: mudou um tempo, ela volta ao início com o novo. */}
+      {minijogo && temposValidos && (
+        <div className={styles.largo}>
+          <PreviaDoExercicio key={JSON.stringify(dados.config)} minijogo={minijogo} tempos={dados.config} />
+        </div>
+      )}
 
       {acao.erro && Object.keys(campos).length === 0 && (
         <div className={styles.largo}>

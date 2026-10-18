@@ -17,6 +17,20 @@
   height: var(--altura);
 }
 
+/* Preencher: a caixa ocupa a altura que o contêiner der, sem ficar menor que a de sempre. */
+.area[data-preencher] {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+.area[data-preencher] .plot {
+  flex: 1;
+  height: auto;
+  min-height: var(--altura);
+}
+
 .vazio {
   margin: 0;
   color: var(--cp-text-soft);

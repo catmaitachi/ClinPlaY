@@ -45,10 +45,10 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
 }
 
 /**
- * Um exercício do tratamento visto pelo profissional: o que foi prescrito
- * (tempos, intervalo, objetivo), como está hoje, quantas vezes foi feito e a
- * dificuldade semana a semana, em linha. As instruções e os cuidados ficam a um
- * toque. Quem pode mudar o tratamento ajusta ali mesmo.
+ * Um exercício do tratamento visto pelo profissional: embaixo do nome, o minijogo,
+ * o estado de hoje e a tendência, em etiquetas; à esquerda, o que foi prescrito e
+ * quantas vezes foi feito; à direita, da mesma altura, a dificuldade semana a
+ * semana, em linha. As instruções e os cuidados ficam a um toque, embaixo. Quem pode mudar o tratamento ajusta ali mesmo.
  */
 export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje, podeEditar, aoMudar }: Props) {
   const [ajustando, setAjustando] = useState(false);
@@ -69,6 +69,12 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
               {metadadosDe(p.minijogo)?.nome}
             </span>
             {situacao === 'ATIVO' && <Estado p={p} hoje={hoje} />}
+            {tendencia && (
+              <span className={styles.chip} data-tom={tendencia.tom}>
+                <Simbolo nome={tendencia.icone} tamanho={0.95} />
+                {tendencia.texto}
+              </span>
+            )}
           </div>
         </div>
         {podeEditar && !ajustando && (
@@ -145,21 +151,6 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
               </div>
             </dl>
 
-            {tendencia && (
-              <p className={styles.tendencia} data-tom={tendencia.tom}>
-                <Simbolo nome={tendencia.icone} tamanho={1.1} />
-                {tendencia.texto}
-              </p>
-            )}
-
-            <details className={styles.instrucoes}>
-              <summary className={styles.abrir}>
-                <Simbolo nome="expand_more" tamanho={1.15} className={styles.seta} />
-                Instruções e cuidados
-              </summary>
-              <p className={styles.texto}>{p.exercicio.instrucoes}</p>
-              {p.exercicio.cuidados && <p className={styles.cuidados}>{p.exercicio.cuidados}</p>}
-            </details>
           </div>
 
           <figure className={styles.grafico}>
@@ -167,6 +158,7 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
             {dificuldade ? (
               <LineChart
                 compacto
+                preencher
                 rotulo={`Dificuldade média por semana em ${p.exercicio.nome}, de 0 a 5`}
                 pontos={dificuldade}
                 maximo={5}
@@ -179,6 +171,16 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
             )}
           </figure>
         </div>
+      )}
+      {!ajustando && (
+        <details className={styles.instrucoes}>
+          <summary className={styles.abrir}>
+            <Simbolo nome="expand_more" tamanho={1.15} className={styles.seta} />
+            Instruções e cuidados
+          </summary>
+          <p className={styles.texto}>{p.exercicio.instrucoes}</p>
+          {p.exercicio.cuidados && <p className={styles.cuidados}>{p.exercicio.cuidados}</p>}
+        </details>
       )}
     </article>
   );

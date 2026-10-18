@@ -1,8 +1,7 @@
-/* A visão geral: a barra até a consulta e a adesão lado a lado quando cabem. */
+/* A visão geral: a barra até a consulta de ponta a ponta e a adesão embaixo, em coluna. */
 .visao {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: var(--cp-space-5);
+  gap: var(--cp-space-4);
 }
 
 /* Quadro de leitura: fio fino, sem relevo; o que está dentro é o assunto. */
@@ -30,23 +29,6 @@
   background: var(--cp-bg-sunken);
 }
 
-.barraDeAcao {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--cp-space-3);
-}
-
-.naoVistos {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cp-space-2);
-  margin: 0;
-  font-weight: 700;
-  color: var(--cp-primary-text);
-}
-
 .secao {
   display: grid;
   gap: var(--cp-space-3);
@@ -66,6 +48,18 @@
   line-height: var(--cp-leading-2);
   letter-spacing: var(--cp-tracking-2);
   font-weight: 800;
+}
+
+.novos {
+  display: inline-block;
+  padding: 0 var(--cp-space-2);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  vertical-align: middle;
 }
 
 .contagem {

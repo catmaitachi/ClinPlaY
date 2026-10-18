@@ -55,6 +55,11 @@
   color: var(--cp-tag-text);
 }
 
+.chip[data-tom='bom'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
 .chip[data-tom='atencao'] {
   background: var(--cp-warn-bg);
   color: var(--cp-warn-text);
@@ -65,15 +70,17 @@
   gap: var(--cp-space-5);
 }
 
+/* Largo: a ficha e o gráfico em duas metades da mesma altura. */
 @container prescricao (min-width: 44rem) {
   .corpo {
-    grid-template-columns: minmax(0, 1.25fr) minmax(16rem, 1fr);
-    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
   }
 }
 
 .dados {
   display: grid;
+  align-content: start;
   gap: var(--cp-space-4);
 }
 
@@ -92,11 +99,13 @@
   transform: translateY(0.15em);
 }
 
-/* Ficha do que foi prescrito: rótulo pequeno em cima, valor embaixo. */
+/* Ficha do que foi prescrito: rótulo pequeno em cima, valor embaixo. As duas
+   grades se esticam até a borda da coluna (auto-fit, não auto-fill), e o poço dos
+   números fica com a largura exata da ficha de cima. */
 .ficha,
 .numeros {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
   gap: var(--cp-space-3) var(--cp-space-4);
   margin: 0;
 }
@@ -121,29 +130,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Os números do que aconteceu ficam num poço: é o resultado, não a receita. */
+/* Os números do que aconteceu ficam num poço: é o resultado, não a receita. Cada
+   número na largura do próprio texto, espalhados até a borda, quebrando linha só
+   quando não cabem: "Dificuldade média" não parte em duas. */
 .numeros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   padding: var(--cp-space-3) var(--cp-space-4);
+  white-space: nowrap;
   border-radius: var(--cp-radius-lg);
   background: var(--cp-bg-sunken);
-}
-
-.tendencia {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cp-space-2);
-  margin: 0;
-  font-size: var(--cp-step--1);
-  font-weight: 700;
-  color: var(--cp-text);
-}
-
-.tendencia[data-tom='bom'] {
-  color: var(--cp-primary-text);
-}
-
-.tendencia[data-tom='atencao'] {
-  color: var(--cp-warn-text);
 }
 
 .instrucoes {
@@ -199,10 +196,17 @@
   color: var(--cp-warn-text);
 }
 
+/* O gráfico ocupa a altura toda da coluna da ficha. */
 .grafico {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--cp-space-1);
+  min-height: 9rem;
   margin: 0;
+}
+
+.grafico > :last-child {
+  flex: 1;
 }
 
 .legenda {
