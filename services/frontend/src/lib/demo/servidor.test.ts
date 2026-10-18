@@ -548,3 +548,43 @@ describe('sexta rodada do painel', () => {
     assert.throws(() => post(api, '/api/clinicas/respira/convites', { email: 'a@b.com', papel: 'PROFISSIONAL' }), erroCom(403));
   });
 });
+
+describe('sétima rodada do painel', () => {
+  const novo = {
+    nome: 'Elevação de panturrilha',
+    instrucoes: 'Em pé, suba na ponta dos pés e desça devagar.',
+    cuidados: null,
+    video: null,
+    minijogo: 'DASH',
+    tempos: { series: 2, repeticoes: 8, ida: 2, volta: 2, descanso: 15 },
+    acoes: { ida: 'Suba', volta: 'Desça' },
+    intervaloDias: 1,
+  };
+
+  it('criar um exercício: confere os campos, entra na biblioteca e no histórico', () => {
+    const { api } = comoProfissional();
+    const criado = post(api, '/api/clinicas/movimento/exercicios', novo) as { id: string; nome: string };
+    assert.equal(criado.nome, 'Elevação de panturrilha');
+    assert.ok(get<Array<{ id: string }>>(api, '/api/clinicas/movimento/exercicios').some((e) => e.id === criado.id));
+    assert.equal(get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').historico?.[0].tipo, 'EXERCICIO_CRIADO');
+    assert.throws(() => post(api, '/api/clinicas/movimento/exercicios', novo), erroCom(400), 'nome repetido');
+    assert.throws(() => post(api, '/api/clinicas/movimento/exercicios', { ...novo, nome: 'Outro', video: 'https://exemplo.com/v' }), erroCom(400));
+    // No Instituto Respira o Rafael não tem a permissão de exercícios.
+    assert.throws(() => post(api, '/api/clinicas/respira/exercicios', novo), erroCom(403));
+  });
+
+  it('excluir: nunca prescrito sai de vez; prescrito é arquivado e segue no acompanhamento (EXE-A07)', () => {
+    const { mundo, api } = comoProfissional();
+    const criado = post(api, '/api/clinicas/movimento/exercicios', novo) as { id: string };
+    assert.deepEqual(api({ metodo: 'DELETE', caminho: `/api/clinicas/movimento/exercicios/${criado.id}` }), { arquivado: false });
+    assert.ok(!mundo.exercicios.some((e) => e.id === criado.id));
+
+    const prancha = mundo.exercicios.find((e) => e.nome === 'Prancha apoiada')!;
+    const prescricoes = mundo.prescricoes.filter((p) => p.exercicioId === prancha.id).length;
+    assert.deepEqual(api({ metodo: 'DELETE', caminho: `/api/clinicas/movimento/exercicios/${prancha.id}` }), { arquivado: true });
+    assert.ok(!get<Array<{ id: string }>>(api, '/api/clinicas/movimento/exercicios').some((e) => e.id === prancha.id));
+    assert.throws(() => get(api, `/api/clinicas/movimento/exercicios/${prancha.id}`), erroCom(404));
+    assert.equal(mundo.prescricoes.filter((p) => p.exercicioId === prancha.id).length, prescricoes);
+    assert.equal(get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').historico?.[0].tipo, 'EXERCICIO_EXCLUIDO');
+  });
+});

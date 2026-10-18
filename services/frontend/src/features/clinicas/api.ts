@@ -72,6 +72,15 @@ export function editarExercicio(clinicaId: string, exercicioId: string, edicao: 
   return api<DetalheDoExercicio>(caminhoDoExercicio(clinicaId, exercicioId), { method: 'PUT', body: edicao });
 }
 
+export function criarExercicio(clinicaId: string, novo: EdicaoDeExercicio) {
+  return api<DetalheDoExercicio>(`/api/clinicas/${clinicaId}/exercicios`, { method: 'POST', body: novo });
+}
+
+/** Já prescrito alguma vez, o exercício é arquivado em vez de apagado (EXE-Q3); a resposta diz qual dos dois. */
+export function excluirExercicio(clinicaId: string, exercicioId: string) {
+  return api<{ arquivado: boolean }>(caminhoDoExercicio(clinicaId, exercicioId), { method: 'DELETE' });
+}
+
 export function editarClinica(clinicaId: string, edicao: EdicaoDaClinica) {
   return api<DadosDaClinica>(`/api/clinicas/${clinicaId}`, { method: 'PUT', body: edicao });
 }

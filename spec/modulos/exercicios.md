@@ -137,3 +137,8 @@ biblioteca, as propostas e a fila de aprovação. O plano é o de
 | EXE-06 | Ausente | Sem limite do plano |
 | Excluir é arquivar | Diverge | Excluir apaga e leva as prescrições (cascata) |
 | Cache, tempo real | Ausente | |
+
+Na demonstração do painel (18/10/2026, sétima rodada), criar, editar e excluir
+seguem a spec: excluir arquiva o que já foi prescrito e apaga o que nunca foi
+(EXE-Q3), e o vídeo toca dentro da tela, pelo player do YouTube (domínio sem
+cookies) ou do Vimeo.

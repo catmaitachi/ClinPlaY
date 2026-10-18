@@ -61,6 +61,8 @@ export type Exercicio = {
   /** O que a tela diz na ida e na volta; a prescrição copia como os tempos. */
   acoes: AcoesDoExercicio;
   intervalo: number;
+  /** Excluído depois de prescrito: some da biblioteca e segue valendo onde já está (EXE-Q3). */
+  arquivado?: boolean;
 };
 
 export type Acompanhamento = {

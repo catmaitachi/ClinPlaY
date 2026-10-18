@@ -417,7 +417,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       contagens: {
         profissionais: mundo.vinculos.filter((v) => v.clinicaId === clinicaId && v.ativo).length,
         pacientes: mundo.vinculosPaciente.filter((v) => v.clinicaId === clinicaId && v.ativo).length,
-        exercicios: mundo.exercicios.filter((e) => e.clinicaId === clinicaId).length,
+        exercicios: mundo.exercicios.filter((e) => e.clinicaId === clinicaId && !e.arquivado).length,
         tratamentosAtivos: tratamentosAtivosDe((a) => a.clinicaId === clinicaId),
       },
     };
@@ -453,7 +453,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
         .sort((x, y) => Number(y.ativo) - Number(x.ativo) || x.nome.localeCompare(y.nome, 'pt-BR'));
     }
     if (pode(cargo, 'EXERCICIOS')) {
-      resposta.exercicios = mundo.exercicios.filter((e) => e.clinicaId === clinicaId).map(exercicioDaBiblioteca);
+      resposta.exercicios = mundo.exercicios.filter((e) => e.clinicaId === clinicaId && !e.arquivado).map(exercicioDaBiblioteca);
     }
     if (pode(cargo, 'AGENDA')) {
       resposta.agendaDaEquipe = daClinica.filter(comConsultaDesde(hoje)).sort(porHorario).map(consultaDto);
@@ -668,7 +668,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   }
 
   function exercicioDa(clinicaId: string, exercicioId: string) {
-    const e = mundo.exercicios.find((x) => x.id === exercicioId && x.clinicaId === clinicaId);
+    const e = mundo.exercicios.find((x) => x.id === exercicioId && x.clinicaId === clinicaId && !x.arquivado);
     if (!e) throw naoEncontrado();
     return e;
   }
@@ -691,27 +691,53 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   /** Só YouTube e Vimeo (EXE-Q1). */
   const VIDEO_ACEITO = /^https:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|vimeo\.com\/)[\w-]+/;
 
-  function editarExercicio(clinicaId: string, exercicioId: string, corpo: unknown) {
-    exigir(clinicaId, 'EXERCICIOS');
-    const e = exercicioDa(clinicaId, exercicioId);
+  /** Os campos do exercício (EXE-Q2), conferidos igual ao criar e ao editar; `atual` é o exercício sendo editado. */
+  function validarExercicio(clinicaId: string, corpo: unknown, atual?: Mundo['exercicios'][number]) {
     const c = (corpo ?? {}) as Partial<EdicaoDeExercicio>;
     const nome = c.nome?.trim() ?? '';
     const campos: Record<string, string> = {};
     if (nome.length < 2) campos.nome = 'Diga o nome do exercício.';
-    else if (mundo.exercicios.some((x) => x !== e && x.clinicaId === clinicaId && normalizar(x.nome) === normalizar(nome))) campos.nome = 'Já há um exercício com esse nome nesta clínica.';
+    else if (mundo.exercicios.some((x) => x !== atual && !x.arquivado && x.clinicaId === clinicaId && normalizar(x.nome) === normalizar(nome)))
+      campos.nome = 'Já há um exercício com esse nome nesta clínica.';
     if (!c.instrucoes?.trim()) campos.instrucoes = 'Escreva o passo a passo.';
     const video = c.video?.trim() || null;
     if (video && !VIDEO_ACEITO.test(video)) campos.video = 'Use um link do YouTube ou do Vimeo.';
     if (c.minijogo !== 'BOLHA' && c.minijogo !== 'DASH') campos.minijogo = 'Escolha o minijogo.';
-    const tempos = c.tempos ?? e.tempos;
+    const tempos = c.tempos ?? atual?.tempos ?? { series: Number.NaN, repeticoes: Number.NaN, ida: Number.NaN, volta: Number.NaN, descanso: Number.NaN };
     Object.assign(campos, validar(tempos));
-    const acoes = validarAcoes(c.acoes ?? e.acoes, campos);
+    const acoes = validarAcoes(c.acoes ?? atual?.acoes ?? ACOES_PADRAO, campos);
     const { min, max } = LIMITES_DO_PRODUTO.intervaloDias;
     if (!Number.isInteger(c.intervaloDias) || c.intervaloDias! < min || c.intervaloDias! > max) campos.intervaloDias = `Use um número inteiro entre ${min} e ${max}.`;
     if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
-    Object.assign(e, { nome, instrucoes: c.instrucoes!.trim(), cuidados: c.cuidados?.trim() || null, video, minijogo: c.minijogo, tempos, acoes, intervalo: c.intervaloDias });
-    registrar(clinicaId, 'EXERCICIO_EDITADO', 'editou o exercício', { tipo: 'EXERCICIO', id: e.id, nome });
+    return { nome, instrucoes: c.instrucoes!.trim(), cuidados: c.cuidados?.trim() || null, video, minijogo: c.minijogo!, tempos, acoes, intervalo: c.intervaloDias! };
+  }
+
+  function editarExercicio(clinicaId: string, exercicioId: string, corpo: unknown) {
+    exigir(clinicaId, 'EXERCICIOS');
+    const e = exercicioDa(clinicaId, exercicioId);
+    Object.assign(e, validarExercicio(clinicaId, corpo, e));
+    registrar(clinicaId, 'EXERCICIO_EDITADO', 'editou o exercício', { tipo: 'EXERCICIO', id: e.id, nome: e.nome });
     return detalheDoExercicio(clinicaId, exercicioId);
+  }
+
+  /** Criar direto é da permissão de exercícios (EXE-03); sem ela, o pedido é outra rota (EXE-04). */
+  function criarExercicio(clinicaId: string, corpo: unknown) {
+    exigir(clinicaId, 'EXERCICIOS');
+    const e = { id: novoId('exe'), clinicaId, ...validarExercicio(clinicaId, corpo) };
+    mundo.exercicios.push(e);
+    registrar(clinicaId, 'EXERCICIO_CRIADO', 'criou o exercício', { tipo: 'EXERCICIO', id: e.id, nome: e.nome });
+    return detalheDoExercicio(clinicaId, e.id);
+  }
+
+  /** Excluir é arquivar quando já foi prescrito alguma vez (EXE-Q3); nunca prescrito, sai de vez. */
+  function excluirExercicio(clinicaId: string, exercicioId: string) {
+    exigir(clinicaId, 'EXERCICIOS');
+    const e = exercicioDa(clinicaId, exercicioId);
+    const prescrito = mundo.prescricoes.some((p) => p.exercicioId === e.id);
+    if (prescrito) e.arquivado = true;
+    else mundo.exercicios = mundo.exercicios.filter((x) => x !== e);
+    registrar(clinicaId, 'EXERCICIO_EXCLUIDO', 'excluiu o exercício', { tipo: 'EXERCICIO', id: null, nome: e.nome });
+    return { arquivado: prescrito };
   }
 
   /** Nome, CNPJ (opcional), tag, UF, cidade e especialidade (CLI-04); `excetoId` ignora a própria clínica na tag. */
@@ -965,7 +991,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   /** A biblioteca para prescrever: todo profissional ativo da clínica lê; gerir é da permissão de exercícios. */
   function bibliotecaDaClinica(clinicaId: string) {
     if (!cargoEm(clinicaId)) throw naoEncontrado();
-    return mundo.exercicios.filter((e) => e.clinicaId === clinicaId).map(exercicioDaBiblioteca);
+    return mundo.exercicios.filter((e) => e.clinicaId === clinicaId && !e.arquivado).map(exercicioDaBiblioteca);
   }
 
   function prescricaoDoPaciente(id: string) {
@@ -1072,6 +1098,8 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['POST', /^\/api\/clinicas\/([\w-]+)\/profissionais\/([\w-]+)\/(desativar|reativar)$/, (m) => alterarVinculoProfissional(m[1], m[2], m[3] === 'reativar')],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/exercicios\/([\w-]+)$/, (m) => detalheDoExercicio(m[1], m[2])],
     ['PUT', /^\/api\/clinicas\/([\w-]+)\/exercicios\/([\w-]+)$/, (m, corpo) => editarExercicio(m[1], m[2], corpo)],
+    ['DELETE', /^\/api\/clinicas\/([\w-]+)\/exercicios\/([\w-]+)$/, (m) => excluirExercicio(m[1], m[2])],
+    ['POST', /^\/api\/clinicas\/([\w-]+)\/exercicios$/, (m, corpo) => criarExercicio(m[1], corpo)],
     ['POST', /^\/api\/prescricoes\/([\w-]+)\/execucoes\/iniciar$/, (m) => iniciar(m[1])],
     ['POST', /^\/api\/execucoes\/concluir$/, (_, corpo) => concluir(corpo)],
     ['POST', /^\/api\/execucoes\/([\w-]+)\/feedback$/, (m, corpo) => feedback(m[1], corpo)],
