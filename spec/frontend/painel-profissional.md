@@ -117,9 +117,20 @@ onde o trabalho clínico acontece, e adaptado ao celular.
 - **Celular:** abas embaixo (Tratamentos, Agenda, Ao vivo, Mais). "Ao vivo" é o
   trilho; "Mais" tem o resto do menu e o modo seguro. O seletor fica no cabeçalho.
 - **Sem clínica:** o início mostra as duas portas, criar ou entrar.
-- **Criar e procurar clínica** usam a casca do painel: o mesmo cabeçalho e o menu
-  lateral com as duas portas e a volta à última clínica, sem trilho. Procurar
-  começa pelo painel de controle com a busca; criar, pelo formulário.
+- **Criar e entrar em clínica** abrem em janelas que descem do topo, pelo seletor
+  de clínica ou pelo início sem clínica.
+- **Nome na tela:** "Acompanhamentos" (a pedido do Lucas, sexta rodada), no menu,
+  nos títulos, na permissão e nas mensagens.
+- **Novo acompanhamento** na barra de Acompanhamentos: paciente ativo e nome, numa
+  janela; nasce proposto (ACO-Q3) e abre a tela dele para os exercícios.
+- **Convidar** na barra de Pacientes e de Profissionais: o e-mail, numa janela
+  (CLI-08); o papel vem da aba.
+- **Popups:** ações no rodapé, à direita, "Cancelar" antes da confirmação;
+  confirmar o fim de um acompanhamento é a tecla vermelha.
+- **Interruptores e o "Meus / Da equipe"** vão e voltam com um quique de desenho
+  animado; parados com menos movimento.
+- **Barra de rolagem** fina, com o lugar reservado: aparecer não muda o tamanho de
+  nada.
 
 ## Endereços
 
@@ -128,7 +139,8 @@ onde o trabalho clínico acontece, e adaptado ao celular.
 `/profissionais/{vinculoId}`, `/exercicios` e `/exercicios/{exercicioId}`,
 `/historico`, `/clinica` e `/ao-vivo`. `/dashboard`
 do profissional leva à última clínica aberta neste navegador, ou à primeira.
-`/clinicas/nova` e `/clinicas/procurar` usam a casca do painel sem clínica.
+Criar e entrar em clínica são janelas, abertas pelo seletor e pelo início sem
+clínica; `/clinicas/nova` e `/clinicas/procurar` levam a `/dashboard`.
 
 ## Contrato
 
@@ -144,7 +156,8 @@ e `GET /api/me/solicitacoes`; e, para detalhe e gestão,
 `GET|PUT /api/clinicas/{id}/exercicios/{exercicioId}` e `PUT /api/clinicas/{id}`.
 Para mudar o tratamento (plano 08): `PUT /api/acompanhamentos/{id}` (nome),
 `POST /api/acompanhamentos/{id}/prescricoes`, `PUT /api/prescricoes/{id}`,
-`POST /api/acompanhamentos/{id}/finalizar`, `PUT /api/acompanhamentos/{id}/consulta`
+`POST /api/acompanhamentos/{id}/finalizar`, `PUT /api/acompanhamentos/{id}/consulta`, `GET /api/clinicas/{id}/pacientes-para-acompanhar`,
+`POST /api/clinicas/{id}/acompanhamentos` (propor), `POST /api/clinicas/{id}/convites`
 (marcar ou trocar a próxima consulta, só o profissional do tratamento) e a
 biblioteca para prescrever,
 `GET /api/clinicas/{id}/exercicios`, que todo profissional ativo da clínica lê.
@@ -157,7 +170,7 @@ biblioteca e início de execução trazem `acoes` (`{ ida, volta }`). Formatos e
 
 ## Fora desta entrega
 
-Propor tratamento novo, remover exercício do tratamento (no backend é
+Remover exercício do tratamento (no backend é
 `removida_em`, plano 08), passar o tratamento a outro profissional, convidar,
 criar e arquivar exercício, solicitação de exercício (EXE-04), remarcar e
 cancelar consulta, passagem de posse, editar o fuso da clínica, e plano e conta

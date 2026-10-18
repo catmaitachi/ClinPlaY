@@ -36,6 +36,11 @@
 
 /* Cartão clicável: relevo discreto, sobe no hover, afunda no clique. */
 .porta {
+  width: 100%;
+  border: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   display: flex;
   align-items: flex-start;
   gap: var(--cp-space-4);

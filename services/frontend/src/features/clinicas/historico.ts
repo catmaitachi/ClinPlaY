@@ -12,7 +12,7 @@ export type CategoriaDoHistorico = 'vinculos' | 'permissoes' | 'exercicios' | 't
 export const CATEGORIAS: ReadonlyArray<{ id: CategoriaDoHistorico; nome: string }> = [
   { id: 'vinculos', nome: 'Vínculos' },
   { id: 'permissoes', nome: 'Permissões' },
-  { id: 'tratamentos', nome: 'Tratamentos' },
+  { id: 'tratamentos', nome: 'Acompanhamentos' },
   { id: 'exercicios', nome: 'Exercícios' },
   { id: 'clinica', nome: 'Clínica' },
 ];
@@ -35,7 +35,7 @@ export const CATEGORIA_DO_TIPO: Record<TipoDeEvento, CategoriaDoHistorico> = {
   CLINICA_EDITADA: 'clinica',
 };
 
-/** O ícone diz a ação antes da frase: entrar, sair, permissão, exercício, tratamento, clínica. */
+/** O ícone diz a ação antes da frase: entrar, sair, permissão, exercício, acompanhamento, clínica. */
 export const ICONE_DO_TIPO: Record<TipoDeEvento, NomeSimbolo> = {
   VINCULO_APROVADO: 'how_to_reg',
   VINCULO_RECUSADO: 'close',

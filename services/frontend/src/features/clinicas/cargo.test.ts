@@ -18,7 +18,7 @@ describe('cargo na clínica', () => {
     assert.equal(rotuloDoCargo({ responsavel: false, permissoes: ['EXERCICIOS', 'PACIENTES', 'AGENDA'] }), 'Exercícios, pacientes e agenda');
   });
 
-  it('o menu traz tratamentos e agenda sempre, e o resto só quando o painel trouxe a seção', () => {
+  it('o menu traz acompanhamentos e agenda sempre, e o resto só quando o painel trouxe a seção', () => {
     assert.deepEqual(itensDoMenu({ meusAcompanhamentos: [], minhaAgenda: [] }), ['tratamentos', 'agenda']);
     assert.deepEqual(
       itensDoMenu({ meusAcompanhamentos: [], historico: [], agendaDaEquipe: [], dados: { cnpj: null, tag: '', publica: true, fuso: 'America/Sao_Paulo', responsavel: '', contagens: { profissionais: 0, pacientes: 0, exercicios: 0, tratamentosAtivos: 0 } } }),

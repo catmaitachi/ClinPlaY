@@ -1,6 +1,6 @@
 /*
  * A busca das listas do painel (pacientes, profissionais, exercícios e
- * tratamentos): filtra no navegador o que o painel já trouxe. Sem acento e sem
+ * acompanhamentos): filtra no navegador o que o painel já trouxe. Sem acento e sem
  * caixa, para "lucia" achar "Lúcia", e por palavras, para "ana sil" achar
  * "Ana Paula Silva".
  */

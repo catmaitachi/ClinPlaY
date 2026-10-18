@@ -524,3 +524,27 @@ describe('quinta rodada do painel', () => {
     assert.throws(() => put(api, `/api/prescricoes/${p.id}`, { ...corpo, acoes: { ida: 'x'.repeat(17), volta: 'Volta' } }), erroCom(400));
   });
 });
+
+describe('sexta rodada do painel', () => {
+  it('propor um acompanhamento: nasce proposto, do profissional que propôs, e entra no histórico', () => {
+    const { mundo, api } = comoProfissional();
+    const pacientes = get<Array<{ vinculoId: string; nome: string }>>(api, '/api/clinicas/movimento/pacientes-para-acompanhar');
+    assert.ok(!pacientes.some((p) => p.nome.startsWith('Tereza')), 'paciente desativado não aparece');
+    const vera = pacientes.find((p) => p.nome === 'Vera Campos')!;
+    const { id } = post(api, '/api/clinicas/movimento/acompanhamentos', { pacienteVinculoId: vera.vinculoId, titulo: 'Fortalecimento' }) as { id: string };
+    const a = mundo.acompanhamentos.find((x) => x.id === id)!;
+    assert.equal(a.situacao, 'PROPOSTO');
+    assert.equal(a.profissionalId, 'rafael');
+    assert.equal(get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').historico?.[0].tipo, 'TRATAMENTO_PROPOSTO');
+    assert.throws(() => post(api, '/api/clinicas/movimento/acompanhamentos', { pacienteVinculoId: vera.vinculoId, titulo: 'x' }), erroCom(400));
+  });
+
+  it('convidar pede a permissão do papel e um e-mail válido', () => {
+    const { api } = comoProfissional();
+    const r = post(api, '/api/clinicas/movimento/convites', { email: 'Nova@Exemplo.com', papel: 'PACIENTE' }) as { email: string };
+    assert.equal(r.email, 'nova@exemplo.com');
+    assert.throws(() => post(api, '/api/clinicas/movimento/convites', { email: 'sem-arroba', papel: 'PACIENTE' }), erroCom(400));
+    // No Instituto Respira o Rafael tem pacientes, mas não profissionais.
+    assert.throws(() => post(api, '/api/clinicas/respira/convites', { email: 'a@b.com', papel: 'PROFISSIONAL' }), erroCom(403));
+  });
+});

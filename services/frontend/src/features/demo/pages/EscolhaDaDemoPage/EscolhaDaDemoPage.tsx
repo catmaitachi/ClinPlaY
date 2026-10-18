@@ -14,7 +14,7 @@ const OPCOES: Array<{ perfil: PerfilPublico; icone: NomeSimbolo; titulo: string;
     perfil: 'paciente',
     icone: 'physical_therapy',
     titulo: 'Paciente',
-    texto: 'Marina faz tratamento em três clínicas. Faça um exercício com ela.',
+    texto: 'Marina faz acompanhamento em três clínicas. Faça um exercício com ela.',
   },
   {
     perfil: 'profissional',

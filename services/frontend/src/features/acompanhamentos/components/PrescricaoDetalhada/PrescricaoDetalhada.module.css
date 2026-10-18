@@ -99,54 +99,80 @@
   transform: translateY(0.15em);
 }
 
-/* Ficha do que foi prescrito: rótulo pequeno em cima, valor embaixo. As duas
-   grades se esticam até a borda da coluna (auto-fit, não auto-fill), e o poço dos
-   números fica com a largura exata da ficha de cima. */
-.ficha,
-.numeros {
+/* A receita: duas linhas corridas, cada dado separado por um ponto. */
+.receita {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
-  gap: var(--cp-space-3) var(--cp-space-4);
+  gap: var(--cp-space-1);
+}
+
+.receita p {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cp-space-3);
+  max-width: none;
   margin: 0;
+  color: var(--cp-text);
 }
 
-.ficha div,
+.receita p > :first-child {
+  flex: none;
+  color: var(--cp-text-soft);
+  transform: translateY(0.15em);
+}
+
+/* Cada dado inteiro numa peça; o ponto fica no FIM de cada um, então a quebra de
+   linha nunca começa por ele. */
+.itens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--cp-space-2);
+}
+
+.itens > span {
+  white-space: nowrap;
+}
+
+.itens > span:not(:last-child)::after {
+  content: '·';
+  margin-left: var(--cp-space-2);
+  color: var(--cp-text-muted);
+}
+
+/* O que aconteceu: três números grandes, cada um com a legenda embaixo, sem caixa. */
+.numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-3) var(--cp-space-7);
+  margin: 0;
+  padding-top: var(--cp-space-3);
+  border-top: 1px solid var(--cp-border-faint);
+}
+
 .numeros div {
-  display: grid;
-  gap: 0.1rem;
+  display: flex;
+  flex-direction: column-reverse;
 }
 
-.ficha dt,
 .numeros dt {
   font-size: var(--cp-step--1);
   color: var(--cp-text-soft);
 }
 
-.ficha dd,
 .numeros dd {
   margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  font-weight: 800;
   color: var(--cp-ink);
-  font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-/* Os números do que aconteceu ficam num poço: é o resultado, não a receita. Cada
-   número na largura do próprio texto, espalhados até a borda, quebrando linha só
-   quando não cabem: "Dificuldade média" não parte em duas. */
-.numeros {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  padding: var(--cp-space-3) var(--cp-space-4);
-  white-space: nowrap;
-  border-radius: var(--cp-radius-lg);
-  background: var(--cp-bg-sunken);
 }
 
 /* Embaixo do exercício, o que fica a um toque: instruções e execuções. */
 .rodape {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0 var(--cp-space-6);
 }
 
@@ -199,7 +225,7 @@
 }
 
 .todas {
-  justify-self: end;
+  margin-left: auto;
 }
 
 .abrir:focus-visible {

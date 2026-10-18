@@ -51,8 +51,9 @@ function Estado({ a, hoje, comAcao }: { a: AcompanhamentoNaClinica; hoje: string
  * Um paciente na lista do profissional. A linha inteira leva ao acompanhamento;
  * a ação do momento ("Ver feedback", "Marcar consulta") abre um painel dentro da
  * própria linha, que desliza abrindo e fechando, e resolvida ela some sem a
- * pessoa sair da lista. Com os feedbacks abertos, "Marcar todos como vistos" fica
- * ao lado do botão que os abriu; cada um também se dá por visto sozinho.
+ * pessoa sair da lista. Os feedbacks abertos começam no alinhamento da foto, e
+ * "Marcar todos como vistos" fecha a lista, à direita; cada um também se dá por
+ * visto sozinho.
  */
 export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConcluir, aoAtualizar, daEquipe = false }: Props) {
   const motivo = daEquipe ? null : motivoDeAtencao(a);
@@ -111,17 +112,11 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
         <span className={styles.acao}>
           {daEquipe && (
             <span className={styles.profissional}>
+              <span className={styles.nomeDoProfissional}>{a.profissional.nome}</span>
               <span className={styles.foto} aria-hidden="true">
                 <RetratoDoPaciente nome={a.profissional.nome} avatar={a.profissional.avatar} />
               </span>
-              <span className={styles.nomeDoProfissional}>{a.profissional.nome}</span>
             </span>
-          )}
-          {acao?.painel === 'feedback' && aberto === 'feedback' && a.feedbacksNovos.length > 1 && (
-            <button type="button" className={styles.todos} onClick={() => void ver(a.feedbacksNovos.map((f) => f.id))} disabled={vistos.enviando}>
-              <Simbolo nome="check" tamanho={1.05} />
-              Marcar todos como vistos
-            </button>
           )}
           {acao && (
             <button
@@ -142,7 +137,17 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
       {acao && (
         <div id={idPainel} className={styles.painel} data-aberto={aberto === acao.painel || undefined} inert={aberto !== acao.painel}>
           <div className={styles.dentro}>
-            {acao.painel === 'feedback' && <FeedbacksNovos feedbacks={a.feedbacksNovos} aoVer={(id) => void ver([id])} erro={vistos.erro} />}
+            {acao.painel === 'feedback' && (
+              <div className={styles.feedbacks}>
+                <FeedbacksNovos feedbacks={a.feedbacksNovos} aoVer={(id) => void ver([id])} erro={vistos.erro} />
+                {a.feedbacksNovos.length > 1 && (
+                  <button type="button" className={styles.todos} onClick={() => void ver(a.feedbacksNovos.map((f) => f.id))} disabled={vistos.enviando}>
+                    <Simbolo nome="check" tamanho={1.05} />
+                    Marcar todos como vistos
+                  </button>
+                )}
+              </div>
+            )}
             {acao.painel === 'consulta' && (
               <MarcarConsulta clinicaId={clinicaId} pacienteVinculoId={a.paciente.vinculoId} paciente={a.paciente.nome} hoje={hoje} aoConcluir={aoConcluir} />
             )}

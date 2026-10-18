@@ -1,1 +1,1 @@
-export { TratamentosVinculados } from './TratamentosVinculados';
+export { AcompanhamentosVinculados } from './AcompanhamentosVinculados';

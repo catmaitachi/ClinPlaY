@@ -7,7 +7,7 @@ export const NOME_DA_PERMISSAO: Record<Permissao, string> = {
   PACIENTES: 'Pacientes',
   PROFISSIONAIS: 'Profissionais',
   CLINICA: 'Dados da clínica',
-  ACOMPANHAMENTOS: 'Tratamentos',
+  ACOMPANHAMENTOS: 'Acompanhamentos',
   AGENDA: 'Agenda',
 };
 
@@ -30,7 +30,7 @@ export function iconeDoCargo(cargo: Cargo): NomeSimbolo {
 export type ItemDoMenu = 'tratamentos' | 'agenda' | 'pacientes' | 'profissionais' | 'exercicios' | 'historico' | 'clinica';
 
 export const ITENS_DO_MENU: Record<ItemDoMenu, { rotulo: string; icone: NomeSimbolo }> = {
-  tratamentos: { rotulo: 'Tratamentos', icone: 'clinical_notes' },
+  tratamentos: { rotulo: 'Acompanhamentos', icone: 'clinical_notes' },
   agenda: { rotulo: 'Agenda', icone: 'calendar_month' },
   pacientes: { rotulo: 'Pacientes', icone: 'groups' },
   profissionais: { rotulo: 'Profissionais', icone: 'badge' },
@@ -40,7 +40,7 @@ export const ITENS_DO_MENU: Record<ItemDoMenu, { rotulo: string; icone: NomeSimb
 };
 
 /**
- * O que o menu mostra, na ordem do trabalho do dia. Tratamentos e agenda são de todo
+ * O que o menu mostra, na ordem do trabalho do dia. Acompanhamentos e agenda são de todo
  * profissional; o resto aparece só quando o painel trouxe a seção, porque quem
  * decide o que o cargo libera é o servidor. O que não é permitido some, não fica
  * cinza: um item desabilitado promete uma porta que nunca abre.
@@ -71,6 +71,6 @@ export const O_QUE_A_PERMISSAO_GERE: Record<Permissao, string> = {
   PACIENTES: 'Vínculos e pedidos de pacientes',
   PROFISSIONAIS: 'Vínculos, pedidos e permissões da equipe',
   CLINICA: 'Os dados da clínica',
-  ACOMPANHAMENTOS: 'Tratamentos de outros profissionais',
+  ACOMPANHAMENTOS: 'Acompanhamentos de outros profissionais',
   AGENDA: 'A agenda de outros profissionais',
 };

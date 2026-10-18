@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
+import { Pilula } from '../../../../components/ui/Pilula/Pilula';
 import { LineChart, type PontoDaLinha } from '../../../../components/ui/LineChart/LineChart';
-import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useAcao } from '../../../../hooks/useAcao';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import type { ExercicioDaBiblioteca } from '../../../clinicas/types';
@@ -21,10 +20,10 @@ type Props = { a: AcompanhamentoDto; hoje: string; aoMudar: () => void };
 const semana = (iso: string) => dataCurta(iso).split(', ')[1];
 
 /**
- * O tratamento visto pelo profissional (ACO-08, ACO-13): a barra até a consulta
+ * O acompanhamento visto pelo profissional (ACO-08, ACO-13): a barra até a consulta
  * e, embaixo dela, a adesão por semana; cada exercício com o que foi prescrito,
  * como está, a dificuldade em linha e, recolhidas, as execuções dele, com a
- * marca do que ainda não foi visto. Quem pode mudar o tratamento ajusta e
+ * marca do que ainda não foi visto. Quem pode mudar o acompanhamento ajusta e
  * adiciona exercícios numa janela que desce do topo.
  */
 export function VistaDoProfissional({ a, hoje, aoMudar }: Props) {
@@ -77,10 +76,9 @@ export function VistaDoProfissional({ a, hoje, aoMudar }: Props) {
             Exercícios <span className={styles.contagem}>{a.prescricoes.length}</span>
           </h2>
           {a.podeEditar && (
-            <Button type="button" variant="link" inline size="sm" onClick={() => setAdicionando(true)}>
-              <Simbolo nome="playlist_add" tamanho={1.1} />
+            <Pilula icone="playlist_add" onClick={() => setAdicionando(true)}>
               Adicionar exercício
-            </Button>
+            </Pilula>
           )}
         </div>
 

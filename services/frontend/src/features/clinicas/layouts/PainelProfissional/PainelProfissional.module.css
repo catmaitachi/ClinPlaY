@@ -32,14 +32,6 @@
   --menu: var(--menu-estreito);
 }
 
-/* Fora de uma clínica (criar e procurar): menu e conteúdo, sem trilho. */
-.painel[data-sem-trilho] {
-  grid-template-columns: var(--menu) minmax(0, 1fr);
-  grid-template-areas:
-    'cabeca cabeca'
-    'menu conteudo';
-}
-
 /* ---- Cabeçalho ---- */
 
 .cabeca {
@@ -66,6 +58,17 @@
   height: calc(100dvh - var(--cabeca));
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* O lugar da barra fica reservado desde o começo: quando ela aparece (uma seção
+     do trilho abriu), nada encolhe. Fina e quase da cor do fundo. */
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cp-border-soft) transparent;
+}
+
+/* A rolagem do meio é a da página: o mesmo acordo, só com o painel na tela, para a
+   landing seguir de ponta a ponta sem a faixa reservada. */
+:global(html:has([data-painel])) {
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: var(--cp-border-soft) transparent;
 }
@@ -159,33 +162,11 @@
 
   /* A altura das abas vira folga: o painel a reserva embaixo, e o selo da demo
      lê a mesma variável para nascer acima delas em vez de por cima. */
-  :global(body):has(.painel:not([data-sem-trilho])) {
+  :global(body):has(.painel) {
     --cp-folga-inferior: calc(4.25rem + env(safe-area-inset-bottom, 0px));
   }
 
-  .painel:not([data-sem-trilho]) {
+  .painel {
     padding-bottom: var(--cp-folga-inferior);
-  }
-
-  /* Sem clínica não há abas embaixo: o menu vira uma faixa no topo do conteúdo. */
-  .painel[data-sem-trilho] {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    grid-template-areas:
-      'cabeca'
-      'menu'
-      'conteudo';
-  }
-
-  .painel[data-sem-trilho] .menu {
-    display: block;
-    position: static;
-    height: auto;
-    padding: var(--cp-space-3) var(--cp-space-4) 0;
-    border-right: none;
-  }
-
-  .painel[data-sem-trilho] .conteudo {
-    padding-top: var(--cp-space-4);
   }
 }

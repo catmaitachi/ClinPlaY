@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { AcoesDoDialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Celular } from '../../../../components/ui/Celular/Celular';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { SelectField } from '../../../../components/ui/SelectField/SelectField';
@@ -32,7 +33,7 @@ type Props = { aoSalvar: (a: AcompanhamentoDto) => void; aoCancelar: () => void 
 );
 
 /**
- * Ajustar uma prescrição, ou adicionar um exercício da biblioteca ao tratamento
+ * Ajustar uma prescrição, ou adicionar um exercício da biblioteca ao acompanhamento
  * (ACO-03, ACO-04), dentro da janela que desce do topo. Ao escolher o exercício,
  * os tempos e os nomes da ida e da volta recomendados vêm preenchidos (EXE-Q4) e
  * o profissional ajusta para o paciente. Os limites são os dos minijogos; o
@@ -92,7 +93,7 @@ export function FormularioDePrescricao(props: Props) {
           <div className={styles.largo}>
             <SelectField
               label="Exercício"
-              placeholder={props.biblioteca.length ? 'Escolha da biblioteca' : 'Todos os exercícios já estão no tratamento'}
+              placeholder={props.biblioteca.length ? 'Escolha da biblioteca' : 'Todos os exercícios já estão no acompanhamento'}
               value={dados.exercicioId}
               onChange={(e) => escolherExercicio(e.target.value)}
               options={props.biblioteca.map((e) => ({ value: e.id, label: `${e.nome} · ${metadadosDe(e.minijogo)?.nome ?? ''}` }))}
@@ -171,12 +172,14 @@ export function FormularioDePrescricao(props: Props) {
       </div>
 
       <div className={styles.acoes}>
-        <Button type="submit" variant="primary" size="sm" inline disabled={acao.enviando || !prontoParaEnviar}>
-          {acao.enviando ? 'Salvando…' : props.modo === 'ajustar' ? 'Salvar ajuste' : 'Adicionar ao tratamento'}
-        </Button>
-        <Button type="button" variant="link" inline onClick={props.aoCancelar} disabled={acao.enviando}>
-          Cancelar
-        </Button>
+        <AcoesDoDialogo>
+          <Button type="button" variant="link" inline onClick={props.aoCancelar} disabled={acao.enviando}>
+            Cancelar
+          </Button>
+          <Button type="submit" variant="primary" size="sm" inline disabled={acao.enviando || !prontoParaEnviar}>
+            {acao.enviando ? 'Salvando…' : props.modo === 'ajustar' ? 'Salvar ajuste' : 'Adicionar ao acompanhamento'}
+          </Button>
+        </AcoesDoDialogo>
       </div>
     </form>
   );

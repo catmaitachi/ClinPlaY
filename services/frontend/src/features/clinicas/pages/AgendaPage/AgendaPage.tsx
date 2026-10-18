@@ -17,7 +17,7 @@ const DIA = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', 
 /**
  * A agenda do profissional nesta clínica: o calendário do mês e, embaixo, as
  * consultas do dia escolhido. Com a permissão de agenda, dá para ver a da equipe
- * inteira. Marcar consulta acontece na linha do tratamento; aqui é
+ * inteira. Marcar consulta acontece na linha do acompanhamento; aqui é
  * leitura (plano 07, tarefa 2).
  */
 export function AgendaPage() {
@@ -90,7 +90,7 @@ export function AgendaPage() {
           consultas={doDia}
           clinicaId={clinicaId}
           hoje={hoje}
-          vazio="Nenhuma consulta neste dia. Marque pela linha do tratamento, em Tratamentos."
+          vazio="Nenhuma consulta neste dia. Marque pela linha do acompanhamento, em Acompanhamentos."
         />
       </section>
     </div>

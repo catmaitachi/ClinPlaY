@@ -12,19 +12,19 @@ const SITUACAO: Record<SituacaoDoAcompanhamento, string> = {
   CANCELADO: 'Cancelado',
 };
 
-type Tratamento = { id: string; titulo: string; situacao: SituacaoDoAcompanhamento; com: string; acessivel: boolean };
+type Acompanhamento = { id: string; titulo: string; situacao: SituacaoDoAcompanhamento; com: string; acessivel: boolean };
 
 /**
- * Os tratamentos ligados a uma pessoa da clínica, no detalhe dela: do paciente
- * (com quem conduz) ou do profissional (com qual paciente). Só abre o tratamento
+ * Os acompanhamentos ligados a uma pessoa da clínica, no detalhe dela: do paciente
+ * (com quem conduz) ou do profissional (com qual paciente). Só abre o acompanhamento
  * quem pode: o dono dele ou quem tem a permissão de acompanhamentos.
  */
-export function TratamentosVinculados({ clinicaId, tratamentos }: { clinicaId: string; tratamentos: Tratamento[] }) {
+export function AcompanhamentosVinculados({ clinicaId, acompanhamentos }: { clinicaId: string; acompanhamentos: Acompanhamento[] }) {
   const realce = useRealceDeslizante<HTMLUListElement>(`.${styles.item}`);
-  if (tratamentos.length === 0) return <p className={styles.suave}>Nenhum tratamento aqui ainda.</p>;
+  if (acompanhamentos.length === 0) return <p className={styles.suave}>Nenhum acompanhamento aqui ainda.</p>;
   return (
     <ul ref={realce.ref} className={`${styles.lista} ${realce.classe}`}>
-      {tratamentos.map((t) => {
+      {acompanhamentos.map((t) => {
         const conteudo = (
           <>
             <span className={styles.itemNome}>

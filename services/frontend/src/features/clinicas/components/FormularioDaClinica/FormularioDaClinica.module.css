@@ -12,7 +12,8 @@
 
 .largo,
 .visibilidade,
-.acoes {
+.acoes,
+.rodape {
   grid-column: 1 / -1;
 }
 

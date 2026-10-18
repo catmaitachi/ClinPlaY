@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useDivulgacao } from '../../../../hooks/useDivulgacao';
 import { iconeDoCargo } from '../../cargo';
 import type { MinhaClinica } from '../../types';
 import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
+import { PortasDaClinica, type Porta } from '../PortasDaClinica/PortasDaClinica';
 import styles from './SeletorDeClinica.module.css';
 
 type Props = { atual: MinhaClinica | null; clinicas: MinhaClinica[] };
@@ -24,6 +26,11 @@ const totalDeAtencao = (c: MinhaClinica) => c.atencao.feedbacksNaoVistos + c.ate
 export function SeletorDeClinica({ atual, clinicas }: Props) {
   const realce = useRealceDeslizante<HTMLUListElement>(`.${styles.clinica}`);
   const d = useDivulgacao();
+  const [porta, setPorta] = useState<Porta | null>(null);
+  const abrir = (qual: Porta) => {
+    d.fechar();
+    setPorta(qual);
+  };
   const { pathname } = useLocation();
   const secao = atual ? (pathname.split(`/clinicas/${atual.id}/`)[1]?.split('/')[0] ?? 'tratamentos') : 'tratamentos';
   const destinoDaSecao = ['tratamentos', 'agenda', 'ao-vivo'].includes(secao) ? secao : 'tratamentos';
@@ -77,16 +84,17 @@ export function SeletorDeClinica({ atual, clinicas }: Props) {
         </ul>
 
         <div className={styles.novas}>
-          <Link to="/clinicas/nova" className={styles.acao} onClick={d.fechar}>
+          <button type="button" className={styles.acao} onClick={() => abrir('criar')}>
             <Simbolo nome="add" tamanho={1.15} />
             Criar uma clínica
-          </Link>
-          <Link to="/clinicas/procurar" className={styles.acao} onClick={d.fechar}>
+          </button>
+          <button type="button" className={styles.acao} onClick={() => abrir('entrar')}>
             <Simbolo nome="search" tamanho={1.15} />
             Entrar em uma clínica
-          </Link>
+          </button>
         </div>
       </div>
+      <PortasDaClinica porta={porta} aoFechar={() => setPorta(null)} />
     </div>
   );
 }

@@ -134,29 +134,10 @@ export const routes: RouteObject[] = [
               },
             ],
           },
-          {
-            /* Criar e procurar clínica: a casca do painel do profissional, com o
-               mesmo cabeçalho e menu lateral, sem o trilho. */
-            path: '/clinicas',
-            lazy: async () => ({
-              Component: (await import('../features/clinicas/layouts/PainelSemClinica/PainelSemClinica')).PainelSemClinica,
-            }),
-            children: [
-              {
-                path: 'nova',
-                lazy: async () => ({
-                  Component: (await import('../features/clinicas/pages/NovaClinicaPage/NovaClinicaPage')).NovaClinicaPage,
-                }),
-              },
-              {
-                path: 'procurar',
-                lazy: async () => ({
-                  Component: (await import('../features/clinicas/pages/ProcurarClinicaPage/ProcurarClinicaPage'))
-                    .ProcurarClinicaPage,
-                }),
-              },
-            ],
-          },
+          /* Criar e entrar em clínica viraram janelas (sexta rodada): os endereços
+             antigos levam ao início, de onde o seletor e as portas as abrem. */
+          { path: '/clinicas/nova', element: <Navigate to="/dashboard" replace /> },
+          { path: '/clinicas/procurar', element: <Navigate to="/dashboard" replace /> },
           {
             /* O painel do profissional, sempre dentro de uma clínica (F12): casca
                própria, com menu lateral e trilho ao vivo. O acompanhamento é a

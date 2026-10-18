@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { combina } from '../../busca';
+import { Convidar } from '../../components/Convidar/Convidar';
 import { BarraDaAba, GrupoDeFiltro } from '../../components/BarraDaAba/BarraDaAba';
 import { RetratoDoPaciente } from '../../components/RetratoDoPaciente/RetratoDoPaciente';
 import { useClinicaAberta } from '../../contexto';
@@ -48,7 +49,9 @@ export function PacientesPage() {
             />
           ),
         }}
-      />
+      >
+        <Convidar clinicaId={clinicaId} papel="PACIENTE" />
+      </BarraDaAba>
 
       {achados.length === 0 ? (
         <p className={styles.vazio}>{todos.length === 0 ? 'Nenhum paciente vinculado ainda.' : 'Nenhum paciente com essa busca.'}</p>
@@ -66,7 +69,7 @@ export function PacientesPage() {
                 </span>
                 <span className={styles.coluna}>Desde {dataAbreviada(p.desde)}</span>
                 <span className={styles.coluna}>
-                  {p.tratamentosAtivos === 0 ? 'Sem tratamento ativo' : <strong>{quantos(p.tratamentosAtivos, 'tratamento ativo', 'tratamentos ativos')}</strong>}
+                  {p.tratamentosAtivos === 0 ? 'Sem acompanhamento ativo' : <strong>{quantos(p.tratamentosAtivos, 'acompanhamento ativo', 'acompanhamentos ativos')}</strong>}
                 </span>
                 <span className={styles.chips}>
                   {p.ativo ? (

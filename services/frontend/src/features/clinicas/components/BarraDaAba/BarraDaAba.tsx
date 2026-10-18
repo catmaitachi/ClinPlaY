@@ -9,7 +9,7 @@ type Props = {
   titulo: string;
   busca?: { rotulo: string; placeholder: string; valor: string; aoMudar: (valor: string) => void };
   /** Os filtros ficam recolhidos atrás de um botão; `ativos` conta quantos estão valendo. */
-  filtros?: { ativos: number; conteudo: ReactNode; aoLimpar: () => void };
+  filtros?: { ativos: number; conteudo: ReactNode; aoLimpar: () => void; resumo?: string };
   /** O que vai à direita da faixa: ações da aba, como "Editar". */
   children?: ReactNode;
 };
@@ -55,6 +55,12 @@ export function BarraDaAba({ titulo, busca, filtros, children }: Props) {
           <button type="button" className={styles.limpar} onClick={filtros.aoLimpar}>
             Limpar filtros
           </button>
+        )}
+        {/* O que sobrou com os filtros, logo depois do "Limpar": a resposta ao lado da pergunta. */}
+        {filtros?.resumo && (
+          <span className={styles.resumo} aria-live="polite">
+            {filtros.resumo}
+          </span>
         )}
         {children && <div className={styles.acoes}>{children}</div>}
       </div>

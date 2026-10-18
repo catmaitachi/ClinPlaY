@@ -42,7 +42,7 @@ export type AcompanhamentoNaClinica = {
   /** `vinculoId` é o vínculo do paciente com a clínica: é ele que a agenda usa para marcar consulta. */
   /** `avatar` é a foto do paciente; nula sem foto ou com o modo seguro ligado (IDE-18). */
   paciente: { id: string; nome: string; avatar: string | null; vinculoId: string };
-  /** Quem conduz o tratamento; a lista da equipe mostra a foto e o nome dele. */
+  /** Quem conduz o acompanhamento; a lista da equipe mostra a foto e o nome dele. */
   profissional: { id: string; nome: string; avatar: string | null };
   /** A barra até a consulta, a mesma que o paciente vê; `null` fora de ATIVO. */
   barra: BarraDto | null;
@@ -64,7 +64,7 @@ export type TratamentoDoPaciente = {
   titulo: string;
   situacao: SituacaoDoAcompanhamento;
   profissional: string;
-  /** O profissional pode abrir o tratamento (é dele, ou tem a permissão de acompanhamentos). */
+  /** O profissional pode abrir o acompanhamento (é dele, ou tem a permissão de acompanhamentos). */
   acessivel: boolean;
 };
 
@@ -77,13 +77,13 @@ export type DetalheDoPaciente = PacienteDaClinica & {
   podeGerir: boolean;
 };
 
-/** Um tratamento conduzido pelo profissional, no detalhe dele. */
+/** Um acompanhamento conduzido pelo profissional, no detalhe dele. */
 export type TratamentoDoProfissional = {
   id: string;
   titulo: string;
   situacao: SituacaoDoAcompanhamento;
   paciente: string;
-  /** Quem vê pode abrir o tratamento (é dele, ou tem a permissão de acompanhamentos). */
+  /** Quem vê pode abrir o acompanhamento (é dele, ou tem a permissão de acompanhamentos). */
   acessivel: boolean;
 };
 
@@ -168,7 +168,7 @@ export type DadosDaClinica = {
 export type PainelDaClinica = {
   clinica: MinhaClinica;
   meusAcompanhamentos: AcompanhamentoNaClinica[];
-  /** Os tratamentos da clínica inteira, de todos os profissionais; só com a permissão de acompanhamentos. */
+  /** Os acompanhamentos da clínica inteira, de todos os profissionais; só com a permissão de acompanhamentos. */
   acompanhamentosDaEquipe?: AcompanhamentoNaClinica[];
   /** As consultas marcadas do próprio profissional nesta clínica, de hoje em diante. */
   minhaAgenda: ConsultaDaAgenda[];

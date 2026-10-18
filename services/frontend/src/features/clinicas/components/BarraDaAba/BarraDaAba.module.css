@@ -23,9 +23,10 @@
   color: var(--cp-ink);
 }
 
-/* A busca é quem cede: encolhe antes de qualquer peça da faixa quebrar linha. */
+/* A busca é quem cede, até a medida em que ainda dá para ler o que se digita;
+   abaixo disso, as ações descem para a linha de baixo, à direita. */
 .busca {
-  flex: 1 1 8rem;
+  flex: 1 1 12rem;
   max-width: 24rem;
   min-width: 0;
 }
@@ -220,4 +221,11 @@
   outline: none;
   border-radius: var(--cp-radius-sm);
   box-shadow: var(--cp-ring-focus);
+}
+
+.resumo {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

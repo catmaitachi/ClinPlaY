@@ -1,14 +1,15 @@
-/* Criar e procurar clínica, dentro da casca do painel: a barra da aba em cima e o
-   conteúdo na largura do meio; o formulário fica numa medida de leitura. */
-.pagina {
-  display: grid;
-  gap: var(--cp-space-6);
-}
-
-.formulario {
+/* Criar e entrar em clínica, dentro das janelas que descem do topo. */
+.criar,
+.entrar {
   display: grid;
   gap: var(--cp-space-4);
-  max-width: 44rem;
+}
+
+/* A lista de resultados rola dentro da janela, com a busca sempre à vista. */
+.entrar .resultados {
+  max-height: min(26rem, 55dvh);
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .nota {

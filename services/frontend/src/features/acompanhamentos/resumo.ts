@@ -1,9 +1,9 @@
 import type { ExecucaoDto } from './types.ts';
 
 /*
- * O resumo de um exercício do tratamento, para o profissional ler de relance:
+ * O resumo de um exercício do acompanhamento, para o profissional ler de relance:
  * quantas vezes foi feito, a dificuldade média e para onde ela anda. Calculado
- * das execuções que o tratamento já traz; puro e testado.
+ * das execuções que o acompanhamento já traz; puro e testado.
  */
 
 export type Tendencia = 'caindo' | 'subindo' | 'estavel';

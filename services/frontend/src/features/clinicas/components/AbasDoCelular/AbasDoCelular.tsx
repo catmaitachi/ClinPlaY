@@ -9,7 +9,7 @@ import styles from './AbasDoCelular.module.css';
 type Aba = { destino: 'tratamentos' | 'agenda' | 'ao-vivo'; rotulo: string; icone: NomeSimbolo };
 
 const ABAS: Aba[] = [
-  { destino: 'tratamentos', rotulo: 'Tratamentos', icone: 'clinical_notes' },
+  { destino: 'tratamentos', rotulo: 'Acompanhamentos', icone: 'clinical_notes' },
   { destino: 'agenda', rotulo: 'Agenda', icone: 'calendar_month' },
   { destino: 'ao-vivo', rotulo: 'Ao vivo', icone: 'sensors' },
 ];

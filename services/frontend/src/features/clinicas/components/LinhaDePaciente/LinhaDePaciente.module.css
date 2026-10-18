@@ -217,24 +217,14 @@
   white-space: nowrap;
 }
 
-/* Com os feedbacks abertos, a etiqueta não existe (o botão diz o motivo): a
-   coluna dela cede o lugar para "Marcar todos", na mesma linha do botão. */
-@container pacientes (min-width: 44.01rem) {
-  .topo:has(.todos) {
-    grid-template-columns: 2.5rem minmax(9rem, 1.5fr) minmax(7rem, 1fr) auto;
-  }
-
-  .topo:has(.todos) .estado {
-    display: none;
-  }
-
-  .topo:has(.todos) .acao {
-    flex-wrap: nowrap;
-  }
+/* Os feedbacks e, fechando a lista à direita, "Marcar todos como vistos". */
+.feedbacks {
+  display: grid;
+  gap: var(--cp-space-2);
 }
 
-/* "Marcar todos como vistos": link ao lado do botão que abriu os feedbacks. */
 .todos {
+  justify-self: end;
   position: relative;
   z-index: var(--cp-z-raised);
   display: inline-flex;
@@ -318,7 +308,7 @@
 }
 
 .dentro > * {
-  margin: 0 var(--cp-space-4) var(--cp-space-4) calc(var(--cp-space-4) + 2.5rem + var(--cp-space-4));
+  margin: 0 var(--cp-space-4) var(--cp-space-4);
   padding-top: var(--cp-space-2);
   border-top: 1px solid var(--cp-border-faint);
 }
@@ -371,9 +361,7 @@
     grid-area: acao;
   }
 
-  .dentro > * {
-    margin-left: var(--cp-space-4);
-  }
+
 }
 
 @container pacientes (max-width: 26rem) {

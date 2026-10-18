@@ -1,8 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
-import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
-import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
+import { AcoesDoDialogo, Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
+import { Pilula } from '../../../../components/ui/Pilula/Pilula';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { useAcao } from '../../../../hooks/useAcao';
 import { ApiError } from '../../../../lib/api';
@@ -30,10 +30,10 @@ const SITUACAO: Partial<Record<AcompanhamentoDto['situacao'], string>> = {
 };
 
 /**
- * O nome do tratamento e, para quem pode mudá-lo (ACO-13, ACO-14), as ações dele
+ * O nome do acompanhamento e, para quem pode mudá-lo (ACO-13, ACO-14), as ações dele
  * lado a lado e com o mesmo desenho: renomear, marcar ou trocar a consulta (só o
- * profissional do tratamento) e finalizar. Cada uma abre uma janela que desce do
- * topo; finalizar diz a consequência antes, e o resto do tratamento continua na
+ * profissional do acompanhamento) e finalizar. Cada uma abre uma janela que desce do
+ * topo; finalizar diz a consequência antes, e o resto do acompanhamento continua na
  * tela, agora só para consulta.
  */
 export function CabecaDoTratamento({ a, quem, hoje, aoMudar }: Props) {
@@ -55,21 +55,18 @@ export function CabecaDoTratamento({ a, quem, hoje, aoMudar }: Props) {
         </h1>
         {a.podeEditar && (
           <div className={styles.acoes}>
-            <button type="button" className={styles.acao} onClick={() => setJanela('renomear')}>
-              <Simbolo nome="edit" tamanho={1.05} />
+            <Pilula icone="edit" onClick={() => setJanela('renomear')}>
               Renomear
-            </button>
+            </Pilula>
             {a.meu && ativo && (
-              <button type="button" className={styles.acao} onClick={() => setJanela('consulta')}>
-                <Simbolo nome="calendar_month" tamanho={1.05} />
+              <Pilula icone="calendar_month" onClick={() => setJanela('consulta')}>
                 {a.proximaConsulta ? 'Trocar consulta' : 'Marcar consulta'}
-              </button>
+              </Pilula>
             )}
             {ativo && (
-              <button type="button" className={styles.acao} data-tom="perigo" onClick={() => setJanela('finalizar')}>
-                <Simbolo nome="flag" tamanho={1.05} />
+              <Pilula icone="flag" tom="perigo" onClick={() => setJanela('finalizar')}>
                 Finalizar
-              </button>
+              </Pilula>
             )}
           </div>
         )}
@@ -77,13 +74,13 @@ export function CabecaDoTratamento({ a, quem, hoje, aoMudar }: Props) {
 
       {quem}
 
-      <Dialogo aberto={janela === 'renomear'} titulo="Renomear o tratamento" aoFechar={fechar}>
+      <Dialogo aberto={janela === 'renomear'} titulo="Renomear o acompanhamento" aoFechar={fechar}>
         <Renomear a={a} aoSalvar={concluir} aoCancelar={fechar} />
       </Dialogo>
       <Dialogo aberto={janela === 'consulta'} titulo={a.proximaConsulta ? 'Trocar a consulta' : 'Marcar a consulta'} aoFechar={fechar}>
         <FormularioDeConsulta a={a} hoje={hoje} aoSalvar={concluir} aoCancelar={fechar} />
       </Dialogo>
-      <Dialogo aberto={janela === 'finalizar'} titulo="Finalizar o tratamento" aoFechar={fechar}>
+      <Dialogo aberto={janela === 'finalizar'} titulo="Finalizar o acompanhamento" aoFechar={fechar}>
         <Finalizar a={a} aoSalvar={concluir} aoCancelar={fechar} />
       </Dialogo>
     </header>
@@ -109,18 +106,18 @@ function Renomear({ a, aoSalvar, aoCancelar }: AcaoDaJanela) {
   return (
     <form className={styles.janela} onSubmit={(ev) => void enviar(ev)} noValidate>
       <div className={styles.campo}>
-        <TextField label="Nome do tratamento" value={titulo} maxLength={80} onChange={(e) => setTitulo(e.target.value)} autoFocus required />
+        <TextField label="Nome do acompanhamento" value={titulo} maxLength={80} onChange={(e) => setTitulo(e.target.value)} autoFocus required />
         {erroDoCampo && <p className={styles.erro}>{erroDoCampo}</p>}
       </div>
       {acao.erro && !erroDoCampo && <Callout tom="erro">{acao.erro}</Callout>}
-      <div className={styles.botoes}>
-        <Button type="submit" variant="primary" size="sm" inline disabled={acao.enviando}>
-          {acao.enviando ? 'Salvando…' : 'Salvar nome'}
-        </Button>
+      <AcoesDoDialogo>
         <Button type="button" variant="link" inline onClick={aoCancelar} disabled={acao.enviando}>
           Cancelar
         </Button>
-      </div>
+        <Button type="submit" variant="primary" size="sm" inline disabled={acao.enviando}>
+          {acao.enviando ? 'Salvando…' : 'Salvar nome'}
+        </Button>
+      </AcoesDoDialogo>
     </form>
   );
 }
@@ -140,14 +137,14 @@ function Finalizar({ a, aoSalvar, aoCancelar }: AcaoDaJanela) {
         Os exercícios param de liberar e {primeiroNome} passa a só consultar o histórico. Não dá para desfazer.
       </p>
       {acao.erro && <Callout tom="erro">{acao.erro}</Callout>}
-      <div className={styles.botoes}>
-        <button type="button" className={styles.perigo} onClick={() => void finalizar()} disabled={acao.enviando}>
-          {acao.enviando ? 'Finalizando…' : 'Finalizar tratamento'}
-        </button>
+      <AcoesDoDialogo>
         <Button type="button" variant="link" inline onClick={aoCancelar} disabled={acao.enviando}>
           Cancelar
         </Button>
-      </div>
+        <Button type="button" variant="perigo" size="sm" inline onClick={() => void finalizar()} disabled={acao.enviando}>
+          {acao.enviando ? 'Finalizando…' : 'Finalizar acompanhamento'}
+        </Button>
+      </AcoesDoDialogo>
     </div>
   );
 }

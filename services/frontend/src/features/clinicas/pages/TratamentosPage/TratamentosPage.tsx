@@ -6,6 +6,7 @@ import { hojeISO, situacaoDaBarra } from '../../../acompanhamentos/formato';
 import { porAtencao } from '../../atencao';
 import { combina } from '../../busca';
 import { BarraDaAba, GrupoDeFiltro } from '../../components/BarraDaAba/BarraDaAba';
+import { NovoAcompanhamento } from '../../components/NovoAcompanhamento/NovoAcompanhamento';
 import { LinhaDePaciente, type PainelDaLinha } from '../../components/LinhaDePaciente/LinhaDePaciente';
 import { useClinicaAberta } from '../../contexto';
 import type { AcompanhamentoNaClinica } from '../../types';
@@ -23,12 +24,12 @@ const ENGAJAMENTOS: ReadonlyArray<{ id: Exclude<Engajamento, 'todos'>; nome: str
 ];
 
 /**
- * A tela de abertura da clínica (decisão F12): os tratamentos do profissional, com
+ * A tela de abertura da clínica (decisão F12): os acompanhamentos do profissional, com
  * quem pede atenção no topo e a ação do momento na própria linha. Resolvida a
  * ação, a linha desce para o bloco certo, deslizando (View Transitions; na hora
  * com menos movimento), como o exercício feito no início da paciente.
  *
- * Com a permissão de acompanhamentos, "Da equipe" mostra os tratamentos da
+ * Com a permissão de acompanhamentos, "Da equipe" mostra os acompanhamentos da
  * clínica inteira, cada um com a foto e o nome de quem conduz; a busca acha
  * também pelo profissional. O filtro de engajamento é a situação da barra.
  */
@@ -42,7 +43,7 @@ export function TratamentosPage() {
   const lista = useListaComTransicao((daEquipe ? painel?.acompanhamentosDaEquipe : painel?.meusAcompanhamentos) ?? null, (a) => a.id);
   const hoje = hojeISO();
 
-  if (carregando) return <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando os tratamentos" />;
+  if (carregando) return <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando os acompanhamentos" />;
   if (erro) return <Callout tom="erro">{erro}</Callout>;
   if (!painel || !lista) return null;
 
@@ -84,10 +85,10 @@ export function TratamentosPage() {
   return (
     <div className={styles.pagina}>
       <BarraDaAba
-        titulo="Tratamentos"
+        titulo="Acompanhamentos"
         busca={
           lista.length > 0
-            ? { rotulo: 'Buscar tratamentos', placeholder: daEquipe ? 'Paciente ou profissional' : 'Paciente ou tratamento', valor: busca, aoMudar: setBusca }
+            ? { rotulo: 'Buscar acompanhamentos', placeholder: daEquipe ? 'Paciente ou profissional' : 'Paciente ou acompanhamento', valor: busca, aoMudar: setBusca }
             : undefined
         }
         filtros={
@@ -109,9 +110,10 @@ export function TratamentosPage() {
             : undefined
         }
       >
+        <NovoAcompanhamento clinicaId={clinicaId} aoCriar={recarregar} />
         {painel.acompanhamentosDaEquipe && (
           <Segmentado<Escopo>
-            legenda="Tratamentos"
+            legenda="Acompanhamentos"
             legendaOculta
             valor={escopo}
             opcoes={[
@@ -128,12 +130,12 @@ export function TratamentosPage() {
       </BarraDaAba>
 
       {lista.length > 0 && achados.length === 0 && (
-        <p className={styles.nadaAchado}>{busca.trim() ? `Nenhum tratamento com “${busca.trim()}”.` : 'Nenhum tratamento com esse engajamento.'}</p>
+        <p className={styles.nadaAchado}>{busca.trim() ? `Nenhum acompanhamento com “${busca.trim()}”.` : 'Nenhum acompanhamento com esse engajamento.'}</p>
       )}
 
       {lista.length === 0 && (
         <div className={styles.vazio}>
-          <p className={styles.vazioTitulo}>{daEquipe ? 'Nenhum tratamento nesta clínica ainda' : 'Nenhum tratamento seu nesta clínica ainda'}</p>
+          <p className={styles.vazioTitulo}>{daEquipe ? 'Nenhum acompanhamento nesta clínica ainda' : 'Nenhum acompanhamento seu nesta clínica ainda'}</p>
           <p className={styles.vazioTexto}>Quando você começar um acompanhamento aqui, o paciente aparece nesta lista, com o que ele fez em casa.</p>
         </div>
       )}

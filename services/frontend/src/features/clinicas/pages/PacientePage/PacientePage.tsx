@@ -6,7 +6,7 @@ import { useConsulta } from '../../../../hooks/useConsulta';
 import { useUltimoValor } from '../../../../hooks/useUltimoValor';
 import { caminhoDoPaciente, mensagemDeErro } from '../../api';
 import { GestaoDoVinculo } from '../../components/GestaoDoVinculo/GestaoDoVinculo';
-import { TratamentosVinculados } from '../../components/TratamentosVinculados/TratamentosVinculados';
+import { AcompanhamentosVinculados } from '../../components/AcompanhamentosVinculados/AcompanhamentosVinculados';
 import { RetratoDoPaciente } from '../../components/RetratoDoPaciente/RetratoDoPaciente';
 import { useClinicaAberta } from '../../contexto';
 import { dataCompleta } from '../../tempo';
@@ -14,7 +14,7 @@ import type { DetalheDoPaciente } from '../../types';
 import styles from '../detalhe.module.css';
 
 /**
- * O paciente na clínica: contato (escondido no modo seguro), os tratamentos dele
+ * O paciente na clínica: contato (escondido no modo seguro), os acompanhamentos dele
  * aqui e a gestão do vínculo. Para quem tem a permissão de pacientes (CLI-12).
  */
 export function PacientePage() {
@@ -71,9 +71,9 @@ export function PacientePage() {
 
           <section className={styles.bloco} aria-labelledby="tratamentos-do-paciente">
             <h2 id="tratamentos-do-paciente" className={styles.subtitulo}>
-              Tratamentos nesta clínica
+              Acompanhamentos nesta clínica
             </h2>
-            <TratamentosVinculados clinicaId={aberta.clinicaId} tratamentos={p.tratamentos.map((t) => ({ ...t, com: t.profissional }))} />
+            <AcompanhamentosVinculados clinicaId={aberta.clinicaId} acompanhamentos={p.tratamentos.map((t) => ({ ...t, com: t.profissional }))} />
           </section>
 
           {p.podeGerir && (
@@ -85,7 +85,7 @@ export function PacientePage() {
                 ativo={p.ativo}
                 nome={p.nome}
                 caminho={caminhoDoPaciente(aberta.clinicaId, p.vinculoId)}
-                consequencia={`${p.nome.split(' ')[0]} deixa de acessar a clínica, e os tratamentos dele aqui ficam suspensos até você reativar.`}
+                consequencia={`${p.nome.split(' ')[0]} deixa de acessar a clínica, e os acompanhamentos dele aqui ficam suspensos até você reativar.`}
                 aoMudar={() => {
                   consulta.recarregar();
                   aberta.recarregar();

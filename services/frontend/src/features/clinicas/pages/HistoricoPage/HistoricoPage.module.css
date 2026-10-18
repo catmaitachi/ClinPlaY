@@ -13,15 +13,6 @@
   max-width: 18rem;
 }
 
-.situacao {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cp-space-1) var(--cp-space-4);
-  margin: calc(-1 * var(--cp-space-2)) 0 0;
-  color: var(--cp-text-soft);
-}
-
 /* Cada dia é um bloco com o dia como cabeçalho e um fio por cima. Respiro largo
    entre o dia e os eventos dele (quinta rodada): o dia é título, não legenda. */
 .dia {

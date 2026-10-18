@@ -1,0 +1,21 @@
+.form {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.campo {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.erro {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-danger-text);
+}
+
+.nota {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}

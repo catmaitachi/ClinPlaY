@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { AcoesDoDialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { useAcao } from '../../../../hooks/useAcao';
 import { ApiError } from '../../../../lib/api';
@@ -44,14 +45,14 @@ export function FormularioDeConsulta({ a, hoje, aoSalvar, aoCancelar }: Props) {
         </div>
       </div>
       {acao.erro && !campos.data && !campos.hora && <Callout tom="erro">{acao.erro}</Callout>}
-      <div className={styles.botoes}>
-        <Button type="submit" variant="primary" size="sm" inline disabled={acao.enviando}>
-          {acao.enviando ? 'Salvando…' : a.proximaConsulta ? 'Trocar consulta' : 'Marcar consulta'}
-        </Button>
+      <AcoesDoDialogo>
         <Button type="button" variant="link" inline onClick={aoCancelar} disabled={acao.enviando}>
           Cancelar
         </Button>
-      </div>
+        <Button type="submit" variant="primary" size="sm" inline disabled={acao.enviando}>
+          {acao.enviando ? 'Salvando…' : a.proximaConsulta ? 'Trocar consulta' : 'Marcar consulta'}
+        </Button>
+      </AcoesDoDialogo>
     </form>
   );
 }

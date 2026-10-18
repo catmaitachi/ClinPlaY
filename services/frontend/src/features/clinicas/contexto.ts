@@ -29,12 +29,12 @@ export function useClinicaAberta(): ClinicaAberta {
   return valor;
 }
 
-/** O mesmo, para telas que vivem dentro e fora do painel (o tratamento): fora dele, `null`. */
+/** O mesmo, para telas que vivem dentro e fora do painel (o acompanhamento): fora dele, `null`. */
 export function useClinicaAbertaSeHouver(): ClinicaAberta | null {
   return useContext(ContextoDaClinica);
 }
 
-/** O número ao lado de um item do menu: quantos tratamentos pedem atenção, quantas consultas há hoje. */
+/** O número ao lado de um item do menu: quantos acompanhamentos pedem atenção, quantas consultas há hoje. */
 export function contagemDoItem(item: ItemDoMenu | 'ao-vivo', aberta: ClinicaAberta): number {
   if (item === 'tratamentos' && aberta.painel) return porAtencao(aberta.painel.meusAcompanhamentos).atencao.length;
   if (item === 'agenda' && aberta.aoVivo) return aberta.aoVivo.consultasDeHoje.length;

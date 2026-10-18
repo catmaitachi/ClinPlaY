@@ -33,7 +33,7 @@ function rotuloDoDia(dia: string, hoje: string) {
 
 type TipoDeAlvo = NonNullable<EventoDoHistorico['alvo']>['tipo'];
 
-/** Para onde o nome leva: a gestão da pessoa, do exercício ou o tratamento, quando o cargo abre essa tela. */
+/** Para onde o nome leva: a gestão da pessoa, do exercício ou o acompanhamento, quando o cargo abre essa tela. */
 function destino(painel: PainelDaClinica, clinicaId: string, tipo: TipoDeAlvo, id: string | null) {
   if (!id) return null;
   const { cargo } = painel.clinica;
@@ -58,7 +58,7 @@ function Nome({ para, children }: { para: string | null; children: string }) {
 /**
  * O histórico da clínica (CLI-14): o que mudou, por dia, com o ícone da ação.
  * Filtra por categoria, por quem fez e por um termo livre. Os nomes levam à
- * gestão da pessoa, do exercício ou ao tratamento quando o cargo abre essa tela;
+ * gestão da pessoa, do exercício ou ao acompanhamento quando o cargo abre essa tela;
  * sem a permissão, ficam como texto.
  */
 export function HistoricoPage() {
@@ -85,6 +85,7 @@ export function HistoricoPage() {
             ? {
                 ativos: Number(filtro.categoria !== 'tudo') + Number(filtro.autor !== ''),
                 aoLimpar: () => mudar({ categoria: 'tudo', autor: '' }),
+                resumo: filtrando ? (achados.length === 0 ? 'Nada com esses filtros' : achados.length === 1 ? '1 registro' : `${achados.length} registros`) : undefined,
                 conteudo: (
                   <>
                     <GrupoDeFiltro<FiltroDoHistorico['categoria']>
@@ -100,7 +101,7 @@ export function HistoricoPage() {
                         <span className={fieldStyles.icon} aria-hidden="true">
                           <Simbolo nome="person" tamanho={1.15} />
                         </span>
-                        <select id={idQuem} className={fieldStyles.select} value={filtro.autor} onChange={(e) => mudar({ autor: e.target.value })}>
+                        <select id={idQuem} className={`${fieldStyles.select} ${fieldStyles.comIcone}`} value={filtro.autor} onChange={(e) => mudar({ autor: e.target.value })}>
                           <option value="">Qualquer pessoa</option>
                           {autoresDoHistorico(todos).map((a) => (
                             <option key={a} value={a}>
@@ -121,12 +122,6 @@ export function HistoricoPage() {
       />
 
       {todos.length === 0 && <p className={styles.vazio}>Nada registrado ainda.</p>}
-
-      {filtrando && (
-        <p className={styles.situacao} aria-live="polite">
-          {achados.length === 0 ? 'Nada com esses filtros.' : achados.length === 1 ? '1 registro.' : `${achados.length} registros.`}
-        </p>
-      )}
 
       {porDia(achados).map(([dia, eventos]) => (
         <section key={dia} className={styles.dia} aria-labelledby={`dia-${dia}`}>

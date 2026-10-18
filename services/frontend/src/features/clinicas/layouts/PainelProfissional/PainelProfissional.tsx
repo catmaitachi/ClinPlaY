@@ -84,7 +84,7 @@ export function PainelProfissional() {
 
   return (
     <ContextoDaClinica.Provider value={aberta}>
-      <div className={styles.painel} data-recolhido={recolhido || undefined}>
+      <div className={styles.painel} data-painel data-recolhido={recolhido || undefined}>
         <a href="#conteudo-clinica" className="skip-link">
           Pular para o conteúdo
         </a>

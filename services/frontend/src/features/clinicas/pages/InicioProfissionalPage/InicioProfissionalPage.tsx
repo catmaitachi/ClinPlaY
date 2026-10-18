@@ -1,10 +1,12 @@
-import { Link, Navigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { useAuth } from '../../../auth/useAuth';
 import { CAMINHO_MINHAS_CLINICAS, mensagemDeErro } from '../../api';
 import { clinicaLembrada } from '../../clinicaAtiva';
+import { PortasDaClinica, type Porta } from '../../components/PortasDaClinica/PortasDaClinica';
 import type { MinhaClinica } from '../../types';
 import styles from './InicioProfissionalPage.module.css';
 
@@ -16,6 +18,7 @@ import styles from './InicioProfissionalPage.module.css';
 export function InicioProfissionalPage() {
   const { usuario } = useAuth();
   const clinicas = useConsulta<MinhaClinica[]>(CAMINHO_MINHAS_CLINICAS, mensagemDeErro);
+  const [porta, setPorta] = useState<Porta | null>(null);
 
   if (clinicas.erro) {
     return (
@@ -38,24 +41,25 @@ export function InicioProfissionalPage() {
       <p className={styles.subtitulo}>Para atender pelo ClinPlaY, você precisa de uma clínica.</p>
       <ul className={styles.portas}>
         <li>
-          <Link to="/clinicas/nova" className={styles.porta}>
+          <button type="button" className={styles.porta} onClick={() => setPorta('criar')}>
             <Simbolo nome="add" tamanho={1.6} className={styles.icone} />
             <span className={styles.texto}>
               <span className={styles.nome}>Criar uma clínica</span>
               <span className={styles.detalhe}>Você vira o responsável e monta a equipe.</span>
             </span>
-          </Link>
+          </button>
         </li>
         <li>
-          <Link to="/clinicas/procurar" className={styles.porta}>
+          <button type="button" className={styles.porta} onClick={() => setPorta('entrar')}>
             <Simbolo nome="search" tamanho={1.6} className={styles.icone} />
             <span className={styles.texto}>
               <span className={styles.nome}>Entrar em uma clínica</span>
               <span className={styles.detalhe}>Procure a clínica e peça para fazer parte.</span>
             </span>
-          </Link>
+          </button>
         </li>
       </ul>
+      <PortasDaClinica porta={porta} aoFechar={() => setPorta(null)} />
     </div>
   );
 }

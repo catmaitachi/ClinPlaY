@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
+import { AcoesDoDialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { SelectField } from '../../../../components/ui/SelectField/SelectField';
 import { TextField } from '../../../../components/ui/TextField/TextField';
@@ -32,6 +33,8 @@ type Props<T> = {
   enviar: (dados: EdicaoDaClinica) => Promise<T>;
   aoConcluir: (resposta: T) => void;
   cancelar: ReactNode;
+  /** Dentro de uma janela: as ações vão para o rodapé dela, à direita, com "Cancelar" antes. */
+  naJanela?: boolean;
 };
 
 /**
@@ -39,7 +42,7 @@ type Props<T> = {
  * especialidade, e a visibilidade na busca quando é edição. Serve para criar e
  * para editar; a validação que vale é a do servidor, e o erro volta no campo.
  */
-export function FormularioDaClinica<T>({ inicial, comVisibilidade, tagSegueONome, rotuloEnviar, enviar, aoConcluir, cancelar }: Props<T>) {
+export function FormularioDaClinica<T>({ inicial, comVisibilidade, tagSegueONome, rotuloEnviar, enviar, aoConcluir, cancelar, naJanela = false }: Props<T>) {
   const [dados, setDados] = useState(inicial);
   const [tagTocada, setTagTocada] = useState(!tagSegueONome);
   const [campos, setCampos] = useState<Record<string, string>>({});
@@ -136,12 +139,23 @@ export function FormularioDaClinica<T>({ inicial, comVisibilidade, tagSegueONome
         </div>
       )}
 
-      <div className={styles.acoes}>
-        <Button type="submit" variant="primary" inline disabled={acao.enviando}>
-          {acao.enviando ? 'Salvando…' : rotuloEnviar}
-        </Button>
-        {cancelar}
-      </div>
+      {naJanela ? (
+        <div className={styles.rodape}>
+          <AcoesDoDialogo>
+            {cancelar}
+            <Button type="submit" variant="primary" size="sm" inline disabled={acao.enviando}>
+              {acao.enviando ? 'Salvando…' : rotuloEnviar}
+            </Button>
+          </AcoesDoDialogo>
+        </div>
+      ) : (
+        <div className={styles.acoes}>
+          <Button type="submit" variant="primary" inline disabled={acao.enviando}>
+            {acao.enviando ? 'Salvando…' : rotuloEnviar}
+          </Button>
+          {cancelar}
+        </div>
+      )}
     </form>
   );
 }

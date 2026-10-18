@@ -17,12 +17,12 @@ export const CAMINHO_STREAK = '/api/me/streak';
 export const caminhoDoAcompanhamento = (id: string) => `/api/acompanhamentos/${id}`;
 export const caminhoDosGraficos = (id: string) => `/api/acompanhamentos/${id}/graficos`;
 
-/** A biblioteca da clínica, de onde sai o exercício que se adiciona ao tratamento. */
+/** A biblioteca da clínica, de onde sai o exercício que se adiciona ao acompanhamento. */
 export const caminhoDaBiblioteca = (clinicaId: string) => `/api/clinicas/${clinicaId}/exercicios`;
 
 export type { AcompanhamentoDto, GraficosDto, ResumoDoAcompanhamento, StreakDto };
 
-/* Mudar o tratamento (ACO-13): cada chamada devolve o tratamento atualizado. */
+/* Mudar o acompanhamento (ACO-13): cada chamada devolve o acompanhamento atualizado. */
 
 export function renomearTratamento(id: string, titulo: string) {
   return api<AcompanhamentoDto>(caminhoDoAcompanhamento(id), { method: 'PUT', body: { titulo } });
@@ -36,7 +36,7 @@ export function adicionarPrescricao(acompanhamentoId: string, dados: NovaPrescri
   return api<AcompanhamentoDto>(`/api/acompanhamentos/${acompanhamentoId}/prescricoes`, { method: 'POST', body: dados });
 }
 
-/** Marca ou troca a próxima consulta pela tela do tratamento. */
+/** Marca ou troca a próxima consulta pela tela do acompanhamento. */
 export function alterarConsulta(id: string, consulta: { data: string; hora: string }) {
   return api<AcompanhamentoDto>(`/api/acompanhamentos/${id}/consulta`, { method: 'PUT', body: consulta });
 }

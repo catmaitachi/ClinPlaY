@@ -30,7 +30,7 @@ export function Dificuldade({ valor }: { valor: number | null }) {
 }
 
 /**
- * As execuções do tratamento, da mais recente para a mais antiga: o dia, o
+ * As execuções do acompanhamento, da mais recente para a mais antiga: o dia, o
  * exercício, a observação e a dificuldade. Para o profissional, o feedback que ele
  * ainda não viu traz, à esquerda da nota, a etiqueta "novo" e o botão de dar por
  * visto (ENG-03, ACO-08).

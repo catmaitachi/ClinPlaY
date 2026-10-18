@@ -25,10 +25,14 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   a regra de "só ícones" é uma só. O `AlternarModoSeguro` também lê esse contêiner.
 - **A linha do paciente responde à largura da lista** (contêiner `pacientes`): o
   meio muda de largura com o menu recolhido e com o trilho.
-- **Fora de uma clínica** (criar e procurar), a casca é `PainelSemClinica`: a
-  mesma grade com `data-sem-trilho`, o mesmo cabeçalho (`CabecaDoPainel`, extraído
-  para as duas) e `MenuSemClinica`, que reusa o CSS do menu da clínica e, no
-  celular, vira uma faixa no topo (não há abas embaixo).
+- **Criar e entrar em clínica são janelas** (`PortasDaClinica`, sexta rodada),
+  abertas pelo seletor de clínica e pelo início sem clínica. A casca
+  `PainelSemClinica` e o `MenuSemClinica` da quarta rodada saíram; os endereços
+  antigos levam a `/dashboard`.
+- **Barra de rolagem não mexe no tamanho de nada**: menu e trilho reservam o lugar
+  dela (`scrollbar-gutter: stable`), e a página também, só com o painel na tela
+  (`html:has([data-painel])`), para a landing continuar de ponta a ponta. Fina, na
+  cor do fio.
 - **A aba entra animada**: os filhos da página (`.conteudo > * > *`) sobem com o
   gesto `flutuar-bloco` da landing, escalonados em 60 ms. Só no mount; o `Outlet`
   tem `key={clinicaId}` para trocar de clínica também remontar. As duas vias de
@@ -115,20 +119,26 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   Sem resumo nem contagem.
 - **Hover das listas desliza** (`useRealceDeslizante`): menu, menu sem clínica,
   seletor, trilho (consultas e "Feito em casa"), Pacientes, Profissionais,
-  Exercícios e `TratamentosVinculados`. Os cartões de Tratamentos mantêm o
+  Exercícios e `AcompanhamentosVinculados`. Os cartões de Tratamentos mantêm o
   levantar, porque são cartões separados, não linhas de uma lista.
-- **Tratamentos, Meus e Da equipe:** `acompanhamentosDaEquipe` só vem com a
+- **Acompanhamentos, Meus e Da equipe:** `acompanhamentosDaEquipe` só vem com a
   permissão de acompanhamentos, e o `Segmentado compacto` só aparece com ela. Na
   equipe não há "Pedem sua atenção" (a ação é de quem conduz): um bloco "Em
-  andamento" e os encerrados; a linha (`daEquipe`) troca a ação pela foto e o nome
-  do profissional, e a etiqueta passa a dizer o que o botão diria ("3 feedbacks
+  andamento" e os encerrados; a linha (`daEquipe`) troca a ação pelo nome
+  do profissional, com a foto à direita dele, e a etiqueta passa a dizer o que o botão diria ("3 feedbacks
   novos", "Consulta por marcar"). A foto do profissional não some no modo seguro,
   que protege o paciente. Filtro de engajamento = `situacaoDaBarra`.
 - **Feedbacks na linha:** o painel fica montado enquanto há ação e desliza de 0fr
-  a 1fr (abre e fecha), inerte quando fechado. A lista é a `ListaDeExecucoes`
-  (`semMarcaDeNovo`: todos são novos), e o visto de cada um relê sem fechar;
-  "Marcar todos como vistos" é link ao lado do botão, e a coluna da etiqueta cede
-  o lugar enquanto ele está lá.
+  a 1fr (abre e fecha), inerte quando fechado. A lista começa alinhada com a foto
+  do paciente e é a `ListaDeExecucoes` (`semMarcaDeNovo`: todos são novos); o
+  visto de cada um relê sem fechar, e "Marcar todos como vistos" fecha a lista, à
+  direita (sexta rodada; na quinta ele ficava ao lado do botão).
+- **Novo acompanhamento** (`NovoAcompanhamento`, "Novo" na barra): paciente ativo
+  da clínica (`GET .../pacientes-para-acompanhar`, que todo profissional lê) e
+  nome. Nasce proposto (ACO-Q3) e a tela dele abre, para entrarem os exercícios.
+- **Convidar** (`Convidar`, na barra de Pacientes e de Profissionais): e-mail; o
+  papel vem da aba e a permissão é a dele (CLI-08). A resposta não diz se a conta
+  existe; o convite vale 30 dias.
 - **Busca nas listas**: `busca.ts` (pura, testada) filtra no navegador o que o
   painel trouxe, sem acento e por palavras. Profissionais também acha pela
   permissão; Exercícios, pelo minijogo. Em Tratamentos, com busca, o bloco de
@@ -139,9 +149,9 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   os dados em colunas alinhadas de linha a linha. Cada linha tem 4.5rem de altura
   mínima: respiro pedido na quarta rodada.
 - **Histórico** (`historico.ts`, puro e testado): termo na barra; categoria em
-  pílulas com contagem (só as que têm evento) e quem fez, dentro dos filtros. A
-  linha de resultado (só a contagem; limpar fica na barra) aparece enquanto algo
-  filtra. Entre o dia e os eventos, `space-5`; entre dias, `space-6`. O
+  pílulas com contagem (só as que têm evento) e quem fez, dentro dos filtros.
+  Filtrando, quantos registros sobraram aparece na barra, logo depois de "Limpar
+  filtros" (`filtros.resumo` da `BarraDaAba`). Entre o dia e os eventos, `space-5`; entre dias, `space-6`. O
   tratamento como alvo vira link quando o cargo o abre.
 - **Agenda**: "Minhas/Da equipe" é o `Segmentado` `compacto`, na altura do "Hoje".
 - **Tratamento visto pelo profissional** (`VistaDoProfissional`): barra até a
@@ -183,8 +193,21 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   reescrever o passado.
 - **A tela do tratamento avisa o painel** por `useClinicaAbertaSeHouver`: fora do
   painel (paciente) não há contexto, e dentro ele recarrega a lista da clínica.
-- **"Tratamentos" é o nome na tela** para acompanhamento, inclusive a permissão
-  `ACOMPANHAMENTOS`; a spec e o contrato continuam dizendo acompanhamento.
+- **"Acompanhamentos" é o nome na tela** (sexta rodada, a pedido do Lucas; da
+  segunda à quinta foi "Tratamentos"), inclusive a permissão `ACOMPANHAMENTOS`, o
+  menu, os títulos e as mensagens da demo. O endereço continua `/tratamentos` e
+  os nomes no código (`TratamentosPage`, `CabecaDoTratamento`) também: trocar
+  quebraria links salvos e não muda nada para quem usa. Landing e páginas
+  institucionais ficam como estão ("tratamento de dados" é outro sentido).
+- **Cartão do exercício enxuto** (sexta rodada): a receita em duas linhas corridas
+  (minijogo, séries, ida e volta com os nomes, descanso; intervalo, duração,
+  desde), com o ponto no fim de cada dado para a quebra não começar por ele; os
+  três números grandes sem caixa; "Ajustar" é `Pilula`; "Marcar as N como
+  vistas" fica na linha do botão de execuções.
+- **Popups**: rodapé `AcoesDoDialogo`, com "Cancelar" e a confirmação à direita;
+  finalizar confirma com a tecla `perigo`.
+- **"Esperado hoje" no fim da barra**: a legenda da `BarraAteAConsulta` é um `<p>`,
+  e o global limita parágrafo a 65ch; ela ganhou `max-width: none`.
 
 ### Rotas
 
@@ -193,8 +216,7 @@ clínica aberta (`clinicaAtiva.ts`, `localStorage`), em Tratamentos, ou à prime
 sem clínica, mostra criar ou entrar. As seções: `tratamentos`, `agenda`,
 `pacientes`, `profissionais`, `exercicios`, `historico`, `clinica`, `ao-vivo`, com
 `/:id` nas quatro primeiras listas que têm detalhe. `/clinicas/nova` e
-`/clinicas/procurar` são filhas de `/clinicas`, na casca `PainelSemClinica`
-(quarta rodada; antes viviam no `AppLayout`).
+`/clinicas/procurar` levam a `/dashboard` (criar e entrar viraram janelas).
 - **Aba Clínica**: as contagens levam às abas (Tratamentos sempre, porque todo
   profissional a vê); visibilidade na busca e responsável (só o nome) entraram na
   ficha, e as duas seções de texto saíram.

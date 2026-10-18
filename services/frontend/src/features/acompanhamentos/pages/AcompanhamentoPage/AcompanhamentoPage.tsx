@@ -43,7 +43,7 @@ export function AcompanhamentoPage() {
   const a = useUltimoValor(consulta.dados);
   const hoje = hojeISO();
 
-  /** Mudou o tratamento (nome, prescrição, fim, feedback visto): relê ele e, dentro do painel, a lista da clínica. */
+  /** Mudou o acompanhamento (nome, prescrição, fim, feedback visto): relê ele e, dentro do painel, a lista da clínica. */
   function mudou() {
     consulta.recarregar();
     clinicaAberta?.recarregar();
@@ -58,7 +58,7 @@ export function AcompanhamentoPage() {
         className={styles.voltar}
       >
         <ArrowLeftIcon size={16} aria-hidden="true" />
-        {ehPaciente || !a ? 'Início' : 'Tratamentos'}
+        {ehPaciente || !a ? 'Início' : 'Acompanhamentos'}
       </ButtonLink>
 
       {consulta.carregando && !a && <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando" />}

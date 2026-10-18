@@ -86,6 +86,8 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   let simulacoesFeitas = 0;
   let proximoId = 1;
   const novoId = (prefixo: string) => `demo-${prefixo}-${proximoId++}`;
+  /** Convites da sessão: na demo ninguém os recebe, só a resposta mostra que foram. */
+  const convitesEnviados: Array<{ clinicaId: string; email: string; papel: 'PACIENTE' | 'PROFISSIONAL'; em: Dia }> = [];
   const horaAgora = () => agora().toTimeString().slice(0, 5);
   const emAndamento = new Map<string, string>(); // execucaoId → prescricaoId
 
@@ -222,7 +224,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   }
 
   /**
-   * Quem muda o tratamento (ACO-13, ACO-14): o profissional dele, ou quem tem a
+   * Quem muda o acompanhamento (ACO-13, ACO-14): o profissional dele, ou quem tem a
    * permissão de acompanhamentos na clínica, enquanto ele está proposto ou ativo.
    */
   function editavelPorMim(a: Acompanhamento) {
@@ -755,11 +757,11 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     return consultaDto(a);
   }
 
-  /** Marcar ou trocar a próxima consulta pela tela do tratamento: o profissional dele, com o tratamento ativo. */
+  /** Marcar ou trocar a próxima consulta pela tela do tratamento: o profissional dele, com o acompanhamento ativo. */
   function alterarConsulta(id: string, corpo: unknown) {
     const a = acompanhamento(id);
     if (a.profissionalId !== pessoaId) throw semPermissao();
-    if (!ativo(a)) throw new ErroDaDemo(409, 'SITUACAO_INVALIDA', 'Só um tratamento ativo tem consulta.');
+    if (!ativo(a)) throw new ErroDaDemo(409, 'SITUACAO_INVALIDA', 'Só um acompanhamento ativo tem consulta.');
     agendar(a, corpo);
     return acompanhamentoDto(a);
   }
@@ -783,6 +785,60 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     );
     if (sobrepoe) throw new ErroDaDemo(409, 'CONSULTA_SOBREPOSTA', 'Você já tem consulta nesse horário.', { hora: 'Já há consulta sua nesse horário.' });
     a.proximaConsulta = { dia, hora: hora! };
+  }
+
+  /** Os pacientes ativos da clínica, para propor um acompanhamento: todo profissional ativo dela lê. */
+  function pacientesParaAcompanhar(clinicaId: string) {
+    if (!cargoEm(clinicaId)) throw naoEncontrado();
+    return mundo.vinculosPaciente
+      .filter((v) => v.clinicaId === clinicaId && v.ativo)
+      .map((v) => ({ vinculoId: v.id, nome: nomeVisivel(v.pacienteId) }))
+      .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'));
+  }
+
+  /**
+   * Propor um acompanhamento (ACO-Q3): nasce proposto, com quem propôs como
+   * profissional, e só libera exercício depois do aceite do paciente (ACO-A01).
+   * Os exercícios entram depois, pela tela dele.
+   */
+  function proporAcompanhamento(clinicaId: string, corpo: unknown) {
+    if (!cargoEm(clinicaId) || !ehProfissional) throw naoEncontrado();
+    const { pacienteVinculoId, titulo: bruto } = (corpo ?? {}) as { pacienteVinculoId?: string; titulo?: string };
+    const v = mundo.vinculosPaciente.find((x) => x.id === pacienteVinculoId && x.clinicaId === clinicaId && x.ativo);
+    const titulo = (bruto ?? '').trim();
+    const campos: Record<string, string> = {};
+    if (!v) campos.pacienteVinculoId = 'Escolha o paciente.';
+    if (titulo.length < 2 || titulo.length > 80) campos.titulo = 'De 2 a 80 caracteres.';
+    if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
+    const a: Acompanhamento = {
+      id: novoId('aco'),
+      clinicaId,
+      pacienteId: v!.pacienteId,
+      profissionalId: pessoaId,
+      titulo,
+      situacao: 'PROPOSTO',
+      inicio: hoje,
+      ultimaConsulta: null,
+      proximaConsulta: null,
+    };
+    mundo.acompanhamentos.push(a);
+    registrar(clinicaId, 'TRATAMENTO_PROPOSTO', `propôs ${titulo} para`, { tipo: 'PACIENTE', id: v!.id, nome: nomeDe(v!.pacienteId) });
+    return { id: a.id };
+  }
+
+  /**
+   * Convidar pelo e-mail (CLI-08, CLI-10): quem tem a permissão do papel convida;
+   * o convidado aceita ou recusa. A resposta não diz se a conta existe, para o
+   * convite não servir de sonda (spec de clínicas). Vale 30 dias.
+   */
+  function convidar(clinicaId: string, corpo: unknown) {
+    const { email: bruto, papel } = (corpo ?? {}) as { email?: string; papel?: 'PACIENTE' | 'PROFISSIONAL' };
+    if (papel !== 'PACIENTE' && papel !== 'PROFISSIONAL') throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Diga quem você convida.');
+    exigir(clinicaId, papel === 'PACIENTE' ? 'PACIENTES' : 'PROFISSIONAIS');
+    const email = (bruto ?? '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', { email: 'Confira o e-mail.' });
+    convitesEnviados.push({ clinicaId, email, papel, em: hoje });
+    return { email, expiraEm: paraISO(hoje + 30) };
   }
 
   function criarClinica(corpo: unknown): MinhaClinica {
@@ -867,7 +923,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const titulo = ((corpo as { titulo?: string })?.titulo ?? '').trim();
     if (titulo.length < 2 || titulo.length > 80) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', { titulo: 'De 2 a 80 caracteres.' });
     a.titulo = titulo;
-    registrar(a.clinicaId, 'TRATAMENTO_EDITADO', 'renomeou o tratamento', alvoDoTratamento(a));
+    registrar(a.clinicaId, 'TRATAMENTO_EDITADO', 'renomeou o acompanhamento', alvoDoTratamento(a));
     return acompanhamentoDto(a);
   }
 
@@ -882,14 +938,14 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     return acompanhamentoDto(a);
   }
 
-  /** Só da biblioteca da clínica do tratamento (EXE-07), e um exercício aparece uma vez por tratamento. */
+  /** Só da biblioteca da clínica do acompanhamento (EXE-07), e um exercício aparece uma vez por acompanhamento. */
   function adicionarPrescricao(id: string, corpo: unknown) {
     const a = tratamentoEditavel(id);
     const exercicioId = (corpo as { exercicioId?: string })?.exercicioId ?? '';
     const exercicio = mundo.exercicios.find((x) => x.id === exercicioId && x.clinicaId === a.clinicaId);
     if (!exercicio) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', { exercicioId: 'Escolha um exercício da biblioteca.' });
     if (prescricoesDe(a).some((p) => p.exercicioId === exercicioId)) {
-      throw new ErroDaDemo(409, 'PRESCRICAO_DUPLICADA', 'Este exercício já está no tratamento.', { exercicioId: 'Este exercício já está no tratamento.' });
+      throw new ErroDaDemo(409, 'PRESCRICAO_DUPLICADA', 'Este exercício já está no acompanhamento.', { exercicioId: 'Este exercício já está no acompanhamento.' });
     }
     const dados = validarPrescricao(corpo);
     mundo.prescricoes.push({ id: novoId('pre'), acompanhamentoId: a.id, exercicioId, inicio: hoje, ...dados });
@@ -897,12 +953,12 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     return acompanhamentoDto(a);
   }
 
-  /** Finalizar é do tratamento ativo; a proposta se cancela, não se finaliza (ACO-P3). */
+  /** Finalizar é do acompanhamento ativo; a proposta se cancela, não se finaliza (ACO-P3). */
   function finalizarTratamento(id: string) {
     const a = tratamentoEditavel(id);
-    if (a.situacao !== 'ATIVO') throw new ErroDaDemo(409, 'SITUACAO_INVALIDA', 'Só um tratamento ativo pode ser finalizado.');
+    if (a.situacao !== 'ATIVO') throw new ErroDaDemo(409, 'SITUACAO_INVALIDA', 'Só um acompanhamento ativo pode ser finalizado.');
     a.situacao = 'FINALIZADO';
-    registrar(a.clinicaId, 'TRATAMENTO_FINALIZADO', 'finalizou o tratamento', alvoDoTratamento(a));
+    registrar(a.clinicaId, 'TRATAMENTO_FINALIZADO', 'finalizou o acompanhamento', alvoDoTratamento(a));
     return acompanhamentoDto(a);
   }
 
@@ -1005,6 +1061,9 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['GET', /^\/api\/clinicas\/([\w-]+)\/ao-vivo$/, (m) => aoVivo(m[1])],
     ['POST', /^\/api\/clinicas\/([\w-]+)\/solicitacoes\/([\w-]+)\/(aprovar|recusar)$/, (m) => responderSolicitacao(m[1], m[2], m[3] === 'aprovar')],
     ['POST', /^\/api\/clinicas\/([\w-]+)\/agenda\/consultas$/, (m, corpo) => marcarConsulta(m[1], corpo)],
+    ['GET', /^\/api\/clinicas\/([\w-]+)\/pacientes-para-acompanhar$/, (m) => pacientesParaAcompanhar(m[1])],
+    ['POST', /^\/api\/clinicas\/([\w-]+)\/acompanhamentos$/, (m, corpo) => proporAcompanhamento(m[1], corpo)],
+    ['POST', /^\/api\/clinicas\/([\w-]+)\/convites$/, (m, corpo) => convidar(m[1], corpo)],
     ['PUT', /^\/api\/clinicas\/([\w-]+)$/, (m, corpo) => editarClinica(m[1], corpo)],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/pacientes\/([\w-]+)$/, (m) => detalheDoPaciente(m[1], m[2])],
     ['POST', /^\/api\/clinicas\/([\w-]+)\/pacientes\/([\w-]+)\/(desativar|reativar)$/, (m) => alterarVinculoPaciente(m[1], m[2], m[3] === 'reativar')],

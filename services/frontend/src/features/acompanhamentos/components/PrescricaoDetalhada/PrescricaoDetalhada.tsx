@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
+import { Pilula } from '../../../../components/ui/Pilula/Pilula';
 import { LineChart, type PontoDaLinha } from '../../../../components/ui/LineChart/LineChart';
 import { Simbolo, type NomeSimbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { metadadosDe } from '../../../minijogo/catalogo';
@@ -15,12 +16,12 @@ type Props = {
   p: PrescricaoDto;
   situacao: SituacaoDoAcompanhamento;
   execucoes: readonly ExecucaoDto[];
-  /** Dificuldade média por semana, do gráfico do tratamento; ausente enquanto carrega. */
+  /** Dificuldade média por semana, do gráfico do acompanhamento; ausente enquanto carrega. */
   dificuldade?: readonly PontoDaLinha[];
   hoje: string;
   podeEditar: boolean;
   aoMudar: (a: AcompanhamentoDto) => void;
-  /** Dar feedbacks por vistos; ausente para quem não é o profissional do tratamento. */
+  /** Dar feedbacks por vistos; ausente para quem não é o profissional do acompanhamento. */
   aoVer?: (ids: string[]) => void;
   vendo?: boolean;
 };
@@ -50,12 +51,12 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
 }
 
 /**
- * Um exercício do tratamento visto pelo profissional: embaixo do nome, o minijogo,
+ * Um exercício do acompanhamento visto pelo profissional: embaixo do nome, o minijogo,
  * o estado de hoje e a tendência, em etiquetas; à esquerda, o que foi prescrito e
  * quantas vezes foi feito; à direita, da mesma altura, a dificuldade semana a
  * semana, em linha. Embaixo, a um toque cada, as instruções e as execuções DESTE
  * exercício (com a marca do que é novo, visível mesmo recolhido). Quem pode mudar
- * o tratamento ajusta numa janela que desce do topo.
+ * o acompanhamento ajusta numa janela que desce do topo.
  */
 export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje, podeEditar, aoMudar, aoVer, vendo = false }: Props) {
   const [ajustando, setAjustando] = useState(false);
@@ -75,10 +76,6 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
             {p.exercicio.nome}
           </h3>
           <div className={styles.chips}>
-            <span className={styles.chip}>
-              <Simbolo nome="sports_esports" tamanho={0.95} />
-              {metadadosDe(p.minijogo)?.nome}
-            </span>
             {situacao === 'ATIVO' && <Estado p={p} hoje={hoje} />}
             {tendencia && (
               <span className={styles.chip} data-tom={tendencia.tom}>
@@ -89,10 +86,9 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
           </div>
         </div>
         {podeEditar && (
-          <Button type="button" variant="link" inline size="sm" onClick={() => setAjustando(true)}>
-            <Simbolo nome="tune" tamanho={1.05} />
+          <Pilula icone="tune" onClick={() => setAjustando(true)}>
             Ajustar
-          </Button>
+          </Pilula>
         )}
       </header>
 
@@ -117,54 +113,45 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
             </p>
           )}
 
-          <dl className={styles.ficha}>
-            <div>
-              <dt>Séries</dt>
-              <dd>
-                {p.config.series} × {p.config.repeticoes}
-              </dd>
-            </div>
-            <div>
-              <dt>
-                {p.acoes.ida} · {p.acoes.volta}
-              </dt>
-              <dd>
-                {p.config.ida} s · {p.config.volta} s
-              </dd>
-            </div>
-            <div>
-              <dt>Descanso</dt>
-              <dd>{p.config.descanso} s</dd>
-            </div>
-            <div>
-              <dt>Intervalo</dt>
-              <dd>{intervaloPorExtenso(p.intervaloDias)}</dd>
-            </div>
-            <div>
-              <dt>Duração</dt>
-              <dd>{duracaoAproximada(p.config)}</dd>
-            </div>
-            <div>
-              <dt>Desde</dt>
-              <dd>{dataCurta(p.desde)}</dd>
-            </div>
-          </dl>
+          {/* A receita em duas linhas de leitura corrida, no lugar de uma ficha de seis caixas. */}
+          <div className={styles.receita}>
+            <p>
+              <Simbolo nome="sports_esports" tamanho={1.05} />
+              <span className={styles.itens}>
+                <span>{metadadosDe(p.minijogo)?.nome}</span>
+                <span>
+                  {p.config.series} × {p.config.repeticoes}
+                </span>
+                <span>
+                  {p.acoes.ida} {p.config.ida} s, {p.acoes.volta.toLowerCase()} {p.config.volta} s
+                </span>
+                <span>descanso {p.config.descanso} s</span>
+              </span>
+            </p>
+            <p>
+              <Simbolo nome="repeat" tamanho={1.05} />
+              <span className={styles.itens}>
+                <span>{intervaloPorExtenso(p.intervaloDias)}</span>
+                <span>{duracaoAproximada(p.config)} por vez</span>
+                <span>desde {dataCurta(p.desde)}</span>
+              </span>
+            </p>
+          </div>
 
           <dl className={styles.numeros}>
             <div>
-              <dt>Feito</dt>
-              <dd>{r.feitas === 1 ? '1 vez' : `${r.feitas} vezes`}</dd>
+              <dd>{r.feitas}</dd>
+              <dt>{r.feitas === 1 ? 'vez feito' : 'vezes feito'}</dt>
             </div>
             <div>
-              <dt>Última vez</dt>
-              <dd>{p.ultimaExecucao ? dataCurta(p.ultimaExecucao) : 'Ainda não'}</dd>
+              <dd>{p.ultimaExecucao ? dataCurta(p.ultimaExecucao).split(', ')[1] : 'nunca'}</dd>
+              <dt>última vez</dt>
             </div>
             <div>
-              <dt>Dificuldade média</dt>
-              <dd>{r.media === null ? 'Sem feedback' : `${String(r.media).replace('.', ',')} de 5`}</dd>
+              <dd>{r.media === null ? '-' : String(r.media).replace('.', ',')}</dd>
+              <dt>dificuldade média</dt>
             </div>
           </dl>
-
         </div>
 
         <figure className={styles.grafico}>
@@ -196,6 +183,12 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
           Execuções <span className={styles.quantas}>{minhas.length}</span>
           {novas.length > 0 && <span className={styles.novas}>{novas.length === 1 ? '1 nova' : `${novas.length} novas`}</span>}
         </button>
+        {aberto.execucoes && novas.length > 1 && aoVer && (
+          <Button type="button" variant="link" inline size="sm" disabled={vendo} onClick={() => aoVer(novas.map((e) => e.id))} className={styles.todas}>
+            <Simbolo nome="check" tamanho={1.05} />
+            Marcar as {novas.length} como vistas
+          </Button>
+        )}
       </div>
 
       {aberto.instrucoes && (
@@ -207,12 +200,6 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
 
       {aberto.execucoes && (
         <div id={`${titulo}-execucoes`} className={styles.painel}>
-          {novas.length > 1 && aoVer && (
-            <Button type="button" variant="link" inline size="sm" disabled={vendo} onClick={() => aoVer(novas.map((e) => e.id))} className={styles.todas}>
-              <Simbolo nome="check" tamanho={1.05} />
-              Marcar as {novas.length} como vistas
-            </Button>
-          )}
           <ListaDeExecucoes execucoes={minhas} aoVer={aoVer && ((id) => aoVer([id]))} semExercicio />
         </div>
       )}

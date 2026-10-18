@@ -19,8 +19,8 @@ function rotuloDoDia(dia: string, hoje: string) {
 
 /**
  * Consultas por dia, com o dia como cabeçalho e um fio entre os dias. As do
- * próprio profissional levam ao tratamento; as de outros não, porque a permissão
- * de agenda não abre o tratamento de outro profissional.
+ * próprio profissional levam ao acompanhamento; as de outros não, porque a permissão
+ * de agenda não abre o acompanhamento de outro profissional.
  */
 export function ListaDeConsultas({ consultas, clinicaId, hoje, vazio }: Props) {
   if (consultas.length === 0) return <p className={styles.vazio}>{vazio}</p>;

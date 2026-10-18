@@ -40,6 +40,17 @@ export function marcarConsulta(clinicaId: string, pedido: { pacienteVinculoId: s
   return api<ConsultaDaAgenda>(`/api/clinicas/${clinicaId}/agenda/consultas`, { method: 'POST', body: pedido });
 }
 
+/** Os pacientes ativos da clínica, para escolher a quem propor um acompanhamento. */
+export const caminhoDosPacientesParaAcompanhar = (clinicaId: string) => `/api/clinicas/${clinicaId}/pacientes-para-acompanhar`;
+
+export function proporAcompanhamento(clinicaId: string, proposta: { pacienteVinculoId: string; titulo: string }) {
+  return api<{ id: string }>(`/api/clinicas/${clinicaId}/acompanhamentos`, { method: 'POST', body: proposta });
+}
+
+export function convidar(clinicaId: string, convite: { email: string; papel: 'PACIENTE' | 'PROFISSIONAL' }) {
+  return api<{ email: string; expiraEm: string }>(`/api/clinicas/${clinicaId}/convites`, { method: 'POST', body: convite });
+}
+
 export function criarClinica(nova: NovaClinica) {
   return api<MinhaClinica>('/api/clinicas', { method: 'POST', body: nova });
 }

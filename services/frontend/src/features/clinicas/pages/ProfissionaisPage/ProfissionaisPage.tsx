@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { combina } from '../../busca';
 import { NOME_DA_PERMISSAO } from '../../cargo';
+import { Convidar } from '../../components/Convidar/Convidar';
 import { BarraDaAba, GrupoDeFiltro } from '../../components/BarraDaAba/BarraDaAba';
 import { useClinicaAberta } from '../../contexto';
 import { dataAbreviada } from '../../tempo';
@@ -76,7 +77,9 @@ export function ProfissionaisPage() {
             </>
           ),
         }}
-      />
+      >
+        <Convidar clinicaId={clinicaId} papel="PROFISSIONAL" />
+      </BarraDaAba>
 
       {achados.length === 0 ? (
         <p className={styles.vazio}>Nenhum profissional com essa busca.</p>
@@ -93,7 +96,7 @@ export function ProfissionaisPage() {
                   <span className={styles.secundario}>Desde {dataAbreviada(m.desde)}</span>
                 </span>
                 <span className={styles.coluna}>
-                  {m.tratamentosAtivos === 0 ? 'Sem tratamento ativo' : <strong>{quantos(m.tratamentosAtivos, 'tratamento ativo', 'tratamentos ativos')}</strong>}
+                  {m.tratamentosAtivos === 0 ? 'Sem acompanhamento ativo' : <strong>{quantos(m.tratamentosAtivos, 'acompanhamento ativo', 'acompanhamentos ativos')}</strong>}
                 </span>
                 <span className={styles.coluna}>
                   {m.cargo.responsavel ? 'Gere tudo' : m.cargo.permissoes.length === 0 ? 'Sem permissões de gestão' : quantos(m.cargo.permissoes.length, 'permissão', 'permissões')}

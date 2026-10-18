@@ -37,9 +37,12 @@
   transform: translateX(-50%);
 }
 
+/* A legenda é um <p>, e o global limita parágrafo a 65ch: aqui ela acompanha a
+   barra de ponta a ponta, com o "esperado hoje" no fim dela. */
 .legenda {
   display: flex;
   justify-content: space-between;
+  max-width: none;
   gap: var(--cp-space-3);
   margin: 0;
   font-variant-numeric: tabular-nums;

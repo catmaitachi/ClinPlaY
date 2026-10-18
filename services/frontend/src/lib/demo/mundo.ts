@@ -44,7 +44,7 @@ export type VinculoProfissional = {
   desde: Dia;
 };
 
-/** O vínculo de um paciente com a clínica. Desativado, a pessoa perde o acesso e os tratamentos ficam suspensos (CLI-Q6). */
+/** O vínculo de um paciente com a clínica. Desativado, a pessoa perde o acesso e os acompanhamentos ficam suspensos (CLI-Q6). */
 export type VinculoPaciente = { id: string; clinicaId: string; pacienteId: string; ativo: boolean; desde: Dia };
 
 export type Exercicio = {
@@ -492,7 +492,7 @@ export function criarMundo(hoje: Dia): Mundo {
   simular(presc(lombar.id, prancha, { series: 2, repeticoes: 4, ida: 3, volta: 2, descanso: 20 }, 1, d(-12)), -1, 0.3, 71);
   simular(presc(lombar.id, ponte, { series: 2, repeticoes: 6, ida: 3, volta: 2, descanso: 15 }, 1, d(-12)), -1, 0.28, 72);
 
-  // ---- Os tratamentos dos outros profissionais da Clínica Movimento: a lista "Da equipe" ----
+  // ---- Os acompanhamentos dos outros profissionais da Clínica Movimento: a lista "Da equipe" ----
   const joelhoVera = acomp({
     clinicaId: 'movimento',
     pacienteId: 'vera',
@@ -542,7 +542,7 @@ export function criarMundo(hoje: Dia): Mundo {
     { id: id('sol'), clinicaId: 'respira', nome: 'Felipe Souza', tipo: 'PACIENTE', em: d(0) },
   ];
 
-  /* Os vínculos de paciente saem dos tratamentos: quem tem tratamento numa clínica
+  /* Os vínculos de paciente saem dos tratamentos: quem tem acompanhamento numa clínica
      é paciente dela desde um pouco antes do primeiro. A Tereza está desativada,
      para a lista mostrar os dois estados. */
   const vinculosPaciente: VinculoPaciente[] = [];

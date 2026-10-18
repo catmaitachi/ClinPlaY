@@ -16,7 +16,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       'campos previa'
-      'acoes previa';
+      'acoes acoes';
     align-items: start;
     column-gap: var(--cp-space-7);
   }
@@ -86,8 +86,4 @@
 
 .acoes {
   grid-area: acoes;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cp-space-4) var(--cp-space-5);
 }

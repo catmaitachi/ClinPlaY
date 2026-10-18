@@ -28,7 +28,7 @@ export function DadosDaClinicaPage() {
   const numeros: Array<{ rotulo: string; valor: number; icone: NomeSimbolo; para?: string }> = [
     { rotulo: 'Profissionais', valor: dados.contagens.profissionais, icone: 'badge', para: painel.equipe && 'profissionais' },
     { rotulo: 'Pacientes', valor: dados.contagens.pacientes, icone: 'groups', para: painel.pacientes && 'pacientes' },
-    { rotulo: 'Tratamentos', valor: dados.contagens.tratamentosAtivos, icone: 'clinical_notes', para: 'tratamentos' },
+    { rotulo: 'Acompanhamentos', valor: dados.contagens.tratamentosAtivos, icone: 'clinical_notes', para: 'tratamentos' },
     { rotulo: 'Exercícios', valor: dados.contagens.exercicios, icone: 'physical_therapy', para: painel.exercicios && 'exercicios' },
   ];
 

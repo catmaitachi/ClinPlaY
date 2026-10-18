@@ -8,14 +8,14 @@ import { caminhoDoProfissional, mensagemDeErro } from '../../api';
 import { rotuloDoCargo } from '../../cargo';
 import { EditorDePermissoes } from '../../components/EditorDePermissoes/EditorDePermissoes';
 import { GestaoDoVinculo } from '../../components/GestaoDoVinculo/GestaoDoVinculo';
-import { TratamentosVinculados } from '../../components/TratamentosVinculados/TratamentosVinculados';
+import { AcompanhamentosVinculados } from '../../components/AcompanhamentosVinculados/AcompanhamentosVinculados';
 import { useClinicaAberta } from '../../contexto';
 import { dataCompleta } from '../../tempo';
 import type { DetalheDoProfissional } from '../../types';
 import styles from '../detalhe.module.css';
 import { iniciais } from '../iniciais';
 
-/** Um profissional da clínica: dados, os tratamentos que ele conduz aqui, permissões (CLI-11) e vínculo. Para quem tem a permissão de profissionais. */
+/** Um profissional da clínica: dados, os acompanhamentos que ele conduz aqui, permissões (CLI-11) e vínculo. Para quem tem a permissão de profissionais. */
 export function ProfissionalPage() {
   const { vinculoId = '' } = useParams();
   const aberta = useClinicaAberta();
@@ -63,16 +63,16 @@ export function ProfissionalPage() {
               <dd>{dataCompleta(p.desde)}</dd>
             </div>
             <div>
-              <dt>Tratamentos ativos</dt>
+              <dt>Acompanhamentos ativos</dt>
               <dd>{p.tratamentosAtivos}</dd>
             </div>
           </dl>
 
           <section className={styles.bloco} aria-labelledby="tratamentos-do-profissional">
             <h2 id="tratamentos-do-profissional" className={styles.subtitulo}>
-              Tratamentos nesta clínica
+              Acompanhamentos nesta clínica
             </h2>
-            <TratamentosVinculados clinicaId={aberta.clinicaId} tratamentos={p.tratamentos.map((t) => ({ ...t, com: t.paciente }))} />
+            <AcompanhamentosVinculados clinicaId={aberta.clinicaId} acompanhamentos={p.tratamentos.map((t) => ({ ...t, com: t.paciente }))} />
           </section>
 
           <section className={styles.bloco} aria-labelledby="permissoes-do-profissional">
@@ -92,7 +92,7 @@ export function ProfissionalPage() {
                 ativo={p.ativo}
                 nome={p.nome}
                 caminho={caminhoDoProfissional(aberta.clinicaId, p.vinculoId)}
-                consequencia={`${p.nome.split(' ')[0]} deixa de acessar a clínica. Os tratamentos dele continuam para os pacientes e precisam passar para outro profissional.`}
+                consequencia={`${p.nome.split(' ')[0]} deixa de acessar a clínica. Os acompanhamentos dele continuam para os pacientes e precisam passar para outro profissional.`}
                 aoMudar={recarregar}
               />
             </section>

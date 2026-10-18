@@ -4,7 +4,7 @@ import type { AcompanhamentoNaClinica } from './types.ts';
 /**
  * Por que um paciente pede a atenção do profissional agora, em ordem de urgência:
  * o que ele disse e ninguém leu, a consulta que falta marcar (sem ela a barra
- * não tem para onde ir), e o tratamento que ficou para trás do esperado.
+ * não tem para onde ir), e o acompanhamento que ficou para trás do esperado.
  */
 export type MotivoDeAtencao = 'feedback' | 'consulta' | 'atras';
 
