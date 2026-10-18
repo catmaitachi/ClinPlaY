@@ -77,6 +77,8 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   Exercícios seguem o mesmo molde (`pages/secoes.module.css` para as listas,
   `pages/detalhe.module.css` para os detalhes). Editar é um link "Editar" que troca
   a leitura pelo formulário na mesma página; a tecla 3D é o "Salvar".
+- **Detalhe do profissional** mostra os tratamentos que ele conduz na clínica
+  (`TratamentosVinculados`, o mesmo do detalhe do paciente, com "com {paciente}").
 - **Desativar pede confirmação e diz a consequência** (`GestaoDoVinculo`):
   tratamentos suspensos para paciente; tratamentos a repassar para profissional.
   Reativar é direto, porque devolve tudo.
@@ -101,12 +103,32 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   (`ListaDeConsultas`). A lista por dia saiu na quarta rodada; a chave
   `clinplay:agenda-modo` ficou órfã nos navegadores, sem efeito. Consulta de outro
   profissional é só leitura.
-- **Toda aba começa pela `BarraDaAba`** (`components/BarraDaAba`): o h1 só para o
-  leitor de tela (o menu já mostra a aba), e a primeira linha na ordem fixa busca,
-  "Filtros", ações à direita. Os filtros ficam recolhidos atrás do botão, que
-  conta os que valem; `GrupoDeFiltro` é a linha de pílulas (rádios). No celular o
-  botão fica só no ícone para caber ao lado da busca. Sem resumo nem contagem.
-  A Agenda não usa a barra: o painel de controle dela é a faixa do mês.
+- **Toda aba começa pela `BarraDaAba`** (`components/BarraDaAba`), Agenda
+  inclusive: o nome da aba como h1 visível (quinta rodada; na quarta ele tinha
+  saído), com `TextoFlutuante aoMontar`, e depois, na ordem fixa, busca,
+  "Filtros", "Limpar filtros" (ao lado do botão, quando algum vale; pedido do
+  Lucas no meio da rodada) e ações à direita. A busca é quem encolhe (`flex-basis`
+  8rem) para nada quebrar linha. Os filtros ficam recolhidos atrás do botão;
+  `GrupoDeFiltro` (radiogroup, não fieldset, porque legenda de fieldset não entra
+  na grade) e `LinhaDeFiltro` (para um select) põem o nome numa coluna de 8rem e
+  as opções ao lado. No celular o botão fica só no ícone e o título ocupa a linha.
+  Sem resumo nem contagem.
+- **Hover das listas desliza** (`useRealceDeslizante`): menu, menu sem clínica,
+  seletor, trilho (consultas e "Feito em casa"), Pacientes, Profissionais,
+  Exercícios e `TratamentosVinculados`. Os cartões de Tratamentos mantêm o
+  levantar, porque são cartões separados, não linhas de uma lista.
+- **Tratamentos, Meus e Da equipe:** `acompanhamentosDaEquipe` só vem com a
+  permissão de acompanhamentos, e o `Segmentado compacto` só aparece com ela. Na
+  equipe não há "Pedem sua atenção" (a ação é de quem conduz): um bloco "Em
+  andamento" e os encerrados; a linha (`daEquipe`) troca a ação pela foto e o nome
+  do profissional, e a etiqueta passa a dizer o que o botão diria ("3 feedbacks
+  novos", "Consulta por marcar"). A foto do profissional não some no modo seguro,
+  que protege o paciente. Filtro de engajamento = `situacaoDaBarra`.
+- **Feedbacks na linha:** o painel fica montado enquanto há ação e desliza de 0fr
+  a 1fr (abre e fecha), inerte quando fechado. A lista é a `ListaDeExecucoes`
+  (`semMarcaDeNovo`: todos são novos), e o visto de cada um relê sem fechar;
+  "Marcar todos como vistos" é link ao lado do botão, e a coluna da etiqueta cede
+  o lugar enquanto ele está lá.
 - **Busca nas listas**: `busca.ts` (pura, testada) filtra no navegador o que o
   painel trouxe, sem acento e por palavras. Profissionais também acha pela
   permissão; Exercícios, pelo minijogo. Em Tratamentos, com busca, o bloco de
@@ -118,7 +140,8 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   mínima: respiro pedido na quarta rodada.
 - **Histórico** (`historico.ts`, puro e testado): termo na barra; categoria em
   pílulas com contagem (só as que têm evento) e quem fez, dentro dos filtros. A
-  linha de resultado com "Limpar filtros" aparece enquanto algo filtra. O
+  linha de resultado (só a contagem; limpar fica na barra) aparece enquanto algo
+  filtra. Entre o dia e os eventos, `space-5`; entre dias, `space-6`. O
   tratamento como alvo vira link quando o cargo o abre.
 - **Agenda**: "Minhas/Da equipe" é o `Segmentado` `compacto`, na altura do "Hoje".
 - **Tratamento visto pelo profissional** (`VistaDoProfissional`): barra até a
@@ -130,13 +153,26 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   números em flex, cada um na largura do próprio texto) e o `LineChart`
   `preencher` à direita; instruções e cuidados a um toque, embaixo. Gráfico de
   evolução é LINHA; barra fica para comparar coisas lado a lado.
-- **Execuções** (`ListaDeExecucoes`): a nova traz "novo" e o botão redondo de
-  visto (só ícone, `aria-label` com exercício e dia) à esquerda da nota. "Marcar
-  todos como vistos" é link no título da seção, com a etiqueta de quantos são
-  novos, e só aparece com mais de um. A faixa separada de "feedbacks novos" saiu.
-- **Prévia ao prescrever**: `FormularioDePrescricao` mostra `PreviaDoExercicio`
-  com os tempos do formulário (chave pelos tempos: mudou um, a prévia volta ao
-  início), ao ajustar e, ao adicionar, depois de escolher o exercício.
+- **Execuções por exercício** (quinta rodada): a seção única saiu; cada
+  `PrescricaoDetalhada` tem, ao lado de "Instruções e cuidados", o botão
+  "Execuções N" com "M novas" visível mesmo fechado, e a `ListaDeExecucoes`
+  (`semExercicio`) abre embaixo. A nova traz "novo" e o botão redondo de visto à
+  esquerda da nota; "Marcar as M como vistas" só com mais de uma. O visto só
+  aparece para o profissional do tratamento (`meu`, do servidor).
+- **Janelas que descem do topo** (`Dialogo`): renomear, marcar ou trocar a
+  consulta (`FormularioDeConsulta`, `PUT /api/acompanhamentos/{id}/consulta`, só
+  quem conduz) e finalizar são pílulas iguais na cabeça (finalizar só muda a
+  tinta); ajustar e adicionar exercício usam a janela larga. A regra "nada de
+  modal" continua valendo para a ação do momento na lista de Tratamentos.
+- **Prévia ao prescrever**: `FormularioDePrescricao` põe o formulário à esquerda
+  e, à direita, `PreviaDoExercicio formato="celular"` dentro do `Celular` (que
+  saiu da landing para o design system), com os tempos e os nomes da ida e da
+  volta do formulário (chave por eles: mudou um, a prévia volta ao início).
+  Estreito, o celular desce para antes dos botões.
+- **Nomes da ida e da volta** (`CamposDasAcoes`, no exercício da biblioteca e na
+  prescrição): `acoes` vai da prescrição ao início da execução, e o `Jogador` os
+  mostra no lugar de "Ida" e "Volta" (`rotuloDaFase(fase, acoes)`). Vazio vira o
+  padrão no servidor; até 16 letras.
 - **Mudar o tratamento** (`podeEditar` vem do servidor: o profissional dele ou
   quem tem a permissão, enquanto proposto ou ativo): renomear e finalizar na
   cabeça (`CabecaDoTratamento`, finalizar com confirmação que diz a

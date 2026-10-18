@@ -8,13 +8,14 @@ import { caminhoDoProfissional, mensagemDeErro } from '../../api';
 import { rotuloDoCargo } from '../../cargo';
 import { EditorDePermissoes } from '../../components/EditorDePermissoes/EditorDePermissoes';
 import { GestaoDoVinculo } from '../../components/GestaoDoVinculo/GestaoDoVinculo';
+import { TratamentosVinculados } from '../../components/TratamentosVinculados/TratamentosVinculados';
 import { useClinicaAberta } from '../../contexto';
 import { dataCompleta } from '../../tempo';
 import type { DetalheDoProfissional } from '../../types';
 import styles from '../detalhe.module.css';
 import { iniciais } from '../iniciais';
 
-/** Um profissional da clínica: dados, permissões (CLI-11) e vínculo. Para quem tem a permissão de profissionais. */
+/** Um profissional da clínica: dados, os tratamentos que ele conduz aqui, permissões (CLI-11) e vínculo. Para quem tem a permissão de profissionais. */
 export function ProfissionalPage() {
   const { vinculoId = '' } = useParams();
   const aberta = useClinicaAberta();
@@ -66,6 +67,13 @@ export function ProfissionalPage() {
               <dd>{p.tratamentosAtivos}</dd>
             </div>
           </dl>
+
+          <section className={styles.bloco} aria-labelledby="tratamentos-do-profissional">
+            <h2 id="tratamentos-do-profissional" className={styles.subtitulo}>
+              Tratamentos nesta clínica
+            </h2>
+            <TratamentosVinculados clinicaId={aberta.clinicaId} tratamentos={p.tratamentos.map((t) => ({ ...t, com: t.paciente }))} />
+          </section>
 
           <section className={styles.bloco} aria-labelledby="permissoes-do-profissional">
             <h2 id="permissoes-do-profissional" className={styles.subtitulo}>

@@ -479,3 +479,48 @@ describe('mudar o tratamento na demonstração (ACO-13, ACO-14, ACO-Q8)', () => 
     assert.equal(get<AcompanhamentoDto>(marina, `/api/acompanhamentos/${daMarina.id}`).podeEditar, false);
   });
 });
+
+describe('quinta rodada do painel', () => {
+  const doPaciente = (mundo: ReturnType<typeof criarMundo>, clinicaId: string, pacienteId: string) =>
+    mundo.acompanhamentos.find((a) => a.clinicaId === clinicaId && a.pacienteId === pacienteId && a.situacao === 'ATIVO')!;
+
+  it('"Da equipe" vem só com a permissão de acompanhamentos, com a foto de quem conduz', () => {
+    const { api } = comoProfissional();
+    const movimento = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel');
+    const equipe = movimento.acompanhamentosDaEquipe ?? [];
+    assert.ok(equipe.some((a) => a.profissional.id === 'ana'));
+    assert.ok(equipe.some((a) => a.profissional.id === 'rafael'));
+    assert.ok(equipe.every((a) => a.profissional.avatar));
+    // No Instituto Respira o Rafael não tem a permissão.
+    assert.equal(get<PainelDaClinica>(api, '/api/clinicas/respira/painel').acompanhamentosDaEquipe, undefined);
+  });
+
+  it('o detalhe do profissional traz os tratamentos que ele conduz na clínica', () => {
+    const { api } = comoProfissional();
+    const ana = get<DetalheDoProfissional>(api, '/api/clinicas/movimento/profissionais/vf-movimento-ana');
+    assert.deepEqual(ana.tratamentos.map((t) => t.titulo).sort(), ['Entorse de punho', 'Prótese de joelho esquerdo']);
+    assert.ok(ana.tratamentos.every((t) => t.acessivel));
+  });
+
+  it('o profissional troca a consulta pela tela do tratamento; outro profissional não', () => {
+    const { mundo, api } = comoProfissional();
+    const daMarina = doPaciente(mundo, 'movimento', 'marina');
+    const novo = put(api, `/api/acompanhamentos/${daMarina.id}/consulta`, { data: amanha, hora: '07:15' }) as AcompanhamentoDto;
+    assert.equal(novo.proximaConsulta, `${amanha}T07:15:00`);
+    assert.equal(novo.meu, true);
+    assert.throws(() => put(api, `/api/acompanhamentos/${daMarina.id}/consulta`, { data: '2020-01-01', hora: '07:15' }), erroCom(400));
+    const vera = mundo.acompanhamentos.find((a) => a.pacienteId === 'vera')!;
+    assert.throws(() => put(api, `/api/acompanhamentos/${vera.id}/consulta`, { data: amanha, hora: '10:00' }), erroCom(403));
+  });
+
+  it('os nomes da ida e da volta vão da prescrição para a execução; vazio vira o padrão', () => {
+    const { mundo, api } = comoProfissional();
+    const daMarina = doPaciente(mundo, 'movimento', 'marina');
+    const p = get<AcompanhamentoDto>(api, `/api/acompanhamentos/${daMarina.id}`).prescricoes[0];
+    assert.deepEqual(p.acoes, { ida: 'Estique', volta: 'Dobre' });
+    const corpo = { objetivo: null, config: p.config, intervaloDias: p.intervaloDias };
+    const ajustado = put(api, `/api/prescricoes/${p.id}`, { ...corpo, acoes: { ida: 'Contraia', volta: '' } }) as AcompanhamentoDto;
+    assert.deepEqual(ajustado.prescricoes[0].acoes, { ida: 'Contraia', volta: 'Volta' });
+    assert.throws(() => put(api, `/api/prescricoes/${p.id}`, { ...corpo, acoes: { ida: 'x'.repeat(17), volta: 'Volta' } }), erroCom(400));
+  });
+});

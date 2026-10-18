@@ -6,6 +6,7 @@ import { RetratoDoPaciente } from '../../components/RetratoDoPaciente/RetratoDoP
 import { useClinicaAberta } from '../../contexto';
 import { dataAbreviada } from '../../tempo';
 import { quantos } from '../quantos';
+import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import styles from '../secoes.module.css';
 
 type Situacao = 'todos' | 'ativos' | 'desativados';
@@ -16,6 +17,7 @@ type Situacao = 'todos' | 'ativos' | 'desativados';
  * detalhe, onde se gere o vínculo.
  */
 export function PacientesPage() {
+  const realce = useRealceDeslizante<HTMLUListElement>(`.${styles.registro}`);
   const { painel, clinicaId } = useClinicaAberta();
   const [busca, setBusca] = useState('');
   const [situacao, setSituacao] = useState<Situacao>('todos');
@@ -51,7 +53,7 @@ export function PacientesPage() {
       {achados.length === 0 ? (
         <p className={styles.vazio}>{todos.length === 0 ? 'Nenhum paciente vinculado ainda.' : 'Nenhum paciente com essa busca.'}</p>
       ) : (
-        <ul className={styles.tabela} style={{ '--colunas': 3 } as CSSProperties}>
+        <ul ref={realce.ref} className={`${styles.tabela} ${realce.classe}`} style={{ '--colunas': 3 } as CSSProperties}>
           {achados.map((p) => (
             <li key={p.vinculoId}>
               <Link to={`/clinicas/${clinicaId}/pacientes/${p.vinculoId}`} className={styles.registro}>

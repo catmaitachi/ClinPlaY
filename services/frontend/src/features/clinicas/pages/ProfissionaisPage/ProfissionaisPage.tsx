@@ -8,6 +8,7 @@ import { dataAbreviada } from '../../tempo';
 import type { MembroDaEquipe, Permissao } from '../../types';
 import { iniciais } from '../iniciais';
 import { quantos } from '../quantos';
+import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import styles from '../secoes.module.css';
 
 type Situacao = 'todos' | 'ativos' | 'desativados';
@@ -22,6 +23,7 @@ const gere = (m: MembroDaEquipe, g: Gere) => g === 'qualquer' || m.cargo.respons
  * vínculo.
  */
 export function ProfissionaisPage() {
+  const realce = useRealceDeslizante<HTMLUListElement>(`.${styles.registro}`);
   const { painel, clinicaId } = useClinicaAberta();
   const [busca, setBusca] = useState('');
   const [situacao, setSituacao] = useState<Situacao>('todos');
@@ -79,7 +81,7 @@ export function ProfissionaisPage() {
       {achados.length === 0 ? (
         <p className={styles.vazio}>Nenhum profissional com essa busca.</p>
       ) : (
-        <ul className={styles.tabela} style={{ '--colunas': 3 } as CSSProperties}>
+        <ul ref={realce.ref} className={`${styles.tabela} ${realce.classe}`} style={{ '--colunas': 3 } as CSSProperties}>
           {achados.map((m) => (
             <li key={m.vinculoId}>
               <Link to={`/clinicas/${clinicaId}/profissionais/${m.vinculoId}`} className={styles.registro}>

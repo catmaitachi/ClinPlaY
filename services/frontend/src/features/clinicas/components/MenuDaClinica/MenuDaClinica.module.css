@@ -13,6 +13,7 @@
 }
 
 .itens {
+  --realce-raio: var(--cp-radius-md);
   display: grid;
   gap: var(--cp-space-1);
   margin: 0;
@@ -62,8 +63,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+  /* O fundo do hover é o realce que desliza entre os itens. */
   .item:not([aria-current='page']):hover {
-    background: var(--cp-surface);
     color: var(--cp-ink);
   }
 

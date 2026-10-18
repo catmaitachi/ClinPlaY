@@ -7,6 +7,7 @@ import { combina } from '../../busca';
 import { BarraDaAba, GrupoDeFiltro } from '../../components/BarraDaAba/BarraDaAba';
 import { useClinicaAberta } from '../../contexto';
 import { quantos } from '../quantos';
+import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import styles from '../secoes.module.css';
 
 /**
@@ -15,6 +16,7 @@ import styles from '../secoes.module.css';
  * detalhe, com a prévia.
  */
 export function ExerciciosPage() {
+  const realce = useRealceDeslizante<HTMLUListElement>(`.${styles.registro}`);
   const { painel, clinicaId } = useClinicaAberta();
   const [busca, setBusca] = useState('');
   const [minijogo, setMinijogo] = useState('todos');
@@ -53,7 +55,7 @@ export function ExerciciosPage() {
       {achados.length === 0 ? (
         <p className={styles.vazio}>{biblioteca.length === 0 ? 'A biblioteca ainda está vazia.' : 'Nenhum exercício com essa busca.'}</p>
       ) : (
-        <ul className={styles.tabela} style={{ '--colunas': 3 } as CSSProperties}>
+        <ul ref={realce.ref} className={`${styles.tabela} ${realce.classe}`} style={{ '--colunas': 3 } as CSSProperties}>
           {achados.map((e) => (
             <li key={e.id}>
               <Link to={`/clinicas/${clinicaId}/exercicios/${e.id}`} className={styles.registro}>

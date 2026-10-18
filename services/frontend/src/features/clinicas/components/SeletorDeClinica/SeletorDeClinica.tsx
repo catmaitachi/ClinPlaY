@@ -3,6 +3,7 @@ import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useDivulgacao } from '../../../../hooks/useDivulgacao';
 import { iconeDoCargo } from '../../cargo';
 import type { MinhaClinica } from '../../types';
+import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import styles from './SeletorDeClinica.module.css';
 
 type Props = { atual: MinhaClinica | null; clinicas: MinhaClinica[] };
@@ -21,6 +22,7 @@ const totalDeAtencao = (c: MinhaClinica) => c.atencao.feedbacksNaoVistos + c.ate
  * da outra.
  */
 export function SeletorDeClinica({ atual, clinicas }: Props) {
+  const realce = useRealceDeslizante<HTMLUListElement>(`.${styles.clinica}`);
   const d = useDivulgacao();
   const { pathname } = useLocation();
   const secao = atual ? (pathname.split(`/clinicas/${atual.id}/`)[1]?.split('/')[0] ?? 'tratamentos') : 'tratamentos';
@@ -42,7 +44,7 @@ export function SeletorDeClinica({ atual, clinicas }: Props) {
 
       <div className={styles.painel} {...d.painel}>
         <p className={styles.titulo}>Suas clínicas</p>
-        <ul className={styles.lista}>
+        <ul ref={realce.ref} className={`${styles.lista} ${realce.classe}`}>
           {clinicas.map((c) => {
             const eAtual = c.id === atual?.id;
             const pendente = totalDeAtencao(c);

@@ -114,6 +114,10 @@
   color: var(--cp-text-soft);
 }
 
+.semObservacao {
+  color: var(--cp-text-muted);
+}
+
 .dificuldade {
   display: inline-flex;
   align-items: center;
@@ -141,7 +145,7 @@
 
 .semFeedback {
   font-size: var(--cp-step--1);
-  color: var(--cp-text-faint);
+  color: var(--cp-text-muted);
 }
 
 .vazio {

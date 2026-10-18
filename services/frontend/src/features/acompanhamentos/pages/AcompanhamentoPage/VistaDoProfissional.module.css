@@ -50,40 +50,12 @@
   font-weight: 800;
 }
 
-.novos {
-  display: inline-block;
-  padding: 0 var(--cp-space-2);
-  border-radius: var(--cp-radius-pill);
-  background: var(--cp-tag-bg);
-  color: var(--cp-tag-text);
-  font-family: var(--cp-font-body);
-  font-size: var(--cp-step--1);
-  font-weight: 800;
-  vertical-align: middle;
-}
-
 .contagem {
   font-family: var(--cp-font-body);
   font-size: var(--cp-step-0);
   font-weight: 700;
   color: var(--cp-text-soft);
   font-variant-numeric: tabular-nums;
-}
-
-/* O formulário de adicionar é uma área que recebe conteúdo: poço. */
-.adicionar {
-  display: grid;
-  gap: var(--cp-space-4);
-  padding: var(--cp-space-5);
-  border-radius: var(--cp-radius-xl);
-  background: var(--cp-bg-sunken);
-}
-
-.tituloAdicionar {
-  margin: 0;
-  font-size: var(--cp-step-1);
-  font-weight: 800;
-  color: var(--cp-ink);
 }
 
 .prescricoes {

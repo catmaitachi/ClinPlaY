@@ -1,0 +1,1 @@
+export { CamposDasAcoes } from './CamposDasAcoes';

@@ -31,6 +31,7 @@ import type {
   Permissao,
 } from '../../features/clinicas/types.ts';
 import { LIMITES_DO_PRODUTO, validar } from '../minijogos/limites.ts';
+import { ACOES_PADRAO, LIMITE_DO_NOME_DA_ACAO, type AcoesDoExercicio } from '../minijogos/roteiro.ts';
 import { calcularBarra } from './regras/barra.ts';
 import { type Dia, deISO, paraISO } from './regras/dias.ts';
 import { estadoDaPrescricao, type Prescrito } from './regras/linhaDoTempo.ts';
@@ -147,6 +148,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       minijogo: exercicio.minijogo,
       desde: paraISO(p.inicio),
       config: p.config,
+      acoes: p.acoes,
       intervaloDias: p.intervalo,
       objetivo: p.objetivo,
       estado: estadoDto(a, p),
@@ -216,7 +218,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const execucoes = prescricoesDe(a)
       .flatMap((p) => execucoesDe(p).map((e) => execucaoDto(p, e)))
       .sort((x, y) => y.dia.localeCompare(x.dia));
-    return { ...resumoDto(a), inicio: paraISO(a.inicio), execucoes, podeEditar: editavelPorMim(a) };
+    return { ...resumoDto(a), inicio: paraISO(a.inicio), execucoes, podeEditar: editavelPorMim(a), meu: ehProfissional && a.profissionalId === pessoaId };
   }
 
   /**
@@ -316,6 +318,8 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       titulo: a.titulo,
       situacao: a.situacao,
       paciente: { id: a.pacienteId, nome: nomeVisivel(a.pacienteId), avatar: avatarVisivel(a.pacienteId), vinculoId: vinculoDoPaciente(a.clinicaId, a.pacienteId) },
+      // O modo seguro protege o paciente; a foto do colega continua.
+      profissional: { id: a.profissionalId, nome: nomeDe(a.profissionalId), avatar: pessoa(a.profissionalId)?.avatar ?? null },
       barra: barraDto(a),
       ultimoFeedback: ultimo ? { dia: paraISO(ultimo.dia), dificuldade: ultimo.dificuldade as number } : null,
       feedbacksNovos: comFeedback
@@ -375,6 +379,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     minijogo: e.minijogo,
     prescricoesAtivas: prescricoesAtivasDe(e.id),
     tempos: e.tempos,
+    acoes: e.acoes,
     intervaloDias: e.intervalo,
   });
 
@@ -430,6 +435,9 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       meusAcompanhamentos: [...meus].sort((x, y) => ordem[x.situacao] - ordem[y.situacao]).map(acompanhamentoNaClinica),
       minhaAgenda: meus.filter(comConsultaDesde(hoje)).sort(porHorario).map(consultaDto),
     };
+    if (pode(cargo, 'ACOMPANHAMENTOS')) {
+      resposta.acompanhamentosDaEquipe = [...daClinica].sort((x, y) => ordem[x.situacao] - ordem[y.situacao]).map(acompanhamentoNaClinica);
+    }
     if (pode(cargo, 'PROFISSIONAIS')) {
       resposta.equipe = mundo.vinculos
         .filter((v) => v.clinicaId === clinicaId)
@@ -618,6 +626,9 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     return {
       ...membroDaEquipe(v),
       email: pessoa(v.pessoaId)!.email,
+      tratamentos: mundo.acompanhamentos
+        .filter((a) => a.clinicaId === clinicaId && a.profissionalId === v.pessoaId)
+        .map((a) => ({ id: a.id, titulo: a.titulo, situacao: a.situacao, paciente: nomeVisivel(a.pacienteId), acessivel: acessivel(a) })),
       podeEditar: !v.responsavel && v.pessoaId !== pessoaId,
       podeDarProfissionais: cargo.responsavel,
     };
@@ -692,10 +703,11 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     if (c.minijogo !== 'BOLHA' && c.minijogo !== 'DASH') campos.minijogo = 'Escolha o minijogo.';
     const tempos = c.tempos ?? e.tempos;
     Object.assign(campos, validar(tempos));
+    const acoes = validarAcoes(c.acoes ?? e.acoes, campos);
     const { min, max } = LIMITES_DO_PRODUTO.intervaloDias;
     if (!Number.isInteger(c.intervaloDias) || c.intervaloDias! < min || c.intervaloDias! > max) campos.intervaloDias = `Use um número inteiro entre ${min} e ${max}.`;
     if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
-    Object.assign(e, { nome, instrucoes: c.instrucoes!.trim(), cuidados: c.cuidados?.trim() || null, video, minijogo: c.minijogo, tempos, intervalo: c.intervaloDias });
+    Object.assign(e, { nome, instrucoes: c.instrucoes!.trim(), cuidados: c.cuidados?.trim() || null, video, minijogo: c.minijogo, tempos, acoes, intervalo: c.intervaloDias });
     registrar(clinicaId, 'EXERCICIO_EDITADO', 'editou o exercício', { tipo: 'EXERCICIO', id: e.id, nome });
     return detalheDoExercicio(clinicaId, exercicioId);
   }
@@ -734,11 +746,27 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   }
 
   function marcarConsulta(clinicaId: string, corpo: unknown) {
-    const { pacienteVinculoId, data, hora } = (corpo ?? {}) as { pacienteVinculoId?: string; data?: string; hora?: string };
+    const { pacienteVinculoId } = (corpo ?? {}) as { pacienteVinculoId?: string };
     const a = mundo.acompanhamentos.find(
       (x) => x.clinicaId === clinicaId && x.profissionalId === pessoaId && ativo(x) && vinculoDoPaciente(x.clinicaId, x.pacienteId) === pacienteVinculoId,
     );
     if (!a) throw naoEncontrado();
+    agendar(a, corpo);
+    return consultaDto(a);
+  }
+
+  /** Marcar ou trocar a próxima consulta pela tela do tratamento: o profissional dele, com o tratamento ativo. */
+  function alterarConsulta(id: string, corpo: unknown) {
+    const a = acompanhamento(id);
+    if (a.profissionalId !== pessoaId) throw semPermissao();
+    if (!ativo(a)) throw new ErroDaDemo(409, 'SITUACAO_INVALIDA', 'Só um tratamento ativo tem consulta.');
+    agendar(a, corpo);
+    return acompanhamentoDto(a);
+  }
+
+  /** Dia de hoje em diante, horário válido e sem sobrepor outra consulta do mesmo profissional. */
+  function agendar(a: Acompanhamento, corpo: unknown) {
+    const { data, hora } = (corpo ?? {}) as { data?: string; hora?: string };
     const campos: Record<string, string> = {};
     if (!data || !/^\d{4}-\d{2}-\d{2}$/.test(data)) campos.data = 'Escolha o dia.';
     else if (deISO(data) < hoje) campos.data = 'Escolha hoje ou um dia à frente.';
@@ -755,7 +783,6 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     );
     if (sobrepoe) throw new ErroDaDemo(409, 'CONSULTA_SOBREPOSTA', 'Você já tem consulta nesse horário.', { hora: 'Já há consulta sua nesse horário.' });
     a.proximaConsulta = { dia, hora: hora! };
-    return consultaDto(a);
   }
 
   function criarClinica(corpo: unknown): MinhaClinica {
@@ -809,10 +836,21 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
 
   const alvoDoTratamento = (a: Acompanhamento): Evento['alvo'] => ({ tipo: 'TRATAMENTO', id: a.id, nome: a.titulo });
 
+  /** Os nomes da ida e da volta: vazio vira o padrão; com nome, até o limite que cabe na tela. */
+  function validarAcoes(acoes: Partial<AcoesDoExercicio> | undefined, campos: Record<string, string>): AcoesDoExercicio {
+    const limpo = (fase: 'ida' | 'volta') => {
+      const nome = acoes?.[fase]?.trim() ?? '';
+      if (nome.length > LIMITE_DO_NOME_DA_ACAO) campos[`acoes.${fase}`] = `Até ${LIMITE_DO_NOME_DA_ACAO} letras.`;
+      return nome || ACOES_PADRAO[fase];
+    };
+    return { ida: limpo('ida'), volta: limpo('volta') };
+  }
+
   /** Objetivo opcional, tempos dentro dos limites dos minijogos (MIN-A02) e intervalo de 1 a 30 dias (ACO-Q12). */
   function validarPrescricao(corpo: unknown) {
     const c = (corpo ?? {}) as Partial<EdicaoDePrescricao>;
     const campos: Record<string, string> = {};
+    const acoes = validarAcoes(c.acoes, campos);
     const config = c.config;
     if (!config) campos.series = 'Informe os tempos.';
     else Object.assign(campos, validar(config));
@@ -821,7 +859,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const objetivo = c.objetivo?.trim() || null;
     if (objetivo && objetivo.length > 200) campos.objetivo = 'Até 200 caracteres.';
     if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
-    return { config: config!, intervalo: c.intervaloDias!, objetivo };
+    return { config: config!, acoes, intervalo: c.intervaloDias!, objetivo };
   }
 
   function editarTratamento(id: string, corpo: unknown) {
@@ -889,7 +927,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const exercicio = mundo.exercicios.find((x) => x.id === p.exercicioId)!;
     const execucaoId = novoId('exe');
     emAndamento.set(execucaoId, p.id);
-    return { execucaoId, minijogo: exercicio.minijogo, config: p.config };
+    return { execucaoId, minijogo: exercicio.minijogo, config: p.config, acoes: p.acoes };
   }
 
   function concluir(corpo: unknown) {
@@ -948,6 +986,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['PUT', /^\/api\/acompanhamentos\/([\w-]+)$/, (m, corpo) => editarTratamento(m[1], corpo)],
     ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/prescricoes$/, (m, corpo) => adicionarPrescricao(m[1], corpo)],
     ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/finalizar$/, (m) => finalizarTratamento(m[1])],
+    ['PUT', /^\/api\/acompanhamentos\/([\w-]+)\/consulta$/, (m, corpo) => alterarConsulta(m[1], corpo)],
     ['PUT', /^\/api\/prescricoes\/([\w-]+)$/, (m, corpo) => alterarPrescricao(m[1], corpo)],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/exercicios$/, (m) => bibliotecaDaClinica(m[1])],
     ['GET', /^\/api\/acompanhamentos\/([\w-]+)\/graficos$/, (m) => {

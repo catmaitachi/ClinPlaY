@@ -45,11 +45,7 @@ a.registro:focus-visible {
   box-shadow: var(--cp-ring-focus);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  a.registro:hover {
-    background: var(--cp-surface);
-  }
-}
+/* O hover é o realce que desliza de linha em linha (`useRealceDeslizante`). */
 
 .coluna {
   display: none;

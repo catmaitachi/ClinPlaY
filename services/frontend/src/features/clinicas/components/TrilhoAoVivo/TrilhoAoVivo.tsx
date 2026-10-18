@@ -6,6 +6,7 @@ import { mensagemDeErro, responderSolicitacao } from '../../api';
 import { useClinicaAberta } from '../../contexto';
 import { quandoFoi } from '../../tempo';
 import type { EventoAoVivo, SolicitacaoDeVinculo } from '../../types';
+import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import styles from './TrilhoAoVivo.module.css';
 
 const CHAVE_FECHADAS = 'clinplay:trilho-fechadas';
@@ -127,6 +128,8 @@ function Evento({ e }: { e: EventoAoVivo }) {
  * duas linhas por evento; o que chega novo acende por um instante.
  */
 export function TrilhoAoVivo() {
+  const realceHoje = useRealceDeslizante<HTMLUListElement>(`.${styles.consulta}`);
+  const realceCasa = useRealceDeslizante<HTMLUListElement>(`.${styles.evento}`);
   const { aoVivo, clinicaId, novos } = useClinicaAberta();
   const [fechadas, setFechadas] = useState(lerFechadas);
 
@@ -162,7 +165,7 @@ export function TrilhoAoVivo() {
         {aoVivo.consultasDeHoje.length === 0 ? (
           <p className={styles.vazio}>Nenhuma consulta hoje.</p>
         ) : (
-          <ul className={styles.lista}>
+          <ul ref={realceHoje.ref} className={`${styles.lista} ${realceHoje.classe}`}>
             {aoVivo.consultasDeHoje.map((c) => (
               <li key={c.id}>
                 <Link to={`/clinicas/${clinicaId}/tratamentos/${c.acompanhamentoId}`} className={styles.consulta}>
@@ -179,7 +182,7 @@ export function TrilhoAoVivo() {
         {aoVivo.eventos.length === 0 ? (
           <p className={styles.vazio}>Quando um paciente fizer um exercício em casa, aparece aqui na hora.</p>
         ) : (
-          <ul className={styles.lista}>
+          <ul ref={realceCasa.ref} className={`${styles.lista} ${realceCasa.classe}`}>
             {aoVivo.eventos.map((e) => (
               <Evento key={e.id} e={e} />
             ))}

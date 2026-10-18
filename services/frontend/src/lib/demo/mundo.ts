@@ -1,4 +1,4 @@
-import type { ConfiguracaoDeTempos } from '../minijogos/roteiro.ts';
+import { ACOES_PADRAO, type AcoesDoExercicio, type ConfiguracaoDeTempos } from '../minijogos/roteiro.ts';
 import type { Dia } from './regras/dias.ts';
 import type { Permissao, TipoDeEvento } from '../../features/clinicas/types.ts';
 import type { SituacaoDoAcompanhamento } from '../../features/acompanhamentos/types.ts';
@@ -14,7 +14,7 @@ import type { SituacaoDoAcompanhamento } from '../../features/acompanhamentos/ty
 /** `avatar` é a foto que a pessoa subiu; o modo seguro a esconde do profissional (IDE-18). */
 export type Pessoa = { id: string; nome: string; email: string; telefone: string; nascimento: string; avatar?: string };
 
-/** Na demo, a foto do paciente é uma silhueta em SVG: o bastante para ver o modo seguro trocá-la pelas iniciais. */
+/** Na demo, a foto é uma silhueta em SVG: o bastante para ver o modo seguro trocar a do paciente pelas iniciais. */
 const retrato = (fundo: string, pele: string) =>
   `data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${fundo}"/><circle cx="32" cy="25" r="11" fill="${pele}"/><path d="M11 64c2-13 10-20 21-20s19 7 21 20z" fill="${pele}"/></svg>`,
@@ -58,6 +58,8 @@ export type Exercicio = {
   video: string | null;
   /** Os tempos recomendados, que a prescrição copia (EXE-Q4). */
   tempos: ConfiguracaoDeTempos;
+  /** O que a tela diz na ida e na volta; a prescrição copia como os tempos. */
+  acoes: AcoesDoExercicio;
   intervalo: number;
 };
 
@@ -79,6 +81,7 @@ export type Prescricao = {
   acompanhamentoId: string;
   exercicioId: string;
   config: ConfiguracaoDeTempos;
+  acoes: AcoesDoExercicio;
   intervalo: number;
   inicio: Dia;
   objetivo: string | null;
@@ -151,13 +154,13 @@ export function criarMundo(hoje: Dia): Mundo {
 
   const pessoas: Pessoa[] = [
     { id: 'marina', nome: 'Marina Duarte', email: 'marina.duarte@exemplo.com', telefone: '(11) 98123-4567', nascimento: '1979-03-14', avatar: retrato('#cfe8df', '#b07a5c') },
-    { id: 'rafael', nome: 'Rafael Moreira', email: 'rafael.moreira@exemplo.com', telefone: '(11) 97654-3210', nascimento: '1984-08-02' },
-    { id: 'livia', nome: 'Lívia Barros', email: 'livia@exemplo.com', telefone: '(19) 99812-0045', nascimento: '1981-11-20' },
-    { id: 'caio', nome: 'Caio Tanaka', email: 'caio@exemplo.com', telefone: '(11) 99771-2030', nascimento: '1988-01-09' },
-    { id: 'ana', nome: 'Ana Prado', email: 'ana@exemplo.com', telefone: '(11) 98450-1122', nascimento: '1990-06-27' },
-    { id: 'bruno', nome: 'Bruno Lemos', email: 'bruno@exemplo.com', telefone: '(11) 98344-9087', nascimento: '1993-04-15' },
-    { id: 'marcos', nome: 'Marcos Teixeira', email: 'marcos@exemplo.com', telefone: '(19) 99201-7788', nascimento: '1986-09-03' },
-    { id: 'julia', nome: 'Júlia Mendes', email: 'julia@exemplo.com', telefone: '(11) 99620-4411', nascimento: '1991-12-12' },
+    { id: 'rafael', nome: 'Rafael Moreira', email: 'rafael.moreira@exemplo.com', telefone: '(11) 97654-3210', nascimento: '1984-08-02', avatar: retrato('#d6ece4', '#a8724f') },
+    { id: 'livia', nome: 'Lívia Barros', email: 'livia@exemplo.com', telefone: '(19) 99812-0045', nascimento: '1981-11-20', avatar: retrato('#ece0f0', '#c99372') },
+    { id: 'caio', nome: 'Caio Tanaka', email: 'caio@exemplo.com', telefone: '(11) 99771-2030', nascimento: '1988-01-09', avatar: retrato('#e4ecd8', '#d8a882') },
+    { id: 'ana', nome: 'Ana Prado', email: 'ana@exemplo.com', telefone: '(11) 98450-1122', nascimento: '1990-06-27', avatar: retrato('#f6e3d3', '#e2b08c') },
+    { id: 'bruno', nome: 'Bruno Lemos', email: 'bruno@exemplo.com', telefone: '(11) 98344-9087', nascimento: '1993-04-15', avatar: retrato('#dde6ee', '#6f4a33') },
+    { id: 'marcos', nome: 'Marcos Teixeira', email: 'marcos@exemplo.com', telefone: '(19) 99201-7788', nascimento: '1986-09-03', avatar: retrato('#f0e6d6', '#9a6a4a') },
+    { id: 'julia', nome: 'Júlia Mendes', email: 'julia@exemplo.com', telefone: '(11) 99620-4411', nascimento: '1991-12-12', avatar: retrato('#dcebf0', '#e6bc9a') },
     { id: 'jorge', nome: 'Jorge Almeida', email: 'jorge@exemplo.com', telefone: '(11) 98777-5500', nascimento: '1962-02-28' },
     { id: 'sonia', nome: 'Sônia Ribeiro', email: 'sonia@exemplo.com', telefone: '(11) 99123-8800', nascimento: '1958-07-19' },
     { id: 'helena', nome: 'Helena Vaz', email: 'helena@exemplo.com', telefone: '(19) 98877-6655', nascimento: '1975-05-05' },
@@ -168,6 +171,10 @@ export function criarMundo(hoje: Dia): Mundo {
     { id: 'gabriela', nome: 'Gabriela Nunes', email: 'gabriela@exemplo.com', telefone: '(11) 99087-1123', nascimento: '1971-09-08', avatar: retrato('#f3e6cf', '#d0a07e') },
     { id: 'tereza', nome: 'Tereza Lopes', email: 'tereza@exemplo.com', telefone: '(11) 98455-0912', nascimento: '1966-11-03', avatar: retrato('#f1dcdc', '#e0b394') },
     { id: 'carla', nome: 'Carla Mendes', email: 'carla@exemplo.com', telefone: '(11) 98761-5520', nascimento: '1987-04-02', avatar: retrato('#e6dcf3', '#c58c68') },
+    // Pacientes dos outros profissionais da Clínica Movimento: a lista "Da equipe".
+    { id: 'vera', nome: 'Vera Campos', email: 'vera@exemplo.com', telefone: '(11) 99302-7716', nascimento: '1964-06-11' },
+    { id: 'nelson', nome: 'Nelson Rocha', email: 'nelson@exemplo.com', telefone: '(11) 98820-3391', nascimento: '1979-02-07' },
+    { id: 'iris', nome: 'Íris Andrade', email: 'iris@exemplo.com', telefone: '(11) 99540-1188', nascimento: '1995-10-21' },
   ];
 
   const clinicas: Clinica[] = [
@@ -208,7 +215,7 @@ export function criarMundo(hoje: Dia): Mundo {
     nome: string,
     minijogo: 'BOLHA' | 'DASH',
     instrucoes: string,
-    extra: { cuidados?: string; tempos?: ConfiguracaoDeTempos; intervalo?: number } = {},
+    extra: { cuidados?: string; tempos?: ConfiguracaoDeTempos; acoes?: AcoesDoExercicio; intervalo?: number } = {},
   ): Exercicio => ({
     id: id('ex'),
     clinicaId,
@@ -218,6 +225,7 @@ export function criarMundo(hoje: Dia): Mundo {
     cuidados: extra.cuidados ?? null,
     video: null,
     tempos: extra.tempos ?? TEMPOS_PADRAO,
+    acoes: extra.acoes ?? ACOES_PADRAO,
     intervalo: extra.intervalo ?? 1,
   });
   const exercicios: Exercicio[] = [];
@@ -225,29 +233,33 @@ export function criarMundo(hoje: Dia): Mundo {
 
   // Clínica Movimento
   const extensao = add(ex('movimento', 'Extensão de joelho sentado', 'BOLHA', 'Sentado, estique o joelho na ida e dobre devagar na volta.', {
+    acoes: { ida: 'Estique', volta: 'Dobre' },
     cuidados: 'Pare se a dor passar de leve. Não trave o joelho no fim da ida.',
     tempos: { series: 3, repeticoes: 8, ida: 3, volta: 3, descanso: 20 },
     intervalo: 2,
   }));
   const ponte = add(ex('movimento', 'Ponte de glúteo', 'DASH', 'Deitado, suba o quadril na ida e desça na volta, sem tirar os pés do chão.', {
+    acoes: { ida: 'Suba', volta: 'Desça' },
     cuidados: 'Não arqueie a lombar no alto. Mantenha os joelhos alinhados com os pés.',
     tempos: { series: 2, repeticoes: 6, ida: 3, volta: 2, descanso: 15 },
     intervalo: 2,
   }));
   const agachamento = add(ex('movimento', 'Agachamento na parede', 'BOLHA', 'Costas apoiadas na parede, desça na ida e suba na volta.', {
+    acoes: { ida: 'Desça', volta: 'Suba' },
     cuidados: 'Desça só até onde não doer. Os joelhos não passam da ponta dos pés.',
     tempos: { series: 2, repeticoes: 5, ida: 4, volta: 3, descanso: 20 },
     intervalo: 2,
   }));
   const pendulo = add(ex('movimento', 'Pêndulo de ombro', 'DASH', 'Inclinado à frente, deixe o braço balançar de um lado ao outro.'));
-  const rotacao = add(ex('movimento', 'Rotação externa com elástico', 'BOLHA', 'Cotovelo junto ao corpo, gire o braço para fora na ida.'));
+  const rotacao = add(ex('movimento', 'Rotação externa com elástico', 'BOLHA', 'Cotovelo junto ao corpo, gire o braço para fora na ida.', { acoes: { ida: 'Gire', volta: 'Volte' } }));
   const prancha = add(ex('movimento', 'Prancha apoiada', 'BOLHA', 'Apoie antebraços e joelhos, mantenha o tronco reto.', {
+    acoes: { ida: 'Segure', volta: 'Solte' },
     cuidados: 'Respire durante a ida; não prenda o ar.',
     tempos: { series: 3, repeticoes: 5, ida: 4, volta: 2, descanso: 20 },
   }));
   // Instituto Respira
-  const diafragma = add(ex('respira', 'Respiração diafragmática', 'BOLHA', 'Mão na barriga: puxe o ar na ida, enchendo a barriga, e solte na volta.'));
-  const costal = add(ex('respira', 'Expansão costal', 'BOLHA', 'Mãos nas costelas: abra o peito na ida e solte o ar devagar na volta.'));
+  const diafragma = add(ex('respira', 'Respiração diafragmática', 'BOLHA', 'Mão na barriga: puxe o ar na ida, enchendo a barriga, e solte na volta.', { acoes: { ida: 'Inspire', volta: 'Expire' } }));
+  const costal = add(ex('respira', 'Expansão costal', 'BOLHA', 'Mãos nas costelas: abra o peito na ida e solte o ar devagar na volta.', { acoes: { ida: 'Inspire', volta: 'Expire' } }));
   const caminhada = add(ex('respira', 'Marcha estacionária', 'DASH', 'Marche no lugar, no ritmo do play.'));
   // Clínica Equilíbrio
   const unipodal = add(ex('equilibrio', 'Apoio unipodal', 'DASH', 'Perto de um apoio, fique num pé só na ida e troque na volta.'));
@@ -264,7 +276,7 @@ export function criarMundo(hoje: Dia): Mundo {
     return novo;
   };
   const presc = (acompanhamentoId: string, exercicio: Exercicio, config: ConfiguracaoDeTempos, intervalo: number, inicio: Dia, objetivo: string | null = null) => {
-    const nova = { id: id('pre'), acompanhamentoId, exercicioId: exercicio.id, config, intervalo, inicio, objetivo };
+    const nova = { id: id('pre'), acompanhamentoId, exercicioId: exercicio.id, config, acoes: exercicio.acoes, intervalo, inicio, objetivo };
     prescricoes.push(nova);
     return nova;
   };
@@ -479,6 +491,43 @@ export function criarMundo(hoje: Dia): Mundo {
   });
   simular(presc(lombar.id, prancha, { series: 2, repeticoes: 4, ida: 3, volta: 2, descanso: 20 }, 1, d(-12)), -1, 0.3, 71);
   simular(presc(lombar.id, ponte, { series: 2, repeticoes: 6, ida: 3, volta: 2, descanso: 15 }, 1, d(-12)), -1, 0.28, 72);
+
+  // ---- Os tratamentos dos outros profissionais da Clínica Movimento: a lista "Da equipe" ----
+  const joelhoVera = acomp({
+    clinicaId: 'movimento',
+    pacienteId: 'vera',
+    profissionalId: 'ana',
+    titulo: 'Prótese de joelho esquerdo',
+    situacao: 'ATIVO',
+    inicio: d(-21),
+    ultimaConsulta: d(-7),
+    proximaConsulta: { dia: d(4), hora: '14:30' },
+  });
+  simular(presc(joelhoVera.id, extensao, { series: 2, repeticoes: 8, ida: 3, volta: 3, descanso: 20 }, 1, d(-21)), -1, 0.88, 81);
+  simular(presc(joelhoVera.id, agachamento, { series: 2, repeticoes: 5, ida: 4, volta: 3, descanso: 25 }, 2, d(-21)), -1, 0.8, 82);
+
+  const ombroNelson = acomp({
+    clinicaId: 'movimento',
+    pacienteId: 'nelson',
+    profissionalId: 'bruno',
+    titulo: 'Tendinite no ombro direito',
+    situacao: 'ATIVO',
+    inicio: d(-16),
+    ultimaConsulta: null,
+    proximaConsulta: { dia: d(5), hora: '18:00' },
+  });
+  simular(presc(ombroNelson.id, pendulo, { series: 2, repeticoes: 10, ida: 2, volta: 2, descanso: 20 }, 1, d(-16)), -1, 0.35, 91);
+
+  acomp({
+    clinicaId: 'movimento',
+    pacienteId: 'iris',
+    profissionalId: 'ana',
+    titulo: 'Entorse de punho',
+    situacao: 'FINALIZADO',
+    inicio: d(-70),
+    ultimaConsulta: d(-30),
+    proximaConsulta: null,
+  });
 
   /* O começo do dia no trilho ao vivo: duas execuções de hoje, com hora. A do
      Otávio já tem feedback; a da Lúcia ainda espera o "conte como foi". */

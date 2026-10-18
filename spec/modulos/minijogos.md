@@ -46,6 +46,12 @@ tela. O minijogo não mede o movimento e não pede toque durante as repetições
 
 Os dois minijogos usam os mesmos campos.
 
+**Nomes da ida e da volta** (pedido do Lucas, 18/10/2026): o exercício e a
+prescrição dizem o que a tela mostra em cada metade da repetição, como
+"Contraia" e "Relaxe" ou "Inspire" e "Expire", até 16 letras cada. Sem nome,
+vale "Ida" e "Volta". A prescrição copia os do exercício, como copia os tempos
+(EXE-Q4), e o profissional ajusta para o paciente.
+
 ### Roteiro comum de uma execução
 
 `[R:MIN-Q3]` `[R:MIN-Q6]` `[R:MIN-Q10]`
@@ -109,6 +115,7 @@ execução.
 |---|---|
 | Minijogo | identificador, nome, descrição |
 | Configuração de tempos | séries, repetições, tempo de ida, tempo de volta, descanso, intervalo |
+| Nomes das ações | nome da ida, nome da volta |
 
 ## Decisões por delegação
 

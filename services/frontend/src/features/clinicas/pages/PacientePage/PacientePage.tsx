@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { ArrowLeftIcon } from '../../../../components/ui/icons';
@@ -6,20 +6,12 @@ import { useConsulta } from '../../../../hooks/useConsulta';
 import { useUltimoValor } from '../../../../hooks/useUltimoValor';
 import { caminhoDoPaciente, mensagemDeErro } from '../../api';
 import { GestaoDoVinculo } from '../../components/GestaoDoVinculo/GestaoDoVinculo';
+import { TratamentosVinculados } from '../../components/TratamentosVinculados/TratamentosVinculados';
 import { RetratoDoPaciente } from '../../components/RetratoDoPaciente/RetratoDoPaciente';
 import { useClinicaAberta } from '../../contexto';
 import { dataCompleta } from '../../tempo';
-import type { DetalheDoPaciente, TratamentoDoPaciente } from '../../types';
+import type { DetalheDoPaciente } from '../../types';
 import styles from '../detalhe.module.css';
-
-const SITUACAO: Record<TratamentoDoPaciente['situacao'], string> = {
-  ATIVO: 'Ativo',
-  PROPOSTO: 'Aguardando aceite',
-  AGUARDANDO_PAGAMENTO: 'Aguardando pagamento',
-  FINALIZADO: 'Finalizado',
-  RECUSADO: 'Recusado',
-  CANCELADO: 'Cancelado',
-};
 
 /**
  * O paciente na clínica: contato (escondido no modo seguro), os tratamentos dele
@@ -81,37 +73,7 @@ export function PacientePage() {
             <h2 id="tratamentos-do-paciente" className={styles.subtitulo}>
               Tratamentos nesta clínica
             </h2>
-            {p.tratamentos.length === 0 ? (
-              <p className={styles.suave}>Nenhum tratamento aqui ainda.</p>
-            ) : (
-              <ul className={styles.lista}>
-                {p.tratamentos.map((t) => {
-                  const conteudo = (
-                    <>
-                      <span className={styles.itemNome}>
-                        {t.titulo}
-                        <span className={styles.itemDetalhe}>com {t.profissional}</span>
-                      </span>
-                      <span className={styles.chip} data-tom={t.situacao === 'ATIVO' ? 'ok' : undefined}>
-                        {SITUACAO[t.situacao]}
-                      </span>
-                    </>
-                  );
-                  return (
-                    <li key={t.id}>
-                      {/* Só abre o tratamento quem pode: o dono dele ou quem tem a permissão de acompanhamentos. */}
-                      {t.acessivel ? (
-                        <Link to={`/clinicas/${aberta.clinicaId}/tratamentos/${t.id}`} className={styles.item}>
-                          {conteudo}
-                        </Link>
-                      ) : (
-                        <div className={styles.item}>{conteudo}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            <TratamentosVinculados clinicaId={aberta.clinicaId} tratamentos={p.tratamentos.map((t) => ({ ...t, com: t.profissional }))} />
           </section>
 
           {p.podeGerir && (

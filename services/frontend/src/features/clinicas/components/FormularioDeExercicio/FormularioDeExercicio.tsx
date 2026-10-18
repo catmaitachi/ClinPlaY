@@ -9,6 +9,7 @@ import { ApiError } from '../../../../lib/api';
 import type { CampoDeTempo } from '../../../../lib/minijogos/roteiro';
 import { MINIJOGOS, type MinijogoId } from '../../../minijogo/catalogo';
 import { editarExercicio, mensagemDeErro } from '../../api';
+import { CamposDasAcoes } from '../CamposDasAcoes/CamposDasAcoes';
 import type { DetalheDoExercicio, EdicaoDeExercicio } from '../../types';
 import styles from './FormularioDeExercicio.module.css';
 
@@ -36,6 +37,7 @@ export function FormularioDeExercicio({ clinicaId, exercicio: e, aoSalvar, aoCan
     video: e.video,
     minijogo: e.minijogo,
     tempos: e.tempos,
+    acoes: e.acoes,
     intervaloDias: e.intervaloDias,
   });
   const [campos, setCampos] = useState<Record<string, string>>({});
@@ -92,6 +94,10 @@ export function FormularioDeExercicio({ clinicaId, exercicio: e, aoSalvar, aoCan
           onMudar={(minijogo) => setDados((d) => ({ ...d, minijogo }))}
         />
         {erro('minijogo')}
+      </div>
+
+      <div className={styles.largo}>
+        <CamposDasAcoes acoes={dados.acoes} aoMudar={(acoes) => setDados((d) => ({ ...d, acoes }))} erros={campos} />
       </div>
 
       <fieldset className={styles.tempos}>

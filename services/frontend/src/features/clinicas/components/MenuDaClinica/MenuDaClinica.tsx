@@ -3,6 +3,7 @@ import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { ITENS_DO_MENU, itensDoMenu, type ItemDoMenu } from '../../cargo';
 import { contagemDoItem, useClinicaAberta } from '../../contexto';
 import { AlternarModoSeguro } from '../AlternarModoSeguro/AlternarModoSeguro';
+import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import styles from './MenuDaClinica.module.css';
 
 type Props = { recolhido: boolean; aoAlternar: () => void };
@@ -18,10 +19,11 @@ type Props = { recolhido: boolean; aoAlternar: () => void };
 export function MenuDaClinica({ recolhido, aoAlternar }: Props) {
   const aberta = useClinicaAberta();
   const itens = aberta.painel ? itensDoMenu(aberta.painel) : (['tratamentos', 'agenda'] as ItemDoMenu[]);
+  const realce = useRealceDeslizante<HTMLUListElement>(`.${styles.item}`);
 
   return (
     <div className={styles.menu}>
-      <ul className={styles.itens}>
+      <ul ref={realce.ref} className={`${styles.itens} ${realce.classe}`}>
         {itens.map((item) => {
           const { rotulo, icone } = ITENS_DO_MENU[item];
           const contagem = contagemDoItem(item, aberta);

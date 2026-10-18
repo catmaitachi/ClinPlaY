@@ -7,6 +7,7 @@ import { nomeDoMes } from '../../calendario';
 import { CalendarioDoMes, type ConsultaMarcada } from '../../components/CalendarioDoMes/CalendarioDoMes';
 import { ListaDeConsultas } from '../../components/ListaDeConsultas/ListaDeConsultas';
 import { useClinicaAberta } from '../../contexto';
+import { BarraDaAba } from '../../components/BarraDaAba/BarraDaAba';
 import styles from './AgendaPage.module.css';
 
 type Escopo = 'minhas' | 'equipe';
@@ -43,10 +44,8 @@ export function AgendaPage() {
 
   return (
     <div className={styles.pagina}>
-      <h1 className="sr-only">Agenda</h1>
-
-      {/* O painel de controle da aba: o mês à esquerda; à direita, de quem são as consultas e o "Hoje". */}
-      <div className={styles.barra}>
+      {/* O painel de controle da aba: o nome e, à direita, o mês, de quem são as consultas e o "Hoje". */}
+      <BarraDaAba titulo="Agenda">
         <div className={styles.mes}>
           <button type="button" className={styles.navegar} onClick={() => andar(-1)} aria-label="Mês anterior">
             <Simbolo nome="chevron_right" tamanho={1.3} className={styles.voltar} />
@@ -58,32 +57,30 @@ export function AgendaPage() {
             <Simbolo nome="chevron_right" tamanho={1.3} />
           </button>
         </div>
-        <div className={styles.controles}>
-          {painel.agendaDaEquipe && (
-            <Segmentado<Escopo>
-              legenda="Consultas"
-              legendaOculta
-              valor={escopo}
-              opcoes={[
-                { value: 'minhas', label: 'Minhas' },
-                { value: 'equipe', label: 'Da equipe' },
-              ]}
-              onMudar={setEscopo}
-              compacto
-            />
-          )}
-          <button
-            type="button"
-            className={styles.hoje}
-            onClick={() => {
-              setMes({ ano: Number(hoje.slice(0, 4)), mes: Number(hoje.slice(5, 7)) - 1 });
-              setSelecionado(hoje);
-            }}
-          >
-            Hoje
-          </button>
-        </div>
-      </div>
+        {painel.agendaDaEquipe && (
+          <Segmentado<Escopo>
+            legenda="Consultas"
+            legendaOculta
+            valor={escopo}
+            opcoes={[
+              { value: 'minhas', label: 'Minhas' },
+              { value: 'equipe', label: 'Da equipe' },
+            ]}
+            onMudar={setEscopo}
+            compacto
+          />
+        )}
+        <button
+          type="button"
+          className={styles.hoje}
+          onClick={() => {
+            setMes({ ano: Number(hoje.slice(0, 4)), mes: Number(hoje.slice(5, 7)) - 1 });
+            setSelecionado(hoje);
+          }}
+        >
+          Hoje
+        </button>
+      </BarraDaAba>
 
       <CalendarioDoMes ano={mes.ano} mes={mes.mes} consultas={consultas} hoje={hoje} selecionado={selecionado} aoSelecionar={setSelecionado} />
 

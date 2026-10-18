@@ -1,4 +1,4 @@
-import type { ConfiguracaoDeTempos } from '../../lib/minijogos/roteiro';
+import type { AcoesDoExercicio, ConfiguracaoDeTempos } from '../../lib/minijogos/roteiro';
 import type { MinijogoId } from '../minijogo/catalogo';
 import type { BarraDto, SituacaoDoAcompanhamento } from '../acompanhamentos/types';
 
@@ -42,6 +42,8 @@ export type AcompanhamentoNaClinica = {
   /** `vinculoId` é o vínculo do paciente com a clínica: é ele que a agenda usa para marcar consulta. */
   /** `avatar` é a foto do paciente; nula sem foto ou com o modo seguro ligado (IDE-18). */
   paciente: { id: string; nome: string; avatar: string | null; vinculoId: string };
+  /** Quem conduz o tratamento; a lista da equipe mostra a foto e o nome dele. */
+  profissional: { id: string; nome: string; avatar: string | null };
   /** A barra até a consulta, a mesma que o paciente vê; `null` fora de ATIVO. */
   barra: BarraDto | null;
   ultimoFeedback: { dia: string; dificuldade: number } | null;
@@ -75,8 +77,19 @@ export type DetalheDoPaciente = PacienteDaClinica & {
   podeGerir: boolean;
 };
 
+/** Um tratamento conduzido pelo profissional, no detalhe dele. */
+export type TratamentoDoProfissional = {
+  id: string;
+  titulo: string;
+  situacao: SituacaoDoAcompanhamento;
+  paciente: string;
+  /** Quem vê pode abrir o tratamento (é dele, ou tem a permissão de acompanhamentos). */
+  acessivel: boolean;
+};
+
 export type DetalheDoProfissional = MembroDaEquipe & {
   email: string;
+  tratamentos: TratamentoDoProfissional[];
   /** Tem a permissão de profissionais e o alvo não é o responsável nem ele mesmo. */
   podeEditar: boolean;
   /** Só o responsável dá e tira a permissão de profissionais. */
@@ -124,6 +137,8 @@ export type ExercicioDaBiblioteca = {
   minijogo: MinijogoId;
   prescricoesAtivas: number;
   tempos: ConfiguracaoDeTempos;
+  /** Os nomes recomendados da ida e da volta, que a prescrição copia como os tempos. */
+  acoes: AcoesDoExercicio;
   intervaloDias: number;
 };
 
@@ -136,7 +151,7 @@ export type DetalheDoExercicio = ExercicioDaBiblioteca & {
   podeEditar: boolean;
 };
 
-export type EdicaoDeExercicio = Pick<DetalheDoExercicio, 'nome' | 'instrucoes' | 'cuidados' | 'video' | 'minijogo' | 'tempos' | 'intervaloDias'>;
+export type EdicaoDeExercicio = Pick<DetalheDoExercicio, 'nome' | 'instrucoes' | 'cuidados' | 'video' | 'minijogo' | 'tempos' | 'acoes' | 'intervaloDias'>;
 
 export type ConsultaDaAgenda = { id: string; acompanhamentoId: string; quando: string; paciente: string; profissional: string };
 
@@ -153,6 +168,8 @@ export type DadosDaClinica = {
 export type PainelDaClinica = {
   clinica: MinhaClinica;
   meusAcompanhamentos: AcompanhamentoNaClinica[];
+  /** Os tratamentos da clínica inteira, de todos os profissionais; só com a permissão de acompanhamentos. */
+  acompanhamentosDaEquipe?: AcompanhamentoNaClinica[];
   /** As consultas marcadas do próprio profissional nesta clínica, de hoje em diante. */
   minhaAgenda: ConsultaDaAgenda[];
   /** Cada seção só vem quando o cargo a libera; ausente quando não. */

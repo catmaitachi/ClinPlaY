@@ -111,6 +111,8 @@
 }
 
 .lista {
+  --realce-fundo: var(--cp-bg);
+  --realce-raio: var(--cp-radius-md);
   display: grid;
   gap: 0.125rem;
   margin: 0;
@@ -144,11 +146,7 @@
   box-shadow: var(--cp-ring-focus);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .clinica:hover {
-    background: var(--cp-bg);
-  }
-}
+/* O fundo do hover é o realce que desliza entre as clínicas (`useRealceDeslizante`). */
 
 .icone {
   display: inline-flex;

@@ -68,6 +68,7 @@ export function AcompanhamentoPage() {
         <>
           <CabecaDoTratamento
             a={a}
+            hoje={hoje}
             aoMudar={mudou}
             quem={
               <p className={styles.quem}>

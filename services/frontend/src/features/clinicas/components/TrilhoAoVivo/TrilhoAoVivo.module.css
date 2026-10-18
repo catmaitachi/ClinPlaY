@@ -181,12 +181,7 @@
   box-shadow: var(--cp-ring-focus);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .evento:hover,
-  .consulta:hover {
-    background: var(--cp-surface);
-  }
-}
+/* O hover é o realce que desliza de linha em linha (`useRealceDeslizante`). */
 
 .exercicio {
   grid-column: 1 / -1;

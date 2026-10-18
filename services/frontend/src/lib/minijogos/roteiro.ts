@@ -17,6 +17,21 @@ export interface ConfiguracaoDeTempos {
 
 export type CampoDeTempo = keyof ConfiguracaoDeTempos;
 
+/**
+ * O que a tela do minijogo diz em cada metade da repetição: "Contraia" e
+ * "Relaxe", "Inspire" e "Expire". O profissional dá os nomes (quinta rodada do
+ * painel, 18/10/2026); sem nome, vale "Ida" e "Volta".
+ */
+export interface AcoesDoExercicio {
+  ida: string;
+  volta: string;
+}
+
+export const ACOES_PADRAO: Readonly<AcoesDoExercicio> = { ida: 'Ida', volta: 'Volta' };
+
+/** Até onde vai o nome de uma ação: precisa caber grande na tela do celular. */
+export const LIMITE_DO_NOME_DA_ACAO = 16;
+
 export type Fase = 'contagem' | 'ida' | 'volta' | 'descanso' | 'concluida';
 
 export interface Momento {

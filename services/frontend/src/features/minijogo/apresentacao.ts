@@ -1,4 +1,4 @@
-import type { Fase, Momento } from '../../lib/minijogos/roteiro.ts';
+import { ACOES_PADRAO, type AcoesDoExercicio, type Fase, type Momento } from '../../lib/minijogos/roteiro.ts';
 
 /**
  * Como o minijogo se apresenta (spec/modulos/minijogos.md, "Movimento
@@ -15,16 +15,15 @@ export function modoDeApresentacao(movimentoReduzido: boolean): {
     : { modo: 'animado', intervaloDeAtualizacaoMs: 'quadro' };
 }
 
-const ROTULOS: Record<Fase, string> = {
+const ROTULOS: Record<Exclude<Fase, 'ida' | 'volta'>, string> = {
   contagem: 'Prepare-se',
-  ida: 'Ida',
-  volta: 'Volta',
   descanso: 'Descanso',
   concluida: 'Concluído',
 };
 
-export function rotuloDaFase(fase: Fase): string {
-  return ROTULOS[fase];
+/** O nome da fase na tela; ida e volta usam os nomes que o profissional deu ao exercício. */
+export function rotuloDaFase(fase: Fase, acoes: AcoesDoExercicio = ACOES_PADRAO): string {
+  return fase === 'ida' || fase === 'volta' ? acoes[fase] : ROTULOS[fase];
 }
 
 /** Segundos que a pessoa lê: arredonda para cima, para "1" aparecer até o fim do último segundo. */

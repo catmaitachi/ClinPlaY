@@ -36,6 +36,11 @@ export function adicionarPrescricao(acompanhamentoId: string, dados: NovaPrescri
   return api<AcompanhamentoDto>(`/api/acompanhamentos/${acompanhamentoId}/prescricoes`, { method: 'POST', body: dados });
 }
 
+/** Marca ou troca a próxima consulta pela tela do tratamento. */
+export function alterarConsulta(id: string, consulta: { data: string; hora: string }) {
+  return api<AcompanhamentoDto>(`/api/acompanhamentos/${id}/consulta`, { method: 'PUT', body: consulta });
+}
+
 export function finalizarTratamento(id: string) {
   return api<AcompanhamentoDto>(`/api/acompanhamentos/${id}/finalizar`, { method: 'POST' });
 }

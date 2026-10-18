@@ -4,7 +4,7 @@ import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import fieldStyles from '../../../../components/ui/fieldStyles.module.css';
 import { ChevronDownIcon } from '../../../../components/ui/icons';
 import { hojeISO } from '../../../acompanhamentos/formato';
-import { BarraDaAba, GrupoDeFiltro } from '../../components/BarraDaAba/BarraDaAba';
+import { BarraDaAba, GrupoDeFiltro, LinhaDeFiltro } from '../../components/BarraDaAba/BarraDaAba';
 import { useClinicaAberta } from '../../contexto';
 import {
   autoresDoHistorico,
@@ -95,10 +95,7 @@ export function HistoricoPage() {
                         (c) => c.id === 'tudo' || c.n > 0,
                       )}
                     />
-                    <div className={styles.grupo}>
-                      <label htmlFor={idQuem} className={styles.legenda}>
-                        Quem fez
-                      </label>
+                    <LinhaDeFiltro rotulo="Quem fez" para={idQuem}>
                       <div className={`${fieldStyles.control} ${styles.quem}`}>
                         <span className={fieldStyles.icon} aria-hidden="true">
                           <Simbolo nome="person" tamanho={1.15} />
@@ -115,7 +112,7 @@ export function HistoricoPage() {
                           <ChevronDownIcon size={18} />
                         </span>
                       </div>
-                    </div>
+                    </LinhaDeFiltro>
                   </>
                 ),
               }
@@ -128,9 +125,6 @@ export function HistoricoPage() {
       {filtrando && (
         <p className={styles.situacao} aria-live="polite">
           {achados.length === 0 ? 'Nada com esses filtros.' : achados.length === 1 ? '1 registro.' : `${achados.length} registros.`}
-          <button type="button" className={styles.limpar} onClick={() => setFiltro(SEM_FILTRO)}>
-            Limpar filtros
-          </button>
         </p>
       )}
 

@@ -1,6 +1,6 @@
 import { useRef, type CSSProperties } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
-import type { ConfiguracaoDeTempos, Momento } from '../../../../lib/minijogos/roteiro';
+import type { AcoesDoExercicio, ConfiguracaoDeTempos, Momento } from '../../../../lib/minijogos/roteiro';
 import { escalaDaBolha, modoDeApresentacao, posicaoDoDash, rotuloDaFase } from '../../apresentacao';
 import type { MinijogoId } from '../../catalogo';
 import { useJogador } from '../../hooks/useJogador';
@@ -12,6 +12,8 @@ import styles from './Jogador.module.css';
 export type JogadorProps = {
   minijogo: MinijogoId;
   config: ConfiguracaoDeTempos;
+  /** O que a tela diz na ida e na volta; sem nomes, "Ida" e "Volta". */
+  acoes?: AcoesDoExercicio;
   aoConcluir: () => void;
   aoSair: () => void;
   /** A prévia não registra nada (MIN-A10); a diferença fica com quem chama. */
@@ -24,7 +26,7 @@ export type JogadorProps = {
  * montar. Com menos movimento pedido, o desenho sai e fica só o texto, com os
  * mesmos tempos (MIN-A09).
  */
-export function Jogador({ minijogo, config, aoConcluir, aoSair, modo }: JogadorProps) {
+export function Jogador({ minijogo, config, acoes, aoConcluir, aoSair, modo }: JogadorProps) {
   const movimentoReduzido = useMovimentoReduzido();
   const apresentacao = modoDeApresentacao(movimentoReduzido);
   const desenhoRef = useRef<HTMLDivElement>(null);
@@ -59,7 +61,7 @@ export function Jogador({ minijogo, config, aoConcluir, aoSair, modo }: JogadorP
 
       <div className={styles.leitura} data-modo={apresentacao.modo}>
         <p className={styles.fase} data-fase={fase}>
-          {pausado ? 'Pausado' : rotuloDaFase(fase)}
+          {pausado ? 'Pausado' : rotuloDaFase(fase, acoes)}
         </p>
         {fase !== 'concluida' && (
           <p className={styles.contagem} aria-hidden="true">
@@ -79,7 +81,7 @@ export function Jogador({ minijogo, config, aoConcluir, aoSair, modo }: JogadorP
 
       {/* Anúncio só quando muda a fase ou a série, nunca a cada segundo. */}
       <p className="sr-only" aria-live="polite">
-        {pausado ? 'Pausado' : `${rotuloDaFase(fase)}, série ${exibicao?.serie ?? 1}`}
+        {pausado ? 'Pausado' : `${rotuloDaFase(fase, acoes)}, série ${exibicao?.serie ?? 1}`}
       </p>
 
       <div

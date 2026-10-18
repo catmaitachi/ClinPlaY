@@ -87,6 +87,7 @@ export function ExecucaoPage() {
           <Jogador
             minijogo={etapa.inicio.minijogo}
             config={etapa.inicio.config}
+            acoes={etapa.inicio.acoes}
             modo="execucao"
             aoConcluir={() => void aoConcluir()}
             aoSair={() => (primeiraEntrada ? navigate('/dashboard', { replace: true }) : navigate(-1))}

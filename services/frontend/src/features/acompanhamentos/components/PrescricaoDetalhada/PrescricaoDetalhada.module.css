@@ -143,26 +143,63 @@
   background: var(--cp-bg-sunken);
 }
 
-.instrucoes {
-  display: grid;
-  gap: var(--cp-space-2);
+/* Embaixo do exercício, o que fica a um toque: instruções e execuções. */
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--cp-space-6);
 }
 
 .abrir {
   display: inline-flex;
   align-items: center;
   gap: var(--cp-space-1);
-  width: max-content;
   min-height: var(--cp-touch-target);
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
   font-size: var(--cp-step--1);
   font-weight: 700;
   color: var(--cp-text-soft);
-  list-style: none;
   cursor: pointer;
 }
 
-.abrir::-webkit-details-marker {
-  display: none;
+.quantas {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+/* Quantas execuções novas: visível com o painel fechado, para o olho achar. */
+.novas {
+  margin-left: var(--cp-space-1);
+  padding: 0 var(--cp-space-2);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-weight: 800;
+}
+
+.painel {
+  display: grid;
+  gap: var(--cp-space-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .painel {
+    animation: abrir var(--cp-dur-base) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+.todas {
+  justify-self: end;
 }
 
 .abrir:focus-visible {
@@ -181,7 +218,7 @@
   transition: transform var(--cp-dur-fast) var(--cp-ease-out);
 }
 
-.instrucoes[open] .seta {
+.abrir[aria-expanded='true'] .seta {
   transform: rotate(180deg);
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
+import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { LineChart, type PontoDaLinha } from '../../../../components/ui/LineChart/LineChart';
 import { Simbolo, type NomeSimbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { metadadosDe } from '../../../minijogo/catalogo';
@@ -7,6 +8,7 @@ import { dataCurta, duracaoAproximada, intervaloPorExtenso, quandoLibera } from 
 import { resumoDaPrescricao, type Tendencia } from '../../resumo';
 import type { AcompanhamentoDto, ExecucaoDto, PrescricaoDto, SituacaoDoAcompanhamento } from '../../types';
 import { FormularioDePrescricao } from '../FormularioDePrescricao/FormularioDePrescricao';
+import { ListaDeExecucoes } from '../ListaDeExecucoes/ListaDeExecucoes';
 import styles from './PrescricaoDetalhada.module.css';
 
 type Props = {
@@ -18,6 +20,9 @@ type Props = {
   hoje: string;
   podeEditar: boolean;
   aoMudar: (a: AcompanhamentoDto) => void;
+  /** Dar feedbacks por vistos; ausente para quem não é o profissional do tratamento. */
+  aoVer?: (ids: string[]) => void;
+  vendo?: boolean;
 };
 
 const TENDENCIA: Record<Tendencia, { texto: string; icone: NomeSimbolo; tom: string }> = {
@@ -48,11 +53,17 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
  * Um exercício do tratamento visto pelo profissional: embaixo do nome, o minijogo,
  * o estado de hoje e a tendência, em etiquetas; à esquerda, o que foi prescrito e
  * quantas vezes foi feito; à direita, da mesma altura, a dificuldade semana a
- * semana, em linha. As instruções e os cuidados ficam a um toque, embaixo. Quem pode mudar o tratamento ajusta ali mesmo.
+ * semana, em linha. Embaixo, a um toque cada, as instruções e as execuções DESTE
+ * exercício (com a marca do que é novo, visível mesmo recolhido). Quem pode mudar
+ * o tratamento ajusta numa janela que desce do topo.
  */
-export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje, podeEditar, aoMudar }: Props) {
+export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje, podeEditar, aoMudar, aoVer, vendo = false }: Props) {
   const [ajustando, setAjustando] = useState(false);
+  const [aberto, setAberto] = useState<{ instrucoes: boolean; execucoes: boolean }>({ instrucoes: false, execucoes: false });
   const r = resumoDaPrescricao(execucoes, p.id);
+  const minhas = execucoes.filter((e) => e.prescricaoId === p.id);
+  const novas = aoVer ? minhas.filter((e) => !e.vistoPeloProfissional && e.dificuldade !== null) : [];
+  const alternar = (qual: keyof typeof aberto) => setAberto((a) => ({ ...a, [qual]: !a[qual] }));
   const tendencia = r.tendencia && TENDENCIA[r.tendencia];
   const titulo = `prescricao-${p.id}`;
 
@@ -77,7 +88,7 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
             )}
           </div>
         </div>
-        {podeEditar && !ajustando && (
+        {podeEditar && (
           <Button type="button" variant="link" inline size="sm" onClick={() => setAjustando(true)}>
             <Simbolo nome="tune" tamanho={1.05} />
             Ajustar
@@ -85,7 +96,7 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
         )}
       </header>
 
-      {ajustando ? (
+      <Dialogo aberto={ajustando} titulo={`Ajustar ${p.exercicio.nome}`} largura="largo" aoFechar={() => setAjustando(false)}>
         <FormularioDePrescricao
           modo="ajustar"
           prescricao={p}
@@ -95,92 +106,115 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
             aoMudar(a);
           }}
         />
-      ) : (
-        <div className={styles.corpo}>
-          <div className={styles.dados}>
-            {p.objetivo && (
-              <p className={styles.objetivo}>
-                <Simbolo nome="flag" tamanho={1.05} />
-                {p.objetivo}
-              </p>
-            )}
+      </Dialogo>
 
-            <dl className={styles.ficha}>
-              <div>
-                <dt>Séries</dt>
-                <dd>
-                  {p.config.series} × {p.config.repeticoes}
-                </dd>
-              </div>
-              <div>
-                <dt>Ida e volta</dt>
-                <dd>
-                  {p.config.ida} s · {p.config.volta} s
-                </dd>
-              </div>
-              <div>
-                <dt>Descanso</dt>
-                <dd>{p.config.descanso} s</dd>
-              </div>
-              <div>
-                <dt>Intervalo</dt>
-                <dd>{intervaloPorExtenso(p.intervaloDias)}</dd>
-              </div>
-              <div>
-                <dt>Duração</dt>
-                <dd>{duracaoAproximada(p.config)}</dd>
-              </div>
-              <div>
-                <dt>Desde</dt>
-                <dd>{dataCurta(p.desde)}</dd>
-              </div>
-            </dl>
+      <div className={styles.corpo}>
+        <div className={styles.dados}>
+          {p.objetivo && (
+            <p className={styles.objetivo}>
+              <Simbolo nome="flag" tamanho={1.05} />
+              {p.objetivo}
+            </p>
+          )}
 
-            <dl className={styles.numeros}>
-              <div>
-                <dt>Feito</dt>
-                <dd>{r.feitas === 1 ? '1 vez' : `${r.feitas} vezes`}</dd>
-              </div>
-              <div>
-                <dt>Última vez</dt>
-                <dd>{p.ultimaExecucao ? dataCurta(p.ultimaExecucao) : 'Ainda não'}</dd>
-              </div>
-              <div>
-                <dt>Dificuldade média</dt>
-                <dd>{r.media === null ? 'Sem feedback' : `${String(r.media).replace('.', ',')} de 5`}</dd>
-              </div>
-            </dl>
+          <dl className={styles.ficha}>
+            <div>
+              <dt>Séries</dt>
+              <dd>
+                {p.config.series} × {p.config.repeticoes}
+              </dd>
+            </div>
+            <div>
+              <dt>
+                {p.acoes.ida} · {p.acoes.volta}
+              </dt>
+              <dd>
+                {p.config.ida} s · {p.config.volta} s
+              </dd>
+            </div>
+            <div>
+              <dt>Descanso</dt>
+              <dd>{p.config.descanso} s</dd>
+            </div>
+            <div>
+              <dt>Intervalo</dt>
+              <dd>{intervaloPorExtenso(p.intervaloDias)}</dd>
+            </div>
+            <div>
+              <dt>Duração</dt>
+              <dd>{duracaoAproximada(p.config)}</dd>
+            </div>
+            <div>
+              <dt>Desde</dt>
+              <dd>{dataCurta(p.desde)}</dd>
+            </div>
+          </dl>
 
-          </div>
+          <dl className={styles.numeros}>
+            <div>
+              <dt>Feito</dt>
+              <dd>{r.feitas === 1 ? '1 vez' : `${r.feitas} vezes`}</dd>
+            </div>
+            <div>
+              <dt>Última vez</dt>
+              <dd>{p.ultimaExecucao ? dataCurta(p.ultimaExecucao) : 'Ainda não'}</dd>
+            </div>
+            <div>
+              <dt>Dificuldade média</dt>
+              <dd>{r.media === null ? 'Sem feedback' : `${String(r.media).replace('.', ',')} de 5`}</dd>
+            </div>
+          </dl>
 
-          <figure className={styles.grafico}>
-            <figcaption className={styles.legenda}>Dificuldade por semana</figcaption>
-            {dificuldade ? (
-              <LineChart
-                compacto
-                preencher
-                rotulo={`Dificuldade média por semana em ${p.exercicio.nome}, de 0 a 5`}
-                pontos={dificuldade}
-                maximo={5}
-                marcas={[0, 5]}
-                formatar={(v) => String(v).replace('.', ',')}
-                vazio="Sem feedback ainda."
-              />
-            ) : (
-              <div className={styles.esperando} aria-hidden="true" />
-            )}
-          </figure>
         </div>
-      )}
-      {!ajustando && (
-        <details className={styles.instrucoes}>
-          <summary className={styles.abrir}>
-            <Simbolo nome="expand_more" tamanho={1.15} className={styles.seta} />
-            Instruções e cuidados
-          </summary>
+
+        <figure className={styles.grafico}>
+          <figcaption className={styles.legenda}>Dificuldade por semana</figcaption>
+          {dificuldade ? (
+            <LineChart
+              compacto
+              preencher
+              rotulo={`Dificuldade média por semana em ${p.exercicio.nome}, de 0 a 5`}
+              pontos={dificuldade}
+              maximo={5}
+              marcas={[0, 5]}
+              formatar={(v) => String(v).replace('.', ',')}
+              vazio="Sem feedback ainda."
+            />
+          ) : (
+            <div className={styles.esperando} aria-hidden="true" />
+          )}
+        </figure>
+      </div>
+
+      <div className={styles.rodape}>
+        <button type="button" className={styles.abrir} aria-expanded={aberto.instrucoes} aria-controls={`${titulo}-instrucoes`} onClick={() => alternar('instrucoes')}>
+          <Simbolo nome="expand_more" tamanho={1.15} className={styles.seta} />
+          Instruções e cuidados
+        </button>
+        <button type="button" className={styles.abrir} aria-expanded={aberto.execucoes} aria-controls={`${titulo}-execucoes`} onClick={() => alternar('execucoes')}>
+          <Simbolo nome="expand_more" tamanho={1.15} className={styles.seta} />
+          Execuções <span className={styles.quantas}>{minhas.length}</span>
+          {novas.length > 0 && <span className={styles.novas}>{novas.length === 1 ? '1 nova' : `${novas.length} novas`}</span>}
+        </button>
+      </div>
+
+      {aberto.instrucoes && (
+        <div id={`${titulo}-instrucoes`} className={styles.painel}>
           <p className={styles.texto}>{p.exercicio.instrucoes}</p>
           {p.exercicio.cuidados && <p className={styles.cuidados}>{p.exercicio.cuidados}</p>}
-        </details>
+        </div>
+      )}
+
+      {aberto.execucoes && (
+        <div id={`${titulo}-execucoes`} className={styles.painel}>
+          {novas.length > 1 && aoVer && (
+            <Button type="button" variant="link" inline size="sm" disabled={vendo} onClick={() => aoVer(novas.map((e) => e.id))} className={styles.todas}>
+              <Simbolo nome="check" tamanho={1.05} />
+              Marcar as {novas.length} como vistas
+            </Button>
+          )}
+          <ListaDeExecucoes execucoes={minhas} aoVer={aoVer && ((id) => aoVer([id]))} semExercicio />
+        </div>
       )}
     </article>
   );

@@ -25,9 +25,16 @@ describe('modo de apresentação', () => {
 describe('rótulos', () => {
   it('cada fase tem um rótulo, sem travessão', () => {
     const fases = ['contagem', 'ida', 'volta', 'descanso', 'concluida'] as const;
-    const rotulos = fases.map(rotuloDaFase);
+    const rotulos = fases.map((f) => rotuloDaFase(f));
     assert.deepEqual(rotulos, ['Prepare-se', 'Ida', 'Volta', 'Descanso', 'Concluído']);
     for (const r of rotulos) assert.ok(!r.includes('—'));
+  });
+
+  it('ida e volta usam os nomes que o profissional deu; as outras fases não mudam', () => {
+    const acoes = { ida: 'Inspire', volta: 'Expire' };
+    assert.equal(rotuloDaFase('ida', acoes), 'Inspire');
+    assert.equal(rotuloDaFase('volta', acoes), 'Expire');
+    assert.equal(rotuloDaFase('descanso', acoes), 'Descanso');
   });
 
   it('a contagem arredonda para cima e nunca mostra zero antes do fim', () => {

@@ -2,6 +2,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { Simbolo, type NomeSimbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import type { MinhaClinica } from '../../types';
 import menu from '../MenuDaClinica/MenuDaClinica.module.css';
+import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import styles from './MenuSemClinica.module.css';
 
 const PORTAS: Array<{ para: string; rotulo: string; icone: NomeSimbolo }> = [
@@ -15,9 +16,10 @@ const PORTAS: Array<{ para: string; rotulo: string; icone: NomeSimbolo }> = [
  * menu da clínica; no celular vira uma faixa no topo.
  */
 export function MenuSemClinica({ voltarPara }: { voltarPara: MinhaClinica | null }) {
+  const realce = useRealceDeslizante<HTMLUListElement>(`.${menu.item}`);
   return (
     <div className={menu.menu}>
-      <ul className={`${menu.itens} ${styles.itens}`}>
+      <ul ref={realce.ref} className={`${menu.itens} ${styles.itens} ${realce.classe}`}>
         {voltarPara && (
           <li className={styles.voltar}>
             <Link to={`/clinicas/${voltarPara.id}/tratamentos`} className={menu.item}>

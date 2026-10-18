@@ -1,4 +1,5 @@
-/* A primeira linha de toda aba: busca, filtro e, à direita, as ações. */
+/* A primeira linha de toda aba: o nome, a busca, o filtro (com "Limpar filtros" ao
+   lado quando algum vale) e, à direita, as ações. */
 .barra {
   container: barra-da-aba / inline-size;
   display: grid;
@@ -12,8 +13,19 @@
   gap: var(--cp-space-3);
 }
 
+.titulo {
+  flex: none;
+  margin: 0 var(--cp-space-3) 0 0;
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  letter-spacing: var(--cp-tracking-3);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+/* A busca é quem cede: encolhe antes de qualquer peça da faixa quebrar linha. */
 .busca {
-  flex: 1 1 12rem;
+  flex: 1 1 8rem;
   max-width: 24rem;
   min-width: 0;
 }
@@ -21,6 +33,10 @@
 /* Estreita (celular): o botão de filtro fica só no ícone para caber ao lado da
    busca; o nome continua para o leitor de tela. */
 @container barra-da-aba (max-width: 30rem) {
+  .titulo {
+    flex-basis: 100%;
+  }
+
   .rotulo {
     position: absolute;
     width: 1px;
@@ -113,17 +129,24 @@
   display: none;
 }
 
+/* Cada grupo é uma linha: o nome à esquerda, numa coluna da mesma largura para
+   todos (as opções começam alinhadas de grupo a grupo), e as opções ao lado.
+   Estreito, o nome sobe para cima das opções. */
 .grupo {
   display: grid;
-  gap: var(--cp-space-2);
+  grid-template-columns: 8rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-4);
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: none;
+}
+
+@container barra-da-aba (max-width: 30rem) {
+  .grupo {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .legenda {
-  padding: 0;
   font-size: var(--cp-step--1);
   font-weight: 700;
   color: var(--cp-text-soft);
@@ -180,7 +203,6 @@
 }
 
 .limpar {
-  justify-self: start;
   min-height: var(--cp-touch-target);
   padding: 0;
   border: none;

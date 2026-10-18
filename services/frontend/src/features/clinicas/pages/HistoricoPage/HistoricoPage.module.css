@@ -8,18 +8,7 @@
   color: var(--cp-text-soft);
 }
 
-/* "Quem fez" dentro dos filtros abertos, com a mesma legenda dos grupos de pílulas. */
-.grupo {
-  display: grid;
-  gap: var(--cp-space-2);
-}
-
-.legenda {
-  font-size: var(--cp-step--1);
-  font-weight: 700;
-  color: var(--cp-text-soft);
-}
-
+/* "Quem fez" dentro dos filtros abertos, na linha dos grupos de pílulas. */
 .quem {
   max-width: 18rem;
 }
@@ -33,33 +22,15 @@
   color: var(--cp-text-soft);
 }
 
-.limpar {
-  min-height: var(--cp-touch-target);
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--cp-primary-text);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.limpar:focus-visible {
-  outline: none;
-  border-radius: var(--cp-radius-sm);
-  box-shadow: var(--cp-ring-focus);
-}
-
-/* Cada dia é um bloco com o dia como cabeçalho e um fio por cima. */
+/* Cada dia é um bloco com o dia como cabeçalho e um fio por cima. Respiro largo
+   entre o dia e os eventos dele (quinta rodada): o dia é título, não legenda. */
 .dia {
   display: grid;
-  gap: var(--cp-space-3);
+  gap: var(--cp-space-5);
 }
 
 .dia + .dia {
-  padding-top: var(--cp-space-5);
+  padding-top: var(--cp-space-6);
   border-top: 1px solid var(--cp-border-faint);
 }
 
@@ -75,7 +46,7 @@
 .eventos {
   position: relative;
   display: grid;
-  gap: var(--cp-space-4);
+  gap: var(--cp-space-5);
   margin: 0;
   padding: 0;
   list-style: none;

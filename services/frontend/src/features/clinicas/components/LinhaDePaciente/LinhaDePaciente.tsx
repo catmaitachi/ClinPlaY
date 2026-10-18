@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
+import { useAcao } from '../../../../hooks/useAcao';
 import { quandoEhAConsulta, situacaoDaBarra } from '../../../acompanhamentos/formato';
+import { marcarFeedbacksComoVistos, mensagemDeErro } from '../../api';
 import { motivoDeAtencao } from '../../atencao';
 import type { AcompanhamentoNaClinica } from '../../types';
 import { FeedbacksNovos } from '../FeedbacksNovos/FeedbacksNovos';
@@ -16,14 +18,21 @@ type Props = {
   hoje: string;
   aberto: PainelDaLinha;
   aoAbrir: (painel: PainelDaLinha) => void;
+  /** A ação do momento foi resolvida: fecha o painel e relê a lista. */
   aoConcluir: () => void;
+  /** Algo mudou sem resolver tudo (um feedback de vários visto): relê, e o painel fica aberto. */
+  aoAtualizar: () => void;
+  /** Na lista da equipe, a linha mostra quem conduz no lugar da ação, que é dele. */
+  daEquipe?: boolean;
 };
 
 /** O que a linha diz ao lado do nome: o motivo de atenção, o estado do acompanhamento ou a próxima consulta. */
-function Estado({ a, hoje }: { a: AcompanhamentoNaClinica; hoje: string }) {
+function Estado({ a, hoje, comAcao }: { a: AcompanhamentoNaClinica; hoje: string; comAcao: boolean }) {
   const motivo = motivoDeAtencao(a);
   // Feedback novo e consulta por marcar têm botão, e o botão já diz o motivo: a etiqueta repetiria.
-  if (motivo === 'feedback' || motivo === 'consulta') return null;
+  // Sem botão (na lista da equipe), a etiqueta diz.
+  if (motivo === 'feedback') return comAcao ? null : <span className={styles.chip} data-tom="novo">{a.feedbacksNovos.length === 1 ? '1 feedback novo' : `${a.feedbacksNovos.length} feedbacks novos`}</span>;
+  if (motivo === 'consulta') return comAcao ? null : <span className={styles.chip} data-tom="aviso">Consulta por marcar</span>;
   if (motivo === 'atras') return <span className={styles.chip} data-tom="aviso">Atrás do previsto</span>;
   if (a.situacao === 'PROPOSTO') return <span className={styles.chip}>Aguardando aceite</span>;
   if (a.situacao !== 'ATIVO') return <span className={styles.chip}>Encerrado</span>;
@@ -41,10 +50,13 @@ function Estado({ a, hoje }: { a: AcompanhamentoNaClinica; hoje: string }) {
 /**
  * Um paciente na lista do profissional. A linha inteira leva ao acompanhamento;
  * a ação do momento ("Ver feedback", "Marcar consulta") abre um painel dentro da
- * própria linha, e resolvida ela some sem a pessoa sair da lista.
+ * própria linha, que desliza abrindo e fechando, e resolvida ela some sem a
+ * pessoa sair da lista. Com os feedbacks abertos, "Marcar todos como vistos" fica
+ * ao lado do botão que os abriu; cada um também se dá por visto sozinho.
  */
-export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConcluir }: Props) {
-  const motivo = motivoDeAtencao(a);
+export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConcluir, aoAtualizar, daEquipe = false }: Props) {
+  const motivo = daEquipe ? null : motivoDeAtencao(a);
+  const vistos = useAcao(mensagemDeErro);
   const barra = a.barra;
   const situacao = situacaoDaBarra(barra);
   const acao: { painel: Exclude<PainelDaLinha, null>; rotulo: string; icone: 'chat' | 'event_available' } | null =
@@ -54,6 +66,13 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
         ? { painel: 'consulta', rotulo: 'Marcar consulta', icone: 'event_available' }
         : null;
   const idPainel = `painel-${a.id}`;
+
+  async function ver(ids: string[]) {
+    const r = await vistos.executar(() => marcarFeedbacksComoVistos(ids), '');
+    if (!r.ok) return;
+    if (ids.length === a.feedbacksNovos.length) aoConcluir();
+    else aoAtualizar();
+  }
 
   return (
     <div className={styles.linha} data-aberta={aberto ? true : undefined} data-encerrada={a.situacao !== 'ATIVO' && a.situacao !== 'PROPOSTO' ? true : undefined}>
@@ -86,10 +105,24 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
         </span>
 
         <span className={styles.estado}>
-          <Estado a={a} hoje={hoje} />
+          <Estado a={a} hoje={hoje} comAcao={!daEquipe} />
         </span>
 
         <span className={styles.acao}>
+          {daEquipe && (
+            <span className={styles.profissional}>
+              <span className={styles.foto} aria-hidden="true">
+                <RetratoDoPaciente nome={a.profissional.nome} avatar={a.profissional.avatar} />
+              </span>
+              <span className={styles.nomeDoProfissional}>{a.profissional.nome}</span>
+            </span>
+          )}
+          {acao?.painel === 'feedback' && aberto === 'feedback' && a.feedbacksNovos.length > 1 && (
+            <button type="button" className={styles.todos} onClick={() => void ver(a.feedbacksNovos.map((f) => f.id))} disabled={vistos.enviando}>
+              <Simbolo nome="check" tamanho={1.05} />
+              Marcar todos como vistos
+            </button>
+          )}
           {acao && (
             <button
               type="button"
@@ -105,12 +138,15 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
         </span>
       </div>
 
-      {aberto && (
-        <div id={idPainel} className={styles.painel}>
-          {aberto === 'feedback' && <FeedbacksNovos feedbacks={a.feedbacksNovos} aoConcluir={aoConcluir} />}
-          {aberto === 'consulta' && (
-            <MarcarConsulta clinicaId={clinicaId} pacienteVinculoId={a.paciente.vinculoId} paciente={a.paciente.nome} hoje={hoje} aoConcluir={aoConcluir} />
-          )}
+      {/* O painel existe enquanto há ação e desliza entre fechado e aberto; fechado, fica inerte. */}
+      {acao && (
+        <div id={idPainel} className={styles.painel} data-aberto={aberto === acao.painel || undefined} inert={aberto !== acao.painel}>
+          <div className={styles.dentro}>
+            {acao.painel === 'feedback' && <FeedbacksNovos feedbacks={a.feedbacksNovos} aoVer={(id) => void ver([id])} erro={vistos.erro} />}
+            {acao.painel === 'consulta' && (
+              <MarcarConsulta clinicaId={clinicaId} pacienteVinculoId={a.paciente.vinculoId} paciente={a.paciente.nome} hoje={hoje} aoConcluir={aoConcluir} />
+            )}
+          </div>
         </div>
       )}
     </div>

@@ -54,31 +54,41 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   ícone, para quem tem a permissão), consultas de hoje e "Feito em casa", em duas
   linhas por evento (quem e quando; exercício e nota), com o que chega novo aceso
   por um instante e anunciado ao leitor de tela.
-- **Toda aba começa pelo painel de controle**, sem título visível (o menu já diz
-  onde se está; o título fica para o leitor de tela). A ordem é sempre a mesma:
-  busca, depois o botão "Filtros" (as opções só aparecem quando ele abre, e ele
-  conta quantos filtros valem) e, à direita, as ações da aba. Sem resumo nem
-  contagem embaixo. Busca sem acento, por palavras, em Tratamentos, Pacientes,
+- **Toda aba começa pelo painel de controle**, na mesma ordem: o nome da aba
+  (título, com as letras subindo no gesto do título da landing), a busca, o botão
+  "Filtros" (as opções só aparecem quando ele abre, e ele conta quantos filtros
+  valem), "Limpar filtros" ao lado dele quando algum vale e, à direita, as ações
+  da aba. Aberto, cada filtro é uma linha: o nome à esquerda e as opções ao lado.
+  Sem resumo nem contagem embaixo. Busca sem acento, por palavras, em Tratamentos, Pacientes,
   Profissionais, Exercícios e Histórico. Filtros: situação (Pacientes), situação e
   o que gere (Profissionais), minijogo (Exercícios, com mais de um) e categoria e
-  quem fez (Histórico). As listas usam a largura do meio, com respiro entre os
-  itens e os dados em colunas quando há espaço.
+  quem fez (Histórico), engajamento (Tratamentos: em dia, quase, atrás, sem dado).
+  As listas usam a largura do meio, com respiro entre os itens e os dados em
+  colunas quando há espaço.
+- **Hover nas listas:** um fundo só, que desliza de um item ao outro (menu,
+  seletor, trilho, Pacientes, Profissionais, Exercícios e as listas do detalhe).
+- **Campos de texto:** a letra digitada sobe de baixo para cima ao entrar, no
+  gesto do título da landing; parada com menos movimento.
+- **Tratamentos:** com a permissão de acompanhamentos, "Meus" ou "Da equipe" (os
+  da clínica inteira). Na equipe, a linha mostra a foto e o nome de quem conduz no
+  lugar da ação, e a busca acha também pelo profissional. "Ver feedbacks" abre
+  deslizando, no molde das execuções do tratamento (a nota em pontos, o visto de
+  cada um), e "Marcar todos como vistos" fica ao lado do botão.
 - **Entrada da aba:** os blocos sobem de leve e assentam, um depois do outro, no
   gesto das seções da landing; parados com menos movimento.
 - **Pacientes, Profissionais e Exercícios:** listas em que cada item abre a página
   de detalhe. Paciente: contato (escondido no modo seguro), tratamentos na clínica
   e o vínculo (desativar pede confirmação e diz a consequência). Profissional:
-  dados, permissões em lista, cada uma com o ícone do item do menu que ela abre e
+  dados, os tratamentos que conduz na clínica, permissões em lista, cada uma com o ícone do item do menu que ela abre e
   um interruptor que vale no toque, como o do modo seguro (CLI-11: só quem tem a
   de profissionais; a de profissionais só o responsável; nunca as do responsável
   nem as próprias) e o vínculo. Exercício:
   a caixa de prévia do minijogo nos tempos recomendados, instruções, cuidados,
   tempos e vídeo, editável por quem tem a permissão.
 - **Agenda:** só o calendário do mês (hoje marcado; o dia escolhido mostra a
-  lista dele). O painel de controle é a faixa do mês: o mês à esquerda; à direita,
-  "Minhas" ou "Da equipe" (com a permissão de agenda), na altura do "Hoje", e o
-  "Hoje".
-- **Histórico:** por dia, em linha do tempo, com o ícone da ação. Busca por termo
+  lista dele). No painel de controle, depois do nome: o mês, "Minhas" ou "Da
+  equipe" (com a permissão de agenda), na altura do "Hoje", e o "Hoje".
+- **Histórico:** por dia, em linha do tempo, com respiro largo entre o dia e os eventos, com o ícone da ação. Busca por termo
   e, com os filtros abertos, categoria (vínculos, permissões, tratamentos,
   exercícios, clínica) e quem fez. O nome de quem fez e o do alvo levam à gestão do profissional, do
   paciente, do exercício ou ao tratamento quando o cargo abre essa tela.
@@ -87,13 +97,17 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   de hoje e a tendência ("Ficando mais fácil") em etiquetas; à esquerda, tempos,
   intervalo, objetivo e, num poço da mesma largura, quantas vezes foi feito, a
   última vez e a dificuldade média; à direita, da mesma altura, a linha de
-  dificuldade por semana; instruções e cuidados a um toque. O profissional do
+  dificuldade por semana; embaixo, a um toque cada, instruções e cuidados e as
+  execuções DESTE exercício (quantas são novas aparece mesmo recolhido; a nova
+  traz "novo" e o botão de visto à esquerda da nota). O profissional do
   tratamento, ou quem tem a permissão de acompanhamentos, renomeia, ajusta cada
   exercício (vale dali em diante, ACO-Q8), adiciona exercício da biblioteca (com
-  os tempos recomendados já preenchidos) e finaliza com confirmação; ajustar e
-  adicionar mostram a prévia da execução com os tempos do formulário. Tudo entra
-  no histórico. Nas execuções, a nova traz, à esquerda da nota, a etiqueta "novo"
-  e o botão de dar por visto; "Marcar todos como vistos" fica no título da seção.
+  os tempos e os nomes da ida e da volta recomendados já preenchidos) e finaliza
+  com confirmação. Renomear, marcar ou trocar a consulta (só o profissional do
+  tratamento) e finalizar são pílulas iguais na cabeça, e cada ação abre numa
+  janela que desce do topo. Ajustar e adicionar também: o formulário à esquerda
+  e, à direita, um celular com a prévia da execução como o paciente vai ver. Tudo
+  entra no histórico.
 - **Clínica:** as contagens de hoje, cada uma levando à sua aba (Tratamentos
   conta os ativos da clínica e leva a Tratamentos), e a ficha (tag, CNPJ opcional,
   cidade, fuso, se aparece na busca e o responsável, só o nome); quem tem a
@@ -130,10 +144,16 @@ e `GET /api/me/solicitacoes`; e, para detalhe e gestão,
 `GET|PUT /api/clinicas/{id}/exercicios/{exercicioId}` e `PUT /api/clinicas/{id}`.
 Para mudar o tratamento (plano 08): `PUT /api/acompanhamentos/{id}` (nome),
 `POST /api/acompanhamentos/{id}/prescricoes`, `PUT /api/prescricoes/{id}`,
-`POST /api/acompanhamentos/{id}/finalizar` e a biblioteca para prescrever,
+`POST /api/acompanhamentos/{id}/finalizar`, `PUT /api/acompanhamentos/{id}/consulta`
+(marcar ou trocar a próxima consulta, só o profissional do tratamento) e a
+biblioteca para prescrever,
 `GET /api/clinicas/{id}/exercicios`, que todo profissional ativo da clínica lê.
 O paciente nas listas da clínica traz `avatar` (nulo sem foto ou com o modo
-seguro ligado). Formatos em `features/clinicas/types.ts` e `features/acompanhamentos/types.ts`.
+seguro ligado). A linha do tratamento traz `profissional` (com `avatar`, que o
+modo seguro não esconde); o painel traz `acompanhamentosDaEquipe` só com a
+permissão de acompanhamentos; o detalhe do profissional traz `tratamentos`; o
+tratamento traz `meu` (quem vê é o profissional dele). Prescrição, exercício da
+biblioteca e início de execução trazem `acoes` (`{ ida, volta }`). Formatos em `features/clinicas/types.ts` e `features/acompanhamentos/types.ts`.
 
 ## Fora desta entrega
 

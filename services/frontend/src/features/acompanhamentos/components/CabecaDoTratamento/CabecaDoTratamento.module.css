@@ -40,21 +40,17 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--cp-space-2) var(--cp-space-5);
+  gap: var(--cp-space-3);
 }
 
-.renomear {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--cp-space-3) var(--cp-space-5);
+.janela {
+  display: grid;
+  gap: var(--cp-space-5);
 }
 
 .campo {
   display: grid;
-  flex: 1 1 22rem;
   gap: var(--cp-space-1);
-  max-width: 36rem;
 }
 
 .botoes {
@@ -70,32 +66,68 @@
   color: var(--cp-danger-text);
 }
 
-/* Finalizar é ação de risco: tinta de perigo, sem caixa até a confirmação. */
-.finalizar,
+/* As ações da cabeça: a mesma pílula que se manipula, com ícone. Finalizar só
+   muda a tinta, para o perigo se ler sem virar outra peça. */
+.acao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-4);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  color: var(--cp-text);
+  font: inherit;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.acao > :first-child {
+  color: var(--cp-primary-text);
+}
+
+.acao[data-tom='perigo'],
+.acao[data-tom='perigo'] > :first-child {
+  color: var(--cp-danger-text);
+}
+
+.acao:active {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.acao:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .acao:hover {
+    border-color: var(--cp-primary);
+  }
+
+  .acao[data-tom='perigo']:hover {
+    border-color: var(--cp-danger-border);
+  }
+}
+
+/* Confirmar o fim: a tecla com a tinta de perigo, dentro da janela. */
 .perigo {
   display: inline-flex;
   align-items: center;
-  gap: var(--cp-space-1);
   min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-4);
+  border: 1px solid var(--cp-danger-border);
   border-radius: var(--cp-radius-pill);
+  background: var(--cp-danger-bg);
+  color: var(--cp-danger-text);
   font: inherit;
   font-size: var(--cp-step--1);
   font-weight: 700;
   cursor: pointer;
-}
-
-.finalizar {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--cp-danger-text);
-}
-
-.perigo {
-  padding: 0 var(--cp-space-4);
-  border: 1px solid var(--cp-danger-border);
-  background: var(--cp-danger-bg);
-  color: var(--cp-danger-text);
 }
 
 .perigo:disabled {
@@ -103,25 +135,9 @@
   cursor: progress;
 }
 
-.finalizar:focus-visible,
 .perigo:focus-visible {
   outline: none;
   box-shadow: var(--cp-ring-focus);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .finalizar:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-}
-
-.confirmar {
-  display: grid;
-  gap: var(--cp-space-3);
-  padding: var(--cp-space-4) var(--cp-space-5);
-  border-radius: var(--cp-radius-lg);
-  background: var(--cp-bg-sunken);
 }
 
 .aviso {

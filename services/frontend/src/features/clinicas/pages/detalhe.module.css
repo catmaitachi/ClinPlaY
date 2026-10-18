@@ -172,11 +172,7 @@ a.item:focus-visible {
   box-shadow: var(--cp-ring-focus);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  a.item:hover {
-    background: var(--cp-surface);
-  }
-}
+/* O hover é o realce que desliza de item em item (`useRealceDeslizante`). */
 
 .itemNome {
   display: grid;

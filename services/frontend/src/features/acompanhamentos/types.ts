@@ -1,4 +1,4 @@
-import type { ConfiguracaoDeTempos } from '../../lib/minijogos/roteiro';
+import type { AcoesDoExercicio, ConfiguracaoDeTempos } from '../../lib/minijogos/roteiro';
 import type { MinijogoId } from '../minijogo/catalogo';
 
 /*
@@ -33,6 +33,8 @@ export type PrescricaoDto = {
   /** Desde quando esta prescrição vale. */
   desde: string;
   config: ConfiguracaoDeTempos;
+  /** Os nomes das duas metades da repetição, que a tela do minijogo mostra. */
+  acoes: AcoesDoExercicio;
   intervaloDias: number;
   objetivo: string | null;
   estado: EstadoDaPrescricaoDto;
@@ -80,10 +82,12 @@ export type AcompanhamentoDto = ResumoDoAcompanhamento & {
   execucoes: ExecucaoDto[];
   /** Quem vê pode mudar nome, prescrições e finalizar (ACO-13, ACO-14). Sempre falso para o paciente. */
   podeEditar: boolean;
+  /** Quem vê é o profissional do tratamento: só ele dá feedback por visto e marca a consulta. */
+  meu: boolean;
 };
 
 /** O que o profissional ajusta numa prescrição; vale dali em diante (ACO-Q8). */
-export type EdicaoDePrescricao = { objetivo: string | null; config: ConfiguracaoDeTempos; intervaloDias: number };
+export type EdicaoDePrescricao = { objetivo: string | null; config: ConfiguracaoDeTempos; acoes: AcoesDoExercicio; intervaloDias: number };
 
 export type NovaPrescricao = EdicaoDePrescricao & { exercicioId: string };
 
@@ -109,4 +113,5 @@ export type InicioDeExecucaoDto = {
   execucaoId: string;
   minijogo: MinijogoId;
   config: ConfiguracaoDeTempos;
+  acoes: AcoesDoExercicio;
 };

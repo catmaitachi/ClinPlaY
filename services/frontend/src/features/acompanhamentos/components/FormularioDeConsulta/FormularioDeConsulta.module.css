@@ -1,0 +1,28 @@
+.form {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--cp-space-4);
+}
+
+.campo {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.erro {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-danger-text);
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-4) var(--cp-space-5);
+}

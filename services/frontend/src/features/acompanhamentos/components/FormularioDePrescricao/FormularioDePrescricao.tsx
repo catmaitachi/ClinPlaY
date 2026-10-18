@@ -1,12 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Celular } from '../../../../components/ui/Celular/Celular';
+import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { SelectField } from '../../../../components/ui/SelectField/SelectField';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { useAcao } from '../../../../hooks/useAcao';
 import { ApiError } from '../../../../lib/api';
 import { validar } from '../../../../lib/minijogos/limites';
-import type { CampoDeTempo, ConfiguracaoDeTempos } from '../../../../lib/minijogos/roteiro';
+import { ACOES_PADRAO, type CampoDeTempo, type ConfiguracaoDeTempos } from '../../../../lib/minijogos/roteiro';
+import { CamposDasAcoes } from '../../../clinicas/components/CamposDasAcoes/CamposDasAcoes';
 import { PreviaDoExercicio } from '../../../clinicas/components/PreviaDoExercicio/PreviaDoExercicio';
 import type { ExercicioDaBiblioteca } from '../../../clinicas/types';
 import { metadadosDe } from '../../../minijogo/catalogo';
@@ -30,17 +33,24 @@ type Props = { aoSalvar: (a: AcompanhamentoDto) => void; aoCancelar: () => void 
 
 /**
  * Ajustar uma prescrição, ou adicionar um exercício da biblioteca ao tratamento
- * (ACO-03, ACO-04). Ao escolher o exercício, os tempos recomendados dele vêm
- * preenchidos (EXE-Q4) e o profissional ajusta para o paciente. Os limites são
- * os dos minijogos; o servidor confere de novo e o erro volta no campo. Mudar a
- * prescrição vale dali em diante (ACO-Q8), e o formulário diz isso. Embaixo, a
- * prévia da execução com os tempos que estão no formulário.
+ * (ACO-03, ACO-04), dentro da janela que desce do topo. Ao escolher o exercício,
+ * os tempos e os nomes da ida e da volta recomendados vêm preenchidos (EXE-Q4) e
+ * o profissional ajusta para o paciente. Os limites são os dos minijogos; o
+ * servidor confere de novo e o erro volta no campo. Mudar a prescrição vale dali
+ * em diante (ACO-Q8), e o formulário diz isso. À direita, num celular, a prévia
+ * da execução com o que está no formulário, como o paciente vai ver.
  */
 export function FormularioDePrescricao(props: Props) {
   const inicial: EdicaoDePrescricao & { exercicioId: string } =
     props.modo === 'ajustar'
-      ? { exercicioId: props.prescricao.exercicio.id, objetivo: props.prescricao.objetivo, config: props.prescricao.config, intervaloDias: props.prescricao.intervaloDias }
-      : { exercicioId: '', objetivo: null, config: { series: 2, repeticoes: 6, ida: 3, volta: 3, descanso: 15 }, intervaloDias: 1 };
+      ? {
+          exercicioId: props.prescricao.exercicio.id,
+          objetivo: props.prescricao.objetivo,
+          config: props.prescricao.config,
+          acoes: props.prescricao.acoes,
+          intervaloDias: props.prescricao.intervaloDias,
+        }
+      : { exercicioId: '', objetivo: null, config: { series: 2, repeticoes: 6, ida: 3, volta: 3, descanso: 15 }, acoes: ACOES_PADRAO, intervaloDias: 1 };
   const [dados, setDados] = useState(inicial);
   const [campos, setCampos] = useState<Record<string, string>>({});
   const acao = useAcao((erro) => {
@@ -51,13 +61,13 @@ export function FormularioDePrescricao(props: Props) {
   function escolherExercicio(id: string) {
     if (props.modo !== 'adicionar') return;
     const e = props.biblioteca.find((x) => x.id === id);
-    setDados((d) => (e ? { ...d, exercicioId: id, config: e.tempos, intervaloDias: e.intervaloDias } : { ...d, exercicioId: id }));
+    setDados((d) => (e ? { ...d, exercicioId: id, config: e.tempos, acoes: e.acoes, intervaloDias: e.intervaloDias } : { ...d, exercicioId: id }));
   }
 
   async function enviar(ev: FormEvent) {
     ev.preventDefault();
     setCampos({});
-    const corpo = { objetivo: dados.objetivo?.trim() || null, config: dados.config, intervaloDias: dados.intervaloDias };
+    const corpo = { objetivo: dados.objetivo?.trim() || null, config: dados.config, acoes: dados.acoes, intervaloDias: dados.intervaloDias };
     const r = await acao.executar(
       () => (props.modo === 'ajustar' ? alterarPrescricao(props.prescricao.id, corpo) : adicionarPrescricao(props.acompanhamentoId, { ...corpo, exercicioId: dados.exercicioId })),
       '',
@@ -72,80 +82,93 @@ export function FormularioDePrescricao(props: Props) {
   const escolhido = props.modo === 'adicionar' && props.biblioteca.find((e) => e.id === dados.exercicioId);
   const prontoParaEnviar = props.modo === 'ajustar' || Boolean(dados.exercicioId);
   const minijogo = props.modo === 'ajustar' ? props.prescricao.minijogo : escolhido ? escolhido.minijogo : null;
+  // Nome vazio vale o padrão, como no servidor: a prévia mostra o que o paciente vai ler.
+  const acoes = { ida: dados.acoes.ida.trim() || ACOES_PADRAO.ida, volta: dados.acoes.volta.trim() || ACOES_PADRAO.volta };
 
   return (
     <form className={styles.form} onSubmit={(ev) => void enviar(ev)} noValidate>
-      {props.modo === 'adicionar' && (
+      <div className={styles.campos}>
+        {props.modo === 'adicionar' && (
+          <div className={styles.largo}>
+            <SelectField
+              label="Exercício"
+              placeholder={props.biblioteca.length ? 'Escolha da biblioteca' : 'Todos os exercícios já estão no tratamento'}
+              value={dados.exercicioId}
+              onChange={(e) => escolherExercicio(e.target.value)}
+              options={props.biblioteca.map((e) => ({ value: e.id, label: `${e.nome} · ${metadadosDe(e.minijogo)?.nome ?? ''}` }))}
+              disabled={props.biblioteca.length === 0}
+            />
+            {erro('exercicioId')}
+            {escolhido && <p className={styles.dica}>Os valores abaixo são os recomendados para {escolhido.nome}. Ajuste para este paciente.</p>}
+          </div>
+        )}
+
         <div className={styles.largo}>
-          <SelectField
-            label="Exercício"
-            placeholder={props.biblioteca.length ? 'Escolha da biblioteca' : 'Todos os exercícios já estão no tratamento'}
-            value={dados.exercicioId}
-            onChange={(e) => escolherExercicio(e.target.value)}
-            options={props.biblioteca.map((e) => ({ value: e.id, label: `${e.nome} · ${metadadosDe(e.minijogo)?.nome ?? ''}` }))}
-            disabled={props.biblioteca.length === 0}
+          <TextField
+            label="Objetivo"
+            hint="· opcional"
+            value={dados.objetivo ?? ''}
+            maxLength={200}
+            onChange={(e) => setDados((d) => ({ ...d, objetivo: e.target.value }))}
           />
-          {erro('exercicioId')}
-          {escolhido && <p className={styles.dica}>Os tempos abaixo são os recomendados para {escolhido.nome}. Ajuste para este paciente.</p>}
+          {erro('objetivo')}
         </div>
-      )}
 
-      <div className={styles.largo}>
-        <TextField
-          label="Objetivo"
-          hint="· opcional"
-          value={dados.objetivo ?? ''}
-          maxLength={200}
-          onChange={(e) => setDados((d) => ({ ...d, objetivo: e.target.value }))}
-        />
-        {erro('objetivo')}
-      </div>
+        <CamposDasAcoes acoes={dados.acoes} aoMudar={(novas) => setDados((d) => ({ ...d, acoes: novas }))} erros={campos} />
 
-      <fieldset className={styles.tempos}>
-        <legend className={styles.legenda}>Tempos</legend>
-        {TEMPOS.map(({ campo, rotulo, dica }) => (
-          <div key={campo} className={styles.campo}>
+        <fieldset className={styles.tempos}>
+          <legend className={styles.legenda}>Tempos</legend>
+          {TEMPOS.map(({ campo, rotulo, dica }) => (
+            <div key={campo} className={styles.campo}>
+              <TextField
+                label={rotulo}
+                hint={dica}
+                type="number"
+                inputMode="numeric"
+                value={Number.isNaN(dados.config[campo]) ? '' : String(dados.config[campo])}
+                onChange={(e) => setTempo(campo, e.target.value)}
+              />
+              {erro(campo)}
+            </div>
+          ))}
+          <div className={styles.campo}>
             <TextField
-              label={rotulo}
-              hint={dica}
+              label="Intervalo"
+              hint="· dias"
               type="number"
               inputMode="numeric"
-              value={Number.isNaN(dados.config[campo]) ? '' : String(dados.config[campo])}
-              onChange={(e) => setTempo(campo, e.target.value)}
+              value={Number.isNaN(dados.intervaloDias) ? '' : String(dados.intervaloDias)}
+              onChange={(e) => setDados((d) => ({ ...d, intervaloDias: numero(e.target.value) }))}
             />
-            {erro(campo)}
+            {erro('intervaloDias')}
           </div>
-        ))}
-        <div className={styles.campo}>
-          <TextField
-            label="Intervalo"
-            hint="· dias"
-            type="number"
-            inputMode="numeric"
-            value={Number.isNaN(dados.intervaloDias) ? '' : String(dados.intervaloDias)}
-            onChange={(e) => setDados((d) => ({ ...d, intervaloDias: numero(e.target.value) }))}
-          />
-          {erro('intervaloDias')}
-        </div>
-      </fieldset>
+        </fieldset>
 
-      <p className={styles.dica} aria-live="polite">
-        {temposValidos ? `Cerca de ${duracaoAproximada(dados.config)} por execução.` : 'Confira os tempos para ver a duração.'}
-        {props.modo === 'ajustar' && ' A mudança vale a partir de hoje; o que já foi feito não muda.'}
-      </p>
+        <p className={styles.dica} aria-live="polite">
+          {temposValidos ? `Cerca de ${duracaoAproximada(dados.config)} por execução.` : 'Confira os tempos para ver a duração.'}
+          {props.modo === 'ajustar' && ' A mudança vale a partir de hoje; o que já foi feito não muda.'}
+        </p>
 
-      {/* A prévia roda com os tempos do formulário: mudou um tempo, ela volta ao início com o novo. */}
-      {minijogo && temposValidos && (
-        <div className={styles.largo}>
-          <PreviaDoExercicio key={JSON.stringify(dados.config)} minijogo={minijogo} tempos={dados.config} />
-        </div>
-      )}
+        {acao.erro && Object.keys(campos).length === 0 && (
+          <div className={styles.largo}>
+            <Callout tom="erro">{acao.erro}</Callout>
+          </div>
+        )}
+      </div>
 
-      {acao.erro && Object.keys(campos).length === 0 && (
-        <div className={styles.largo}>
-          <Callout tom="erro">{acao.erro}</Callout>
-        </div>
-      )}
+      {/* A prévia roda com o formulário: mudou um tempo ou um nome, ela volta ao início com o novo. */}
+      <div className={styles.previa}>
+        <Celular>
+          {minijogo && temposValidos ? (
+            <PreviaDoExercicio key={JSON.stringify([dados.config, acoes])} minijogo={minijogo} tempos={dados.config} acoes={acoes} formato="celular" />
+          ) : (
+            <p className={styles.semPrevia}>
+              <Simbolo nome="sports_esports" tamanho={1.8} />
+              {minijogo ? 'Confira os tempos para ver a prévia.' : 'Escolha o exercício para ver a prévia.'}
+            </p>
+          )}
+        </Celular>
+      </div>
 
       <div className={styles.acoes}>
         <Button type="submit" variant="primary" size="sm" inline disabled={acao.enviando || !prontoParaEnviar}>
