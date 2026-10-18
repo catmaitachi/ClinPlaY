@@ -1,0 +1,1 @@
+export { FormularioComCelular } from './FormularioComCelular';

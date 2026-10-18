@@ -1,44 +1,61 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { AcoesDoDialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Segmentado } from '../../../../components/ui/Segmentado/Segmentado';
 import { TextAreaField } from '../../../../components/ui/TextAreaField/TextAreaField';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { useAcao } from '../../../../hooks/useAcao';
 import { ApiError } from '../../../../lib/api';
-import type { CampoDeTempo } from '../../../../lib/minijogos/roteiro';
+import { validar } from '../../../../lib/minijogos/limites';
+import { ACOES_PADRAO, type CampoDeTempo } from '../../../../lib/minijogos/roteiro';
+import { duracaoAproximada } from '../../../acompanhamentos/formato';
 import { MINIJOGOS, type MinijogoId } from '../../../minijogo/catalogo';
-import { editarExercicio, mensagemDeErro } from '../../api';
-import { CamposDasAcoes } from '../CamposDasAcoes/CamposDasAcoes';
+import { criarExercicio, editarExercicio, mensagemDeErro } from '../../api';
 import type { DetalheDoExercicio, EdicaoDeExercicio } from '../../types';
+import { CamposDasAcoes } from '../CamposDasAcoes/CamposDasAcoes';
+import { FormularioComCelular } from '../FormularioComCelular/FormularioComCelular';
+import { PreviaDoExercicio } from '../PreviaDoExercicio/PreviaDoExercicio';
 import styles from './FormularioDeExercicio.module.css';
 
 const TEMPOS: Array<{ campo: CampoDeTempo; rotulo: string; dica?: string }> = [
   { campo: 'series', rotulo: 'Séries' },
   { campo: 'repeticoes', rotulo: 'Repetições' },
-  { campo: 'ida', rotulo: 'Ida', dica: '· segundos' },
-  { campo: 'volta', rotulo: 'Volta', dica: '· segundos' },
-  { campo: 'descanso', rotulo: 'Descanso', dica: '· segundos' },
+  { campo: 'ida', rotulo: 'Ida', dica: '· s' },
+  { campo: 'volta', rotulo: 'Volta', dica: '· s' },
+  { campo: 'descanso', rotulo: 'Descanso', dica: '· s' },
 ];
 
-type Props = { clinicaId: string; exercicio: DetalheDoExercicio; aoSalvar: () => void; aoCancelar: () => void };
+/** O ponto de partida de um exercício novo: os tempos do formulário de prescrição, os nomes padrão. */
+const NOVO: EdicaoDeExercicio = {
+  nome: '',
+  instrucoes: '',
+  cuidados: null,
+  video: null,
+  minijogo: 'BOLHA',
+  tempos: { series: 2, repeticoes: 6, ida: 3, volta: 3, descanso: 15 },
+  acoes: ACOES_PADRAO,
+  intervaloDias: 1,
+};
+
+type Props = { clinicaId: string; aoSalvar: (e: DetalheDoExercicio) => void; aoCancelar: () => void } & (
+  | { modo: 'criar' }
+  | { modo: 'editar'; exercicio: DetalheDoExercicio }
+);
 
 /**
- * Editar o exercício (EXE-03): os campos da spec e os tempos recomendados. Os
- * limites são os dos minijogos (MIN-A02), conferidos pelo servidor, e o erro
- * volta no campo. Lembrete da spec (EXE-Q4): editar não muda o que já foi
- * prescrito, só nome, instruções, cuidados e vídeo aparecem para todos.
+ * Criar ou editar um exercício da biblioteca (EXE-03), na janela larga e no
+ * mesmo molde de adicionar e ajustar uma prescrição (`FormularioComCelular`): os
+ * campos à esquerda, a prévia no celular à direita. Os limites são os dos
+ * minijogos (MIN-A02), conferidos pelo servidor, e o erro volta no campo.
+ * Lembrete da spec (EXE-Q4): editar não muda os tempos do que já foi prescrito;
+ * nome, instruções, cuidados e vídeo aparecem para todos.
  */
-export function FormularioDeExercicio({ clinicaId, exercicio: e, aoSalvar, aoCancelar }: Props) {
-  const [dados, setDados] = useState<EdicaoDeExercicio>({
-    nome: e.nome,
-    instrucoes: e.instrucoes,
-    cuidados: e.cuidados,
-    video: e.video,
-    minijogo: e.minijogo,
-    tempos: e.tempos,
-    acoes: e.acoes,
-    intervaloDias: e.intervaloDias,
+export function FormularioDeExercicio(props: Props) {
+  const [dados, setDados] = useState<EdicaoDeExercicio>(() => {
+    if (props.modo === 'criar') return NOVO;
+    const e = props.exercicio;
+    return { nome: e.nome, instrucoes: e.instrucoes, cuidados: e.cuidados, video: e.video, minijogo: e.minijogo, tempos: e.tempos, acoes: e.acoes, intervaloDias: e.intervaloDias };
   });
   const [campos, setCampos] = useState<Record<string, string>>({});
   const acao = useAcao((erro) => {
@@ -49,43 +66,40 @@ export function FormularioDeExercicio({ clinicaId, exercicio: e, aoSalvar, aoCan
   async function enviar(ev: FormEvent) {
     ev.preventDefault();
     setCampos({});
-    const r = await acao.executar(() => editarExercicio(clinicaId, e.id, dados), '');
-    if (r.ok) aoSalvar();
+    const r = await acao.executar(
+      () => (props.modo === 'criar' ? criarExercicio(props.clinicaId, dados) : editarExercicio(props.clinicaId, props.exercicio.id, dados)),
+      '',
+    );
+    if (r.ok) props.aoSalvar(r.valor);
   }
 
   const erro = (campo: string) => campos[campo] && <p className={styles.erro}>{campos[campo]}</p>;
   const numero = (valor: string) => (valor === '' ? Number.NaN : Number(valor));
+  const temposValidos = Object.keys(validar(dados.tempos)).length === 0;
+  // Nome vazio vale o padrão, como no servidor: a prévia mostra o que o paciente vai ler.
+  const acoes = { ida: dados.acoes.ida.trim() || ACOES_PADRAO.ida, volta: dados.acoes.volta.trim() || ACOES_PADRAO.volta };
 
   return (
-    <form className={styles.form} onSubmit={(ev) => void enviar(ev)} noValidate>
+    <FormularioComCelular
+      aoEnviar={(ev) => void enviar(ev)}
+      previa={temposValidos ? <PreviaDoExercicio key={JSON.stringify([dados.minijogo, dados.tempos, acoes])} minijogo={dados.minijogo} tempos={dados.tempos} acoes={acoes} formato="celular" /> : null}
+      semPrevia="Confira os tempos para ver a prévia."
+      acoes={
+        <AcoesDoDialogo>
+          <Button type="button" variant="link" inline onClick={props.aoCancelar} disabled={acao.enviando}>
+            Cancelar
+          </Button>
+          <Button type="submit" variant="primary" size="sm" inline disabled={acao.enviando}>
+            {acao.enviando ? 'Salvando…' : props.modo === 'criar' ? 'Criar exercício' : 'Salvar exercício'}
+          </Button>
+        </AcoesDoDialogo>
+      }
+    >
       <div className={styles.largo}>
         <TextField label="Nome" value={dados.nome} onChange={(ev) => setDados((d) => ({ ...d, nome: ev.target.value }))} required />
         {erro('nome')}
       </div>
-      <div className={styles.largo}>
-        <TextAreaField label="Instruções" rows={3} value={dados.instrucoes} onChange={(ev) => setDados((d) => ({ ...d, instrucoes: ev.target.value }))} required />
-        {erro('instrucoes')}
-      </div>
-      <div className={styles.largo}>
-        <TextAreaField
-          label="Cuidados"
-          hint="· opcional"
-          rows={2}
-          value={dados.cuidados ?? ''}
-          onChange={(ev) => setDados((d) => ({ ...d, cuidados: ev.target.value }))}
-        />
-      </div>
-      <div className={styles.largo}>
-        <TextField
-          label="Vídeo"
-          hint="· link do YouTube ou do Vimeo, opcional"
-          type="url"
-          inputMode="url"
-          value={dados.video ?? ''}
-          onChange={(ev) => setDados((d) => ({ ...d, video: ev.target.value }))}
-        />
-        {erro('video')}
-      </div>
+
       <div className={styles.largo}>
         <Segmentado<MinijogoId>
           legenda="Minijogo"
@@ -97,8 +111,27 @@ export function FormularioDeExercicio({ clinicaId, exercicio: e, aoSalvar, aoCan
       </div>
 
       <div className={styles.largo}>
-        <CamposDasAcoes acoes={dados.acoes} aoMudar={(acoes) => setDados((d) => ({ ...d, acoes }))} erros={campos} />
+        <TextAreaField label="Instruções" rows={3} value={dados.instrucoes} onChange={(ev) => setDados((d) => ({ ...d, instrucoes: ev.target.value }))} required />
+        {erro('instrucoes')}
       </div>
+
+      <div className={styles.largo}>
+        <TextAreaField label="Cuidados" hint="· opcional" rows={2} value={dados.cuidados ?? ''} onChange={(ev) => setDados((d) => ({ ...d, cuidados: ev.target.value }))} />
+      </div>
+
+      <div className={styles.largo}>
+        <TextField
+          label="Vídeo"
+          hint="· link do YouTube ou do Vimeo, opcional"
+          type="url"
+          inputMode="url"
+          value={dados.video ?? ''}
+          onChange={(ev) => setDados((d) => ({ ...d, video: ev.target.value }))}
+        />
+        {erro('video')}
+      </div>
+
+      <CamposDasAcoes acoes={dados.acoes} aoMudar={(novas) => setDados((d) => ({ ...d, acoes: novas }))} erros={campos} />
 
       <fieldset className={styles.tempos}>
         <legend className={styles.legenda}>Tempos recomendados</legend>
@@ -128,20 +161,16 @@ export function FormularioDeExercicio({ clinicaId, exercicio: e, aoSalvar, aoCan
         </div>
       </fieldset>
 
+      <p className={styles.dica} aria-live="polite">
+        {temposValidos ? `Cerca de ${duracaoAproximada(dados.tempos)} por execução.` : 'Confira os tempos para ver a duração.'}
+        {props.modo === 'editar' && ' Os tempos novos valem para as próximas prescrições; texto e vídeo mudam para todos.'}
+      </p>
+
       {acao.erro && Object.keys(campos).length === 0 && (
         <div className={styles.largo}>
           <Callout tom="erro">{acao.erro}</Callout>
         </div>
       )}
-
-      <div className={styles.acoes}>
-        <Button type="submit" variant="primary" inline disabled={acao.enviando}>
-          {acao.enviando ? 'Salvando…' : 'Salvar exercício'}
-        </Button>
-        <Button type="button" variant="link" inline onClick={aoCancelar} disabled={acao.enviando}>
-          Cancelar
-        </Button>
-      </div>
-    </form>
+    </FormularioComCelular>
   );
 }

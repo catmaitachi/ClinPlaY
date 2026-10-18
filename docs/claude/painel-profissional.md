@@ -209,6 +209,42 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
 - **"Esperado hoje" no fim da barra**: a legenda da `BarraAteAConsulta` é um `<p>`,
   e o global limita parágrafo a 65ch; ela ganhou `max-width: none`.
 
+Sétima rodada (18/10/2026):
+
+- **Menu largo de 18rem** (era 16): "Acompanhamentos" com a contagem não cabia, e
+  a `li` da grade crescia até o mínimo do conteúdo, empurrando o item até a borda.
+  A lista agora é `grid-template-columns: minmax(0, 1fr)`: rótulo longo encurta
+  com reticências em vez de vazar.
+- **"Feito em casa"**: a nota é o `Dificuldade` das execuções (os cinco pontos e o
+  número), na segunda linha, à direita, embaixo da hora (que também foi para a
+  direita). Sem nota, o exercício usa a linha inteira.
+- **"Ver feedbacks" em colunas** (`FeedbacksNovos`, que deixou de usar a
+  `ListaDeExecucoes`): dia, exercício, observação, nota e o visto à direita da
+  nota; estreito, o dia, a nota e o visto em cima e o resto embaixo. O painel da
+  linha começa no x do nome (`.dentro > *` recua o padding, a foto e o vão).
+  "Marcar todos como vistos" é `Pilula` com `done_all`.
+- **`FormularioComCelular`**: o molde dos quatro formulários de exercício
+  (adicionar e ajustar prescrição, criar e editar exercício). Campos à esquerda,
+  celular com a prévia à direita, rodapé embaixo; a faixa é a da tela porque ele
+  vive na janela larga.
+- **Exercício** (`ExercicioPage`): o mesmo desenho, fora da janela. A grade
+  responde ao contêiner `.corpo` (consulta de contêiner não estiliza o próprio
+  contêiner, por isso a `.grade` dentro). "Editar" e "Excluir" são pílulas; excluir
+  confirma com a tecla `perigo` e volta à biblioteca. "Novo" (`NovoExercicio`) na
+  barra de Exercícios abre o mesmo formulário e, criado, a tela dele.
+- **Vídeo em destaque** (`VideoDoExercicio`): palco 16:9 em poço no topo da
+  informação, com o player dentro da tela (EXE-Q1), `loading="lazy"`; o endereço
+  sai de `lib/video` (YouTube pelo domínio sem cookies, Vimeo pelo número; id fora
+  de `[\w-]` não vira player). Sem vídeo, o palco diz isso e, para quem edita,
+  convida a adicionar. A demo continua sem vídeo nos exercícios: um link
+  inventado tocaria o vídeo de verdade de outra pessoa.
+- **Demo**: `POST /api/clinicas/{id}/exercicios` e `DELETE …/exercicios/{id}`,
+  com a validação de editar extraída (`validarExercicio`). Excluir arquiva o já
+  prescrito (`arquivado`, fora da biblioteca, da contagem e do detalhe) e apaga o
+  nunca prescrito; entra no histórico como `EXERCICIO_EXCLUIDO`, sem link.
+- **Clínica**: "Editar" é pílula e o formulário abre numa janela larga
+  (`FormularioDaClinica naJanela`).
+
 ### Rotas
 
 `/dashboard` do profissional é uma porta (`InicioProfissionalPage`): vai à última

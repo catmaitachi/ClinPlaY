@@ -348,7 +348,8 @@ Tátil e físico; a tecla é a assinatura do produto. Importe `components/ui/But
 - **`AcoesDoDialogo`:** o rodapé de toda janela, à direita, "Cancelar" (link) antes e a confirmação (tecla) no canto.
 - **`Dialogo`:** o `<dialog>` nativo em modo modal, que desce do topo (3rem, `--cp-dur-slow`) e para a `--cp-space-6` dele; fundo escurecido a 35% do tom das sombras; fecha com Esc, no "x" e tocando fora. `estreito` (32rem) para uma pergunta ou um campo; `largo` (60rem) para formulário com prévia. O conteúdo só existe aberto. No painel, as ações do tratamento (renomear, consulta, finalizar, ajustar e adicionar exercício) abrem nele.
 - **`useRealceDeslizante`:** o hover de lista é UM fundo (`::before` do contêiner) que desliza de item em item (`--cp-dur-base`), em vez de apagar num e acender no outro; chegando de fora, aparece já no lugar. Só com ponteiro fino. O item não pinta fundo no hover. `--realce-fundo` e `--realce-raio` ajustam ao contexto.
-- **`Celular`:** a moldura de aparelho da landing, agora no design system: a prévia do exercício no painel roda dentro dela, com os degraus grandes de tipografia descidos ao tamanho de celular.
+- **`Celular`:** a moldura de aparelho da landing, agora no design system: a prévia do exercício no painel roda dentro dela, com os degraus grandes de tipografia descidos ao tamanho de celular. Todo formulário de exercício (prescrição e biblioteca) e a página do exercício usam o mesmo molde: a informação à esquerda e o celular à direita (`FormularioComCelular`).
+- **Palco de vídeo:** poço 16:9 (`--cp-bg-sunken`, `--cp-neu-inset`, `--cp-radius-xl`) com o player dentro; o espaço fica reservado antes de carregar. Vazio, ícone e uma frase no centro.
 
 ### Navigation
 - **Cabeçalho do app** (`CabecalhoApp`): `LogoHorizontal` à esquerda, avatar circular à direita. Páginas públicas usam `CabecalhoPublico` (pílula fixa, chrome que dissolve por máscara, nunca fio duro) e `RodapePublico` com o `Logo` empilhado.

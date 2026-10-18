@@ -13,7 +13,7 @@
  */
 .painel {
   --cabeca: 4.5rem;
-  --menu-largo: 16rem;
+  --menu-largo: 18rem;
   --menu-estreito: 5.25rem;
   --menu: var(--menu-largo);
   --trilho: 19.5rem;

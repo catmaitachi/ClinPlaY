@@ -1,0 +1,67 @@
+.video {
+  display: grid;
+  gap: var(--cp-space-2);
+  margin: 0;
+}
+
+/* O palco é um poço (área que recebe conteúdo), na proporção do vídeo: o espaço
+   fica reservado antes do player carregar. */
+.palco {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--cp-space-2);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.player {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.icone {
+  color: var(--cp-text-muted);
+}
+
+.vazio {
+  margin: 0;
+  color: var(--cp-text-soft);
+  font-weight: 600;
+}
+
+.adicionar {
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-3);
+  border: none;
+  border-radius: var(--cp-radius-sm);
+  background: none;
+  color: var(--cp-primary-text);
+  font: inherit;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.link {
+  color: var(--cp-primary-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.adicionar:focus-visible,
+.link:focus-visible {
+  outline: none;
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}

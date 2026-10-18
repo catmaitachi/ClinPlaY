@@ -1,0 +1,1 @@
+export { NovoExercicio } from './NovoExercicio';

@@ -184,31 +184,15 @@
 /* O hover é o realce que desliza de linha em linha (`useRealceDeslizante`). */
 
 .exercicio {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: baseline;
-  gap: var(--cp-space-2);
-  min-width: 0;
-  color: var(--cp-text-soft);
-}
-
-.nomeExercicio {
   overflow: hidden;
+  color: var(--cp-text-soft);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* A dificuldade como número pequeno, flat: dado que só se lê. */
+/* A dificuldade nos mesmos cinco pontos das execuções, à direita, embaixo da hora. */
 .nota {
-  flex: none;
-  min-width: 1.25rem;
-  padding: 0 0.3rem;
-  border-radius: var(--cp-radius-pill);
-  background: var(--cp-bg-sunken);
-  color: var(--cp-ink);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+  justify-self: end;
 }
 
 .quando,
@@ -216,6 +200,10 @@
   font-variant-numeric: tabular-nums;
   color: var(--cp-text-soft);
   white-space: nowrap;
+}
+
+.quando {
+  justify-self: end;
 }
 
 .hora {
@@ -334,4 +322,9 @@
 .erro {
   grid-column: 1 / -1;
   color: var(--cp-danger-text);
+}
+
+/* Sem nota, o exercício usa a linha inteira. */
+.exercicio:last-child {
+  grid-column: 1 / -1;
 }

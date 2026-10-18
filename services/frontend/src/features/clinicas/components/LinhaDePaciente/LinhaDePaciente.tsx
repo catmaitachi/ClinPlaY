@@ -51,9 +51,8 @@ function Estado({ a, hoje, comAcao }: { a: AcompanhamentoNaClinica; hoje: string
  * Um paciente na lista do profissional. A linha inteira leva ao acompanhamento;
  * a ação do momento ("Ver feedback", "Marcar consulta") abre um painel dentro da
  * própria linha, que desliza abrindo e fechando, e resolvida ela some sem a
- * pessoa sair da lista. Os feedbacks abertos começam no alinhamento da foto, e
- * "Marcar todos como vistos" fecha a lista, à direita; cada um também se dá por
- * visto sozinho.
+ * pessoa sair da lista. O painel aberto começa no alinhamento do nome do
+ * paciente, com a foto à esquerda dele livre.
  */
 export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConcluir, aoAtualizar, daEquipe = false }: Props) {
   const motivo = daEquipe ? null : motivoDeAtencao(a);
@@ -137,17 +136,7 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
       {acao && (
         <div id={idPainel} className={styles.painel} data-aberto={aberto === acao.painel || undefined} inert={aberto !== acao.painel}>
           <div className={styles.dentro}>
-            {acao.painel === 'feedback' && (
-              <div className={styles.feedbacks}>
-                <FeedbacksNovos feedbacks={a.feedbacksNovos} aoVer={(id) => void ver([id])} erro={vistos.erro} />
-                {a.feedbacksNovos.length > 1 && (
-                  <button type="button" className={styles.todos} onClick={() => void ver(a.feedbacksNovos.map((f) => f.id))} disabled={vistos.enviando}>
-                    <Simbolo nome="check" tamanho={1.05} />
-                    Marcar todos como vistos
-                  </button>
-                )}
-              </div>
-            )}
+            {acao.painel === 'feedback' && <FeedbacksNovos feedbacks={a.feedbacksNovos} aoVer={(ids) => void ver(ids)} enviando={vistos.enviando} erro={vistos.erro} />}
             {acao.painel === 'consulta' && (
               <MarcarConsulta clinicaId={clinicaId} pacienteVinculoId={a.paciente.vinculoId} paciente={a.paciente.nome} hoje={hoje} aoConcluir={aoConcluir} />
             )}

@@ -1,0 +1,55 @@
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-3);
+}
+
+/* O molde dos formulários de exercício: a informação à esquerda e o celular com a
+   prévia à direita. Responde à largura do conteúdo (o meio do painel muda com o
+   menu e o trilho), não da tela: o contêiner é `.corpo` e quem muda é `.grade`
+   (consulta de contêiner não estiliza o próprio contêiner). Estreito, o celular
+   desce para depois da informação. */
+.corpo {
+  container: exercicio / inline-size;
+}
+
+.grade {
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+@container exercicio (min-width: 42rem) {
+  .grade {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--cp-space-7);
+  }
+}
+
+.info {
+  display: grid;
+  align-content: start;
+  gap: var(--cp-space-6);
+  min-width: 0;
+}
+
+.previa {
+  align-self: start;
+  position: sticky;
+  top: calc(4.5rem + var(--cp-space-5));
+}
+
+/* Três números por linha cabem ao lado do celular. */
+.ficha {
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+}
+
+.janela {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.aviso {
+  margin: 0;
+  max-width: none;
+  color: var(--cp-text);
+}

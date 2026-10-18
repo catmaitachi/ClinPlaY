@@ -217,42 +217,6 @@
   white-space: nowrap;
 }
 
-/* Os feedbacks e, fechando a lista à direita, "Marcar todos como vistos". */
-.feedbacks {
-  display: grid;
-  gap: var(--cp-space-2);
-}
-
-.todos {
-  justify-self: end;
-  position: relative;
-  z-index: var(--cp-z-raised);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cp-space-1);
-  min-height: var(--cp-touch-target);
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--cp-primary-text);
-  font: inherit;
-  font-size: var(--cp-step--1);
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.todos:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-.todos:focus-visible {
-  outline: none;
-  border-radius: var(--cp-radius-sm);
-  box-shadow: var(--cp-ring-focus);
-}
-
 .botao {
   position: relative;
   z-index: var(--cp-z-raised);
@@ -308,7 +272,8 @@
 }
 
 .dentro > * {
-  margin: 0 var(--cp-space-4) var(--cp-space-4);
+  /* Começa onde começa o nome: o recuo da linha, a foto e o vão entre eles. */
+  margin: 0 var(--cp-space-4) var(--cp-space-4) calc(var(--cp-space-4) * 2 + 2.5rem);
   padding-top: var(--cp-space-2);
   border-top: 1px solid var(--cp-border-faint);
 }

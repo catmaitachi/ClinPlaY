@@ -1,30 +1,41 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Celular } from '../../../../components/ui/Celular/Celular';
+import { AcoesDoDialogo, Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { ArrowLeftIcon } from '../../../../components/ui/icons';
+import { Pilula } from '../../../../components/ui/Pilula/Pilula';
+import { useAcao } from '../../../../hooks/useAcao';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { useUltimoValor } from '../../../../hooks/useUltimoValor';
 import { intervaloPorExtenso } from '../../../acompanhamentos/formato';
 import { metadadosDe } from '../../../minijogo/catalogo';
-import { caminhoDoExercicio, mensagemDeErro } from '../../api';
+import { caminhoDoExercicio, excluirExercicio, mensagemDeErro } from '../../api';
 import { FormularioDeExercicio } from '../../components/FormularioDeExercicio/FormularioDeExercicio';
 import { PreviaDoExercicio } from '../../components/PreviaDoExercicio/PreviaDoExercicio';
+import { VideoDoExercicio } from '../../components/VideoDoExercicio/VideoDoExercicio';
 import { useClinicaAberta } from '../../contexto';
 import type { DetalheDoExercicio } from '../../types';
 import styles from '../detalhe.module.css';
+import local from './ExercicioPage.module.css';
+
+type Janela = 'editar' | 'excluir' | null;
 
 /**
- * Um exercício da biblioteca: a caixa de prévia com o minijogo nos tempos
- * recomendados, as instruções, os cuidados, o vídeo e os tempos. Quem tem a
- * permissão de exercícios edita ali mesmo.
+ * Um exercício da biblioteca, no mesmo molde dos formulários de exercício: à
+ * esquerda o vídeo de apoio em destaque, as instruções, os cuidados e os tempos;
+ * à direita, num celular, a prévia do minijogo nos tempos recomendados. Quem tem
+ * a permissão de exercícios edita e exclui por janelas que descem do topo.
  */
 export function ExercicioPage() {
   const { exercicioId = '' } = useParams();
   const aberta = useClinicaAberta();
+  const navigate = useNavigate();
   const consulta = useConsulta<DetalheDoExercicio>(caminhoDoExercicio(aberta.clinicaId, exercicioId), mensagemDeErro);
   const e = useUltimoValor(consulta.dados);
-  const [editando, setEditando] = useState(false);
+  const [janela, setJanela] = useState<Janela>(null);
+  const fechar = () => setJanela(null);
 
   return (
     <div className={styles.pagina}>
@@ -48,88 +59,133 @@ export function ExercicioPage() {
                 </span>
               </div>
             </div>
-            {e.podeEditar && !editando && (
-              <Button type="button" variant="link" inline onClick={() => setEditando(true)}>
-                Editar
-              </Button>
+            {e.podeEditar && (
+              <div className={local.acoes}>
+                <Pilula icone="edit" onClick={() => setJanela('editar')}>
+                  Editar
+                </Pilula>
+                <Pilula icone="delete" tom="perigo" onClick={() => setJanela('excluir')}>
+                  Excluir
+                </Pilula>
+              </div>
             )}
           </header>
 
-          {editando ? (
+          <div className={local.corpo}>
+            <div className={local.grade}>
+              <div className={local.info}>
+                <VideoDoExercicio nome={e.nome} video={e.video} aoAdicionar={e.podeEditar ? () => setJanela('editar') : undefined} />
+
+                <section className={styles.bloco} aria-labelledby="instrucoes">
+                  <h2 id="instrucoes" className={styles.subtitulo}>
+                    Instruções
+                  </h2>
+                  <p className={styles.texto}>{e.instrucoes}</p>
+                </section>
+
+                <section className={styles.bloco} aria-labelledby="cuidados">
+                  <h2 id="cuidados" className={styles.subtitulo}>
+                    Cuidados
+                  </h2>
+                  <p className={e.cuidados ? styles.texto : styles.suave}>{e.cuidados ?? 'Nenhum cuidado registrado.'}</p>
+                </section>
+
+                <section className={styles.bloco} aria-labelledby="tempos">
+                  <h2 id="tempos" className={styles.subtitulo}>
+                    Tempos recomendados
+                  </h2>
+                  <dl className={`${styles.ficha} ${local.ficha}`}>
+                    <div>
+                      <dt>Séries</dt>
+                      <dd>{e.tempos.series}</dd>
+                    </div>
+                    <div>
+                      <dt>Repetições</dt>
+                      <dd>{e.tempos.repeticoes}</dd>
+                    </div>
+                    <div>
+                      <dt>
+                        {e.acoes.ida} e {e.acoes.volta.toLowerCase()}
+                      </dt>
+                      <dd>
+                        {e.tempos.ida} s e {e.tempos.volta} s
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Descanso</dt>
+                      <dd>{e.tempos.descanso} s</dd>
+                    </div>
+                    <div>
+                      <dt>Intervalo</dt>
+                      <dd>{intervaloPorExtenso(e.intervaloDias)}</dd>
+                    </div>
+                  </dl>
+                </section>
+              </div>
+
+              <div className={local.previa}>
+                <Celular>
+                  <PreviaDoExercicio key={`${e.minijogo}-${JSON.stringify([e.tempos, e.acoes])}`} minijogo={e.minijogo} tempos={e.tempos} acoes={e.acoes} formato="celular" />
+                </Celular>
+              </div>
+            </div>
+          </div>
+
+          <Dialogo aberto={janela === 'editar'} titulo="Editar o exercício" largura="largo" aoFechar={fechar}>
             <FormularioDeExercicio
+              modo="editar"
               clinicaId={aberta.clinicaId}
               exercicio={e}
-              aoCancelar={() => setEditando(false)}
+              aoCancelar={fechar}
               aoSalvar={() => {
-                setEditando(false);
+                fechar();
                 consulta.recarregar();
                 aberta.recarregar();
               }}
             />
-          ) : (
-            <>
-              <PreviaDoExercicio key={`${e.minijogo}-${JSON.stringify(e.tempos)}`} minijogo={e.minijogo} tempos={e.tempos} />
+          </Dialogo>
 
-              <section className={styles.bloco} aria-labelledby="instrucoes">
-                <h2 id="instrucoes" className={styles.subtitulo}>
-                  Instruções
-                </h2>
-                <p className={styles.texto}>{e.instrucoes}</p>
-              </section>
-
-              <section className={styles.bloco} aria-labelledby="cuidados">
-                <h2 id="cuidados" className={styles.subtitulo}>
-                  Cuidados
-                </h2>
-                <p className={e.cuidados ? styles.texto : styles.suave}>{e.cuidados ?? 'Nenhum cuidado registrado.'}</p>
-              </section>
-
-              <section className={styles.bloco} aria-labelledby="tempos">
-                <h2 id="tempos" className={styles.subtitulo}>
-                  Tempos recomendados
-                </h2>
-                <dl className={styles.ficha}>
-                  <div>
-                    <dt>Séries</dt>
-                    <dd>{e.tempos.series}</dd>
-                  </div>
-                  <div>
-                    <dt>Repetições</dt>
-                    <dd>{e.tempos.repeticoes}</dd>
-                  </div>
-                  <div>
-                    <dt>Ida e volta</dt>
-                    <dd>
-                      {e.tempos.ida} s e {e.tempos.volta} s
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Descanso</dt>
-                    <dd>{e.tempos.descanso} s</dd>
-                  </div>
-                  <div>
-                    <dt>Intervalo</dt>
-                    <dd>{intervaloPorExtenso(e.intervaloDias)}</dd>
-                  </div>
-                </dl>
-              </section>
-
-              <section className={styles.bloco} aria-labelledby="video">
-                <h2 id="video" className={styles.subtitulo}>
-                  Vídeo
-                </h2>
-                {e.video ? (
-                  <a href={e.video} target="_blank" rel="noreferrer" className={styles.link}>
-                    {e.video}
-                  </a>
-                ) : (
-                  <p className={styles.suave}>Sem vídeo de apoio.</p>
-                )}
-              </section>
-            </>
-          )}
+          <Dialogo aberto={janela === 'excluir'} titulo="Excluir o exercício" aoFechar={fechar}>
+            <Excluir
+              exercicio={e}
+              aoCancelar={fechar}
+              aoExcluir={() => {
+                aberta.recarregar();
+                void navigate(`/clinicas/${aberta.clinicaId}/exercicios`, { replace: true });
+              }}
+            />
+          </Dialogo>
         </>
       )}
+    </div>
+  );
+}
+
+/** Excluir é arquivar quando o exercício já foi prescrito (EXE-Q3): a janela diz que onde ele está, ele fica. */
+function Excluir({ exercicio: e, aoCancelar, aoExcluir }: { exercicio: DetalheDoExercicio; aoCancelar: () => void; aoExcluir: () => void }) {
+  const { clinicaId } = useClinicaAberta();
+  const acao = useAcao(mensagemDeErro);
+
+  async function excluir() {
+    const r = await acao.executar(() => excluirExercicio(clinicaId, e.id), '');
+    if (r.ok) aoExcluir();
+  }
+
+  return (
+    <div className={local.janela}>
+      <p className={local.aviso}>
+        <strong>{e.nome}</strong> sai da biblioteca e não pode mais ser prescrito.
+        {e.prescricoesAtivas > 0 && ' Nos acompanhamentos em que já está, ele continua valendo.'}
+      </p>
+      {acao.erro && <Callout tom="erro">{acao.erro}</Callout>}
+      <AcoesDoDialogo>
+        <Button type="button" variant="link" inline onClick={aoCancelar} disabled={acao.enviando}>
+          Cancelar
+        </Button>
+        <Button type="button" variant="perigo" size="sm" inline onClick={() => void excluir()} disabled={acao.enviando}>
+          {acao.enviando ? 'Excluindo…' : 'Excluir exercício'}
+        </Button>
+      </AcoesDoDialogo>
     </div>
   );
 }

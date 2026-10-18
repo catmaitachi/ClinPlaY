@@ -1,0 +1,124 @@
+/* Colunas que respondem à largura do painel (contêiner `feedbacks`): dia,
+   exercício, observação, nota e visto. Estreito, o dia e a nota ficam em cima e o
+   resto desce. */
+.feedbacks {
+  container: feedbacks / inline-size;
+  display: grid;
+  gap: var(--cp-space-3);
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: 7rem minmax(8rem, 1fr) minmax(0, 2fr) auto auto;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-5);
+  min-height: 3.5rem;
+  padding: var(--cp-space-3) 0;
+  border-bottom: 1px solid var(--cp-border-faint);
+}
+
+.data {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.exercicio {
+  font-weight: 600;
+  color: var(--cp-ink);
+}
+
+.observacao {
+  color: var(--cp-text-soft);
+}
+
+.semObservacao {
+  color: var(--cp-text-muted);
+}
+
+/* O visto: peça que se manipula, redonda, com o alvo de 44px por fora. */
+.ver {
+  position: relative;
+  z-index: var(--cp-z-raised);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--cp-border-soft);
+  border-radius: 50%;
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  color: var(--cp-primary-text);
+  cursor: pointer;
+}
+
+.ver::after {
+  content: '';
+  position: absolute;
+  inset: -0.375rem;
+}
+
+.ver:active:not(:disabled) {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.ver:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.ver:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ver:hover:not(:disabled) {
+    border-color: var(--cp-primary);
+  }
+}
+
+.todos {
+  justify-self: end;
+  position: relative;
+  z-index: var(--cp-z-raised);
+}
+
+@container feedbacks (max-width: 34rem) {
+  .linha {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'data nota ver'
+      'exercicio exercicio exercicio'
+      'observacao observacao observacao';
+  }
+
+  .data {
+    grid-area: data;
+  }
+
+  .nota {
+    grid-area: nota;
+  }
+
+  .ver {
+    grid-area: ver;
+  }
+
+  .exercicio {
+    grid-area: exercicio;
+  }
+
+  .observacao {
+    grid-area: observacao;
+  }
+}

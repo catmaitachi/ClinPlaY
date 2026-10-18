@@ -15,6 +15,9 @@
 .itens {
   --realce-raio: var(--cp-radius-md);
   display: grid;
+  /* A coluna nunca cresce além do menu: rótulo longo encurta com reticências em
+     vez de empurrar o item até a borda. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--cp-space-1);
   margin: 0;
   padding: 0;

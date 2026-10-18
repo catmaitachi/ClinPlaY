@@ -5,6 +5,7 @@ import { intervaloPorExtenso, resumoDaConfig } from '../../../acompanhamentos/fo
 import { metadadosDe } from '../../../minijogo/catalogo';
 import { combina } from '../../busca';
 import { BarraDaAba, GrupoDeFiltro } from '../../components/BarraDaAba/BarraDaAba';
+import { NovoExercicio } from '../../components/NovoExercicio/NovoExercicio';
 import { useClinicaAberta } from '../../contexto';
 import { quantos } from '../quantos';
 import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
@@ -12,12 +13,12 @@ import styles from '../secoes.module.css';
 
 /**
  * A biblioteca de exercícios da clínica, para quem tem a permissão (plano 06).
- * Busca pelo nome ou pelo minijogo e filtra pelo minijogo; cada um leva ao
- * detalhe, com a prévia.
+ * Busca pelo nome ou pelo minijogo e filtra pelo minijogo; "Novo" cria um na
+ * janela larga, e cada um leva ao detalhe, onde se edita e exclui.
  */
 export function ExerciciosPage() {
   const realce = useRealceDeslizante<HTMLUListElement>(`.${styles.registro}`);
-  const { painel, clinicaId } = useClinicaAberta();
+  const { painel, clinicaId, recarregar } = useClinicaAberta();
   const [busca, setBusca] = useState('');
   const [minijogo, setMinijogo] = useState('todos');
   if (!painel) return null;
@@ -50,7 +51,9 @@ export function ExerciciosPage() {
               }
             : undefined
         }
-      />
+      >
+        <NovoExercicio clinicaId={clinicaId} aoCriar={recarregar} />
+      </BarraDaAba>
 
       {achados.length === 0 ? (
         <p className={styles.vazio}>{biblioteca.length === 0 ? 'A biblioteca ainda está vazia.' : 'Nenhum exercício com essa busca.'}</p>

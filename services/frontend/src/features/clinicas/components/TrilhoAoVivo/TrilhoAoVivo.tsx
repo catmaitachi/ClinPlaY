@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Simbolo, type NomeSimbolo } from '../../../../components/ui/Simbolo/Simbolo';
+import { Dificuldade } from '../../../acompanhamentos/components/ListaDeExecucoes/ListaDeExecucoes';
 import { useAcao } from '../../../../hooks/useAcao';
 import { mensagemDeErro, responderSolicitacao } from '../../api';
 import { useClinicaAberta } from '../../contexto';
@@ -106,16 +107,14 @@ function Evento({ e }: { e: EventoAoVivo }) {
         <span className={styles.nome}>{e.paciente}</span>
         <span className={styles.quando}>{quandoFoi(e.quando, new Date())}</span>
         <span className={styles.exercicio}>
-          <span className={styles.nomeExercicio}>{e.exercicio}</span>
-          {e.tipo === 'FEEDBACK' ? (
-            <span className={styles.nota} title="Dificuldade de 0 a 5">
-              <span className="sr-only">, dificuldade </span>
-              {e.dificuldade}
-            </span>
-          ) : (
-            <span className="sr-only">, ainda sem feedback</span>
-          )}
+          {e.exercicio}
+          {e.tipo !== 'FEEDBACK' && <span className="sr-only">, ainda sem feedback</span>}
         </span>
+        {e.tipo === 'FEEDBACK' && (
+          <span className={styles.nota}>
+            <Dificuldade valor={e.dificuldade} />
+          </span>
+        )}
       </Link>
     </li>
   );
@@ -125,7 +124,8 @@ function Evento({ e }: { e: EventoAoVivo }) {
  * O trilho ao vivo (decisão F12): pedidos para entrar (aprovar e recusar com um
  * toque), consultas de hoje e "Feito em casa", o que os pacientes acabaram de
  * fazer. Cada seção recolhe. É discreto de propósito: texto pequeno, sem cartões,
- * duas linhas por evento; o que chega novo acende por um instante.
+ * duas linhas por evento (quem e quando; o exercício e a nota em pontos, à
+ * direita, embaixo da hora); o que chega novo acende por um instante.
  */
 export function TrilhoAoVivo() {
   const realceHoje = useRealceDeslizante<HTMLUListElement>(`.${styles.consulta}`);

@@ -52,7 +52,8 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   respiro e um fio entre elas): cada seção recolhe e expande, e a
   escolha fica lembrada. Pedidos para entrar (aprovar e recusar em botões só de
   ícone, para quem tem a permissão), consultas de hoje e "Feito em casa", em duas
-  linhas por evento (quem e quando; exercício e nota), com o que chega novo aceso
+  linhas por evento (quem e quando; o exercício e a nota em pontos, à direita,
+  embaixo da hora), com o que chega novo aceso
   por um instante e anunciado ao leitor de tela.
 - **Toda aba começa pelo painel de controle**, na mesma ordem: o nome da aba
   (título, com as letras subindo no gesto do título da landing), a busca, o botão
@@ -72,8 +73,9 @@ onde o trabalho clínico acontece, e adaptado ao celular.
 - **Tratamentos:** com a permissão de acompanhamentos, "Meus" ou "Da equipe" (os
   da clínica inteira). Na equipe, a linha mostra a foto e o nome de quem conduz no
   lugar da ação, e a busca acha também pelo profissional. "Ver feedbacks" abre
-  deslizando, no molde das execuções do tratamento (a nota em pontos, o visto de
-  cada um), e "Marcar todos como vistos" fica ao lado do botão.
+  deslizando, começando no alinhamento do nome do paciente, em colunas: o dia, o
+  exercício, a observação, a nota em pontos e, à direita dela, o visto de cada
+  um. Com mais de um, "Marcar todos como vistos" é um botão embaixo, à direita.
 - **Entrada da aba:** os blocos sobem de leve e assentam, um depois do outro, no
   gesto das seções da landing; parados com menos movimento.
 - **Pacientes, Profissionais e Exercícios:** listas em que cada item abre a página
@@ -83,8 +85,12 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   um interruptor que vale no toque, como o do modo seguro (CLI-11: só quem tem a
   de profissionais; a de profissionais só o responsável; nunca as do responsável
   nem as próprias) e o vínculo. Exercício:
-  a caixa de prévia do minijogo nos tempos recomendados, instruções, cuidados,
-  tempos e vídeo, editável por quem tem a permissão.
+  no molde dos formulários de exercício, a informação à esquerda (o vídeo de
+  apoio em destaque, num palco 16:9 com o player dentro da tela, EXE-Q1; as
+  instruções, os cuidados e os tempos) e, à direita, um celular com a prévia do
+  minijogo nos tempos recomendados. Quem tem a permissão edita e exclui por
+  pílulas na cabeça, em janelas; excluir arquiva o que já foi prescrito
+  (EXE-Q3). "Novo" na barra de Exercícios cria um, na mesma janela de editar.
 - **Agenda:** só o calendário do mês (hoje marcado; o dia escolhido mostra a
   lista dele). No painel de controle, depois do nome: o mês, "Minhas" ou "Da
   equipe" (com a permissão de agenda), na altura do "Hoje", e o "Hoje".
@@ -106,12 +112,14 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   com confirmação. Renomear, marcar ou trocar a consulta (só o profissional do
   tratamento) e finalizar são pílulas iguais na cabeça, e cada ação abre numa
   janela que desce do topo. Ajustar e adicionar também: o formulário à esquerda
-  e, à direita, um celular com a prévia da execução como o paciente vai ver. Tudo
+  e, à direita, um celular com a prévia da execução como o paciente vai ver
+  (o mesmo molde de criar e editar um exercício da biblioteca). Tudo
   entra no histórico.
 - **Clínica:** as contagens de hoje, cada uma levando à sua aba (Tratamentos
   conta os ativos da clínica e leva a Tratamentos), e a ficha (tag, CNPJ opcional,
   cidade, fuso, se aparece na busca e o responsável, só o nome); quem tem a
-  permissão de clínica edita, pelo "Editar" do painel de controle.
+  permissão de clínica edita, pela pílula "Editar" do painel de controle, numa
+  janela.
 - **Modo seguro:** além de nome, contato e observação, a foto do paciente não
   vem do servidor (IDE-18); onde haveria foto, ficam as iniciais.
 - **Celular:** abas embaixo (Tratamentos, Agenda, Ao vivo, Mais). "Ao vivo" é o

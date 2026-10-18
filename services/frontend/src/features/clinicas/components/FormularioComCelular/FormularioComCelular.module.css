@@ -1,0 +1,53 @@
+/* Os campos à esquerda e o celular com a prévia à direita; os botões embaixo.
+   Estreito (celular, janela pequena), tudo em coluna, com a prévia antes dos
+   botões. A faixa é a da tela porque o formulário vive na janela larga
+   (`Dialogo`), que acompanha a largura da tela. */
+.form {
+  display: grid;
+  grid-template-areas:
+    'campos'
+    'previa'
+    'acoes';
+  gap: var(--cp-space-5);
+}
+
+@media (min-width: 52rem) {
+  .form {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'campos previa'
+      'acoes acoes';
+    align-items: start;
+    column-gap: var(--cp-space-7);
+  }
+}
+
+.campos {
+  grid-area: campos;
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.previa {
+  grid-area: previa;
+  position: sticky;
+  top: 0;
+}
+
+/* A tela vazia do celular, antes de haver o que prever. */
+.semPrevia {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: var(--cp-space-3);
+  margin: 0;
+  padding: var(--cp-space-5);
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  text-align: center;
+}
+
+.acoes {
+  grid-area: acoes;
+}
