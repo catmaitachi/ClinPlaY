@@ -1,0 +1,128 @@
+.pagina {
+  display: grid;
+  gap: var(--cp-space-6);
+  max-width: 52rem;
+}
+
+.cabeca {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.resumo,
+.vazio {
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+/* Cada dia é um bloco com o dia como cabeçalho e um fio por cima. */
+.dia {
+  display: grid;
+  gap: var(--cp-space-3);
+}
+
+.dia + .dia {
+  padding-top: var(--cp-space-5);
+  border-top: 1px solid var(--cp-border-faint);
+}
+
+.rotuloDoDia {
+  margin: 0;
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+/* Uma linha do tempo: os ícones ligados por um fio vertical. */
+.eventos {
+  position: relative;
+  display: grid;
+  gap: var(--cp-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eventos::before {
+  content: '';
+  position: absolute;
+  top: 1rem;
+  bottom: 1rem;
+  left: calc(1rem - 0.5px);
+  width: 1px;
+  background: var(--cp-border-soft);
+}
+
+.evento {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--cp-space-3);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+/* Saídas e recusas em tom neutro; o verde fica com o que entra e o que muda. */
+.evento[data-tipo='VINCULO_DESATIVADO'] .icone,
+.evento[data-tipo='VINCULO_RECUSADO'] .icone {
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text-soft);
+}
+
+.frase {
+  margin: 0;
+  padding-top: 0.25rem;
+  color: var(--cp-text);
+}
+
+.nome,
+.semLink {
+  color: var(--cp-ink);
+  font-weight: 700;
+}
+
+.nome {
+  text-decoration: underline;
+  text-decoration-color: var(--cp-border-soft);
+  text-underline-offset: 0.2em;
+}
+
+.nome:focus-visible {
+  outline: none;
+  border-radius: 0.2rem;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nome:hover {
+    color: var(--cp-primary-text);
+    text-decoration-color: currentColor;
+  }
+}
+
+.hora {
+  padding-top: 0.3rem;
+  font-size: var(--cp-step--1);
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-text-soft);
+}
