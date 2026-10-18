@@ -4,9 +4,10 @@ import { Callout } from '../../../../components/ui/Callout/Callout';
 import { SelectField } from '../../../../components/ui/SelectField/SelectField';
 import { podeCom, useClinicaConsulta, type ClinicaAtual } from '../../hooks/useClinica';
 import type { MinhaClinica } from '../../types';
+import { AREAS_PACIENTE } from '../../constants';
 import styles from './ClinicaLayout.module.css';
 
-/** As áreas da clínica, para quem é da equipe. O paciente vê só a primeira. */
+/** As áreas da clínica, para quem é da equipe. O paciente tem as dele (`AREAS_PACIENTE`). */
 const AREAS = [
   { sub: '', rotulo: 'Painel' },
   { sub: '/pacientes', rotulo: 'Pacientes' },
@@ -68,6 +69,16 @@ export function ClinicaLayout() {
       {equipe && (
         <nav className={styles.navegacao} aria-label="Áreas da clínica">
           {AREAS.map((a) => (
+            <NavLink key={a.sub} to={`${base}${a.sub}`} end={a.sub === ''}
+              className={({ isActive }) => `${styles.link} ${isActive ? styles.selecionado : ''}`}>
+              {a.rotulo}
+            </NavLink>
+          ))}
+        </nav>
+      )}
+      {!equipe && (
+        <nav className={styles.navegacao} aria-label="Áreas da clínica">
+          {AREAS_PACIENTE.map((a) => (
             <NavLink key={a.sub} to={`${base}${a.sub}`} end={a.sub === ''}
               className={({ isActive }) => `${styles.link} ${isActive ? styles.selecionado : ''}`}>
               {a.rotulo}

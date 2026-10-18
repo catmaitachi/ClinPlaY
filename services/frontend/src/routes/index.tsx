@@ -164,6 +164,9 @@ export const routes: RouteObject[] = [
                 lazy: async () => ({ Component: (await import('../features/clinica/components/ClinicaLayout/ClinicaLayout')).ClinicaLayout }),
                 children: [
                   { index: true, lazy: async () => ({ Component: (await import('../features/clinica/pages/PainelClinicaPage/PainelClinicaPage')).PainelClinicaPage }) },
+                  /* O lado do paciente (RF07): os tratamentos dele nesta clínica. */
+                  { path: 'meus-tratamentos', lazy: async () => ({ Component: (await import('../features/clinica/pages/MeusTratamentosPage/MeusTratamentosPage')).MeusTratamentosPage }) },
+                  { path: 'meus-tratamentos/:tratamentoId', lazy: async () => ({ Component: (await import('../features/clinica/pages/MeuTratamentoPage/MeuTratamentoPage')).MeuTratamentoPage }) },
                   { path: 'pacientes', lazy: async () => ({ Component: (await import('../features/clinica/pages/PacientesPage/PacientesPage')).PacientesPage }) },
                   { path: 'equipe', lazy: async () => ({ Component: (await import('../features/clinica/pages/EquipePage/EquipePage')).EquipePage }) },
                   { path: 'exercicios', lazy: async () => ({ Component: (await import('../features/clinica/pages/ExerciciosPage/ExerciciosPage')).ExerciciosPage }) },

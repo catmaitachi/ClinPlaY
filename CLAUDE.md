@@ -23,7 +23,7 @@ commit. Módulo novo: leia o plano dele antes de escrever código.
 | Tokens, tipografia, hover, raio, material, `Bezel`, skills de design | `docs/claude/design-system.md` |
 | React Compiler, `npm run doctor`, linha de base de achados | `docs/claude/react-compiler-e-doctor.md` |
 | Spring, Supabase, e-mail, FKs, RLS, Storage, pendências do painel | `docs/claude/auth-e-supabase.md` |
-| Clínica, vínculos, convites, exercícios, tratamentos, permissões | `docs/claude/clinica-exercicios-tratamentos.md` |
+| Clínica, vínculos, convites, exercícios, tratamentos (inclusive o lado do paciente), permissões | `docs/claude/clinica-exercicios-tratamentos.md` |
 
 **O modelo segue o DIAGRAMA de classes e o modelo de dados** (`Artefatos/Modelagens/` no
 repositório da PUC), não os protótipos de tela, que são de baixa e média fidelidade

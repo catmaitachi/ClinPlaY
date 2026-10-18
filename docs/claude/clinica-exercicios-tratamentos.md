@@ -227,6 +227,32 @@ solicitações, tratamentos e seletor), e no tratamento a descrição (que costu
 diagnóstico). Concentrar o nome do paciente no `Pessoa` foi
 de propósito, para o embrulho ser em um lugar só.
 
+### O lado do paciente: ver os próprios tratamentos (RF07, 18/10/2026)
+
+O RF07 da lista atual (`Artefatos/Requistos.pdf`; RF08 no `Documento de Visao.md`, que ficou
+para trás) pede que o paciente veja, em cada clínica, os tratamentos dele, "com progressão,
+exercícios e fisioterapeuta responsável". Rotas `/clinicas/:id/meus-tratamentos` e
+`/meus-tratamentos/:tratamentoId`, e uma navegação própria para o paciente na clínica
+(Painel e Meus tratamentos), que antes não tinha navegação nenhuma.
+
+- **Endpoint próprio, e não o do profissional com outra regra.**
+  `GET /api/clinicas/{id}/meus-tratamentos[/{tratamentoId}]` (`MeusTratamentosController`),
+  com repositório próprio cuja chave é o VÍNCULO do paciente, e não a clínica e quem
+  conduz. A pessoa vem do token, nunca de um id na URL: não há como pedir os tratamentos de
+  outra pessoa por aqui. Quem não é paciente da clínica recebe o mesmo 404 de sempre, e o
+  tratamento de outra pessoa responde como inexistente.
+- **O recorte é outro, de propósito.** Do fisioterapeuta vão nome, foto e especialidade (o
+  e-mail de quem atende é da clínica, não do paciente; o `MeusTratamentosIT` confere). Do
+  exercício vão as instruções, o vídeo e o nome do jogo, com a configuração DESTE tratamento
+  e a observação do profissional. O lembrete não vai.
+- **Sem paginação**, e é a regra "busca e paginação andam juntas" aplicada: são os
+  tratamentos de UMA pessoa numa clínica, uma lista que não chega a dezenas.
+- **O finalizado continua na lista**, em grupo próprio: é o histórico de quem se tratou ali.
+- Progressão e sequência são os números guardados no tratamento, que nascem em zero e só
+  sobem com a execução (RF09, outra entrega). Zero na tela é dado, não enfeite. A barra é um
+  `<progress>` de verdade (`BarraProgresso`), anunciado pelo leitor de tela sem ARIA.
+- Executar o exercício com o minijogo não está aqui: a tela é só leitura.
+
 ### Pendências manuais
 
 - ~~Rodar o bloco de negação por padrão~~: aplicado em 11/10/2026, e desde então tabela

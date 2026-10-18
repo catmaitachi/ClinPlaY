@@ -115,3 +115,23 @@ export type TratamentoRequest = {
   pacienteId: string; profissionalId: string | null; inicio: string; descricao: string | null;
   valor: number | null; dataRetorno: string | null; lembrete: Lembrete; prescricoes: PrescricaoRequest[];
 };
+
+/**
+ * O tratamento do lado do PACIENTE (RF07, `GET /api/clinicas/{id}/meus-tratamentos`). Outro
+ * recorte que o do profissional: de quem atende vão nome, foto e especialidade, e do
+ * exercício vão as instruções e o vídeo.
+ */
+export type ProfissionalDoTratamento = { nome: string; avatar: string | null; especialidade: string };
+export type MeuTratamentoResumo = {
+  id: string; descricao: string | null; inicio: string; progressao: number; finalizado: boolean;
+  dataRetorno: string | null; profissional: ProfissionalDoTratamento; exercicios: number;
+};
+export type ExercicioPrescrito = {
+  id: string; nome: string; instrucoes: string | null; urlVideo: string | null;
+  jogo: { id: JogoId; nome: string; movimento: string } | null;
+  /** A configuração DESTE tratamento, que pode diferir da padrão do exercício. */
+  configuracao: Config; observacao: string | null;
+};
+export type MeuTratamento = Omit<MeuTratamentoResumo, 'exercicios'> & {
+  sequencia: number; ultimaAcao: string | null; valor: number | null; exercicios: ExercicioPrescrito[];
+};
