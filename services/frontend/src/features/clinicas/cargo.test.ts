@@ -21,7 +21,7 @@ describe('cargo na clínica', () => {
   it('o menu traz tratamentos e agenda sempre, e o resto só quando o painel trouxe a seção', () => {
     assert.deepEqual(itensDoMenu({ meusAcompanhamentos: [], minhaAgenda: [] }), ['tratamentos', 'agenda']);
     assert.deepEqual(
-      itensDoMenu({ meusAcompanhamentos: [], historico: [], agendaDaEquipe: [], dados: { cnpj: '', tag: '', publica: true } }),
+      itensDoMenu({ meusAcompanhamentos: [], historico: [], agendaDaEquipe: [], dados: { cnpj: null, tag: '', publica: true, fuso: 'America/Sao_Paulo', responsavel: '', contagens: { profissionais: 0, pacientes: 0, exercicios: 0, tratamentosAtivos: 0 } } }),
       ['tratamentos', 'agenda', 'historico', 'clinica'],
     );
   });

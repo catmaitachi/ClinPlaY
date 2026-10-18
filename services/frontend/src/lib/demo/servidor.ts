@@ -16,17 +16,24 @@ import type {
   Cargo,
   ClinicaPublica,
   ConsultaDaAgenda,
+  DetalheDoExercicio,
+  DetalheDoPaciente,
+  DetalheDoProfissional,
+  EdicaoDaClinica,
+  EdicaoDeExercicio,
   EventoAoVivo,
+  EventoDoHistorico,
   MinhaClinica,
   NovaClinica,
   PainelDaClinica,
   Permissao,
 } from '../../features/clinicas/types.ts';
+import { LIMITES_DO_PRODUTO, validar } from '../minijogos/limites.ts';
 import { calcularBarra } from './regras/barra.ts';
 import { type Dia, deISO, paraISO } from './regras/dias.ts';
 import { estadoDaPrescricao, type Prescrito } from './regras/linhaDoTempo.ts';
 import { calcularStreak } from './regras/streak.ts';
-import type { Acompanhamento, Execucao, Mundo, Prescricao } from './mundo.ts';
+import type { Acompanhamento, Evento, Execucao, Mundo, Prescricao } from './mundo.ts';
 
 /**
  * A API de demonstração (spec/frontend/demo.md, F11): responde no navegador, no
@@ -93,9 +100,17 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     return ultimo ? `${primeiro} ${ultimo[0]}.` : primeiro;
   };
 
+  /** Vínculo desativado não dá acesso à clínica (CLI-Q6). */
+  const meuVinculo = (clinicaId: string) => mundo.vinculos.find((x) => x.clinicaId === clinicaId && x.pessoaId === pessoaId && x.ativo);
   const cargoEm = (clinicaId: string): Cargo | null => {
-    const v = mundo.vinculos.find((x) => x.clinicaId === clinicaId && x.pessoaId === pessoaId);
+    const v = meuVinculo(clinicaId);
     return v ? { responsavel: v.responsavel, permissoes: v.permissoes } : null;
+  };
+  const exigir = (clinicaId: string, permissao: Permissao) => {
+    const cargo = cargoEm(clinicaId);
+    if (!cargo) throw naoEncontrado();
+    if (!pode(cargo, permissao)) throw semPermissao();
+    return cargo;
   };
   const pode = (cargo: Cargo | null, permissao: Permissao) =>
     Boolean(cargo && (cargo.responsavel || cargo.permissoes.includes(permissao)));
@@ -236,7 +251,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
 
   function minhasClinicas(): MinhaClinica[] {
     return mundo.vinculos
-      .filter((v) => v.pessoaId === pessoaId)
+      .filter((v) => v.pessoaId === pessoaId && v.ativo)
       .map((v) => {
         const c = mundo.clinicas.find((x) => x.id === v.clinicaId)!;
         const cargo = { responsavel: v.responsavel, permissoes: v.permissoes };
@@ -307,6 +322,57 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   const porHorario = (x: Acompanhamento, y: Acompanhamento) => (consultaIso(x) ?? '').localeCompare(consultaIso(y) ?? '');
   const comConsultaDesde = (dia: Dia) => (a: Acompanhamento) => Boolean(a.proximaConsulta && a.proximaConsulta.dia >= dia);
 
+  const tratamentosAtivosDe = (filtro: (a: Acompanhamento) => boolean) => mundo.acompanhamentos.filter((a) => ativo(a) && filtro(a)).length;
+
+  function pacienteDaClinica(v: Mundo['vinculosPaciente'][number]) {
+    return {
+      vinculoId: v.id,
+      id: v.pacienteId,
+      nome: nomeVisivel(v.pacienteId),
+      ativo: v.ativo,
+      desde: paraISO(v.desde),
+      tratamentosAtivos: tratamentosAtivosDe((a) => a.clinicaId === v.clinicaId && a.pacienteId === v.pacienteId),
+    };
+  }
+
+  function eventoDoHistorico(h: Evento): EventoDoHistorico {
+    const autor = mundo.vinculos.find((v) => v.clinicaId === h.clinicaId && v.pessoaId === h.autorId);
+    return {
+      id: h.id,
+      quando: `${paraISO(h.dia)}T${h.hora}:00`,
+      tipo: h.tipo,
+      autor: { nome: nomeDe(h.autorId), vinculoId: autor?.id ?? null },
+      acao: h.acao,
+      alvo: h.alvo && { ...h.alvo, nome: h.alvo.tipo === 'PACIENTE' ? nomeVisivelPorNome(h.alvo.nome) : h.alvo.nome },
+    };
+  }
+
+  /** O modo seguro também vale para o nome do paciente que aparece no histórico. */
+  const nomeVisivelPorNome = (nome: string) => {
+    if (!modoSeguro()) return nome;
+    const [primeiro, ...resto] = nome.split(' ');
+    const ultimo = resto.at(-1);
+    return ultimo ? `${primeiro} ${ultimo[0]}.` : primeiro;
+  };
+
+  function dadosDaClinica(clinicaId: string) {
+    const c = mundo.clinicas.find((x) => x.id === clinicaId)!;
+    const dono = mundo.vinculos.find((v) => v.clinicaId === clinicaId && v.responsavel);
+    return {
+      cnpj: c.cnpj,
+      tag: c.tag,
+      publica: c.publica,
+      fuso: c.fuso,
+      responsavel: dono ? nomeDe(dono.pessoaId) : '',
+      contagens: {
+        profissionais: mundo.vinculos.filter((v) => v.clinicaId === clinicaId && v.ativo).length,
+        pacientes: mundo.vinculosPaciente.filter((v) => v.clinicaId === clinicaId && v.ativo).length,
+        exercicios: mundo.exercicios.filter((e) => e.clinicaId === clinicaId).length,
+        tratamentosAtivos: tratamentosAtivosDe((a) => a.clinicaId === clinicaId),
+      },
+    };
+  }
+
   function painel(clinicaId: string): PainelDaClinica {
     avancarSimulacao(clinicaId);
     const clinica = minhasClinicas().find((c) => c.id === clinicaId);
@@ -324,7 +390,14 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     if (pode(cargo, 'PROFISSIONAIS')) {
       resposta.equipe = mundo.vinculos
         .filter((v) => v.clinicaId === clinicaId)
-        .map((v) => ({ id: v.pessoaId, nome: nomeDe(v.pessoaId), cargo: { responsavel: v.responsavel, permissoes: v.permissoes } }));
+        .sort((x, y) => Number(y.responsavel) - Number(x.responsavel) || Number(y.ativo) - Number(x.ativo) || nomeDe(x.pessoaId).localeCompare(nomeDe(y.pessoaId), 'pt-BR'))
+        .map((v) => ({ id: v.pessoaId, vinculoId: v.id, nome: nomeDe(v.pessoaId), cargo: { responsavel: v.responsavel, permissoes: v.permissoes }, ativo: v.ativo }));
+    }
+    if (pode(cargo, 'PACIENTES')) {
+      resposta.pacientes = mundo.vinculosPaciente
+        .filter((v) => v.clinicaId === clinicaId)
+        .map(pacienteDaClinica)
+        .sort((x, y) => Number(y.ativo) - Number(x.ativo) || x.nome.localeCompare(y.nome, 'pt-BR'));
     }
     if (pode(cargo, 'EXERCICIOS')) {
       resposta.exercicios = mundo.exercicios
@@ -345,12 +418,9 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       resposta.historico = mundo.historico
         .filter((h) => h.clinicaId === clinicaId)
         .sort((x, y) => y.dia - x.dia || y.hora.localeCompare(x.hora))
-        .map((h) => ({ id: h.id, quando: `${paraISO(h.dia)}T${h.hora}:00`, quem: h.quem, descricao: h.descricao }));
+        .map(eventoDoHistorico);
     }
-    if (pode(cargo, 'CLINICA')) {
-      const c = mundo.clinicas.find((x) => x.id === clinicaId)!;
-      resposta.dados = { cnpj: c.cnpj, tag: c.tag, publica: c.publica };
-    }
+    if (pode(cargo, 'CLINICA')) resposta.dados = dadosDaClinica(clinicaId);
     return resposta;
   }
 
@@ -434,8 +504,8 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
 
   /* ---- Ações do profissional ---- */
 
-  function registrar(clinicaId: string, descricao: string) {
-    mundo.historico.push({ id: novoId('his'), clinicaId, dia: hoje, hora: horaAgora(), quem: nomeDe(pessoaId), descricao });
+  function registrar(clinicaId: string, tipo: Evento['tipo'], acao: string, alvo?: Evento['alvo']) {
+    mundo.historico.push({ id: novoId('his'), clinicaId, dia: hoje, hora: horaAgora(), tipo, autorId: pessoaId, acao, alvo });
   }
 
   function responderSolicitacao(clinicaId: string, solicitacaoId: string, aprovar: boolean) {
@@ -443,8 +513,199 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     if (!s) throw naoEncontrado();
     if (!pode(cargoEm(clinicaId), s.tipo === 'PACIENTE' ? 'PACIENTES' : 'PROFISSIONAIS')) throw semPermissao();
     mundo.solicitacoes = mundo.solicitacoes.filter((x) => x !== s);
-    registrar(clinicaId, aprovar ? `aprovou o vínculo de ${s.nome}` : `recusou o pedido de vínculo de ${s.nome}`);
+    if (!aprovar) {
+      registrar(clinicaId, 'VINCULO_RECUSADO', 'recusou o pedido de', { tipo: s.tipo, id: null, nome: s.nome });
+      return null;
+    }
+    // Aprovado, o pedido vira vínculo: a pessoa entra na lista de pacientes ou de profissionais.
+    const novaPessoa = `p-${s.id}`;
+    const primeiro = normalizar(s.nome.split(' ')[0]);
+    mundo.pessoas.push({ id: novaPessoa, nome: s.nome, email: `${primeiro}@exemplo.com`, telefone: '(11) 90000-0000', nascimento: '1990-01-01' });
+    let vinculoId: string;
+    if (s.tipo === 'PACIENTE') {
+      vinculoId = `vp-${clinicaId}-${novaPessoa}`;
+      mundo.vinculosPaciente.push({ id: vinculoId, clinicaId, pacienteId: novaPessoa, ativo: true, desde: hoje });
+    } else {
+      vinculoId = `vf-${clinicaId}-${novaPessoa}`;
+      mundo.vinculos.push({ id: vinculoId, clinicaId, pessoaId: novaPessoa, responsavel: false, permissoes: [], ativo: true, desde: hoje });
+    }
+    registrar(clinicaId, 'VINCULO_APROVADO', 'aprovou o vínculo de', { tipo: s.tipo, id: vinculoId, nome: s.nome });
     return null;
+  }
+
+  /* ---- Pacientes, profissionais e exercícios da clínica ---- */
+
+  function vinculoPaciente(clinicaId: string, vinculoId: string) {
+    const v = mundo.vinculosPaciente.find((x) => x.id === vinculoId && x.clinicaId === clinicaId);
+    if (!v) throw naoEncontrado();
+    return v;
+  }
+
+  function detalheDoPaciente(clinicaId: string, vinculoId: string): DetalheDoPaciente {
+    exigir(clinicaId, 'PACIENTES');
+    const v = vinculoPaciente(clinicaId, vinculoId);
+    const p = pessoa(v.pacienteId)!;
+    const seguro = modoSeguro();
+    return {
+      ...pacienteDaClinica(v),
+      email: seguro ? null : p.email,
+      telefone: seguro ? null : p.telefone,
+      nascimento: seguro ? null : p.nascimento,
+      tratamentos: mundo.acompanhamentos
+        .filter((a) => a.clinicaId === clinicaId && a.pacienteId === v.pacienteId)
+        .map((a) => ({ id: a.id, titulo: a.titulo, situacao: a.situacao, profissional: nomeDe(a.profissionalId), acessivel: acessivel(a) })),
+      podeGerir: true,
+    };
+  }
+
+  function alterarVinculoPaciente(clinicaId: string, vinculoId: string, ativar: boolean) {
+    exigir(clinicaId, 'PACIENTES');
+    const v = vinculoPaciente(clinicaId, vinculoId);
+    v.ativo = ativar;
+    registrar(clinicaId, ativar ? 'VINCULO_REATIVADO' : 'VINCULO_DESATIVADO', ativar ? 'reativou o vínculo de' : 'desativou o vínculo de', {
+      tipo: 'PACIENTE',
+      id: v.id,
+      nome: nomeDe(v.pacienteId),
+    });
+    return null;
+  }
+
+  function vinculoProfissional(clinicaId: string, vinculoId: string) {
+    const v = mundo.vinculos.find((x) => x.id === vinculoId && x.clinicaId === clinicaId);
+    if (!v) throw naoEncontrado();
+    return v;
+  }
+
+  function detalheDoProfissional(clinicaId: string, vinculoId: string): DetalheDoProfissional {
+    const cargo = exigir(clinicaId, 'PROFISSIONAIS');
+    const v = vinculoProfissional(clinicaId, vinculoId);
+    return {
+      id: v.pessoaId,
+      vinculoId: v.id,
+      nome: nomeDe(v.pessoaId),
+      cargo: { responsavel: v.responsavel, permissoes: v.permissoes },
+      ativo: v.ativo,
+      email: pessoa(v.pessoaId)!.email,
+      desde: paraISO(v.desde),
+      tratamentosAtivos: tratamentosAtivosDe((a) => a.clinicaId === clinicaId && a.profissionalId === v.pessoaId),
+      podeEditar: !v.responsavel && v.pessoaId !== pessoaId,
+      podeDarProfissionais: cargo.responsavel,
+    };
+  }
+
+  /** Permissões e vínculo de outro profissional (CLI-11): nunca do responsável nem de si mesmo. */
+  function editavel(clinicaId: string, vinculoId: string) {
+    const cargo = exigir(clinicaId, 'PROFISSIONAIS');
+    const v = vinculoProfissional(clinicaId, vinculoId);
+    if (v.responsavel || v.pessoaId === pessoaId) throw semPermissao();
+    return { cargo, v };
+  }
+
+  const PERMISSOES: Permissao[] = ['EXERCICIOS', 'PACIENTES', 'PROFISSIONAIS', 'CLINICA', 'ACOMPANHAMENTOS', 'AGENDA'];
+
+  function alterarPermissoes(clinicaId: string, vinculoId: string, corpo: unknown) {
+    const { cargo, v } = editavel(clinicaId, vinculoId);
+    const pedidas = ((corpo as { permissoes?: Permissao[] })?.permissoes ?? []).filter((x) => PERMISSOES.includes(x));
+    // Só o responsável dá e tira a permissão de profissionais.
+    if (!cargo.responsavel && pedidas.includes('PROFISSIONAIS') !== v.permissoes.includes('PROFISSIONAIS')) throw semPermissao();
+    v.permissoes = PERMISSOES.filter((x) => pedidas.includes(x));
+    registrar(clinicaId, 'PERMISSAO_ALTERADA', 'mudou as permissões de', { tipo: 'PROFISSIONAL', id: v.id, nome: nomeDe(v.pessoaId) });
+    return detalheDoProfissional(clinicaId, vinculoId);
+  }
+
+  function alterarVinculoProfissional(clinicaId: string, vinculoId: string, ativar: boolean) {
+    const { v } = editavel(clinicaId, vinculoId);
+    v.ativo = ativar;
+    registrar(clinicaId, ativar ? 'VINCULO_REATIVADO' : 'VINCULO_DESATIVADO', ativar ? 'reativou o vínculo de' : 'desativou o vínculo de', {
+      tipo: 'PROFISSIONAL',
+      id: v.id,
+      nome: nomeDe(v.pessoaId),
+    });
+    return null;
+  }
+
+  function exercicioDa(clinicaId: string, exercicioId: string) {
+    const e = mundo.exercicios.find((x) => x.id === exercicioId && x.clinicaId === clinicaId);
+    if (!e) throw naoEncontrado();
+    return e;
+  }
+
+  const prescricoesAtivasDe = (exercicioId: string) =>
+    mundo.prescricoes.filter((p) => p.exercicioId === exercicioId && ativo(mundo.acompanhamentos.find((a) => a.id === p.acompanhamentoId)!)).length;
+
+  function detalheDoExercicio(clinicaId: string, exercicioId: string): DetalheDoExercicio {
+    exigir(clinicaId, 'EXERCICIOS');
+    const e = exercicioDa(clinicaId, exercicioId);
+    return {
+      id: e.id,
+      nome: e.nome,
+      minijogo: e.minijogo,
+      prescricoesAtivas: prescricoesAtivasDe(e.id),
+      instrucoes: e.instrucoes,
+      cuidados: e.cuidados,
+      video: e.video,
+      tempos: e.tempos,
+      intervaloDias: e.intervalo,
+      podeEditar: true,
+    };
+  }
+
+  /** Só YouTube e Vimeo (EXE-Q1). */
+  const VIDEO_ACEITO = /^https:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|vimeo\.com\/)[\w-]+/;
+
+  function editarExercicio(clinicaId: string, exercicioId: string, corpo: unknown) {
+    exigir(clinicaId, 'EXERCICIOS');
+    const e = exercicioDa(clinicaId, exercicioId);
+    const c = (corpo ?? {}) as Partial<EdicaoDeExercicio>;
+    const nome = c.nome?.trim() ?? '';
+    const campos: Record<string, string> = {};
+    if (nome.length < 2) campos.nome = 'Diga o nome do exercício.';
+    else if (mundo.exercicios.some((x) => x !== e && x.clinicaId === clinicaId && normalizar(x.nome) === normalizar(nome))) campos.nome = 'Já há um exercício com esse nome nesta clínica.';
+    if (!c.instrucoes?.trim()) campos.instrucoes = 'Escreva o passo a passo.';
+    const video = c.video?.trim() || null;
+    if (video && !VIDEO_ACEITO.test(video)) campos.video = 'Use um link do YouTube ou do Vimeo.';
+    if (c.minijogo !== 'BOLHA' && c.minijogo !== 'DASH') campos.minijogo = 'Escolha o minijogo.';
+    const tempos = c.tempos ?? e.tempos;
+    Object.assign(campos, validar(tempos));
+    const { min, max } = LIMITES_DO_PRODUTO.intervaloDias;
+    if (!Number.isInteger(c.intervaloDias) || c.intervaloDias! < min || c.intervaloDias! > max) campos.intervaloDias = `Use um número inteiro entre ${min} e ${max}.`;
+    if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
+    Object.assign(e, { nome, instrucoes: c.instrucoes!.trim(), cuidados: c.cuidados?.trim() || null, video, minijogo: c.minijogo, tempos, intervalo: c.intervaloDias });
+    registrar(clinicaId, 'EXERCICIO_EDITADO', 'editou o exercício', { tipo: 'EXERCICIO', id: e.id, nome });
+    return detalheDoExercicio(clinicaId, exercicioId);
+  }
+
+  /** Nome, CNPJ (opcional), tag, UF, cidade e especialidade (CLI-04); `excetoId` ignora a própria clínica na tag. */
+  function validarDadosDaClinica(c: Partial<NovaClinica>, excetoId?: string) {
+    const campos: Record<string, string> = {};
+    const nome = c.nome?.trim() ?? '';
+    const cnpj = (c.cnpj ?? '').replace(/\D/g, '');
+    const tag = c.tag?.trim().toLowerCase() ?? '';
+    if (nome.length < 2) campos.nome = 'Diga o nome da clínica.';
+    if (cnpj && cnpj.length !== 14) campos.cnpj = 'O CNPJ tem 14 números.';
+    if (!/^[a-z0-9-]{3,30}$/.test(tag)) campos.tag = 'De 3 a 30 letras, números ou hífen.';
+    else if (mundo.clinicas.some((x) => x.tag === tag && x.id !== excetoId)) campos.tag = 'Essa tag já é de outra clínica.';
+    if (!UFS.includes(c.uf ?? '')) campos.uf = 'Escolha o estado.';
+    if (!c.cidade?.trim()) campos.cidade = 'Diga a cidade.';
+    if (!c.especialidade?.trim()) campos.especialidade = 'Diga a especialidade.';
+    if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
+    return {
+      nome,
+      cnpj: cnpj ? cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : null,
+      tag,
+      uf: c.uf!,
+      cidade: c.cidade!.trim(),
+      especialidade: c.especialidade!.trim(),
+    };
+  }
+
+  function editarClinica(clinicaId: string, corpo: unknown) {
+    exigir(clinicaId, 'CLINICA');
+    const c = mundo.clinicas.find((x) => x.id === clinicaId)!;
+    const dados = validarDadosDaClinica((corpo ?? {}) as Partial<EdicaoDaClinica>, clinicaId);
+    Object.assign(c, dados, { publica: Boolean((corpo as Partial<EdicaoDaClinica>)?.publica) });
+    registrar(clinicaId, 'CLINICA_EDITADA', 'editou os dados da clínica');
+    return dadosDaClinica(clinicaId);
   }
 
   function marcarConsulta(clinicaId: string, corpo: unknown) {
@@ -473,24 +734,11 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   }
 
   function criarClinica(corpo: unknown): MinhaClinica {
-    const c = (corpo ?? {}) as Partial<NovaClinica>;
-    const campos: Record<string, string> = {};
-    const nome = c.nome?.trim() ?? '';
-    const cnpj = (c.cnpj ?? '').replace(/\D/g, '');
-    const tag = c.tag?.trim().toLowerCase() ?? '';
-    if (nome.length < 2) campos.nome = 'Diga o nome da clínica.';
-    if (cnpj.length !== 14) campos.cnpj = 'O CNPJ tem 14 números.';
-    if (!/^[a-z0-9-]{3,30}$/.test(tag)) campos.tag = 'De 3 a 30 letras, números ou hífen.';
-    else if (mundo.clinicas.some((x) => x.tag === tag)) campos.tag = 'Essa tag já é de outra clínica.';
-    if (!UFS.includes(c.uf ?? '')) campos.uf = 'Escolha o estado.';
-    if (!c.cidade?.trim()) campos.cidade = 'Diga a cidade.';
-    if (!c.especialidade?.trim()) campos.especialidade = 'Diga a especialidade.';
-    if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
+    const dados = validarDadosDaClinica((corpo ?? {}) as Partial<NovaClinica>);
     const id = novoId('cli');
-    const formatado = cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
-    mundo.clinicas.push({ id, nome, cnpj: formatado, tag, uf: c.uf!, cidade: c.cidade!.trim(), especialidade: c.especialidade!.trim(), publica: false });
-    mundo.vinculos.push({ clinicaId: id, pessoaId, responsavel: true, permissoes: [] });
-    registrar(id, 'criou a clínica');
+    mundo.clinicas.push({ id, ...dados, publica: false, fuso: 'America/Sao_Paulo' });
+    mundo.vinculos.push({ id: `vf-${id}-${pessoaId}`, clinicaId: id, pessoaId, responsavel: true, permissoes: [], ativo: true, desde: hoje });
+    registrar(id, 'CLINICA_CRIADA', 'criou a clínica');
     return minhasClinicas().find((x) => x.id === id)!;
   }
 
@@ -618,6 +866,14 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['GET', /^\/api\/clinicas\/([\w-]+)\/ao-vivo$/, (m) => aoVivo(m[1])],
     ['POST', /^\/api\/clinicas\/([\w-]+)\/solicitacoes\/([\w-]+)\/(aprovar|recusar)$/, (m) => responderSolicitacao(m[1], m[2], m[3] === 'aprovar')],
     ['POST', /^\/api\/clinicas\/([\w-]+)\/agenda\/consultas$/, (m, corpo) => marcarConsulta(m[1], corpo)],
+    ['PUT', /^\/api\/clinicas\/([\w-]+)$/, (m, corpo) => editarClinica(m[1], corpo)],
+    ['GET', /^\/api\/clinicas\/([\w-]+)\/pacientes\/([\w-]+)$/, (m) => detalheDoPaciente(m[1], m[2])],
+    ['POST', /^\/api\/clinicas\/([\w-]+)\/pacientes\/([\w-]+)\/(desativar|reativar)$/, (m) => alterarVinculoPaciente(m[1], m[2], m[3] === 'reativar')],
+    ['GET', /^\/api\/clinicas\/([\w-]+)\/profissionais\/([\w-]+)$/, (m) => detalheDoProfissional(m[1], m[2])],
+    ['PUT', /^\/api\/clinicas\/([\w-]+)\/profissionais\/([\w-]+)\/permissoes$/, (m, corpo) => alterarPermissoes(m[1], m[2], corpo)],
+    ['POST', /^\/api\/clinicas\/([\w-]+)\/profissionais\/([\w-]+)\/(desativar|reativar)$/, (m) => alterarVinculoProfissional(m[1], m[2], m[3] === 'reativar')],
+    ['GET', /^\/api\/clinicas\/([\w-]+)\/exercicios\/([\w-]+)$/, (m) => detalheDoExercicio(m[1], m[2])],
+    ['PUT', /^\/api\/clinicas\/([\w-]+)\/exercicios\/([\w-]+)$/, (m, corpo) => editarExercicio(m[1], m[2], corpo)],
     ['POST', /^\/api\/prescricoes\/([\w-]+)\/execucoes\/iniciar$/, (m) => iniciar(m[1])],
     ['POST', /^\/api\/execucoes\/concluir$/, (_, corpo) => concluir(corpo)],
     ['POST', /^\/api\/execucoes\/([\w-]+)\/feedback$/, (m, corpo) => feedback(m[1], corpo)],

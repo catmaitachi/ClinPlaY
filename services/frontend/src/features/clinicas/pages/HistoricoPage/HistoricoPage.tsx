@@ -25,7 +25,7 @@ export function HistoricoPage() {
               <Simbolo nome="history" tamanho={1.2} className={styles.icone} />
               <span className={styles.principal}>
                 <span>
-                  <strong>{h.quem}</strong> {h.descricao}
+                  <strong>{h.autor.nome}</strong> {h.acao} {h.alvo?.nome}
                 </span>
               </span>
               <span className={styles.secundario}>{quandoFoi(h.quando, agora)}</span>

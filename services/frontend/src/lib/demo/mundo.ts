@@ -1,6 +1,6 @@
 import type { ConfiguracaoDeTempos } from '../minijogos/roteiro.ts';
 import type { Dia } from './regras/dias.ts';
-import type { Permissao } from '../../features/clinicas/types.ts';
+import type { Permissao, TipoDeEvento } from '../../features/clinicas/types.ts';
 import type { SituacaoDoAcompanhamento } from '../../features/acompanhamentos/types.ts';
 
 /*
@@ -19,13 +19,26 @@ export type Clinica = {
   especialidade: string;
   cidade: string;
   uf: string;
-  cnpj: string;
+  /** Opcional (CLI-Q1): muito profissional atende sem CNPJ. */
+  cnpj: string | null;
   tag: string;
   /** Aparece na busca de clínicas (CLI-06). */
   publica: boolean;
+  fuso: string;
 };
 
-export type VinculoProfissional = { clinicaId: string; pessoaId: string; responsavel: boolean; permissoes: Permissao[] };
+export type VinculoProfissional = {
+  id: string;
+  clinicaId: string;
+  pessoaId: string;
+  responsavel: boolean;
+  permissoes: Permissao[];
+  ativo: boolean;
+  desde: Dia;
+};
+
+/** O vínculo de um paciente com a clínica. Desativado, a pessoa perde o acesso e os tratamentos ficam suspensos (CLI-Q6). */
+export type VinculoPaciente = { id: string; clinicaId: string; pacienteId: string; ativo: boolean; desde: Dia };
 
 export type Exercicio = {
   id: string;
@@ -33,6 +46,12 @@ export type Exercicio = {
   nome: string;
   instrucoes: string;
   minijogo: 'BOLHA' | 'DASH';
+  cuidados: string | null;
+  /** Link do YouTube ou do Vimeo. Na demo nenhum tem: um link inventado mostraria um vídeo de verdade de outra pessoa. */
+  video: string | null;
+  /** Os tempos recomendados, que a prescrição copia (EXE-Q4). */
+  tempos: ConfiguracaoDeTempos;
+  intervalo: number;
 };
 
 export type Acompanhamento = {
@@ -74,13 +93,24 @@ export type Solicitacao = { id: string; clinicaId: string; nome: string; tipo: '
 /** Um pedido de vínculo que uma pessoa da demo fez a outra clínica (CLI-09). */
 export type PedidoEnviado = { id: string; clinicaId: string; pessoaId: string; em: Dia };
 
-export type Evento = { id: string; clinicaId: string; dia: Dia; hora: string; quem: string; descricao: string };
+/** Um evento do histórico: "[autor] [acao] [alvo]", com o alvo apontando para o vínculo ou o exercício. */
+export type Evento = {
+  id: string;
+  clinicaId: string;
+  dia: Dia;
+  hora: string;
+  tipo: TipoDeEvento;
+  autorId: string;
+  acao: string;
+  alvo?: { tipo: 'PACIENTE' | 'PROFISSIONAL' | 'EXERCICIO' | 'TRATAMENTO'; id: string | null; nome: string };
+};
 
 export type Mundo = {
   hoje: Dia;
   pessoas: Pessoa[];
   clinicas: Clinica[];
   vinculos: VinculoProfissional[];
+  vinculosPaciente: VinculoPaciente[];
   exercicios: Exercicio[];
   acompanhamentos: Acompanhamento[];
   prescricoes: Prescricao[];
@@ -129,49 +159,85 @@ export function criarMundo(hoje: Dia): Mundo {
     { id: 'pedro', nome: 'Pedro Nunes', email: 'pedro@exemplo.com', telefone: '(11) 98230-6644', nascimento: '1997-08-17' },
     { id: 'eduardo', nome: 'Eduardo Farias', email: 'eduardo@exemplo.com', telefone: '(11) 98112-3409', nascimento: '1983-01-25' },
     { id: 'gabriela', nome: 'Gabriela Nunes', email: 'gabriela@exemplo.com', telefone: '(11) 99087-1123', nascimento: '1971-09-08' },
+    { id: 'tereza', nome: 'Tereza Lopes', email: 'tereza@exemplo.com', telefone: '(11) 98455-0912', nascimento: '1966-11-03' },
     { id: 'carla', nome: 'Carla Mendes', email: 'carla@exemplo.com', telefone: '(11) 98761-5520', nascimento: '1987-04-02' },
   ];
 
   const clinicas: Clinica[] = [
-    { id: 'movimento', nome: 'Clínica Movimento', especialidade: 'Ortopedia', cidade: 'São Paulo', uf: 'SP', cnpj: '12.345.678/0001-90', tag: 'movimento', publica: true },
-    { id: 'respira', nome: 'Instituto Respira', especialidade: 'Fisioterapia respiratória', cidade: 'Campinas', uf: 'SP', cnpj: '23.456.789/0001-01', tag: 'respira', publica: true },
-    { id: 'equilibrio', nome: 'Clínica Equilíbrio', especialidade: 'Neurofuncional', cidade: 'São Paulo', uf: 'SP', cnpj: '34.567.890/0001-12', tag: 'equilibrio', publica: false },
+    { id: 'movimento', nome: 'Clínica Movimento', especialidade: 'Ortopedia', cidade: 'São Paulo', uf: 'SP', cnpj: '12.345.678/0001-90', tag: 'movimento', publica: true, fuso: 'America/Sao_Paulo' },
+    { id: 'respira', nome: 'Instituto Respira', especialidade: 'Fisioterapia respiratória', cidade: 'Campinas', uf: 'SP', cnpj: '23.456.789/0001-01', tag: 'respira', publica: true, fuso: 'America/Sao_Paulo' },
+    { id: 'equilibrio', nome: 'Clínica Equilíbrio', especialidade: 'Neurofuncional', cidade: 'São Paulo', uf: 'SP', cnpj: '34.567.890/0001-12', tag: 'equilibrio', publica: false, fuso: 'America/Sao_Paulo' },
     // Clínicas em que ninguém da demo atua: o que a busca encontra (a privada não aparece).
-    { id: 'vitalis', nome: 'Fisio Vitalis', especialidade: 'Ortopedia', cidade: 'Campinas', uf: 'SP', cnpj: '45.678.901/0001-23', tag: 'vitalis', publica: true },
-    { id: 'aquarela', nome: 'Centro Aquarela', especialidade: 'Fisioterapia pediátrica', cidade: 'Santos', uf: 'SP', cnpj: '56.789.012/0001-34', tag: 'aquarela', publica: true },
-    { id: 'reabilita', nome: 'Reabilita Sul', especialidade: 'Fisioterapia esportiva', cidade: 'Porto Alegre', uf: 'RS', cnpj: '67.890.123/0001-45', tag: 'reabilitasul', publica: true },
-    { id: 'serena', nome: 'Espaço Serena', especialidade: 'Uroginecologia', cidade: 'São Paulo', uf: 'SP', cnpj: '78.901.234/0001-56', tag: 'serena', publica: false },
+    { id: 'vitalis', nome: 'Fisio Vitalis', especialidade: 'Ortopedia', cidade: 'Campinas', uf: 'SP', cnpj: '45.678.901/0001-23', tag: 'vitalis', publica: true, fuso: 'America/Sao_Paulo' },
+    { id: 'aquarela', nome: 'Centro Aquarela', especialidade: 'Fisioterapia pediátrica', cidade: 'Santos', uf: 'SP', cnpj: '56.789.012/0001-34', tag: 'aquarela', publica: true, fuso: 'America/Sao_Paulo' },
+    { id: 'reabilita', nome: 'Reabilita Sul', especialidade: 'Fisioterapia esportiva', cidade: 'Porto Alegre', uf: 'RS', cnpj: '67.890.123/0001-45', tag: 'reabilitasul', publica: true, fuso: 'America/Sao_Paulo' },
+    { id: 'serena', nome: 'Espaço Serena', especialidade: 'Uroginecologia', cidade: 'São Paulo', uf: 'SP', cnpj: '78.901.234/0001-56', tag: 'serena', publica: false, fuso: 'America/Sao_Paulo' },
   ];
 
+  const vp = (clinicaId: string, pessoaId: string, responsavel: boolean, permissoes: Permissao[], desde: number): VinculoProfissional => ({
+    id: `vf-${clinicaId}-${pessoaId}`,
+    clinicaId,
+    pessoaId,
+    responsavel,
+    permissoes,
+    ativo: true,
+    desde: d(desde),
+  });
   const vinculos: VinculoProfissional[] = [
-    { clinicaId: 'movimento', pessoaId: 'rafael', responsavel: true, permissoes: [] },
-    { clinicaId: 'movimento', pessoaId: 'ana', responsavel: false, permissoes: ['EXERCICIOS', 'PACIENTES'] },
-    { clinicaId: 'movimento', pessoaId: 'bruno', responsavel: false, permissoes: [] },
-    { clinicaId: 'respira', pessoaId: 'livia', responsavel: true, permissoes: [] },
-    { clinicaId: 'respira', pessoaId: 'rafael', responsavel: false, permissoes: ['PACIENTES', 'AGENDA'] },
-    { clinicaId: 'respira', pessoaId: 'marcos', responsavel: false, permissoes: ['EXERCICIOS'] },
-    { clinicaId: 'equilibrio', pessoaId: 'caio', responsavel: true, permissoes: [] },
-    { clinicaId: 'equilibrio', pessoaId: 'rafael', responsavel: false, permissoes: [] },
-    { clinicaId: 'equilibrio', pessoaId: 'julia', responsavel: false, permissoes: ['ACOMPANHAMENTOS'] },
+    vp('movimento', 'rafael', true, [], -400),
+    vp('movimento', 'ana', false, ['EXERCICIOS', 'PACIENTES'], -210),
+    vp('movimento', 'bruno', false, [], -60),
+    vp('respira', 'livia', true, [], -520),
+    vp('respira', 'rafael', false, ['PACIENTES', 'AGENDA'], -180),
+    vp('respira', 'marcos', false, ['EXERCICIOS'], -95),
+    vp('equilibrio', 'caio', true, [], -300),
+    vp('equilibrio', 'rafael', false, [], -45),
+    vp('equilibrio', 'julia', false, ['ACOMPANHAMENTOS'], -120),
   ];
 
-  const ex = (clinicaId: string, nome: string, minijogo: 'BOLHA' | 'DASH', instrucoes: string): Exercicio => ({
+  const TEMPOS_PADRAO: ConfiguracaoDeTempos = { series: 2, repeticoes: 6, ida: 3, volta: 3, descanso: 15 };
+  const ex = (
+    clinicaId: string,
+    nome: string,
+    minijogo: 'BOLHA' | 'DASH',
+    instrucoes: string,
+    extra: { cuidados?: string; tempos?: ConfiguracaoDeTempos; intervalo?: number } = {},
+  ): Exercicio => ({
     id: id('ex'),
     clinicaId,
     nome,
     minijogo,
     instrucoes,
+    cuidados: extra.cuidados ?? null,
+    video: null,
+    tempos: extra.tempos ?? TEMPOS_PADRAO,
+    intervalo: extra.intervalo ?? 1,
   });
   const exercicios: Exercicio[] = [];
   const add = (e: Exercicio) => (exercicios.push(e), e);
 
   // Clínica Movimento
-  const extensao = add(ex('movimento', 'Extensão de joelho sentado', 'BOLHA', 'Sentado, estique o joelho na ida e dobre devagar na volta.'));
-  const ponte = add(ex('movimento', 'Ponte de glúteo', 'DASH', 'Deitado, suba o quadril na ida e desça na volta, sem tirar os pés do chão.'));
-  const agachamento = add(ex('movimento', 'Agachamento na parede', 'BOLHA', 'Costas apoiadas na parede, desça na ida e suba na volta.'));
+  const extensao = add(ex('movimento', 'Extensão de joelho sentado', 'BOLHA', 'Sentado, estique o joelho na ida e dobre devagar na volta.', {
+    cuidados: 'Pare se a dor passar de leve. Não trave o joelho no fim da ida.',
+    tempos: { series: 3, repeticoes: 8, ida: 3, volta: 3, descanso: 20 },
+    intervalo: 2,
+  }));
+  const ponte = add(ex('movimento', 'Ponte de glúteo', 'DASH', 'Deitado, suba o quadril na ida e desça na volta, sem tirar os pés do chão.', {
+    cuidados: 'Não arqueie a lombar no alto. Mantenha os joelhos alinhados com os pés.',
+    tempos: { series: 2, repeticoes: 6, ida: 3, volta: 2, descanso: 15 },
+    intervalo: 2,
+  }));
+  const agachamento = add(ex('movimento', 'Agachamento na parede', 'BOLHA', 'Costas apoiadas na parede, desça na ida e suba na volta.', {
+    cuidados: 'Desça só até onde não doer. Os joelhos não passam da ponta dos pés.',
+    tempos: { series: 2, repeticoes: 5, ida: 4, volta: 3, descanso: 20 },
+    intervalo: 2,
+  }));
   const pendulo = add(ex('movimento', 'Pêndulo de ombro', 'DASH', 'Inclinado à frente, deixe o braço balançar de um lado ao outro.'));
   const rotacao = add(ex('movimento', 'Rotação externa com elástico', 'BOLHA', 'Cotovelo junto ao corpo, gire o braço para fora na ida.'));
-  const prancha = add(ex('movimento', 'Prancha apoiada', 'BOLHA', 'Apoie antebraços e joelhos, mantenha o tronco reto.'));
+  const prancha = add(ex('movimento', 'Prancha apoiada', 'BOLHA', 'Apoie antebraços e joelhos, mantenha o tronco reto.', {
+    cuidados: 'Respire durante a ida; não prenda o ar.',
+    tempos: { series: 3, repeticoes: 5, ida: 4, volta: 2, descanso: 20 },
+  }));
   // Instituto Respira
   const diafragma = add(ex('respira', 'Respiração diafragmática', 'BOLHA', 'Mão na barriga: puxe o ar na ida, enchendo a barriga, e solte na volta.'));
   const costal = add(ex('respira', 'Expansão costal', 'BOLHA', 'Mãos nas costelas: abra o peito na ida e solte o ar devagar na volta.'));
@@ -420,14 +486,39 @@ export function criarMundo(hoje: Dia): Mundo {
     { id: id('sol'), clinicaId: 'respira', nome: 'Felipe Souza', tipo: 'PACIENTE', em: d(0) },
   ];
 
+  /* Os vínculos de paciente saem dos tratamentos: quem tem tratamento numa clínica
+     é paciente dela desde um pouco antes do primeiro. A Tereza está desativada,
+     para a lista mostrar os dois estados. */
+  const vinculosPaciente: VinculoPaciente[] = [];
+  for (const a of [...acompanhamentos].sort((x, y) => x.inicio - y.inicio)) {
+    if (!vinculosPaciente.some((v) => v.clinicaId === a.clinicaId && v.pacienteId === a.pacienteId)) {
+      vinculosPaciente.push({ id: `vp-${a.clinicaId}-${a.pacienteId}`, clinicaId: a.clinicaId, pacienteId: a.pacienteId, ativo: true, desde: a.inicio - 2 });
+    }
+  }
+  vinculosPaciente.push({ id: 'vp-movimento-tereza', clinicaId: 'movimento', pacienteId: 'tereza', ativo: false, desde: d(-140) });
+
+  const ev = (clinicaId: string, desl: number, hora: string, tipo: Evento['tipo'], autorId: string, acao: string, alvo?: Evento['alvo']): Evento => ({
+    id: id('his'),
+    clinicaId,
+    dia: d(desl),
+    hora,
+    tipo,
+    autorId,
+    acao,
+    alvo,
+  });
   const historico: Evento[] = [
-    { id: id('his'), clinicaId: 'movimento', dia: d(-1), hora: '18:12', quem: 'Rafael Moreira', descricao: 'propôs o acompanhamento Lombalgia crônica para Sônia Ribeiro' },
-    { id: id('his'), clinicaId: 'movimento', dia: d(-4), hora: '10:40', quem: 'Ana Prado', descricao: 'criou o exercício Prancha apoiada' },
-    { id: id('his'), clinicaId: 'movimento', dia: d(-9), hora: '09:05', quem: 'Rafael Moreira', descricao: 'deu a Ana Prado a permissão de pacientes' },
-    { id: id('his'), clinicaId: 'movimento', dia: d(-26), hora: '16:20', quem: 'Ana Prado', descricao: 'aprovou o vínculo de Jorge Almeida' },
-    { id: id('his'), clinicaId: 'respira', dia: d(-2), hora: '11:30', quem: 'Marcos Teixeira', descricao: 'editou o exercício Marcha estacionária' },
-    { id: id('his'), clinicaId: 'respira', dia: d(-9), hora: '14:00', quem: 'Lívia Barros', descricao: 'iniciou o acompanhamento Reabilitação pulmonar de Marina Duarte' },
-    { id: id('his'), clinicaId: 'respira', dia: d(-15), hora: '08:45', quem: 'Rafael Moreira', descricao: 'aprovou o vínculo de Helena Vaz' },
+    ev('movimento', -1, '18:12', 'TRATAMENTO_PROPOSTO', 'rafael', 'propôs Lombalgia crônica para', { tipo: 'PACIENTE', id: 'vp-movimento-sonia', nome: 'Sônia Ribeiro' }),
+    ev('movimento', -4, '10:40', 'EXERCICIO_CRIADO', 'ana', 'criou o exercício', { tipo: 'EXERCICIO', id: prancha.id, nome: 'Prancha apoiada' }),
+    ev('movimento', -4, '09:15', 'EXERCICIO_EDITADO', 'ana', 'editou o exercício', { tipo: 'EXERCICIO', id: agachamento.id, nome: 'Agachamento na parede' }),
+    ev('movimento', -9, '09:05', 'PERMISSAO_ALTERADA', 'rafael', 'deu a permissão de pacientes a', { tipo: 'PROFISSIONAL', id: 'vf-movimento-ana', nome: 'Ana Prado' }),
+    ev('movimento', -12, '17:40', 'VINCULO_DESATIVADO', 'ana', 'desativou o vínculo de', { tipo: 'PACIENTE', id: 'vp-movimento-tereza', nome: 'Tereza Lopes' }),
+    ev('movimento', -20, '08:30', 'VINCULO_APROVADO', 'ana', 'aprovou o vínculo de', { tipo: 'PACIENTE', id: 'vp-movimento-eduardo', nome: 'Eduardo Farias' }),
+    ev('movimento', -26, '16:20', 'VINCULO_APROVADO', 'ana', 'aprovou o vínculo de', { tipo: 'PACIENTE', id: 'vp-movimento-jorge', nome: 'Jorge Almeida' }),
+    ev('movimento', -60, '11:00', 'VINCULO_APROVADO', 'rafael', 'aprovou o vínculo de', { tipo: 'PROFISSIONAL', id: 'vf-movimento-bruno', nome: 'Bruno Lemos' }),
+    ev('respira', -2, '11:30', 'EXERCICIO_EDITADO', 'marcos', 'editou o exercício', { tipo: 'EXERCICIO', id: caminhada.id, nome: 'Marcha estacionária' }),
+    ev('respira', -9, '14:00', 'TRATAMENTO_INICIADO', 'livia', 'iniciou Reabilitação pulmonar com', { tipo: 'PACIENTE', id: 'vp-respira-marina', nome: 'Marina Duarte' }),
+    ev('respira', -15, '08:45', 'VINCULO_APROVADO', 'rafael', 'aprovou o vínculo de', { tipo: 'PACIENTE', id: 'vp-respira-helena', nome: 'Helena Vaz' }),
   ];
 
   return {
@@ -435,6 +526,7 @@ export function criarMundo(hoje: Dia): Mundo {
     pessoas,
     clinicas,
     vinculos,
+    vinculosPaciente,
     exercicios,
     acompanhamentos,
     prescricoes,

@@ -1,3 +1,4 @@
+import type { ConfiguracaoDeTempos } from '../../lib/minijogos/roteiro';
 import type { MinijogoId } from '../minijogo/catalogo';
 import type { BarraDto, SituacaoDoAcompanhamento } from '../acompanhamentos/types';
 
@@ -49,18 +50,96 @@ export type AcompanhamentoNaClinica = {
   faltaMarcarConsulta: boolean;
 };
 
-export type MembroDaEquipe = { id: string; nome: string; cargo: Cargo };
+/** Um profissional da clínica. `id` é a pessoa; `vinculoId` é o vínculo dela com a clínica, que abre o detalhe. */
+export type MembroDaEquipe = { id: string; vinculoId: string; nome: string; cargo: Cargo; ativo: boolean };
+
+/** Um paciente vinculado à clínica (permissão de pacientes, CLI-12). */
+export type PacienteDaClinica = { vinculoId: string; id: string; nome: string; ativo: boolean; desde: string; tratamentosAtivos: number };
+
+export type TratamentoDoPaciente = {
+  id: string;
+  titulo: string;
+  situacao: SituacaoDoAcompanhamento;
+  profissional: string;
+  /** O profissional pode abrir o tratamento (é dele, ou tem a permissão de acompanhamentos). */
+  acessivel: boolean;
+};
+
+/** O detalhe do paciente na clínica. Com o modo seguro, contato e nascimento vêm nulos (IDE-18). */
+export type DetalheDoPaciente = PacienteDaClinica & {
+  email: string | null;
+  telefone: string | null;
+  nascimento: string | null;
+  tratamentos: TratamentoDoPaciente[];
+  podeGerir: boolean;
+};
+
+export type DetalheDoProfissional = MembroDaEquipe & {
+  email: string;
+  desde: string;
+  tratamentosAtivos: number;
+  /** Tem a permissão de profissionais e o alvo não é o responsável nem ele mesmo. */
+  podeEditar: boolean;
+  /** Só o responsável dá e tira a permissão de profissionais. */
+  podeDarProfissionais: boolean;
+};
 
 export type SolicitacaoDeVinculo = { id: string; nome: string; tipo: 'PACIENTE' | 'PROFISSIONAL'; em: string };
 
-export type EventoDoHistorico = { id: string; quando: string; quem: string; descricao: string };
+/** O tipo da ação, que decide o ícone no histórico. */
+export type TipoDeEvento =
+  | 'VINCULO_APROVADO'
+  | 'VINCULO_RECUSADO'
+  | 'VINCULO_DESATIVADO'
+  | 'VINCULO_REATIVADO'
+  | 'PERMISSAO_ALTERADA'
+  | 'EXERCICIO_CRIADO'
+  | 'EXERCICIO_EDITADO'
+  | 'TRATAMENTO_PROPOSTO'
+  | 'TRATAMENTO_INICIADO'
+  | 'CLINICA_CRIADA'
+  | 'CLINICA_EDITADA';
+
+/**
+ * Quem fez, o que fez e com quem: "[autor] [acao] [alvo]". Autor e alvo trazem o
+ * vínculo (ou o exercício) para a tela levar à gestão deles; sem `id`, o nome é
+ * só texto (o vínculo não existe mais, ou foi um pedido recusado).
+ */
+export type EventoDoHistorico = {
+  id: string;
+  quando: string;
+  tipo: TipoDeEvento;
+  autor: { nome: string; vinculoId: string | null };
+  acao: string;
+  alvo?: { tipo: 'PACIENTE' | 'PROFISSIONAL' | 'EXERCICIO' | 'TRATAMENTO'; id: string | null; nome: string };
+};
 
 export type ExercicioDaBiblioteca = { id: string; nome: string; minijogo: MinijogoId; prescricoesAtivas: number };
+
+/** O exercício completo (spec/modulos/exercicios.md, "Campos do exercício"). */
+export type DetalheDoExercicio = ExercicioDaBiblioteca & {
+  instrucoes: string;
+  cuidados: string | null;
+  /** Link do YouTube ou do Vimeo. */
+  video: string | null;
+  tempos: ConfiguracaoDeTempos;
+  intervaloDias: number;
+  podeEditar: boolean;
+};
+
+export type EdicaoDeExercicio = Pick<DetalheDoExercicio, 'nome' | 'instrucoes' | 'cuidados' | 'video' | 'minijogo' | 'tempos' | 'intervaloDias'>;
 
 export type ConsultaDaAgenda = { id: string; acompanhamentoId: string; quando: string; paciente: string; profissional: string };
 
 /** Os dados que só quem cuida da clínica vê (permissão CLINICA ou responsável). */
-export type DadosDaClinica = { cnpj: string; tag: string; publica: boolean };
+export type DadosDaClinica = {
+  cnpj: string | null;
+  tag: string;
+  publica: boolean;
+  fuso: string;
+  responsavel: string;
+  contagens: { profissionais: number; pacientes: number; exercicios: number; tratamentosAtivos: number };
+};
 
 export type PainelDaClinica = {
   clinica: MinhaClinica;
@@ -69,6 +148,7 @@ export type PainelDaClinica = {
   minhaAgenda: ConsultaDaAgenda[];
   /** Cada seção só vem quando o cargo a libera; ausente quando não. */
   equipe?: MembroDaEquipe[];
+  pacientes?: PacienteDaClinica[];
   exercicios?: ExercicioDaBiblioteca[];
   agendaDaEquipe?: ConsultaDaAgenda[];
   historico?: EventoDoHistorico[];
@@ -102,3 +182,5 @@ export type AoVivoDaClinica = {
 export type ClinicaPublica = { id: string; nome: string; tag: string; cidade: string; uf: string; especialidade: string; pedidoEnviado: boolean };
 
 export type NovaClinica = { nome: string; cnpj: string; tag: string; uf: string; cidade: string; especialidade: string };
+
+export type EdicaoDaClinica = NovaClinica & { publica: boolean };

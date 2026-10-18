@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { AcompanhamentoDto, ResumoDoAcompanhamento, StreakDto } from '../../features/acompanhamentos/types.ts';
-import type { AoVivoDaClinica, ClinicaPublica, MinhaClinica, PainelDaClinica } from '../../features/clinicas/types.ts';
+import type {
+  AoVivoDaClinica,
+  ClinicaPublica,
+  DadosDaClinica,
+  DetalheDoExercicio,
+  DetalheDoPaciente,
+  DetalheDoProfissional,
+  MinhaClinica,
+  PainelDaClinica,
+} from '../../features/clinicas/types.ts';
 import { criarMundo } from './mundo.ts';
 import { deISO, paraISO } from './regras/dias.ts';
 import { estadoDaPrescricao } from './regras/linhaDoTempo.ts';
@@ -26,6 +35,7 @@ function comoProfissional() {
   return { mundo, api, avancar: (ms: number) => (relogio.ms += ms) };
 }
 const post = (api: ReturnType<typeof criarServidor>, caminho: string, corpo?: unknown) => api({ metodo: 'POST', caminho, corpo });
+const put = (api: ReturnType<typeof criarServidor>, caminho: string, corpo?: unknown) => api({ metodo: 'PUT', caminho, corpo });
 const erroCom = (status: number, codigo?: string) => (e: unknown) =>
   e instanceof ErroDaDemo && e.status === status && (codigo === undefined || e.codigo === codigo);
 const get = <T,>(api: ReturnType<typeof criarServidor>, caminho: string) => api({ metodo: 'GET', caminho }) as T;
@@ -193,7 +203,94 @@ describe('profissional na demonstração', () => {
     const [primeira] = get<AoVivoDaClinica>(api, '/api/clinicas/movimento/ao-vivo').solicitacoes!;
     post(api, `/api/clinicas/movimento/solicitacoes/${primeira.id}/aprovar`);
     assert.ok(!get<AoVivoDaClinica>(api, '/api/clinicas/movimento/ao-vivo').solicitacoes!.some((s) => s.id === primeira.id));
-    assert.match(get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').historico![0].descricao, new RegExp(`aprovou o vínculo de ${primeira.nome}`));
+    const evento = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').historico![0];
+    assert.deepEqual([evento.tipo, evento.acao, evento.alvo?.nome], ['VINCULO_APROVADO', 'aprovou o vínculo de', primeira.nome]);
+  });
+
+  it('aprovar um paciente o coloca na lista de pacientes, e o histórico leva até ele', () => {
+    const { api } = comoProfissional();
+    const pedido = get<AoVivoDaClinica>(api, '/api/clinicas/movimento/ao-vivo').solicitacoes!.find((s) => s.tipo === 'PACIENTE')!;
+    post(api, `/api/clinicas/movimento/solicitacoes/${pedido.id}/aprovar`);
+    const painel = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel');
+    const novo = painel.pacientes!.find((p) => p.nome === pedido.nome)!;
+    assert.equal(novo.ativo, true);
+    assert.equal(painel.historico![0].alvo?.id, novo.vinculoId);
+  });
+
+  it('a lista de pacientes e a de profissionais vêm só com a permissão (CLI-12)', () => {
+    const { api } = comoProfissional();
+    const vem = (id: string) => {
+      const p = get<PainelDaClinica>(api, `/api/clinicas/${id}/painel`);
+      return [Boolean(p.pacientes), Boolean(p.equipe)];
+    };
+    assert.deepEqual(vem('movimento'), [true, true]);
+    assert.deepEqual(vem('respira'), [true, false]);
+    assert.deepEqual(vem('equilibrio'), [false, false]);
+    assert.throws(() => get(api, '/api/clinicas/equilibrio/pacientes/vp-equilibrio-lucia'), erroCom(403));
+  });
+
+  it('o detalhe do paciente esconde contato e nascimento no modo seguro (IDE-18)', () => {
+    const { api } = comoProfissional();
+    const antes = get<DetalheDoPaciente>(api, '/api/clinicas/movimento/pacientes/vp-movimento-jorge');
+    assert.equal(antes.email, 'jorge@exemplo.com');
+    api({ metodo: 'PUT', caminho: '/api/me/modo-seguro', corpo: { ligado: true } });
+    const depois = get<DetalheDoPaciente>(api, '/api/clinicas/movimento/pacientes/vp-movimento-jorge');
+    assert.deepEqual([depois.nome, depois.email, depois.telefone, depois.nascimento], ['Jorge A.', null, null, null]);
+  });
+
+  it('desativar e reativar o vínculo do paciente entra no histórico', () => {
+    const { api } = comoProfissional();
+    post(api, '/api/clinicas/movimento/pacientes/vp-movimento-jorge/desativar');
+    const p = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel');
+    assert.equal(p.pacientes!.find((x) => x.vinculoId === 'vp-movimento-jorge')!.ativo, false);
+    assert.equal(p.historico![0].tipo, 'VINCULO_DESATIVADO');
+    post(api, '/api/clinicas/movimento/pacientes/vp-movimento-jorge/reativar');
+    assert.equal(get<DetalheDoPaciente>(api, '/api/clinicas/movimento/pacientes/vp-movimento-jorge').ativo, true);
+  });
+
+  it('CLI-11: o responsável muda as permissões da Ana; ninguém mexe nas do responsável nem nas próprias', () => {
+    const { api } = comoProfissional();
+    const ana = put(api, '/api/clinicas/movimento/profissionais/vf-movimento-ana/permissoes', { permissoes: ['AGENDA', 'PROFISSIONAIS'] }) as DetalheDoProfissional;
+    assert.deepEqual(ana.cargo.permissoes, ['PROFISSIONAIS', 'AGENDA']);
+    assert.equal(get<DetalheDoProfissional>(api, '/api/clinicas/movimento/profissionais/vf-movimento-rafael').podeEditar, false);
+    assert.throws(() => put(api, '/api/clinicas/movimento/profissionais/vf-movimento-rafael/permissoes', { permissoes: [] }), erroCom(403));
+  });
+
+  it('só o responsável dá a permissão de profissionais', () => {
+    const { mundo, api } = comoProfissional();
+    mundo.vinculos.find((v) => v.id === 'vf-respira-rafael')!.permissoes.push('PROFISSIONAIS');
+    assert.throws(() => put(api, '/api/clinicas/respira/profissionais/vf-respira-marcos/permissoes', { permissoes: ['EXERCICIOS', 'PROFISSIONAIS'] }), erroCom(403));
+    const marcos = put(api, '/api/clinicas/respira/profissionais/vf-respira-marcos/permissoes', { permissoes: ['EXERCICIOS', 'AGENDA'] }) as DetalheDoProfissional;
+    assert.deepEqual(marcos.cargo.permissoes, ['EXERCICIOS', 'AGENDA']);
+  });
+
+  it('profissional desativado perde o acesso à clínica (CLI-Q6)', () => {
+    const { mundo, api } = comoProfissional();
+    post(api, '/api/clinicas/movimento/profissionais/vf-movimento-bruno/desativar');
+    const doBruno = criarServidor(mundo, 'bruno');
+    assert.ok(!(doBruno({ metodo: 'GET', caminho: '/api/me/clinicas' }) as MinhaClinica[]).some((c) => c.id === 'movimento'));
+    assert.throws(() => doBruno({ metodo: 'GET', caminho: '/api/clinicas/movimento/painel' }), erroCom(404));
+  });
+
+  it('editar o exercício valida nome único, vídeo e tempos (EXE-Q1, MIN-A02)', () => {
+    const { api } = comoProfissional();
+    const id = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').exercicios!.find((e) => e.nome === 'Prancha apoiada')!.id;
+    const base = get<DetalheDoExercicio>(api, `/api/clinicas/movimento/exercicios/${id}`);
+    const edicao = { nome: base.nome, instrucoes: base.instrucoes, cuidados: base.cuidados, video: null, minijogo: base.minijogo, tempos: base.tempos, intervaloDias: base.intervaloDias };
+    const erroNo = (campo: string) => (e: unknown) => e instanceof ErroDaDemo && e.campos?.[campo] !== undefined;
+    assert.throws(() => put(api, `/api/clinicas/movimento/exercicios/${id}`, { ...edicao, nome: 'ponte de gluteo' }), erroNo('nome'));
+    assert.throws(() => put(api, `/api/clinicas/movimento/exercicios/${id}`, { ...edicao, video: 'https://exemplo.com/v' }), erroNo('video'));
+    assert.throws(() => put(api, `/api/clinicas/movimento/exercicios/${id}`, { ...edicao, tempos: { ...edicao.tempos, series: 0 } }), erroNo('series'));
+    const salvo = put(api, `/api/clinicas/movimento/exercicios/${id}`, { ...edicao, video: 'https://youtu.be/abc123', intervaloDias: 2 }) as DetalheDoExercicio;
+    assert.deepEqual([salvo.video, salvo.intervaloDias], ['https://youtu.be/abc123', 2]);
+  });
+
+  it('editar a clínica exige a permissão de clínica, e o CNPJ é opcional', () => {
+    const { api } = comoProfissional();
+    const dados = { nome: 'Clínica Movimento', cnpj: '', tag: 'movimento', uf: 'SP', cidade: 'São Paulo', especialidade: 'Ortopedia e esporte', publica: false };
+    const salvo = put(api, '/api/clinicas/movimento', dados) as DadosDaClinica;
+    assert.deepEqual([salvo.cnpj, salvo.publica], [null, false]);
+    assert.throws(() => put(api, '/api/clinicas/respira', { ...dados, tag: 'respira' }), erroCom(403));
   });
 
   it('CLI-A07: sem a permissão de profissionais, não aprova pedido de profissional', () => {
@@ -275,6 +372,7 @@ describe('profissional na demonstração', () => {
     assert.ok(get<MinhaClinica[]>(api, '/api/me/clinicas').some((c) => c.id === criada.id));
     assert.throws(() => post(api, '/api/clinicas', { ...nova, tag: 'movimento' }), (e: unknown) => e instanceof ErroDaDemo && e.campos?.tag !== undefined);
     assert.throws(() => post(api, '/api/clinicas', { ...nova, tag: 'outra', cnpj: '123' }), (e: unknown) => e instanceof ErroDaDemo && e.campos?.cnpj !== undefined);
+    assert.equal((post(api, '/api/clinicas', { ...nova, tag: 'sem-cnpj', cnpj: '' }) as MinhaClinica).nome, nova.nome);
   });
 
   it('a busca acha só clínicas públicas em que ele não está, sem ligar para acento', () => {
