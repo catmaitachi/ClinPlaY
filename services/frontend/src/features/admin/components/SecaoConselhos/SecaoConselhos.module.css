@@ -291,6 +291,11 @@
 /* ---- Tabela ---- */
 .rolagem {
   overflow-x: auto;
+  /* Posicionada para ser o bloco de contenção dos `.sr-only` da tabela, que são
+     `position: absolute`. Sem isso eles se ancoravam fora da área rolável, não
+     eram recortados por ela e empurravam a página 1px além da tela no celular
+     (18/10/2026). */
+  position: relative;
   /* A rolagem é do bloco, e o anel de foco dos BOTÕES e dos CAMPOS de edição
      dentro dela é `box-shadow`, que vive fora da caixa do elemento. A folga
      interna é o que impede o recorte de cortá-lo rente, e ela é do tamanho do

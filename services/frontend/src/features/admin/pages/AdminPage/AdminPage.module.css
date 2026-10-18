@@ -1,1 +1,4 @@
-.conteudo { display: grid; gap: var(--cp-space-7); min-width: 0; }
+/* `minmax(0, 1fr)` e não a coluna implícita: ela é `auto`, cresce até o mínimo
+   de conteúdo dos filhos, e a grade de áreas (`auto-fit` com piso de 15rem)
+   pedia duas colunas no celular. A página passava da tela em 233px (18/10/2026). */
+.conteudo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cp-space-7); min-width: 0; }
