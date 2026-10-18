@@ -2,7 +2,7 @@
 .conteudo { width: 100%; max-width: var(--cp-container); margin-inline: auto; padding: var(--cp-space-6) var(--cp-gutter) var(--cp-space-9); display: grid; gap: var(--cp-space-6); min-width: 0; container-type: inline-size; }
 .navegacao { display: flex; flex-wrap: wrap; gap: var(--cp-space-2); }
 .link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: var(--cp-space-3) var(--cp-space-4); border-radius: var(--cp-radius-pill); color: var(--cp-text); font-weight: 800; text-decoration: none; }
-.link:hover { background: var(--cp-bg-sunken); }
+@media (hover: hover) and (pointer: fine) { .link:hover { background: var(--cp-bg-sunken); } }
 .selecionado { color: var(--cp-primary-text); background: var(--cp-bg-sunken); box-shadow: var(--cp-neu-inset); }
 .intro { display: grid; gap: var(--cp-space-2); }
 .intro h1 { margin: 0; font-size: var(--cp-step-4); line-height: var(--cp-leading-4); color: var(--cp-ink); letter-spacing: var(--cp-tracking-4); }

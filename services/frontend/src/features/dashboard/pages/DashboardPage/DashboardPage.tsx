@@ -38,7 +38,7 @@ export function DashboardPage() {
       </CabecalhoApp>
 
       <main className={styles.conteudo}>
-        <h1 className={styles.titulo}>Olá, {usuario.nome.split(' ')[0]}!</h1>
+        <h1 className={styles.titulo}>Olá, {usuario.nome.split(' ')[0]}</h1>
         <p className={styles.subtitulo}>
           Sua conta está ativa. A área de treinos entra aqui nas próximas entregas.
         </p>
