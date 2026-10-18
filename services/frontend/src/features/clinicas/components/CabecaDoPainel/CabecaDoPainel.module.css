@@ -25,7 +25,7 @@
   }
 }
 
-/* Recolher o trilho: peça que se manipula, só ícone, no canto acima dele. */
+/* Recolher o trilho: peça que se manipula, só ícone, à esquerda do seletor. */
 .trilho {
   position: relative;
   display: grid;

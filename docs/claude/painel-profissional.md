@@ -271,6 +271,19 @@ Oitava rodada (18/10/2026):
 - **Prévia no celular com menos zoom**: `zoom: 0.8` na caixa da prévia em
   formato celular. O `zoom` reduz também a caixa, então a tela segue cheia.
 
+Nona rodada (18/10/2026):
+
+- **Menu sem faixa reservada**: o `scrollbar-gutter: stable` deixava o respiro da
+  direita 12px maior que o da esquerda, e `both-edges` dobrava o respiro dos dois
+  lados. O menu quase nunca rola: não reserva, e fica com o mesmo padding nos dois
+  lados. Só o trilho (que rola sempre que uma seção abre) reserva.
+- **Botão do trilho à esquerda do seletor de clínica**, a pedido do Lucas.
+- **Slide do exercício**: objetivo, instruções e cuidados ao lado do vídeo (o
+  toggle "Instruções e cuidados" saiu); embaixo, a receita e os números nas
+  mesmas colunas do vídeo e da orientação. "Prévia" (pílula ao lado de Ajustar)
+  abre a janela estreita com o celular e o exercício já rodando
+  (`PreviaDoExercicio jaRodando`).
+
 ### Rotas
 
 `/dashboard` do profissional é uma porta (`InicioProfissionalPage`): vai à última

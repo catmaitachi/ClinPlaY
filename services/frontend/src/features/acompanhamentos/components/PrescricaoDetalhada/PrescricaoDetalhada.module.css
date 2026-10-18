@@ -77,10 +77,50 @@
   }
 }
 
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-3);
+}
+
+/* Ao lado do vídeo, o que o paciente lê: objetivo, instruções e cuidados. */
+.orientacao {
+  display: grid;
+  align-content: start;
+  gap: var(--cp-space-4);
+}
+
+.orientacao section {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.rotulo {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+/* Embaixo: a receita e os três números; largo, nas mesmas colunas do vídeo e
+   da orientação, para tudo alinhar. */
 .dados {
   display: grid;
   align-content: start;
   gap: var(--cp-space-4);
+}
+
+@container prescricao (min-width: 44rem) {
+  .dados {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--cp-space-7);
+  }
+
+  .dados .numeros {
+    padding-top: 0;
+    border-top: none;
+  }
 }
 
 .objetivo {

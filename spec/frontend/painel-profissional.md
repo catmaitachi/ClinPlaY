@@ -48,7 +48,7 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   visto) ou "Marcar consulta" (dia e horário). Resolvida, a linha desliza para o
   bloco certo. A linha inteira leva ao acompanhamento, que abre no meio sem tirar
   o menu nem o trilho.
-- **Trilho ao vivo** (recolhe pelo botão no canto do cabeçalho, no desktop; recolhido,
+- **Trilho ao vivo** (recolhe pelo botão do cabeçalho, à esquerda do seletor de clínica, no desktop; recolhido,
   o botão acende quando chega algo novo; menu e trilho abrem e recolhem deslizando;
   sem caixa, separado do conteúdo por um fio; seções com
   respiro e um fio entre elas): cada seção recolhe e expande, e a
@@ -114,8 +114,10 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   com confirmação. Renomear, marcar ou trocar a consulta (só o profissional do
   tratamento) e finalizar são pílulas iguais na cabeça, e cada ação abre numa
   janela que desce do topo. Os exercícios ficam num carrossel, um por vez na
-  largura toda, com o vídeo de apoio em destaque ao lado da receita; os nomes de
-  todos ficam em cima, com o que há de novo em cada um. Ajustar e adicionar também: o formulário à esquerda
+  largura toda, com o vídeo de apoio em destaque e, ao lado dele, as instruções e
+  os cuidados; embaixo, a receita e os números. "Prévia" abre o celular com o
+  exercício rodando, como o paciente vê. Os nomes de todos ficam em cima, com o
+  que há de novo em cada um. Ajustar e adicionar também: o formulário à esquerda
   e, à direita, um celular com a prévia da execução como o paciente vai ver
   (o mesmo molde de criar e editar um exercício da biblioteca). Tudo
   entra no histórico.

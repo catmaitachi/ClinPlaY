@@ -14,6 +14,8 @@ type Props = {
   acoes?: AcoesDoExercicio;
   /** `celular`: dentro da moldura do `Celular`, empilhada e sem o poço (a tela já é o fundo). */
   formato?: 'caixa' | 'celular';
+  /** Começa rodando: quem abriu já pediu a prévia (a janela do detalhe do acompanhamento). */
+  jaRodando?: boolean;
 };
 
 /**
@@ -21,8 +23,8 @@ type Props = {
  * paciente vai ver, sem registrar nada (spec/modulos/minijogos.md, "Prévia").
  * Parada, ela resume o jogo e a duração; tocada, o jogador roda ali dentro.
  */
-export function PreviaDoExercicio({ minijogo, tempos, acoes, formato = 'caixa' }: Props) {
-  const [rodando, setRodando] = useState(false);
+export function PreviaDoExercicio({ minijogo, tempos, acoes, formato = 'caixa', jaRodando = false }: Props) {
+  const [rodando, setRodando] = useState(jaRodando);
   const jogo = metadadosDe(minijogo);
 
   return (

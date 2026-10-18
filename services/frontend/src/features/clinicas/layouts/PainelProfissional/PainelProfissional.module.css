@@ -103,9 +103,7 @@
   height: calc(100dvh - var(--cabeca));
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* O lugar da barra fica reservado desde o começo: quando ela aparece (uma seção
-     do trilho abriu), nada encolhe. Fina e quase da cor do fundo. */
-  scrollbar-gutter: stable;
+  /* Barra fina e quase da cor do fundo. */
   scrollbar-width: thin;
   scrollbar-color: var(--cp-border-soft) transparent;
 }
@@ -128,6 +126,11 @@
 
 .trilho {
   grid-area: trilho;
+  /* O trilho rola sempre que uma seção abre: o lugar da barra fica reservado
+     desde o começo, e ela aparecer não encolhe nada. O menu não reserva: ele
+     quase nunca rola, e a reserva deixava o respiro da direita maior que o da
+     esquerda (reservar dos dois lados dobrava o respiro). */
+  scrollbar-gutter: stable;
   padding: var(--cp-space-4) var(--cp-space-4) var(--cp-space-6);
   border-left: 1px solid var(--cp-border-soft);
 }

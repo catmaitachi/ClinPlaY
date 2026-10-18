@@ -18,8 +18,8 @@ type Props = {
 /**
  * O conteúdo do cabeçalho do painel do profissional: a marca à esquerda (leva ao
  * início, que abre a última clínica) e, à direita, o seletor de clínica e o
- * retrato e, no canto, o botão que recolhe o trilho ao vivo (no celular o trilho
- * é uma aba, e o botão some).
+ * retrato, e antes do seletor o botão que recolhe o trilho ao vivo (no celular o
+ * trilho é uma aba, e o botão some).
  */
 export function CabecaDoPainel({ atual, clinicas, trilho }: Props) {
   const { usuario, sair } = useAuth();
@@ -30,8 +30,6 @@ export function CabecaDoPainel({ atual, clinicas, trilho }: Props) {
         <LogoHorizontal height={32} />
       </Link>
       <div className={styles.acoes}>
-        <SeletorDeClinica atual={atual} clinicas={clinicas} />
-        <MenuUsuario nome={usuario.nome} papel={ROTULO_PAPEL[usuario.papel]} avatar={usuario.avatar} onSair={() => void sair()} />
         {/* Recolhido, o ponto acende quando chega algo novo: o trilho não some calado. */}
         <button
           type="button"
@@ -45,6 +43,8 @@ export function CabecaDoPainel({ atual, clinicas, trilho }: Props) {
           <span className="sr-only">Ao vivo</span>
           {trilho.recolhido && trilho.novidade && <span className={styles.novidade} aria-hidden="true" />}
         </button>
+        <SeletorDeClinica atual={atual} clinicas={clinicas} />
+        <MenuUsuario nome={usuario.nome} papel={ROTULO_PAPEL[usuario.papel]} avatar={usuario.avatar} onSair={() => void sair()} />
       </div>
     </>
   );

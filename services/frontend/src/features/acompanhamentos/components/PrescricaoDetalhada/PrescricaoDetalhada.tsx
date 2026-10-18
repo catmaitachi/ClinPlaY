@@ -10,6 +10,8 @@ import { resumoDaPrescricao, type Tendencia } from '../../resumo';
 import type { AcompanhamentoDto, ExecucaoDto, PrescricaoDto, SituacaoDoAcompanhamento } from '../../types';
 import { FormularioDePrescricao } from '../FormularioDePrescricao/FormularioDePrescricao';
 import { VideoDoExercicio } from '../../../clinicas/components/VideoDoExercicio/VideoDoExercicio';
+import { Celular } from '../../../../components/ui/Celular/Celular';
+import { PreviaDoExercicio } from '../../../clinicas/components/PreviaDoExercicio/PreviaDoExercicio';
 import { ListaDeExecucoes } from '../ListaDeExecucoes/ListaDeExecucoes';
 import styles from './PrescricaoDetalhada.module.css';
 
@@ -54,19 +56,20 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
 /**
  * Um exercício do acompanhamento visto pelo profissional, um por vez no carrossel
  * da tela: embaixo do nome, o estado de hoje e a tendência, em etiquetas; à
- * esquerda, o vídeo de apoio em destaque; à direita, o que foi prescrito e
- * quantas vezes foi feito; embaixo, na largura toda, a dificuldade semana a
- * semana, em linha. Depois, a um toque cada, as instruções e as execuções DESTE
+ * esquerda, o vídeo de apoio em destaque e, ao lado dele, o objetivo, as
+ * instruções e os cuidados; embaixo, o que foi prescrito e quantas vezes foi
+ * feito e, na largura toda, a dificuldade semana a semana, em linha. "Prévia"
+ * abre o celular com o exercício rodando. Depois, a um toque, as execuções DESTE
  * exercício (com a marca do que é novo, visível mesmo recolhido). Quem pode mudar
  * o acompanhamento ajusta numa janela que desce do topo.
  */
 export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje, podeEditar, aoMudar, aoVer, vendo = false }: Props) {
-  const [ajustando, setAjustando] = useState(false);
-  const [aberto, setAberto] = useState<{ instrucoes: boolean; execucoes: boolean }>({ instrucoes: false, execucoes: false });
+  const [janela, setJanela] = useState<'ajustar' | 'previa' | null>(null);
+  const [execucoesAbertas, setExecucoesAbertas] = useState(false);
   const r = resumoDaPrescricao(execucoes, p.id);
   const minhas = execucoes.filter((e) => e.prescricaoId === p.id);
   const novas = aoVer ? minhas.filter((e) => !e.vistoPeloProfissional && e.dificuldade !== null) : [];
-  const alternar = (qual: keyof typeof aberto) => setAberto((a) => ({ ...a, [qual]: !a[qual] }));
+  const fechar = () => setJanela(null);
   const tendencia = r.tendencia && TENDENCIA[r.tendencia];
   const titulo = `prescricao-${p.id}`;
 
@@ -87,35 +90,65 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
             )}
           </div>
         </div>
-        {podeEditar && (
-          <Pilula icone="tune" onClick={() => setAjustando(true)}>
-            Ajustar
+        <div className={styles.acoes}>
+          <Pilula icone="sports_esports" onClick={() => setJanela('previa')}>
+            Prévia
           </Pilula>
-        )}
+          {podeEditar && (
+            <Pilula icone="tune" onClick={() => setJanela('ajustar')}>
+              Ajustar
+            </Pilula>
+          )}
+        </div>
       </header>
 
-      <Dialogo aberto={ajustando} titulo={`Ajustar ${p.exercicio.nome}`} largura="largo" aoFechar={() => setAjustando(false)}>
+      <Dialogo aberto={janela === 'ajustar'} titulo={`Ajustar ${p.exercicio.nome}`} largura="largo" aoFechar={fechar}>
         <FormularioDePrescricao
           modo="ajustar"
           prescricao={p}
-          aoCancelar={() => setAjustando(false)}
+          aoCancelar={fechar}
           aoSalvar={(a) => {
-            setAjustando(false);
+            fechar();
             aoMudar(a);
           }}
         />
       </Dialogo>
 
+      {/* A prévia como o paciente vê, no celular, já rodando: o toque que abriu foi o pedido. */}
+      <Dialogo aberto={janela === 'previa'} titulo={`Prévia de ${p.exercicio.nome}`} aoFechar={fechar}>
+        <Celular>
+          <PreviaDoExercicio minijogo={p.minijogo} tempos={p.config} acoes={p.acoes} formato="celular" jaRodando />
+        </Celular>
+      </Dialogo>
+
       <div className={styles.corpo}>
         <VideoDoExercicio nome={p.exercicio.nome} video={p.exercicio.video} />
 
-        <div className={styles.dados}>
+        <div className={styles.orientacao}>
           {p.objetivo && (
             <p className={styles.objetivo}>
               <Simbolo nome="flag" tamanho={1.05} />
               {p.objetivo}
             </p>
           )}
+          <section aria-labelledby={`${titulo}-instrucoes`}>
+            <h4 id={`${titulo}-instrucoes`} className={styles.rotulo}>
+              Instruções
+            </h4>
+            <p className={styles.texto}>{p.exercicio.instrucoes}</p>
+          </section>
+          {p.exercicio.cuidados && (
+            <section aria-labelledby={`${titulo}-cuidados`}>
+              <h4 id={`${titulo}-cuidados`} className={styles.rotulo}>
+                Cuidados
+              </h4>
+              <p className={styles.cuidados}>{p.exercicio.cuidados}</p>
+            </section>
+          )}
+        </div>
+      </div>
+
+      <div className={styles.dados}>
 
           {/* A receita em duas linhas de leitura corrida, no lugar de uma ficha de seis caixas. */}
           <div className={styles.receita}>
@@ -156,7 +189,6 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
               <dt>dificuldade média</dt>
             </div>
           </dl>
-        </div>
       </div>
 
       <figure className={styles.grafico}>
@@ -178,16 +210,12 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
       </figure>
 
       <div className={styles.rodape}>
-        <button type="button" className={styles.abrir} aria-expanded={aberto.instrucoes} aria-controls={`${titulo}-instrucoes`} onClick={() => alternar('instrucoes')}>
-          <Simbolo nome="expand_more" tamanho={1.15} className={styles.seta} />
-          Instruções e cuidados
-        </button>
-        <button type="button" className={styles.abrir} aria-expanded={aberto.execucoes} aria-controls={`${titulo}-execucoes`} onClick={() => alternar('execucoes')}>
+        <button type="button" className={styles.abrir} aria-expanded={execucoesAbertas} aria-controls={`${titulo}-execucoes`} onClick={() => setExecucoesAbertas((v) => !v)}>
           <Simbolo nome="expand_more" tamanho={1.15} className={styles.seta} />
           Execuções <span className={styles.quantas}>{minhas.length}</span>
           {novas.length > 0 && <span className={styles.novas}>{novas.length === 1 ? '1 nova' : `${novas.length} novas`}</span>}
         </button>
-        {aberto.execucoes && novas.length > 1 && aoVer && (
+        {execucoesAbertas && novas.length > 1 && aoVer && (
           <Button type="button" variant="link" inline size="sm" disabled={vendo} onClick={() => aoVer(novas.map((e) => e.id))} className={styles.todas}>
             <Simbolo nome="check" tamanho={1.05} />
             Marcar as {novas.length} como vistas
@@ -195,14 +223,7 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
         )}
       </div>
 
-      {aberto.instrucoes && (
-        <div id={`${titulo}-instrucoes`} className={styles.painel}>
-          <p className={styles.texto}>{p.exercicio.instrucoes}</p>
-          {p.exercicio.cuidados && <p className={styles.cuidados}>{p.exercicio.cuidados}</p>}
-        </div>
-      )}
-
-      {aberto.execucoes && (
+      {execucoesAbertas && (
         <div id={`${titulo}-execucoes`} className={styles.painel}>
           <ListaDeExecucoes execucoes={minhas} aoVer={aoVer && ((id) => aoVer([id]))} semExercicio />
         </div>
