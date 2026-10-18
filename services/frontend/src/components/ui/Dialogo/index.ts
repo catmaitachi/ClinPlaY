@@ -1,0 +1,1 @@
+export { Dialogo } from './Dialogo';

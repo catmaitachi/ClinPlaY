@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
-import { Celular } from '../Celular/Celular';
+import { Celular } from '../../../../components/ui/Celular/Celular';
 import styles from './JogoIsometria.module.css';
 
 /* O exercício real dura 30 s; na landing ele é uma amostra de 3. */

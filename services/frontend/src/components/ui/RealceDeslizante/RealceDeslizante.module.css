@@ -1,0 +1,34 @@
+/* O fundo único que desliza sob o item apontado. Fica atrás do conteúdo da
+   lista (`isolation` + `z-index: -1`) e na frente do fundo dela. */
+.lista {
+  position: relative;
+  isolation: isolate;
+}
+
+.lista::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: var(--realce-l, 0);
+  height: var(--realce-a, 0);
+  border-radius: var(--realce-raio, var(--cp-radius-sm));
+  background: var(--realce-fundo, var(--cp-surface));
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(var(--realce-x, 0), var(--realce-y, 0));
+  transition: opacity var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.lista[data-realce]::before {
+  opacity: 1;
+}
+
+.lista[data-realce='ativo']::before {
+  transition:
+    opacity var(--cp-dur-fast) var(--cp-ease-out),
+    transform var(--cp-dur-base) var(--cp-ease-out),
+    width var(--cp-dur-base) var(--cp-ease-out),
+    height var(--cp-dur-base) var(--cp-ease-out);
+}

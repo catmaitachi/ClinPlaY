@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
+import { EcoDoTexto } from '../EcoDoTexto/EcoDoTexto';
 import { Simbolo } from '../Simbolo/Simbolo';
 import fieldStyles from '../fieldStyles.module.css';
 import styles from './CampoDeBusca.module.css';
@@ -20,6 +21,7 @@ type CampoDeBuscaProps = {
  */
 export function CampoDeBusca({ rotulo, valor, aoMudar, placeholder, className }: CampoDeBuscaProps) {
   const id = useId();
+  const campo = useRef<HTMLInputElement>(null);
   return (
     <div className={[styles.campo, className].filter(Boolean).join(' ')} role="search">
       <label htmlFor={id} className="sr-only">
@@ -30,6 +32,7 @@ export function CampoDeBusca({ rotulo, valor, aoMudar, placeholder, className }:
       </span>
       <input
         id={id}
+        ref={campo}
         type="search"
         className={`${fieldStyles.input} ${styles.input}`}
         value={valor}
@@ -38,6 +41,7 @@ export function CampoDeBusca({ rotulo, valor, aoMudar, placeholder, className }:
         spellCheck={false}
         onChange={(e) => aoMudar(e.target.value)}
       />
+      <EcoDoTexto alvo={campo} valor={valor} />
       {valor && (
         <button type="button" className={styles.limpar} onClick={() => aoMudar('')} aria-label="Limpar a busca">
           <Simbolo nome="close" tamanho={1.05} />

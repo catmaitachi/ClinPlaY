@@ -800,7 +800,9 @@ a ordem, o hero e as portas de cadastro.
 - **"Para quem é" saiu.** As três vitrines que vieram no lugar dele já são os
   três públicos, cada um com a sua tela. A versão não commitada do componente
   está em `git stash list` ("backup: Audiences antes de sair da landing").
-- **Um celular só, em toda a página** (`Celular`, segunda rodada do mesmo dia).
+- **Um celular só, em toda a página** (`Celular`, segunda rodada do mesmo dia;
+  desde 18/10/2026 em `components/ui/Celular`, porque a prévia do exercício no
+  painel do profissional também o usa).
   A proporção do iPhone da Magic UI (quase 1:2,04) num aparelho estreito dava
   uma torre de 488px com aro navy de 6px, e o dono leu como "fino, alto e de
   borda grossa". Agora é 10:17 com 16,5rem (~450px de altura), aro de 0,3rem com

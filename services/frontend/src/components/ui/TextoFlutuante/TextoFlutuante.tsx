@@ -4,6 +4,8 @@ import styles from './TextoFlutuante.module.css';
 type TextoFlutuanteProps = {
   /** O título inteiro, ou em partes quando um trecho tem estilo próprio. */
   partes: Array<string | { texto: string; className?: string }>;
+  /** Toca ao montar, sem esperar a cena: o título das abas do painel. */
+  aoMontar?: boolean;
 };
 
 /** Passo entre letras. Mais curto que o do original, a pedido (17/10/2026). */
@@ -22,7 +24,7 @@ const ESCALONAMENTO_MAX_MS = 300;
  * Leitor de tela recebe o texto inteiro numa cópia escondida, e as letras soltas
  * ficam fora da árvore de acessibilidade.
  */
-export function TextoFlutuante({ partes }: TextoFlutuanteProps) {
+export function TextoFlutuante({ partes, aoMontar = false }: TextoFlutuanteProps) {
   const trechos = partes.map((p) => (typeof p === 'string' ? { texto: p } : p));
   const total = trechos.reduce((n, t) => n + Array.from(t.texto.replace(/\s/g, '')).length, 0);
   const passo = Math.min(PASSO_MS, ESCALONAMENTO_MAX_MS / Math.max(total, 1));
@@ -31,7 +33,7 @@ export function TextoFlutuante({ partes }: TextoFlutuanteProps) {
   return (
     <>
       <span className="sr-only">{trechos.map((t) => t.texto).join('')}</span>
-      <span className={styles.visual} aria-hidden="true">
+      <span className={styles.visual} data-ao-montar={aoMontar || undefined} aria-hidden="true">
         {trechos.map((trecho, i) => (
           <span key={i} className={trecho.className}>
             {trecho.texto.split(/(\s+)/).map((palavra, j) => {

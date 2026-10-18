@@ -7,7 +7,7 @@ type CelularProps = {
 };
 
 /**
- * Moldura de celular dos mocks da landing.
+ * Moldura de celular: os mocks da landing e a prévia do exercício no painel.
  *
  * O paciente usa o produto no celular, e a janela de navegador com semáforos
  * que os mocks usavam era o aparelho errado. Proporção e raio vêm do mockup de

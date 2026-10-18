@@ -1,0 +1,104 @@
+/* Desce do topo e para perto dele: a ação chega de onde a pessoa está lendo (o
+   título da tela), e não do meio, onde cobriria o assunto. */
+.dialogo {
+  width: min(32rem, calc(100% - 2 * var(--cp-space-4)));
+  max-height: calc(100dvh - 2 * var(--cp-space-6));
+  margin: var(--cp-space-6) auto auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-shadow-float);
+  color: var(--cp-text);
+  overscroll-behavior: contain;
+}
+
+.dialogo[data-largura='largo'] {
+  width: min(60rem, calc(100% - 2 * var(--cp-space-4)));
+}
+
+.dialogo::backdrop {
+  background: rgba(var(--cp-shadow-tint), 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialogo[open] {
+    animation: descer var(--cp-dur-slow) var(--cp-ease-out) both;
+  }
+
+  .dialogo[open]::backdrop {
+    animation: escurecer var(--cp-dur-base) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes descer {
+  from {
+    opacity: 0;
+    transform: translateY(-3rem);
+  }
+}
+
+@keyframes escurecer {
+  from {
+    opacity: 0;
+  }
+}
+
+.miolo {
+  display: grid;
+  gap: var(--cp-space-5);
+  padding: var(--cp-space-5) var(--cp-space-6) var(--cp-space-6);
+}
+
+@media (max-width: 30rem) {
+  .miolo {
+    padding-inline: var(--cp-space-4);
+  }
+}
+
+.cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-4);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.fechar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--cp-touch-target);
+  height: var(--cp-touch-target);
+  margin-right: calc(-1 * var(--cp-space-2));
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--cp-text-soft);
+  cursor: pointer;
+}
+
+.fechar:active {
+  background: var(--cp-bg-sunken);
+}
+
+.fechar:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fechar:hover {
+    color: var(--cp-ink);
+  }
+}

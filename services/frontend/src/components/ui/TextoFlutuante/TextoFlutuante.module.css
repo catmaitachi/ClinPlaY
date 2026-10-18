@@ -24,7 +24,8 @@
     opacity: 0;
   }
 
-  :global(html.cenas:not([data-reduzir-movimento='true'])) :global([data-cena][data-entrou]) .letra {
+  :global(html.cenas:not([data-reduzir-movimento='true'])) :global([data-cena][data-entrou]) .letra,
+  :global(html:not([data-reduzir-movimento='true'])) .visual[data-ao-montar] .letra {
     animation: flutuar 0.5s linear var(--atraso) both;
   }
 }

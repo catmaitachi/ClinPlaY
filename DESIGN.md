@@ -335,10 +335,16 @@ Tátil e físico; a tecla é a assinatura do produto. Importe `components/ui/But
 - **`CampoDeBusca`:** o mesmo poço dos campos, lupa à esquerda, "limpar" de 44px à direita quando há termo; rótulo só para o leitor de tela. No painel, é o primeiro item da barra da aba.
 - **`Interruptor`:** `<button role="switch">` com o conteúdo à esquerda e o trilho à direita (poço; ligado, `--cp-primary`, com o botão branco deslizando). Vale no toque; para o que só vale depois de "Salvar", caixa de seleção. Travado, o trilho a 55%.
 - **`Segmentado compacto`:** o trilho inteiro mede 44px, para dividir uma barra com um botão comum na mesma altura.
-- **Barra da aba (painel do profissional):** a primeira linha de toda aba, sem título visível, na ordem busca, "Filtros" (pílula em relevo que afunda quando aberta, com contador verde), ações à direita. As opções de filtro são pílulas-rádio, recolhidas até o botão abrir.
+- **Barra da aba (painel do profissional):** a primeira linha de toda aba, na ordem nome da aba (título com `TextoFlutuante aoMontar`), busca (a peça que encolhe), "Filtros" (pílula em relevo que afunda quando aberta, com contador verde), "Limpar filtros" ao lado quando algum vale, ações à direita. Abertos, cada filtro é uma linha: o nome numa coluna de 8rem e as pílulas-rádio ao lado.
+- **`EcoDoTexto`:** nos campos de texto livre (`TextField` de tipos digitáveis, `CampoDeBusca`, `TextAreaField`), a letra que acabou de entrar sobe com o `flutuar` do título da landing, encurtado (0,32 s). O campo fica com o texto transparente (cursor e seleção continuam dele) e o eco desenha as letras por cima, copiando caixa e tipografia. Fora com menos movimento, em senha, data e hora, e quando o navegador preenche sozinho.
 - **Style:** `--cp-field-bg`, fio `--cp-border`, raio lg, `--cp-neu-inset`, 44px mínimo, ícone à esquerda, valor em Inter 600 `--cp-step-0`.
 - **Focus:** borda `--cp-primary`, fundo `--cp-surface`, `--cp-neu-inset` mais `--cp-ring-focus` (o poço não sai da superfície).
 - **Label:** Inter 700 `--cp-step--1` em `--cp-text`; dica em `--cp-text-muted`.
+
+### Janelas e listas
+- **`Dialogo`:** o `<dialog>` nativo em modo modal, que desce do topo (3rem, `--cp-dur-slow`) e para a `--cp-space-6` dele; fundo escurecido a 35% do tom das sombras; fecha com Esc, no "x" e tocando fora. `estreito` (32rem) para uma pergunta ou um campo; `largo` (60rem) para formulário com prévia. O conteúdo só existe aberto. No painel, as ações do tratamento (renomear, consulta, finalizar, ajustar e adicionar exercício) abrem nele.
+- **`useRealceDeslizante`:** o hover de lista é UM fundo (`::before` do contêiner) que desliza de item em item (`--cp-dur-base`), em vez de apagar num e acender no outro; chegando de fora, aparece já no lugar. Só com ponteiro fino. O item não pinta fundo no hover. `--realce-fundo` e `--realce-raio` ajustam ao contexto.
+- **`Celular`:** a moldura de aparelho da landing, agora no design system: a prévia do exercício no painel roda dentro dela, com os degraus grandes de tipografia descidos ao tamanho de celular.
 
 ### Navigation
 - **Cabeçalho do app** (`CabecalhoApp`): `LogoHorizontal` à esquerda, avatar circular à direita. Páginas públicas usam `CabecalhoPublico` (pílula fixa, chrome que dissolve por máscara, nunca fio duro) e `RodapePublico` com o `Logo` empilhado.
