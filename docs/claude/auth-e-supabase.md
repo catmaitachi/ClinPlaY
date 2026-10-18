@@ -61,29 +61,15 @@ formulário viajam no `user_metadata` e o `AuthContext` provisiona o perfil sozi
 primeira vez que encontra sessão sem perfil. Se faltar algo, a UI cai em
 `/completar-perfil`.
 
-### Perfil de teste em desenvolvimento (`?mock=`, 18/10/2026)
+### Perfis de teste e a demonstração (18/10/2026)
 
-Para ver as telas de cada papel e estado da conta sem ter uma conta real de cada
-tipo, `?mock=<nome>` em qualquer URL do `vite dev` entra como um perfil fixo:
-`paciente`, `fisioterapeuta`, `admin`, `em-analise` (admin recém-cadastrado,
-`BLOQUEADO`) e `desabilitada` (`INATIVO` com `desabilitadoEm`). `?mock=sair`, ou o
-link do selo no canto da tela, volta ao normal. A escolha fica no
-`sessionStorage` da aba.
-
-- **Onde mora:** `lib/perfilDeTeste.ts` lê o parâmetro (a entrada `main.tsx` o lê
-  em toda carga, inclusive na landing); o `AuthShell` troca o `AuthProvider` pelo
-  `AuthDeTeste` (`features/auth/components/AuthDeTeste`, com os perfis em
-  `perfis.ts`). O `ProtectedRoute` e as telas não sabem que é teste.
-- **Nunca grava na conta real.** Com um perfil de teste ativo, `lib/supabase.ts`
-  cria o cliente com `persistSession: false`: ele não lê a sessão guardada na aba,
-  então `lib/api` manda as requisições sem token e o backend recusa com 401. Sem
-  isso, um "Salvar" no perfil de teste iria com o token de quem está logado de
-  verdade. A tela mostra o erro, e é o comportamento certo: o mock serve para VER.
-- **Fora do build de produção.** Toda chamada vem atrás de `import.meta.env.DEV`;
-  no build o ramo é constante falsa e o código sai do pacote. Conferido: nenhum
-  texto do mock no `dist`, e a entrada com o mesmo tamanho.
-- Trocar de perfil pede uma carga nova da página (o cliente do Supabase decide na
-  carga), por isso o selo sai por `href` e não por rota.
+Para ver as telas de cada papel e estado da conta sem conta real, use a
+demonstração: `?demo=paciente` e `?demo=profissional` em qualquer URL (públicos), e
+só no `vite dev` `?demo=admin`, `?demo=em-analise` e `?demo=desabilitada`.
+`?demo=sair` volta ao normal. Com um perfil ativo, o `AuthShell` monta a
+`SessaoDeDemonstracao` no lugar do `AuthProvider`, o cliente do Supabase não lê a
+sessão real da aba e `lib/api` responde pela API de demonstração. Tudo em
+`docs/claude/demo.md`. (Até 18/10/2026 isto era o `?mock=`, só de desenvolvimento.)
 
 ### O e-mail é espelho do GoTrue, e espelho se reconcilia
 

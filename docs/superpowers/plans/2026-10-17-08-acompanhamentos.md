@@ -295,6 +295,9 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 
 ### Task 8: Telas do paciente
 
+> **Andamento (18/10/2026):** as telas do paciente existem desde a demonstração, em `features/acompanhamentos/` (início Semana viva, acompanhamento, execução e feedback), lendo `GET /api/me/acompanhamentos`, `GET /api/acompanhamentos/{id}` e os endpoints de execução deste plano (contrato em `features/acompanhamentos/types.ts`). A regra de rótulo ficou em `formato.ts`, não em `disponibilidade.ts`. Esta tarefa passa a ser: servir os endpoints, revisar as telas com dado real e ligar a chave `acompanhamentos` em `lib/modulos.ts`. Decisão de tela: "último dia" só para prazo de vários dias.
+
+
 **Files:** (o paciente não tem nenhuma tela de acompanhamento na branch; tudo aqui é novo)
 - Create: `features/acompanhamentos/` com `api.ts`, `types.ts`, `disponibilidade.ts` (+ `disponibilidade.test.ts`), `relogio.ts` (+ `relogio.test.ts`), `hooks/`, `components/` (`CartaoDePrescricao`, `ContagemParaLiberar`, `FormularioDeFeedback`, `HistoricoDeExecucoes`, `PropostaRecebida`), `pages/MeusAcompanhamentosPage`, `pages/AcompanhamentoPage`, `pages/ExecutarPage`
 - Create: `features/minijogo/` já existente (plano de minijogos): `Jogador`, `useFilaDeConclusao`
@@ -322,6 +325,9 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 ---
 
 ### Task 9: Telas do profissional
+
+> **Andamento (18/10/2026):** o acompanhamento visto pelo profissional (adesão e dificuldade por semana, execuções com a marca de não visto, `POST /api/feedbacks/{execucaoId}/visto`) existe desde a demonstração, na mesma `AcompanhamentoPage`.
+
 
 **Files:** (estende `TratamentosPage`, `TratamentoPage`, `SeletorPaciente` e `SeletorExercicio` da branch, renomeadas para acompanhamentos)
 - Create: `features/acompanhamentos/profissional/` com `pages/AcompanhamentosDaClinicaPage`, `pages/NovaPropostaPage`, `pages/AcompanhamentoDoProfissionalPage`, `components/` (`SeletorDePaciente`, `LinhaDePrescricao`, `ListaDeFeedbacks`, `AvisoSemProximaConsulta`, `TrocarProfissional`), `proposta.ts` (+ `proposta.test.ts`), `feedbacks.ts` (+ `feedbacks.test.ts`)

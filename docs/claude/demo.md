@@ -1,0 +1,95 @@
+# Demonstração, API de demonstração e perfis de teste
+
+Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão. A
+spec é `spec/frontend/demo.md` (decisões F10 e F11).
+
+### A demo não tem tela própria (18/10/2026)
+
+O que o visitante vê pela landing ("Ver demonstração", no hero) são as telas do
+sistema. Só a fonte dos dados muda: com um perfil de demo ativo, `lib/api`
+responde pela **API de demonstração** (`lib/demo/`), que roda no navegador e
+segue os endpoints dos planos de módulo. Quando o backend de um módulo existir,
+as telas não mudam.
+
+**Regra que não se quebra:** tela nova de módulo lê dados só por `lib/api`, com os
+caminhos e formatos dos planos. Nada de `if (demo)` em componente. Se a tela
+precisa de um dado que a API de demonstração não tem, o dado entra no
+`lib/demo/servidor.ts` e no contrato (`features/<modulo>/types.ts`), e o plano do
+módulo registra o endpoint.
+
+### Como entrar
+
+- `/demo` escolhe entre paciente e profissional. Por baixo, é `?demo=paciente` ou
+  `?demo=profissional` em qualquer URL; `?demo=sair` volta ao normal. A escolha
+  fica no `sessionStorage` da aba (`lib/demo/sessao.ts`).
+- Só no `vite dev`: `?demo=admin`, `?demo=em-analise` e `?demo=desabilitada`, os
+  perfis de estado da conta, para ver essas telas sem pedir login a ninguém
+  (era o `?mock=`, que virou este mecanismo).
+- O selo fixo no canto diz "Demonstração com dados fictícios" e oferece trocar de
+  perfil, criar conta e sair. Trocar e sair recarregam a página: o cliente do
+  Supabase decide na carga se lê a sessão real.
+
+### O que mora onde
+
+| Peça | Onde |
+|---|---|
+| Quem está na demo | `lib/demo/sessao.ts` (`perfilDaDemo`, `entradaDaDemo`) |
+| O "banco" fictício | `lib/demo/mundo.ts` (`criarMundo(hoje)`): pessoas, clínicas, cargos, acompanhamentos, prescrições, execuções |
+| As regras | `lib/demo/regras/`: linha do tempo da prescrição, barra, streak, dias |
+| Os endpoints | `lib/demo/servidor.ts` (`criarServidor(mundo, pessoaId)`) |
+| A ponte com o navegador | `lib/demo/cliente.ts`, carregado por `import()` dentro do `lib/api` |
+| A sessão sem Supabase | `features/auth/components/SessaoDeDemonstracao` (perfis em `perfis.ts`) |
+| A porta | `features/demo/pages/EscolhaDaDemoPage` (rota `/demo`) |
+
+- **As datas são relativas a hoje.** O mundo nasce com `hoje + deslocamento`, então
+  a demo nunca envelhece: a Marina sempre tem a consulta do joelho daqui a 3 dias.
+- **O mundo vive na memória da aba.** Uma execução feita na demo é registrada e
+  tudo reage (o exercício bloqueia, a barra anda, a streak sobe); recarregar
+  recomeça do zero.
+- **Os números são calculados, não escritos.** Barra, streak, liberação, prazo e
+  adesão saem das regras sobre o histórico de execuções, como o servidor fará. O
+  teste `servidor.test.ts` confere os números que a spec da demo promete
+  (streak 6, barras 77/80, 22/44 e 21/21) e que nenhuma execução escrita cai num
+  dia bloqueado. Mexeu no mundo, rode `npm test`.
+- **Nada da demo grava na conta real.** Na demo, `lib/supabase.ts` cria o cliente
+  com `persistSession: false`: ele não lê a sessão guardada, e qualquer chamada
+  que escapasse sairia sem token.
+- **Nada da demo pesa em quem não a abre.** O mundo e o servidor ficam no pedaço
+  `cliente` (7,4 kB gzip), carregado só com um perfil ativo; a porta `/demo` é
+  `lazy`. Medido em 18/10/2026: nenhum texto do mundo no pacote de entrada.
+
+### As telas fora da demo: `lib/modulos.ts`
+
+As telas de paciente e profissional existem desde a demo, mas o backend desses
+módulos ainda não. Fora da demo, quem está logado de verdade continua vendo o
+painel provisório, porque `moduloDisponivel('acompanhamentos')` e
+`moduloDisponivel('clinicas')` são falsos até o servidor servir os endpoints.
+**Quem fecha o backend de um módulo liga a chave dele em `lib/modulos.ts`, no
+mesmo commit.**
+
+### Duas implementações das mesmas regras
+
+A regra de liberação, barra e streak existe em TypeScript (aqui) e vai existir em
+Java (planos 08 e 09). Para não divergirem, os testes dos dois lados citam os
+mesmos critérios de aceite (`ACO-A03` a `ACO-A05`, `ENG-A01` a `ENG-A06`). Quando o
+backend de um módulo chegar, a API de demonstração daquele módulo continua
+existindo para a demo, e uma divergência entre os dois é defeito de um deles.
+
+### Contrato que a demo acrescentou aos planos
+
+Endpoints que as telas usam e que os planos não listavam, já registrados neles:
+
+- `GET /api/me/clinicas` e `GET /api/clinicas/{id}/painel` (plano 03): o painel
+  junta numa resposta o que o cargo libera; seção que o cargo não libera não vem.
+- `GET /api/me/streak` devolve também os últimos 7 dias, com o estado de cada um
+  (plano 09, tarefa 4).
+- `PUT /api/me/modo-seguro` (plano 02, tarefa 6), e `modoSeguro` no perfil.
+
+### Decisões de tela que valem fora da demo
+
+- **"Último dia" só para prazo de vários dias.** Com intervalo de 1 dia, o prazo é
+  sempre o próprio dia; marcar todo exercício diário como último dia seria ruído.
+- **O início da paciente é a "Semana viva"**, escolhida pelo Lucas entre três
+  estruturas (contrato em `.impeccable/surfaces/`).
+- **Cargo legível:** "Responsável" (dourado), "Profissional" (sem permissão) ou as
+  permissões em lista natural ("Pacientes e agenda"), em `features/clinicas/cargo.ts`.

@@ -58,7 +58,7 @@ execução ainda hoje: a primeira que ela fizer sobe a streak.
 | Instituto Respira (respiratória) | Reabilitação pulmonar | Lívia Barros | Atrasada: perdeu os primeiros dias e retomou; barra abaixo da marca de hoje |
 | Clínica Equilíbrio (neurofuncional) | Equilíbrio e marcha | Caio Tanaka | Começou há 3 dias, em dia |
 
-- Streak atual 5 (os cinco dias desde a última perda, no Instituto Respira) e
+- Streak atual 6 (no dia da última perda, no Instituto Respira, ela fez outro exercício e a streak recomeçou em 1) e
   recorde 21.
 - Prescrições com Bolha e Dash, intervalos de 1 e 2 dias, uma bloqueada até
   amanhã, uma no último dia do prazo, as demais liberadas.
@@ -146,3 +146,25 @@ demonstração, desde que siga os endpoints dos planos.
 - **A branch da clínica** (`feat/clinica-exercicios-tratamentos`) tem telas de
   profissional próprias. As desta demo nascem na `main` pela spec; na integração
   (fase 0, tarefa 2), cada tela equivalente é comparada e fica a da spec.
+
+## Situação no código
+
+Medida em 18/10/2026: **feita**. A porta `/demo` e a tecla do hero; as telas reais
+de paciente (início Semana viva, acompanhamento, execução com a Bolha ou o Dash,
+feedback) e de profissional (início com as clínicas e o cargo, painel da clínica
+conforme o cargo, acompanhamento com adesão e dificuldade por semana, modo
+seguro); a API de demonstração em `lib/demo/`, com as regras testadas
+(`ACO-A02` a `ACO-A05`, `ACO-A08`, `ACO-A12`, `ENG-A01` a `ENG-A06`, `MIN-A01` a
+`MIN-A10` do lado do navegador). Como funciona e onde mexer: `docs/claude/demo.md`.
+
+Decisões de construção (minhas, sem base nesta spec):
+
+- Fora da demo, as telas novas ficam atrás de `lib/modulos.ts` até o backend de
+  cada módulo existir; quem logar de verdade continua vendo o painel provisório.
+- O contrato ganhou `GET /api/me/clinicas`, `GET /api/clinicas/{id}/painel`, os
+  últimos 7 dias em `GET /api/me/streak` e `PUT /api/me/modo-seguro`, registrados
+  nos planos 03, 09 e 02.
+- "Último dia" aparece só em prazo de vários dias; com intervalo de 1 dia ele
+  marcaria todo exercício diário.
+- As seções de gestão da clínica (solicitações, equipe, exercícios, agenda,
+  histórico) são de leitura nesta entrega.

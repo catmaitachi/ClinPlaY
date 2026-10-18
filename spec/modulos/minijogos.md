@@ -161,3 +161,10 @@ entre a landing e o minijogo do produto. E, na branch
 `feat/clinica-exercicios-tratamentos`, o enum `Jogo` com seis jogos de nome de
 protótipo, sem código: o plano o troca por Bolha e Dash (MIN-05). O plano é o de
 [minijogos](../../docs/superpowers/plans/2026-10-17-05-minijogos.md).
+
+**Atualização de 18/10/2026 (demonstração):** o lado do navegador existe na
+`main`. O roteiro e os limites da spec em `lib/minijogos/` (MIN-A03, MIN-A04), a
+máquina do jogador (MIN-A05 a MIN-A07) e, em `features/minijogo/`, a Bolha, o Dash,
+o modo de texto para movimento reduzido (MIN-A09), a prévia sem API (MIN-A10) e o
+catálogo com os dois (MIN-A01). Falta o servidor: `GET /api/minijogos` real e a
+validação da configuração (MIN-A02), hoje respondidos só pela API de demonstração.

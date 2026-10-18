@@ -258,6 +258,10 @@ seus; nenhum tipo entra no código sem entrar antes no plano e na spec. `[R:PLA-
 
 Uma feature por módulo em `features/<modulo>/` com `api.ts`, `types.ts`,
 `hooks/`, `components/`, `pages/`; páginas por `lazy`; nenhum import de barril.
+Desde 18/10/2026 as telas de paciente e profissional já existem, alimentadas pela
+API de demonstração (`lib/demo/`, ver `docs/claude/demo.md`) e guardadas fora da
+demo por `lib/modulos.ts` até o backend de cada módulo existir. `npm test` (executor
+do Node) já roda os testes de lógica pura.
 Transversal: `lib/tempoReal.ts` (conexão STOMP, `useEventos(tipo, aoReceber)`),
 `lib/api.ts` (já existe), `features/clinica-ativa/` (clínica selecionada, usada
 por todos os módulos de clínica). Testes de lógica pura com o executor do Node,
@@ -331,6 +335,7 @@ exigir a cobertura dos critérios.
 | 13 | [Landing](2026-10-17-13-landing.md) | A landing atual fechada: carga sob demanda, pendências, limpeza | 4 |
 | 14 | [Revisão final e aceite](2026-10-17-14-revisao-final-e-aceite.md) | Caminho do MVP, desempenho, acessibilidade, marca | 6 |
 | 15 | [Identidade visual no app](2026-10-17-15-identidade-visual-no-app.md) | A linguagem da landing nas telas que já existem; frontend puro, em paralelo à fase 0 | 5 |
+| 16 | Demonstração (sem plano próprio; desenho em [`spec/frontend/demo.md`](../../../spec/frontend/demo.md)) | Feita em 18/10/2026: telas reais de paciente e profissional com a API de demonstração, as tarefas 1, 3 e 4 de minijogos, e a porta `/demo` com a tecla no hero. As tarefas de tela dos planos 03, 08 e 09 viram ligar a chave em `lib/modulos.ts` quando o backend existir | feita |
 
 ## 9. Decisões que o Lucas precisa tomar
 

@@ -142,6 +142,9 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 
 ### Task 4: Eventos e telas
 
+> **Andamento (18/10/2026):** a `SemanaViva` (streak como semana) e a `BarraAteAConsulta` existem desde a demonstração, em `features/engajamento/`. O contrato ganhou os últimos 7 dias em `GET /api/me/streak` (`dias: [{dia, estado: fez|neutro|perdeu|pendente}]`), e `GET /api/acompanhamentos/{id}/graficos` segue o `GraficosDto`. Falta o tempo real (ENG-A03 sem recarregar) e o backend.
+
+
 **Files:**
 - Create: `modules/engajamento/eventos/EventosDeEngajamento.java` (`ENGAJAMENTO_ATUALIZADO` para o paciente, `GRAFICOS_ATUALIZADOS` para o profissional) e `OuvinteDeEngajamento.java` (ouve `PrazoPerdido`, `ProximaConsultaAlterada` e as execuções)
 - Create: `features/engajamento/` com `api.ts`, `types.ts`, `grafico.ts` (+ `grafico.test.ts`), `hooks/`, `components/` (`BarraDeProgresso`, `Streak`, `GraficoDeAdesao`, `GraficoDeDificuldade`, `TabelaAlternativa`)
