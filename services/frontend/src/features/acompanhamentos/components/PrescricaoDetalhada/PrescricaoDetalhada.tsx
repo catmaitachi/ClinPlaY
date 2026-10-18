@@ -9,6 +9,7 @@ import { dataCurta, duracaoAproximada, intervaloPorExtenso, quandoLibera } from 
 import { resumoDaPrescricao, type Tendencia } from '../../resumo';
 import type { AcompanhamentoDto, ExecucaoDto, PrescricaoDto, SituacaoDoAcompanhamento } from '../../types';
 import { FormularioDePrescricao } from '../FormularioDePrescricao/FormularioDePrescricao';
+import { VideoDoExercicio } from '../../../clinicas/components/VideoDoExercicio/VideoDoExercicio';
 import { ListaDeExecucoes } from '../ListaDeExecucoes/ListaDeExecucoes';
 import styles from './PrescricaoDetalhada.module.css';
 
@@ -51,10 +52,11 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
 }
 
 /**
- * Um exercício do acompanhamento visto pelo profissional: embaixo do nome, o minijogo,
- * o estado de hoje e a tendência, em etiquetas; à esquerda, o que foi prescrito e
- * quantas vezes foi feito; à direita, da mesma altura, a dificuldade semana a
- * semana, em linha. Embaixo, a um toque cada, as instruções e as execuções DESTE
+ * Um exercício do acompanhamento visto pelo profissional, um por vez no carrossel
+ * da tela: embaixo do nome, o estado de hoje e a tendência, em etiquetas; à
+ * esquerda, o vídeo de apoio em destaque; à direita, o que foi prescrito e
+ * quantas vezes foi feito; embaixo, na largura toda, a dificuldade semana a
+ * semana, em linha. Depois, a um toque cada, as instruções e as execuções DESTE
  * exercício (com a marca do que é novo, visível mesmo recolhido). Quem pode mudar
  * o acompanhamento ajusta numa janela que desce do topo.
  */
@@ -105,6 +107,8 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
       </Dialogo>
 
       <div className={styles.corpo}>
+        <VideoDoExercicio nome={p.exercicio.nome} video={p.exercicio.video} />
+
         <div className={styles.dados}>
           {p.objetivo && (
             <p className={styles.objetivo}>
@@ -153,25 +157,25 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
             </div>
           </dl>
         </div>
-
-        <figure className={styles.grafico}>
-          <figcaption className={styles.legenda}>Dificuldade por semana</figcaption>
-          {dificuldade ? (
-            <LineChart
-              compacto
-              preencher
-              rotulo={`Dificuldade média por semana em ${p.exercicio.nome}, de 0 a 5`}
-              pontos={dificuldade}
-              maximo={5}
-              marcas={[0, 5]}
-              formatar={(v) => String(v).replace('.', ',')}
-              vazio="Sem feedback ainda."
-            />
-          ) : (
-            <div className={styles.esperando} aria-hidden="true" />
-          )}
-        </figure>
       </div>
+
+      <figure className={styles.grafico}>
+        <figcaption className={styles.legenda}>Dificuldade por semana</figcaption>
+        {dificuldade ? (
+          <LineChart
+            compacto
+            preencher
+            rotulo={`Dificuldade média por semana em ${p.exercicio.nome}, de 0 a 5`}
+            pontos={dificuldade}
+            maximo={5}
+            marcas={[0, 5]}
+            formatar={(v) => String(v).replace('.', ',')}
+            vazio="Sem feedback ainda."
+          />
+        ) : (
+          <div className={styles.esperando} aria-hidden="true" />
+        )}
+      </figure>
 
       <div className={styles.rodape}>
         <button type="button" className={styles.abrir} aria-expanded={aberto.instrucoes} aria-controls={`${titulo}-instrucoes`} onClick={() => alternar('instrucoes')}>

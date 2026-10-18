@@ -245,6 +245,32 @@ Sétima rodada (18/10/2026):
 - **Clínica**: "Editar" é pílula e o formulário abre numa janela larga
   (`FormularioDaClinica naJanela`).
 
+Oitava rodada (18/10/2026):
+
+- **O trilho recolhe pelo cabeçalho**: botão só de ícone no canto
+  (`right_panel_close`/`open`), acima dele, escondido abaixo de 60rem (lá o
+  trilho é a aba "Ao vivo"). A escolha fica em `clinplay:trilho-recolhido`;
+  recolhido, um ponto verde acende no botão quando chega algo novo. O
+  `useLateral` do layout serve aos dois lados.
+- **Laterais animadas**: a `.painel` transiciona `grid-template-columns` (as
+  larguras vêm de variáveis e a grade interpola). O trilho recolhido vai a
+  `--trilho: 0px`; o conteúdo dele guarda a largura de aberto
+  (`min-width` a partir de `--trilho-aberto`) para ser cortado, não espremido, e
+  some com `visibility` atrasada até o fim do movimento, `inert` para o foco. A
+  `.painel` ganhou `overflow-x: clip` (o padding do trilho passaria da coluna
+  de largura zero); `clip` não quebra o sticky.
+- **Exercícios do acompanhamento em carrossel** (`Carrossel`, no design
+  system): um por vez na largura toda. Em cima, setas, os nomes como abas (com
+  "N novas" para o profissional do acompanhamento) e a posição; o item entra
+  deslizando do lado de onde veio. Só o item da vez existe: a altura é a dele,
+  e abrir instruções ou execuções não sobrevive à troca (escolha consciente).
+- **Vídeo no detalhe**: `PrescricaoDto.exercicio.video`, lido sempre do
+  exercício (EXE-Q4); o slide põe o `VideoDoExercicio` à esquerda e a receita
+  com os números à direita, e a dificuldade por semana desce para a largura
+  toda.
+- **Prévia no celular com menos zoom**: `zoom: 0.8` na caixa da prévia em
+  formato celular. O `zoom` reduz também a caixa, então a tela segue cheia.
+
 ### Rotas
 
 `/dashboard` do profissional é uma porta (`InicioProfissionalPage`): vai à última

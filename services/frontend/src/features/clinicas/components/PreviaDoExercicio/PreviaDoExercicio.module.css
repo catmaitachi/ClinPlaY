@@ -54,6 +54,10 @@
    grandes da tipografia descem ao tamanho de celular (o mínimo de cada clamp),
    porque aqui a largura é a de um aparelho, não a da janela. */
 .caixa[data-formato='celular'] {
+  /* O aparelho é pequeno na tela do profissional: o conteúdo desce de escala
+     junto, como num celular de verdade visto de longe. `zoom` reduz também a
+     caixa, então a tela continua cheia. */
+  zoom: 0.8;
   --cp-step-4: 1.52rem;
   --cp-step-5: 1.78rem;
   --cp-step-6: 2.05rem;

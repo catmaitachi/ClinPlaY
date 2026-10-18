@@ -28,7 +28,8 @@ export type EstadoDaPrescricaoDto = {
 export type PrescricaoDto = {
   id: string;
   /** Texto do exercício, sempre o atual da biblioteca (EXE-Q4). */
-  exercicio: { id: string; nome: string; instrucoes: string; cuidados: string | null };
+  /** Texto e vídeo são lidos sempre do exercício (EXE-Q4): corrigir lá muda aqui. */
+  exercicio: { id: string; nome: string; instrucoes: string; cuidados: string | null; video: string | null };
   minijogo: MinijogoId;
   /** Desde quando esta prescrição vale. */
   desde: string;

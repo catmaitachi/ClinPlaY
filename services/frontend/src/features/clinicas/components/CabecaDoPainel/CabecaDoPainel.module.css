@@ -24,3 +24,53 @@
     height: 1.5rem;
   }
 }
+
+/* Recolher o trilho: peça que se manipula, só ícone, no canto acima dele. */
+.trilho {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--cp-touch-target);
+  height: var(--cp-touch-target);
+  padding: 0;
+  border: none;
+  border-radius: var(--cp-radius-md);
+  background: none;
+  color: var(--cp-text-soft);
+  cursor: pointer;
+  transition: color var(--cp-dur-fast) var(--cp-ease-out), background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.trilho[aria-expanded='false'] {
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-primary-text);
+}
+
+.trilho:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trilho:hover {
+    color: var(--cp-primary-text);
+  }
+}
+
+.novidade {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--cp-primary);
+  box-shadow: 0 0 0 2px var(--cp-bg);
+}
+
+@media (max-width: 59.99rem) {
+  .trilho {
+    display: none;
+  }
+}

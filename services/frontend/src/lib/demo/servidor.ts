@@ -146,7 +146,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const exercicio = mundo.exercicios.find((x) => x.id === p.exercicioId)!;
     return {
       id: p.id,
-      exercicio: { id: exercicio.id, nome: exercicio.nome, instrucoes: exercicio.instrucoes, cuidados: exercicio.cuidados },
+      exercicio: { id: exercicio.id, nome: exercicio.nome, instrucoes: exercicio.instrucoes, cuidados: exercicio.cuidados, video: exercicio.video },
       minijogo: exercicio.minijogo,
       desde: paraISO(p.inicio),
       config: p.config,

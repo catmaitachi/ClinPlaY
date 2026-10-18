@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Carrossel } from '../../../../components/ui/Carrossel/Carrossel';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Pilula } from '../../../../components/ui/Pilula/Pilula';
@@ -21,9 +22,10 @@ const semana = (iso: string) => dataCurta(iso).split(', ')[1];
 
 /**
  * O acompanhamento visto pelo profissional (ACO-08, ACO-13): a barra até a consulta
- * e, embaixo dela, a adesão por semana; cada exercício com o que foi prescrito,
- * como está, a dificuldade em linha e, recolhidas, as execuções dele, com a
- * marca do que ainda não foi visto. Quem pode mudar o acompanhamento ajusta e
+ * e, embaixo dela, a adesão por semana; os exercícios num carrossel, um por vez
+ * na largura toda (o vídeo, o que foi prescrito, como está, a dificuldade em
+ * linha e, recolhidas, as execuções), com o que ainda não foi visto marcado no
+ * nome de cada um. Quem pode mudar o acompanhamento ajusta e
  * adiciona exercícios numa janela que desce do topo.
  */
 export function VistaDoProfissional({ a, hoje, aoMudar }: Props) {
@@ -49,6 +51,12 @@ export function VistaDoProfissional({ a, hoje, aoMudar }: Props) {
       .find((d) => d.prescricaoId === prescricaoId)
       ?.pontos.map((p) => ({ id: p.semana, rotulo: semana(p.semana), valor: p.media, descricao: `Semana de ${dataCurta(p.semana)}` }));
   const jaPrescritos = new Set(a.prescricoes.map((p) => p.exercicio.id));
+  // Feedback novo aparece no nome do exercício, mesmo com ele fora da vista.
+  const marcaDe = (prescricaoId: string) => {
+    if (!a.meu) return undefined;
+    const n = a.execucoes.filter((e) => e.prescricaoId === prescricaoId && !e.vistoPeloProfissional && e.dificuldade !== null).length;
+    return n === 0 ? undefined : n === 1 ? '1 nova' : `${n} novas`;
+  };
 
   return (
     <>
@@ -100,22 +108,24 @@ export function VistaDoProfissional({ a, hoje, aoMudar }: Props) {
           )}
         </Dialogo>
 
-        <div className={styles.prescricoes}>
-          {a.prescricoes.map((p) => (
-            <PrescricaoDetalhada
-              key={p.id}
-              p={p}
-              situacao={a.situacao}
-              execucoes={a.execucoes}
-              dificuldade={dificuldadeDe(p.id)}
-              hoje={hoje}
-              podeEditar={a.podeEditar}
-              aoMudar={mudou}
-              aoVer={a.meu ? (ids) => void ver(ids) : undefined}
-              vendo={acao.enviando}
-            />
-          ))}
-        </div>
+        <Carrossel rotulo="Exercícios do acompanhamento" itens={a.prescricoes.map((p) => ({ id: p.id, nome: p.exercicio.nome, marca: marcaDe(p.id) }))}>
+          {(i) => {
+            const p = a.prescricoes[i];
+            return (
+              <PrescricaoDetalhada
+                p={p}
+                situacao={a.situacao}
+                execucoes={a.execucoes}
+                dificuldade={dificuldadeDe(p.id)}
+                hoje={hoje}
+                podeEditar={a.podeEditar}
+                aoMudar={mudou}
+                aoVer={a.meu ? (ids) => void ver(ids) : undefined}
+                vendo={acao.enviando}
+              />
+            );
+          }}
+        </Carrossel>
       </section>
     </>
   );
