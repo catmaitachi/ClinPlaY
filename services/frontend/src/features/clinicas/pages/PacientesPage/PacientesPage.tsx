@@ -49,13 +49,8 @@ export function PacientesPage() {
     <div className={styles.pagina}>
       <header className={styles.cabeca}>
         <h1 className={styles.titulo}>Pacientes</h1>
-        <p className={styles.resumo}>
-          {atencao.length === 0
-            ? 'Ninguém pedindo atenção agora.'
-            : atencao.length === 1
-              ? '1 pede sua atenção.'
-              : `${atencao.length} pedem sua atenção.`}
-        </p>
+        {/* Com o bloco "Pedem sua atenção" na tela, ele mesmo conta; o resumo só fala quando não há ninguém. */}
+        {atencao.length === 0 && lista.length > 0 && <p className={styles.resumo}>Ninguém pedindo atenção agora.</p>}
       </header>
 
       {lista.length === 0 && (

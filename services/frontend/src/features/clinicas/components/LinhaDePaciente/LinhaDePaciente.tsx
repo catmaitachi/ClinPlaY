@@ -26,9 +26,8 @@ const iniciais = (nome: string) => {
 /** O que a linha diz ao lado do nome: o motivo de atenção, o estado do acompanhamento ou a próxima consulta. */
 function Estado({ a, hoje }: { a: AcompanhamentoNaClinica; hoje: string }) {
   const motivo = motivoDeAtencao(a);
-  const n = a.feedbacksNovos.length;
-  if (motivo === 'feedback') return <span className={styles.chip} data-tom="novo">{n === 1 ? '1 feedback novo' : `${n} feedbacks novos`}</span>;
-  if (motivo === 'consulta') return <span className={styles.chip} data-tom="aviso">Consulta por marcar</span>;
+  // Feedback novo e consulta por marcar têm botão, e o botão já diz o motivo: a etiqueta repetiria.
+  if (motivo === 'feedback' || motivo === 'consulta') return null;
   if (motivo === 'atras') return <span className={styles.chip} data-tom="aviso">Atrás do previsto</span>;
   if (a.situacao === 'PROPOSTO') return <span className={styles.chip}>Aguardando aceite</span>;
   if (a.situacao !== 'ATIVO') return <span className={styles.chip}>Encerrado</span>;
@@ -54,7 +53,7 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
   const situacao = situacaoDaBarra(barra);
   const acao: { painel: Exclude<PainelDaLinha, null>; rotulo: string; icone: 'chat' | 'event_available' } | null =
     motivo === 'feedback'
-      ? { painel: 'feedback', rotulo: 'Ver feedback', icone: 'chat' }
+      ? { painel: 'feedback', rotulo: a.feedbacksNovos.length === 1 ? 'Ver 1 feedback' : `Ver ${a.feedbacksNovos.length} feedbacks`, icone: 'chat' }
       : motivo === 'consulta'
         ? { painel: 'consulta', rotulo: 'Marcar consulta', icone: 'event_available' }
         : null;

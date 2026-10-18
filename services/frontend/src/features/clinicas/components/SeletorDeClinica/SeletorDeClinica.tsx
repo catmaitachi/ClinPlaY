@@ -39,7 +39,7 @@ export function SeletorDeClinica({ atual, clinicas }: Props) {
   return (
     <div className={styles.area} ref={d.areaRef}>
       <button type="button" className={styles.gatilho} onClick={d.alternar} {...d.gatilho}>
-        <span className={styles.icone} data-responsavel={atual?.cargo.responsavel || undefined} aria-hidden="true">
+        <span className={styles.icone} aria-hidden="true">
           <Simbolo nome={atual ? iconeDoCargo(atual.cargo) : 'domain'} tamanho={1.05} />
         </span>
         <span className={styles.texto}>
@@ -69,7 +69,7 @@ export function SeletorDeClinica({ atual, clinicas }: Props) {
                   aria-current={eAtual ? 'page' : undefined}
                   onClick={d.fechar}
                 >
-                  <span className={styles.icone} data-responsavel={c.cargo.responsavel || undefined} aria-hidden="true">
+                  <span className={styles.icone} aria-hidden="true">
                     <Simbolo nome={iconeDoCargo(c.cargo)} tamanho={1.05} />
                   </span>
                   <span className={styles.texto}>

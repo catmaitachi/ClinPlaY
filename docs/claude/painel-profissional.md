@@ -39,7 +39,16 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   O que chega novo acende por um instante e é anunciado numa região `aria-live`.
 - **Números em selo usam `--cp-primary-deep`** com texto branco (5:1). O verde da
   marca com branco não passa em contraste em texto pequeno.
-- **A coroa do responsável é o dourado do cabeçalho.** Um chamado dourado por tela.
+- **O cargo não leva dourado.** A coroa do responsável usa o verde dos outros
+  cargos; a forma do ícone já os distingue. O dourado da tela fica com o que pede
+  ação (as etiquetas de aviso), e um selo de identidade não é recompensa.
+- **A linha não repete.** Com ação ("Ver 4 feedbacks", "Marcar consulta"), o
+  botão diz o motivo e a etiqueta some; a etiqueta fica só para quem não tem ação
+  ("Atrás do previsto", "Aguardando aceite").
+- **No celular, o seletor mostra só o nome da clínica**, que é o que diz onde a
+  pessoa está; o ícone e o cargo ficam na lista aberta.
+- **A ação que fecha o painel da linha é a tecla 3D** pequena ("Marcar", "Marcar
+  como visto"): só um painel abre por vez, então há no máximo uma tecla na tela.
 
 ### Rotas
 

@@ -184,7 +184,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--cp-space-2);
-  min-height: 2.5rem;
+  min-height: var(--cp-touch-target);
   padding: 0 var(--cp-space-4);
   border: 1px solid var(--cp-border-soft);
   border-radius: var(--cp-radius-pill);
@@ -293,8 +293,19 @@
     grid-template-areas:
       'avatar quem'
       'avatar barra'
-      'avatar estado'
+      'avatar estado';
+  }
+
+  /* Com ação, ela ocupa a linha da etiqueta (que some quando há ação). */
+  .topo:has(.botao) {
+    grid-template-areas:
+      'avatar quem'
+      'avatar barra'
       'avatar acao';
+  }
+
+  .topo:has(.botao) .estado {
+    display: none;
   }
 
   .avatar {

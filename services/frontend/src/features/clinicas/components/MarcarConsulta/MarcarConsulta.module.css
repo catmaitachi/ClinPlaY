@@ -15,6 +15,7 @@
 
 .enviar {
   flex: none;
+  min-height: var(--cp-touch-target);
 }
 
 .erro {

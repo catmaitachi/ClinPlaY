@@ -82,6 +82,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Com a folha aberta, as abas sobem acima do selo da demonstração, que senão
+   cobriria o fim da folha (e o modo seguro dentro dela). */
+.abas:has(.folha:not([hidden])) {
+  z-index: calc(var(--cp-z-overlay) + 1);
+}
+
 .mais {
   position: relative;
   display: grid;

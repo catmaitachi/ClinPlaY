@@ -37,7 +37,7 @@ export function FeedbacksNovos({ feedbacks, aoConcluir }: Props) {
         ))}
       </ul>
       {acao.erro && <Callout tom="erro">{acao.erro}</Callout>}
-      <Button type="button" variant="neu" size="sm" inline onClick={() => void marcar()} disabled={acao.enviando}>
+      <Button type="button" variant="primary" size="sm" inline onClick={() => void marcar()} disabled={acao.enviando} className={styles.tecla}>
         {acao.enviando ? 'Marcando…' : feedbacks.length === 1 ? 'Marcar como visto' : 'Marcar todos como vistos'}
       </Button>
     </div>

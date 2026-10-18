@@ -41,7 +41,7 @@ export function MarcarConsulta({ clinicaId, pacienteVinculoId, paciente, hoje, a
         <TextField label="Horário" type="time" step={900} value={hora} onChange={(e) => setHora(e.target.value)} required aria-invalid={Boolean(campos.hora)} />
         {campos.hora && <p className={styles.erro}>{campos.hora}</p>}
       </div>
-      <Button type="submit" variant="neu" size="sm" inline disabled={acao.enviando} className={styles.enviar}>
+      <Button type="submit" variant="primary" size="sm" inline disabled={acao.enviando} className={styles.enviar}>
         {acao.enviando ? 'Marcando…' : 'Marcar'}
       </Button>
       {erroGeral && (

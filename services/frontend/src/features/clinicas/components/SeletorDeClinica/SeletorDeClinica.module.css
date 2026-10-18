@@ -50,12 +50,6 @@
   color: var(--cp-tag-text);
 }
 
-/* A coroa do dono: o único dourado do cabeçalho. */
-.icone[data-responsavel] {
-  background: var(--cp-accent);
-  color: var(--cp-ink);
-}
-
 .texto {
   display: grid;
   min-width: 0;
@@ -239,13 +233,30 @@
   }
 }
 
-/* No celular, o seletor mostra só o nome: o cargo cabe no painel. */
+/* No celular, o gatilho mostra só o nome, que é o que diz onde a pessoa está: o
+   ícone e o cargo continuam na lista aberta. */
+@media (max-width: 59.99rem) {
+  .gatilho > .icone {
+    display: none;
+  }
+
+  .gatilho {
+    gap: var(--cp-space-2);
+    padding-inline: var(--cp-space-4) var(--cp-space-2);
+  }
+
+  .ponto {
+    top: var(--cp-space-1);
+    left: var(--cp-space-2);
+  }
+}
+
 @media (max-width: 34rem) {
   .gatilho .cargo {
     display: none;
   }
 
   .gatilho {
-    max-width: 58vw;
+    max-width: 64vw;
   }
 }
