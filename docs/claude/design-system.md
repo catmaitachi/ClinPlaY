@@ -79,6 +79,25 @@ na troca da landing para Inter (17/10/2026), a marca mudaria junto sem ninguém
 pedir. `Logo` e `LogoHorizontal` leem `--cp-font-brand`, que é Nunito e não muda
 com a tipografia do texto.
 
+### Uma tipografia e uma escala para o site inteiro (17/10/2026, spec F9)
+
+Inter no texto, Nunito nos títulos (`--cp-font-display` aponta para
+`--cp-font-brand`) e a escala da landing do degrau 0 ao 6. As três coisas eram um
+override da `.pagina` da landing; agora são os valores de `theme.css`, e a
+landing não redefine mais nada. A Space Grotesk saiu, inclusive da URL de fontes
+do `index.html`.
+
+- **A Inter carrega só de 400 a 700.** Rótulo e botão escritos em 800 ou 900
+  (herança da Nunito no corpo) aparecem em 700, como já apareciam no formulário
+  da landing. Não amplie a faixa da Inter para "consertar" isso: a hierarquia
+  de rótulo já funciona em 700, e cada peso a mais é download.
+- **Título de página é Nunito 800**, o peso do título do hero. Os 900 que
+  sobraram em títulos foram escritos para a Space Grotesk, que parava em 700, e
+  com a Nunito pesariam mais que o hero.
+- O corpo ficou entre 14,5 e 16px. Quem precisa de letra maior tem a preferência
+  de tamanho de fonte da conta, que escala tudo por `rem`; por isso o piso de
+  18px que a spec antiga pedia para a landing deixou de valer.
+
 ### Tipografia: um par de tracking e leading POR DEGRAU
 
 `--cp-tracking-N` e `--cp-leading-N` acompanham `--cp-step-N`. Ao escolher um

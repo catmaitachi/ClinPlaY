@@ -224,7 +224,7 @@
   padding: 0.25rem 0.75rem;
   font-family: var(--cp-font-display);
   font-size: var(--cp-step-4);
-  font-weight: 900;
+  font-weight: 800;
   line-height: var(--cp-leading-4);
   letter-spacing: var(--cp-tracking-4);
   color: var(--cp-ink);
@@ -259,7 +259,7 @@
 .nome {
   margin: 0;
   font-size: var(--cp-step-4);
-  font-weight: 900;
+  font-weight: 800;
   line-height: var(--cp-leading-4);
   letter-spacing: var(--cp-tracking-4);
   color: var(--cp-ink);
