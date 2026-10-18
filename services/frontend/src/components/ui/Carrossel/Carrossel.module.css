@@ -1,0 +1,161 @@
+.carrossel {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+/* Setas nas pontas, os nomes no meio (rolam de lado quando não cabem) e a posição. */
+.navegacao {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  min-width: 0;
+}
+
+.nomes {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: var(--cp-space-2);
+  min-width: 0;
+  padding: var(--cp-space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nomes {
+    scroll-behavior: smooth;
+  }
+}
+
+.nomes::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cada nome é uma aba do trilho: o escolhido afunda no poço, como no menu. */
+.nome {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cp-space-2);
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-4);
+  border: none;
+  border-radius: var(--cp-radius-pill);
+  background: none;
+  color: var(--cp-text-soft);
+  font: inherit;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--cp-dur-fast) var(--cp-ease-out), background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.nome[aria-selected='true'] {
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-ink);
+}
+
+.nome:focus-visible,
+.seta:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nome:hover {
+    color: var(--cp-ink);
+  }
+
+  .seta:hover:not(:disabled) {
+    border-color: var(--cp-primary);
+  }
+}
+
+/* No celular um nome pode ser maior que a faixa: encurta, e a marca fica. */
+.nome {
+  max-width: 100%;
+}
+
+.texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* O que é novo, flat: só se lê. */
+.marca {
+  flex: none;
+  padding: 0 var(--cp-space-2);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step--2);
+  font-weight: 800;
+}
+
+/* As setas são peças que se manipulam: redondas, em relevo discreto. */
+.seta {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--cp-touch-target);
+  height: var(--cp-touch-target);
+  padding: 0;
+  border: 1px solid var(--cp-border-soft);
+  border-radius: 50%;
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  color: var(--cp-primary-text);
+  cursor: pointer;
+}
+
+.seta:active:not(:disabled) {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.seta:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.posicao {
+  flex: none;
+  min-width: 2.5rem;
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.item {
+  min-width: 0;
+}
+
+/* Entra do lado de onde veio. Parado com menos movimento. */
+@media (prefers-reduced-motion: no-preference) {
+  .item {
+    animation: chegar-pela-direita var(--cp-dur-slow) var(--cp-ease-out) both;
+  }
+
+  .item[data-direcao='tras'] {
+    animation-name: chegar-pela-esquerda;
+  }
+}
+
+@keyframes chegar-pela-direita {
+  from {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+}
+
+@keyframes chegar-pela-esquerda {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5rem);
+  }
+}
