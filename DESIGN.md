@@ -1,0 +1,370 @@
+---
+name: ClinPlaY
+description: Fisioterapia que continua em casa. Profissional na leitura, jogo nos detalhes.
+colors:
+  emerald-50: "#eefaf6"
+  emerald-100: "#d6f3e9"
+  emerald-200: "#a9e7d3"
+  emerald-300: "#6ed8b8"
+  emerald-400: "#2bc492"
+  emerald-bright: "#16b98a"
+  emerald: "#12a97e"
+  emerald-700: "#0e8a66"
+  emerald-deep: "#0c7a5b"
+  emerald-900: "#075640"
+  gold-100: "#fff6e9"
+  gold-200: "#fdeec0"
+  gold-bright: "#ffd34d"
+  gold: "#fcd34d"
+  gold-deep: "#f59e0b"
+  gold-text: "#a86707"
+  key-gold-thickness: "#c47d05"
+  navy: "#1f2b3a"
+  white: "#ffffff"
+  cool-mist: "#eef3f4"
+  cool-well: "#e3ebed"
+  field-bg: "#f5f8fa"
+  text-body: "#4d5b6b"
+  text-soft: "#5b6b7c"
+  text-muted: "#5e6e7c"
+  text-faint: "#b7c4ce"
+  text-on-dark: "#eaf6f2"
+  border: "#e3eaef"
+  border-soft: "#dce4e9"
+  border-faint: "#edf1f4"
+  warn-bg: "#fff6e9"
+  warn-border: "#f6d8a8"
+  warn-text: "#8a6212"
+  danger-bg: "#fdecec"
+  danger-border: "#f5c2c2"
+  danger-text: "#9b2c2c"
+  success-bg: "#e8f7f1"
+  success-border: "#cbeadf"
+typography:
+  display:
+    fontFamily: "Nunito, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(2.05rem, 1.56rem + 2.1vw, 3.15rem)"
+    fontWeight: 800
+    lineHeight: 1.02
+    letterSpacing: "-0.035em"
+  headline:
+    fontFamily: "Nunito, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(1.52rem, 1.3rem + 0.95vw, 2.1rem)"
+    fontWeight: 800
+    lineHeight: 1.1
+    letterSpacing: "-0.026em"
+  title:
+    fontFamily: "Nunito, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(1.26rem, 1.15rem + 0.5vw, 1.52rem)"
+    fontWeight: 800
+    lineHeight: 1.16
+    letterSpacing: "-0.02em"
+  title-sm:
+    fontFamily: "Nunito, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(1.1rem, 1.04rem + 0.32vw, 1.3rem)"
+    fontWeight: 800
+    lineHeight: 1.26
+    letterSpacing: "-0.014em"
+  body:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(0.91rem, 0.88rem + 0.12vw, 0.99rem)"
+    fontWeight: 400
+    lineHeight: 1.6
+    letterSpacing: "0em"
+  label:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(0.78rem, 0.76rem + 0.12vw, 0.86rem)"
+    fontWeight: 700
+    lineHeight: 1.5
+    letterSpacing: "0.008em"
+  label-caps:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(0.7rem, 0.68rem + 0.1vw, 0.76rem)"
+    fontWeight: 700
+    letterSpacing: "0.08em"
+rounded:
+  sm: "0.75rem"
+  md: "0.875rem"
+  lg: "1.125rem"
+  xl: "1.5rem"
+  2xl: "2rem"
+  3xl: "2.75rem"
+  pill: "62.5rem"
+spacing:
+  "1": "0.25rem"
+  "2": "0.5rem"
+  "3": "0.75rem"
+  "4": "1rem"
+  "5": "1.5rem"
+  "6": "2rem"
+  "7": "3rem"
+  "8": "4rem"
+  "9": "6rem"
+  "10": "8rem"
+  gutter: "clamp(1.5rem, 4.5vw, 3.5rem)"
+  section-y: "clamp(5.5rem, 9vw, 9.25rem)"
+components:
+  button-primary:
+    backgroundColor: "{colors.emerald}"
+    textColor: "{colors.white}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "14px 22px"
+    height: "2.75rem"
+  button-accent:
+    backgroundColor: "{colors.gold}"
+    textColor: "{colors.navy}"
+    rounded: "{rounded.pill}"
+    padding: "14px 22px"
+    height: "2.75rem"
+  button-neu:
+    backgroundColor: "{colors.cool-mist}"
+    textColor: "{colors.navy}"
+    rounded: "{rounded.pill}"
+    padding: "14px 22px"
+    height: "2.75rem"
+  button-secondary:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.navy}"
+    rounded: "{rounded.pill}"
+    padding: "14px 22px"
+    height: "2.75rem"
+  button-link:
+    textColor: "{colors.emerald-deep}"
+    padding: "14px 6px"
+    height: "2.75rem"
+  button-float:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.navy}"
+    rounded: "{rounded.pill}"
+  field:
+    backgroundColor: "{colors.field-bg}"
+    textColor: "{colors.navy}"
+    rounded: "{rounded.lg}"
+    padding: "13px 14px 13px 46px"
+    height: "2.75rem"
+  field-focus:
+    backgroundColor: "{colors.white}"
+  card-relief:
+    backgroundColor: "{colors.cool-mist}"
+    rounded: "{rounded.2xl}"
+    padding: "{spacing.5}"
+  list-row:
+    backgroundColor: "{colors.cool-mist}"
+    rounded: "{rounded.xl}"
+    padding: "12px 16px"
+    height: "2.75rem"
+  well:
+    backgroundColor: "{colors.cool-well}"
+    rounded: "{rounded.2xl}"
+  card-flat:
+    backgroundColor: "{colors.white}"
+    rounded: "{rounded.2xl}"
+  status-chip-ok:
+    backgroundColor: "{colors.emerald-100}"
+    textColor: "{colors.emerald-deep}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "4px 12px"
+  status-chip-behind:
+    backgroundColor: "{colors.warn-bg}"
+    textColor: "{colors.warn-text}"
+    rounded: "{rounded.pill}"
+    padding: "4px 12px"
+  status-chip-neutral:
+    backgroundColor: "{colors.cool-well}"
+    textColor: "{colors.navy}"
+    rounded: "{rounded.pill}"
+    padding: "4px 12px"
+---
+
+# Design System: ClinPlaY
+
+Fonte normativa dos valores: `services/frontend/src/styles/theme.css`. Este arquivo descreve o sistema como ele foi entregue (branch `feat/design-system-no-app`, HEAD `c3b5f38`). Onde um documento e o código discordam, vale o código. Em CSS, use sempre o token `--cp-*` de **camada 2** (papel), nunca a paleta bruta nem o hex.
+
+## Overview
+
+**Creative North Star: "A clínica de bolso que se joga"**
+
+ClinPlaY tem a seriedade de um produto de saúde para clínica, com o jogo aparecendo só nos detalhes: a tecla 3D que afunda, o triângulo de play da marca, o gradiente que anda no logotipo, a semana que se preenche. O jogo nunca disputa a leitura. A tela é minimalista, tem pouco texto, usa ícone para indicar item, ação e estado, e respira muito: na dúvida entre apertar e respirar, respire.
+
+O fundo é um cinza-frio médio-claro (`--cp-bg`), e o material de cada peça vem da **função**, nunca do gosto: o que é ação principal vira tecla 3D, o que se manipula ganha relevo neomórfico discreto, o que só se lê fica flat e o que recebe conteúdo é um poço. A luz vem sempre do canto superior esquerdo. Verde-esmeralda claro faz a ação e o "feito", navy faz os títulos, e o dourado aparece uma vez por tela como recompensa.
+
+O tema escuro existe como segunda calibragem completa da camada 2 (`[data-tema='escuro']`), mas está **desligado** desde 17/10/2026 (`TEMA_ESCURO_LIGADO = false` em `lib/tema.ts`). Tela nova não precisa de nada para ele além de ler só tokens de papel.
+
+**Key Characteristics:**
+- Fundo cinza-frio médio, onde o neumorfismo funciona; branco só para card flat e conteúdo de contraste máximo.
+- Material por função: tecla 3D, relevo, flat, poço.
+- Inter no texto, Nunito 800 nos títulos e na marca, uma escala fluida para o site inteiro.
+- Esmeralda para ação e conquista, navy para título, dourado como um único chamado por tela.
+- Ícones Material Symbols Rounded em toda indicação; nenhum ícone decorativo.
+- Movimento curto e físico, com feedback que troca de canal (nunca some) sob movimento reduzido.
+
+## Colors
+
+Paleta fixa da marca (esmeralda, navy, dourado) sobre neutros frios puxados para o azul; nenhum preto puro, nem em sombra.
+
+### Primary
+- **Esmeralda da marca** (`emerald`, `--cp-primary`): preenchimento da tecla primária, disco "fez" da semana, preenchimento das barras, marca de check, opção ativa do `Segmentado`. Branco sobre ele dá só 3:1, então ele carrega texto apenas em peso de botão e tamanho de rótulo grande.
+- **Esmeralda brilhante** (`emerald-bright`, `--cp-primary-bright`): topo do degradê vertical da tecla primária.
+- **Esmeralda profundo** (`emerald-deep`, `--cp-primary-deep` e `--cp-primary-text`): a espessura da tecla 3D e, como texto, o único verde que passa AA (5,3:1 sobre branco). Ícones de detalhe e links usam `--cp-primary-text`.
+- **Escala esmeralda 50 a 900** (`--cp-green-*`): só a camada 2 lê dela. 50 e 100 viram fundos de seleção e etiqueta (`--cp-selected-bg`, `--cp-tag-bg`); 700 é texto de estado (`--cp-info-text`, `--cp-success-text`).
+
+### Secondary
+- **Dourado da marca** (`gold`, `--cp-accent`): a tecla de acento (com texto navy, nunca branco: 1,8:1) e o anel externo do dia de hoje.
+- **Dourado fundo** (`gold-deep`, `--cp-accent-deep`): a chama da streak, a borda do disco de hoje e o triângulo do logotipo (a 30%).
+- **Dourado de texto** (`gold-text`, `--cp-accent-text`): o único dourado legível como texto sobre claro.
+
+### Neutral
+- **Navy** (`navy`, `--cp-ink`): títulos e números de destaque; também a tinta de toda sombra (`--cp-shadow-tint`).
+- **Névoa fria** (`cool-mist`, `--cp-bg`): fundo do app e base de toda peça em relevo.
+- **Poço frio** (`cool-well`, `--cp-bg-sunken`): trilhos, poços e etiqueta neutra.
+- **Branco** (`--cp-surface`): card flat, foco de campo, núcleo do `Bezel`.
+- **Texto** (`--cp-text` ~6:1, `--cp-text-soft` ~4,9:1, `--cp-text-muted` ~4,7:1, o piso legível). `--cp-text-faint` é decorativo (separador, ícone inerte) e nunca carrega texto.
+- **Bordas** (`--cp-border`, `--cp-border-soft` para o fio das peças em relevo, `--cp-border-faint` para divisória de lista).
+- **Estados** (`--cp-info-*`, `--cp-success-*`, `--cp-warn-*`, `--cp-danger-*`): trio fundo, borda, texto, usados pelo `Callout` e pelos chips de situação.
+
+### Named Rules
+**The Two Layers Rule.** Componente lê só papéis (`--cp-primary`, `--cp-text`, `--cp-surface`). Quem lê `--cp-green-600` direto quebra o tema escuro e qualquer recalibragem futura.
+
+**The One Gold Call Rule.** Um chamado dourado por tela. No início do paciente ele é a semana (chama e anel de hoje); por isso a etiqueta "Último dia" é neutra e não dourada. Texto dourado só em `--cp-accent-text`.
+
+**The Tinted Shadow Rule.** Toda sombra sai de `rgba(var(--cp-shadow-tint), α)`, o navy da marca. Preto puro sobre fundo frio lê como sujeira.
+
+## Typography
+
+**Display Font:** Nunito 800 (com system-ui), via `--cp-font-display`, que aponta para `--cp-font-brand`
+**Body Font:** Inter 400 a 700 (com system-ui, -apple-system, Segoe UI)
+**Icon Font:** Material Symbols Rounded, peso 500, opsz 24, FILL 0 ou 1
+
+**Character:** A Nunito arredondada dá o calor e o jogo nos títulos e na marca; a Inter segura a leitura com sobriedade clínica.
+
+### Hierarchy
+- **Display** (Nunito 800, `--cp-step-6`, leading 1.02): título do hero da landing.
+- **Headline** (Nunito 800, `--cp-step-4`, leading 1.1): título de página do app ("Olá, Marina"). `--cp-step-5` é o número grande de destaque (a contagem da streak, com `tabular-nums`).
+- **Title** (Nunito 800, `--cp-step-3`, leading 1.16): título de bloco e nome do exercício em destaque. `--cp-step-2` (title-sm) para subtítulo de seção ("Para hoje") e título de cartão.
+- **Body** (Inter 400, `--cp-step-0`, leading 1.6): texto corrido, com teto global de `65ch` em `<p>`. O corpo fica entre 14,5 e 16px; quem precisa de letra maior usa a preferência de tamanho de fonte da conta, que escala tudo por `rem`.
+- **Label** (Inter 700, `--cp-step--1`): rótulo de campo, metadado, legenda, chip. Botão escreve 800, mas a Inter carrega só até 700 e é isso que renderiza.
+- **Label caps** (Inter 700, `--cp-step--2`, `--cp-tracking-caps`, caixa alta): só rótulo de estado curto (etiqueta "novo", "em breve", rótulo de campo num mock).
+
+### Named Rules
+**The Paired Step Rule.** Quem escolhe `--cp-step-N` declara também `--cp-tracking-N` e `--cp-leading-N` do mesmo índice. O padrão global de `h1..h4` dá o par do nível 3 e esconde o erro.
+
+**The Rem Only Rule.** Nenhum `font-size`, espaço, raio ou alvo de toque em pixel. As únicas exceções são o desenho dos mocks da landing e a geometria SVG da marca.
+
+## Layout
+
+- **Mobile primeiro, grade que se resolve sozinha.** `repeat(auto-fit, minmax(min(100%, 22rem), 1fr))` antes de media query; uma media query entra só para fixar proporção em tela larga (início do paciente: `1.45fr / 1fr` a partir de `64rem`).
+- **Contêiner:** `--cp-container` (1240px) e `--cp-container-narrow` (780px), com `--cp-gutter` fluido nas laterais.
+- **Ritmo:** escala de 4px em `rem` (`--cp-space-1` a `--cp-space-10`). Dentro de card, `space-3` a `space-5`; entre blocos de uma página, `space-6` a `space-7`; entre colunas, `space-8`; entre seções de página pública, `--cp-section-y`.
+- **Pilha de botões** com `gap` de 16px ou mais, porque a espessura da tecla vive fora da caixa.
+- **Primeira tela do paciente (390px):** cabeçalho do app, cumprimento curto, semana, "Para hoje" com o exercício da vez em destaque e os demais em linhas; acompanhamentos abaixo da dobra (ao lado, no desktop).
+- **Esqueleto do mesmo tamanho** do que vem, para nada pular ao carregar. Mídia entra com dimensão reservada.
+- Cabeçalho público fixo: o topo de página pública soma `--cp-fim-cabecalho-publico` ao próprio respiro.
+
+## Elevation & Depth
+
+Sistema híbrido: profundidade por relevo neomórfico discreto e por poço, com a luz sempre do canto superior esquerdo; espessura sólida só em botão; sombra projetada só para o que paira sobre o conteúdo. O relevo é dica de manipulação, não o assunto da tela, e só funciona sobre `--cp-bg`.
+
+### Shadow Vocabulary
+- **Relevo xs a lg** (`--cp-neu-xs`, `--cp-neu-sm`, `--cp-neu-md`, `--cp-neu-lg`): par luz branca acima e à esquerda, sombra navy abaixo e à direita. `xs` em linha e cartão de lista, `sm` na placa do exercício da vez e no núcleo do `Bezel`, `md` em `Surface raised`.
+- **Relevo hover** (`--cp-neu-hover`): a peça clicável sobe.
+- **Pressionado** (`--cp-neu-pressed`): a peça afunda virando poço; é o vocabulário de "pressionado" de todo o sistema.
+- **Poço** (`--cp-neu-inset`): trilho, campo, faixa da semana, trilho das barras, estado vazio, esqueleto.
+- **Tecla** (`--cp-key-primary`, `--cp-key-accent`, com `-hover` e `-active`, mais `--cp-key-gloss`): espessura sólida vertical de 6px (8px no hover, 1px pressionada) e brilho interno no topo.
+- **Flutuação** (`--cp-shadow-card`, `--cp-shadow-float`): vidro, botão `float`, `Surface moss`.
+- **Foco** (`--cp-ring-focus`, `--cp-ring-focus-dark` sobre cor).
+
+### Named Rules
+**The Top-Left Light Rule.** A luz vem sempre do canto superior esquerdo, no CSS e no shader da lava lamp. Peça com luz invertida lê como furo.
+
+**The Mid-Tone Ground Rule.** Neumorfismo só sobre `--cp-bg`. Sobre branco a luz some e sobra meia sombra suja; branco é para card flat.
+
+**The Two Heights Rule.** Profundidade de verdade vem de duas alturas (bandeja em poço e placa em relevo, o `Bezel`), não de sombra mais escura. Raio interno igual ao externo menos a espessura da bandeja.
+
+**The Never None Rule.** Token de sombra nunca vira `none`: as declarações compõem (`var(--cp-neu-inset), var(--cp-ring-focus)`) e `none` invalida a lista. "Sem sombra" é `0 0 0 0 transparent`.
+
+## Shapes
+
+Formas macias e arredondadas, com regra de uso por papel e tudo em `rem` para o raio crescer com a caixa:
+- **Pílula** (`--cp-radius-pill`): tudo que é interativo e tem rótulo (botão, aba, etiqueta, chip, trilho de barra).
+- **lg** (18px): campo, poço pequeno, opção de segmentado.
+- **xl** (24px): bloco dentro de bloco, linha de lista, trilho do segmentado.
+- **2xl** (32px): cartão e seção (placa do exercício, cartão de acompanhamento, faixa da semana).
+- **3xl** (44px): superfície grande e palco de mídia (`Bezel fundo`).
+- **Círculo**: discos da semana, marca de feito, avatar.
+- **Orgânico** (`--cp-radius-organic`, `-2`, `-3`): só blocos de cor que se leem na landing, nunca controle ou campo; vizinhos usam variações diferentes.
+
+Fio de 1px `--cp-border-soft` em volta das peças em relevo; tracejado só no disco "perdeu".
+
+## Components
+
+### Buttons
+Tátil e físico; a tecla é a assinatura do produto. Importe `components/ui/Button/Button`, nunca o barril.
+- **Shape:** pílula, altura mínima de 44px, `14px 22px` (`sm`: `9px 16px`; `lg`: `18px 32px`). Largura 100% por padrão; em barra de ação e landing, `inline`.
+- **Primary (tecla 3D verde):** degradê vertical `--cp-primary-bright` para `--cp-primary`, rótulo branco, espessura `--cp-key-primary` mais `--cp-key-gloss`, nenhuma sombra projetada. Hover sobe 2px, a espessura vai a 8px e um reflexo diagonal cruza a face; clique desce 5px e a espessura vai a 1px. Uma por tela ou por bloco; no início do paciente, "Fazer agora" só no exercício da vez.
+- **Accent (tecla 3D dourada):** degradê `--cp-accent-bright` para `--cp-accent-deep`, rótulo navy. Conta como o chamado dourado da tela.
+- **Neu e Secondary (apoio):** `--cp-bg` (neu) ou `--cp-surface` (secondary, sobre card claro ou campo de cor), espessura de 4px em `--cp-border-soft` com fio interno, sobe 2px no hover e desce 3px no clique.
+- **Link:** texto sublinhado (2px, deslocamento 5px) em `--cp-link-cor`, padrão `--cp-primary-text`. É a ação secundária ao lado de uma tecla, e leva a mesma `margin-bottom: 6px` para alinhar ao centro da face.
+- **Ghost e ghostDark:** sem superfície; `ghostDark` clareia em vez de escurecer, para uso sobre o gradiente da marca.
+- **onColor e float (chrome flutuante):** a escolha é de fundo. `onColor` é véu branco translúcido com desfoque, sobre cor; `float` é superfície opaca com `--cp-shadow-float`, sobre conteúdo. Componente que atravessa os dois fundos troca de variante.
+- **Navegar** é `ButtonLink`, nunca `<button onClick={navigate}>`. O ícone de começar cadastro é o `PlayMark`, não uma seta.
+- **Reduced motion:** sem deslocamento e sem reflexo; o clique escurece (`brightness(0.93)`).
+
+### Chips and Status
+- **Chip de situação** (pílula, label 700): "Em dia" em `--cp-tag-bg`/`--cp-tag-text`; "Quase em dia" neutro em `--cp-bg-sunken`/`--cp-ink`; "Atrás do previsto" em `--cp-warn-bg`/`--cp-warn-text`. Sem dado, sem chip.
+- **Etiqueta do exercício:** "Último dia" neutra com ícone de relógio (urgência, não recompensa); atenção em verde de etiqueta.
+- **`Tag`:** etiqueta flat em caixa alta para informação (`green`, `gold`, `onDark`, `moss`). Só lê, nunca reage.
+- **`Segmentado`:** trilho em poço (`xl`), opções dentro dele (`lg`, 44px), a escolhida sai do poço em `--cp-primary` com rótulo branco.
+
+### Cards / Containers
+- **Placa em relevo** (exercício da vez, cartão de acompanhamento clicável): `--cp-bg`, raio 2xl, fio `--cp-border-soft`, `--cp-neu-xs` ou `--cp-neu-sm`, padding `--cp-space-5`.
+- **Linha clicável** (demais exercícios do dia): `--cp-bg`, raio xl, 44px mínimo, `--cp-neu-xs`, seta `chevron_right` à direita.
+- **Linha feita** (já feito hoje): flat, fio contínuo `--cp-border-soft`, marca verde circular; fio em `--cp-primary` enquanto for recente, até a próxima visita.
+- **Poço** (`Surface sunken`, faixa da semana, estado vazio): `--cp-neu-inset`, raio 2xl.
+- **`Surface`:** `raised` (relevo), `sunken` (poço), `flat` (branco com fio), `glass`/`glassLg` (vidro; pastilha versus painel grande), `moss` (gradiente navy). `interactive` só no que é clicável.
+- **`Bezel`:** bandeja em poço com placa branca em relevo e raios concêntricos; `fundo` para superfície grande.
+- **`Callout`:** faixa flat de estado (`info`, `sucesso`, `aviso`, `erro`), raio lg, ícone alinhado à primeira linha.
+
+### Inputs / Fields
+- **Style:** `--cp-field-bg`, fio `--cp-border`, raio lg, `--cp-neu-inset`, 44px mínimo, ícone à esquerda, valor em Inter 600 `--cp-step-0`.
+- **Focus:** borda `--cp-primary`, fundo `--cp-surface`, `--cp-neu-inset` mais `--cp-ring-focus` (o poço não sai da superfície).
+- **Label:** Inter 700 `--cp-step--1` em `--cp-text`; dica em `--cp-text-muted`.
+
+### Navigation
+- **Cabeçalho do app** (`CabecalhoApp`): `LogoHorizontal` à esquerda, avatar circular à direita. Páginas públicas usam `CabecalhoPublico` (pílula fixa, chrome que dissolve por máscara, nunca fio duro) e `RodapePublico` com o `Logo` empilhado.
+- **Marca:** "Clin" em navy, "PlaY" em `--cp-grad-logo` (deslizando 8 s por trecho, parado sob movimento reduzido), triângulo em `--cp-accent-deep` no alfa `--cp-logo-mark-alfa`. As duas formas carregam os mesmos valores.
+- **Barra da demonstração:** pílula navy flutuante no rodapé com links sublinhados.
+
+### Semana viva (signature)
+Faixa em poço com sete discos de 44px no máximo. **Fez:** disco verde cheio com check branco. **Folga:** anel vazio de 2px em `--cp-text-muted` (3:1 ou mais). **Perdeu:** o mesmo anel, tracejado. **Hoje:** borda `--cp-accent-deep` e anel externo `--cp-accent` de 3px; inicial "Hoje" em navy. Topo com a chama dourada, o número em Nunito 800 `--cp-step-5` e o recorde em `--cp-text-soft`. Legenda com os três estados. O disco de hoje assenta (escala de 0,6 a 1, `--cp-dur-slow`) quando o primeiro exercício do dia termina.
+
+### Barra até a consulta (signature)
+Trilho em poço em pílula (12px; 18px na versão grande), preenchimento `--cp-primary` por `scaleX`, marca navy de 3px que atravessa o trilho no ponto esperado para hoje. Legenda com o percentual em navy 700 e "esperado hoje: N%" em `--cp-text-soft`, ambos `tabular-nums`. Sem dado, uma frase que diz que não há dado.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** escolher o material pela função: tecla 3D para a ação principal, relevo para o que se manipula, flat para o que se lê, poço para o que recebe conteúdo.
+- **Do** pôr a ação secundária ao lado de uma tecla 3D como variante `link`.
+- **Do** escrever todo `:hover` dentro de `@media (hover: hover) and (pointer: fine)` e dar `:active` de 100 a 160ms a tudo que se pressiona (peça em relevo afunda em `--cp-neu-pressed`).
+- **Do** manter parado no hover o card que não leva a lugar nenhum; só o ornamento interno reage.
+- **Do** usar tracejado só para "perdeu"; linha feita usa fio contínuo.
+- **Do** reordenar no lugar com View Transitions (`--cp-dur-slower`, `--cp-ease-out`) e trocar por mudança instantânea sob movimento reduzido.
+- **Do** respeitar o teto de 300ms para resposta a ação (`--cp-dur-fast` 120ms, `--cp-dur-base` 220ms); `slow` e `slower` só para revelação.
+- **Do** seguir o contrato do `LavaLamp` em todo efeito de canvas: para fora da tela e com a aba oculta, quadro parado sob movimento reduzido, limpeza no unmount, caminho sem WebGL.
+- **Do** dar um ícone Material (`Simbolo`, nome registrado também no `index.html`) a item de lista, ação e estado.
+- **Do** escrever copy em pt-BR, frase curta, sem travessão; vírgula, dois pontos ou ponto.
+
+### Don't:
+- **Don't** pôr outra caixa (neu, secondary, ghost) encostada numa tecla 3D.
+- **Don't** dar sombra projetada ou halo colorido a botão em relevo; o volume é só a espessura.
+- **Don't** fazer espessura com `border-bottom`; ela é `box-shadow`, para o layout não saltar.
+- **Don't** usar espessura sólida (deslocamento duro) fora de botão; card, chip e painel usam relevo, poço ou flat.
+- **Don't** usar mais de um chamado dourado por tela, nem dourado como texto fora de `--cp-accent-text`.
+- **Don't** aplicar neumorfismo sobre branco nem inverter a luz.
+- **Don't** empilhar vidro sobre vidro; a camada de cima assume a opacidade.
+- **Don't** usar `--cp-text-faint` para texto.
+- **Don't** inventar métrica de resultado, cliente ou depoimento; dado de demonstração é identificado como fictício.
+- **Don't** adicionar biblioteca de animação, 3D ou gráfico.
+- **Don't** usar ícone decorativo sem função, mancha ou textura de fundo só para preencher.

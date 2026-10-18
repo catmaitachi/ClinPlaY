@@ -271,3 +271,11 @@ disputa a leitura. Quatro regras práticas, que valem para toda tela nova:
   decorativo sem função, não.
 - **Respiro.** Espaçamento generoso entre seções e entre blocos; quando houver
   dúvida entre apertar e respirar, respire.
+
+### `DESIGN.md` na raiz (18/10/2026)
+
+`DESIGN.md` e `.impeccable/design.json` resumem o sistema para quem vai desenhar
+uma tela nova (pessoa ou agente). Eles foram **derivados do código entregue**, não
+de intenção: quando divergirem de `theme.css` ou dos componentes, vale o código, e
+o resumo é refeito. Mudou token, material ou variante de botão, atualize os dois
+no mesmo commit.
