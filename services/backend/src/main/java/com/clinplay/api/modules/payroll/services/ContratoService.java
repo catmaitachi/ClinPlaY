@@ -35,7 +35,8 @@ import lombok.RequiredArgsConstructor;
  * nenhum dos três requisitos da folha que dependem de salário (descontos, benefícios e
  * rescisão) teria sobre o que calcular. É o "cadeia mínima real" combinado com o Davi:
  * cargo, salário base e admissão, como no diagrama. A demissão NÃO se edita aqui; ela é
- * consequência da rescisão.
+ * consequência da rescisão (RF27), e contrato encerrado não muda mais: o salário dele é a
+ * base da conta que a rescisão já fez.
  *
  * <p>Toda operação começa pelo {@link AcessoClinica} com a permissão de folha: salário é o
  * dado mais sensível que a clínica guarda sobre quem trabalha nela.
@@ -86,6 +87,8 @@ public class ContratoService {
         boolean novo = contrato == null;
         if (novo) {
             contrato = new ContratoTrabalho(vinculo);
+        } else if (contrato.getDemissao() != null) {
+            throw FolhaErros.contratoEncerrado();
         }
         contrato.setCargo(requisicao.cargo().trim());
         contrato.setSalarioBase(requisicao.salarioBase());

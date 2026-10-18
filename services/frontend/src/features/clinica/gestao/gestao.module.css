@@ -29,6 +29,7 @@
 .mobileResumo { composes: mobileResumo from '../clinica.module.css'; }
 .vazio { composes: vazio from '../clinica.module.css'; }
 .titulo { composes: titulo from '../clinica.module.css'; }
+.checkbox { composes: checkbox from '../clinica.module.css'; }
 
 /* Título de seção com o ícone que diz do que ela trata antes da leitura (direção visual
    de 17/10/2026: "ícones para indicar"). */

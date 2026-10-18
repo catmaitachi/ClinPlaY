@@ -263,14 +263,56 @@ class FolhaDePagamentoIT {
     }
 
     @Test
+    @DisplayName("rescisão (RF27): simular não grava, registrar encerra o contrato e tira o mês da folha, desfazer devolve")
+    void rescisao() throws Exception {
+        String clinicaId = clinica();
+        String base = "/api/clinicas/" + clinicaId;
+        String vinculo = vinculoDe(clinicaId, dono);
+        chamar(json(put(base + "/contratos/" + vinculo),
+                "{\"cargo\":\"Fisioterapeuta\",\"salarioBase\":3000.00,\"admissao\":\"2024-03-01\"}"), dono, 200);
+        String folha = chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + competencia + "\"}"), dono, 201);
+        String folhaId = ler(folha, "$.id");
+        String hoje = java.time.LocalDate.now(ZoneId.of("America/Sao_Paulo")).toString();
+        String corpo = "{\"desligamentoEm\":\"" + hoje + "\",\"motivo\":\"SEM_JUSTA_CAUSA\",\"avisoIndenizado\":true,\"saldoFgts\":6000}";
+
+        String simulada = chamar(json(post(base + "/rescisoes/" + vinculo + "/simulacao"), corpo), dono, 200);
+        assertThat((Object) ler(simulada, "$.id")).isNull();
+        assertThat(numero(simulada, "$.multaRescisoria")).isEqualTo(2400.0);
+        assertThat((List<?>) ler(chamar(get(base + "/rescisoes"), dono, 200), "$")).as("simular não grava").isEmpty();
+
+        chamar(json(put(base + "/rescisoes/" + vinculo), "{\"desligamentoEm\":\"" + hoje
+                + "\",\"motivo\":\"SEM_JUSTA_CAUSA\",\"avisoIndenizado\":true}"), dono, 400);
+
+        String registrada = chamar(json(put(base + "/rescisoes/" + vinculo), corpo), dono, 200);
+        assertThat((Object) ler(registrada, "$.id")).isNotNull();
+        assertThat((String) ler(registrada, "$.desligamentoEm")).isEqualTo(hoje);
+
+        String contratos = chamar(get(base + "/contratos"), dono, 200);
+        List<String> demissoes = ler(contratos, "$[?(@.vinculoId == '" + vinculo + "')].contrato.demissao");
+        assertThat(demissoes).containsExactly(hoje);
+        String semOMes = chamar(get(base + "/folhas/" + folhaId), dono, 200);
+        assertThat((List<?>) ler(semOMes, "$.contracheques")).as("a rescisão paga o mês do desligamento").isEmpty();
+
+        String encerrado = chamar(json(put(base + "/contratos/" + vinculo),
+                "{\"cargo\":\"Fisioterapeuta\",\"salarioBase\":9000.00,\"admissao\":\"2024-03-01\"}"), dono, 409);
+        assertThat((String) ler(encerrado, "$.codigo")).isEqualTo("CONTRATO_ENCERRADO");
+
+        chamar(delete(base + "/rescisoes/" + vinculo), dono, 204);
+        chamar(delete(base + "/rescisoes/" + vinculo), dono, 404);
+        String devolvido = chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + competencia + "\"}"), dono, 200);
+        assertThat((List<?>) ler(devolvido, "$.contracheques")).as("abrir de novo completa a folha").hasSize(1);
+    }
+
+    @Test
     @DisplayName("as tabelas da folha nascem com RLS ligada: elas guardam salário")
     void rls() {
         List<Boolean> rls = jdbc.queryForList("""
                 select c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
                 where n.nspname = 'clinplay'
-                  and c.relname in ('contratos_trabalho', 'folhas_pagamento', 'contracheques', 'lancamentos_folha')""",
+                  and c.relname in ('contratos_trabalho', 'folhas_pagamento', 'contracheques', 'lancamentos_folha',
+                                    'rescisoes')""",
                 Boolean.class);
-        assertThat(rls).hasSize(4).containsOnly(true);
+        assertThat(rls).hasSize(5).containsOnly(true);
     }
 
     @Test

@@ -18,9 +18,13 @@ const MENSAGENS: Record<string, string> = {
   DESCRICAO_OBRIGATORIA: 'Descreva o lançamento: "outro" sozinho não diz o que ele é.',
   CONTRATO_EM_USO: 'Este contrato já entrou numa folha e não pode ser excluído.',
   ADMISSAO_INVALIDA: 'A admissão precisa ser uma data entre 1950 e o ano que vem.',
+  CONTRATO_ENCERRADO: 'Este contrato foi encerrado por rescisão. Para alterá-lo, desfaça a rescisão antes.',
+  RESCISAO_NAO_ENCONTRADA: 'Este contrato não tem rescisão registrada. Atualize a página.',
+  DESLIGAMENTO_INVALIDO: 'O desligamento precisa ser entre a admissão e daqui a 90 dias.',
+  FGTS_OBRIGATORIO: 'Informe o saldo do FGTS: a multa deste desligamento é calculada sobre ele.',
 };
 
-const DO_SERVIDOR = new Set(['DESCONTO_EXCEDE_PROVENTOS', 'LIQUIDO_NEGATIVO', 'PERCENTUAL_INVALIDO']);
+const DO_SERVIDOR = new Set(['DESCONTO_EXCEDE_PROVENTOS', 'LIQUIDO_NEGATIVO', 'PERCENTUAL_INVALIDO', 'CONTRACHEQUE_COM_LANCAMENTOS']);
 
 export function mensagemGestao(erro: unknown) {
   if (erro instanceof ApiError) {

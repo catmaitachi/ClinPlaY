@@ -174,9 +174,10 @@ export const routes: RouteObject[] = [
                   { path: 'tratamentos/:tratamentoId', lazy: async () => ({ Component: (await import('../features/clinica/pages/TratamentoPage/TratamentoPage')).TratamentoPage }) },
                   /* Gestão do gerente (`docs/claude/folha-de-pagamento.md`): o mapa do que a pessoa
                      administra, e a folha de pagamento com contratos, benefícios e adicionais
-                     (RF24) e descontos (RF25). */
+                     (RF24) e descontos (RF25), e as rescisões (RF27). */
                   { path: 'gestao', lazy: async () => ({ Component: (await import('../features/clinica/gestao/pages/GestaoPage/GestaoPage')).GestaoPage }) },
                   { path: 'gestao/folha', lazy: async () => ({ Component: (await import('../features/clinica/gestao/pages/FolhaPage/FolhaPage')).FolhaPage }) },
+                  { path: 'gestao/rescisoes', lazy: async () => ({ Component: (await import('../features/clinica/gestao/pages/RescisoesPage/RescisoesPage')).RescisoesPage }) },
                 ],
               },
             ],

@@ -99,4 +99,36 @@ public final class FolhaErros {
                 "A admissão precisa ser uma data entre 1950 e o ano que vem.");
     }
 
+    /** O contrato foi encerrado por rescisão: mudar o salário dele mudaria a conta já feita. */
+    public static ApiException contratoEncerrado() {
+        return new ApiException(HttpStatus.CONFLICT, "CONTRATO_ENCERRADO",
+                "Este contrato foi encerrado por rescisão. Para alterá-lo, desfaça a rescisão antes.");
+    }
+
+    public static ApiException rescisaoNaoEncontrada() {
+        return new ApiException(HttpStatus.NOT_FOUND, "RESCISAO_NAO_ENCONTRADA",
+                "Este contrato não tem rescisão registrada.");
+    }
+
+    public static ApiException desligamentoInvalido() {
+        return new ApiException(HttpStatus.BAD_REQUEST, "DESLIGAMENTO_INVALIDO",
+                "O desligamento precisa ser entre a admissão e daqui a 90 dias.");
+    }
+
+    /** A multa é sobre o saldo do FGTS, que mora na Caixa: sem ele não há conta. */
+    public static ApiException fgtsObrigatorio() {
+        return new ApiException(HttpStatus.BAD_REQUEST, "FGTS_OBRIGATORIO",
+                "Informe o saldo do FGTS: a multa deste desligamento é calculada sobre ele.");
+    }
+
+    /**
+     * A rescisão substitui o contracheque do mês do desligamento (o saldo de salário é pago
+     * nela). O contracheque vazio sai sozinho; o que tem lançamento espera quem o lançou.
+     */
+    public static ApiException contrachequeComLancamentos(String competencia) {
+        return new ApiException(HttpStatus.CONFLICT, "CONTRACHEQUE_COM_LANCAMENTOS",
+                "O contracheque de " + competencia + " desta pessoa tem lançamentos, e a rescisão substitui esse "
+                        + "contracheque. Remova os lançamentos dele antes.");
+    }
+
 }

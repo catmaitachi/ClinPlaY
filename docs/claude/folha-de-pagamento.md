@@ -2,7 +2,8 @@
 
 Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão. Cobre a
 página do gerente (`/clinicas/:id/gestao`) e a folha de pagamento: contratos, folhas,
-contracheques e os lançamentos do RF24 (benefícios e adicionais) e do RF25 (descontos). Os números de RF são os da lista de
+contracheques, os lançamentos do RF24 (benefícios e adicionais) e do RF25 (descontos), e
+as rescisões do RF27. Os números de RF são os da lista de
 requisitos atual, `Artefatos/Requistos.pdf` no repositório da PUC, e não os do
 `docs/Documento de Visao.md`, que ficou para trás.
 
@@ -148,6 +149,54 @@ benefício é tratado como provento que entra no líquido (o vale pago em cartã
 holerite, não se lança aqui); o DSR sobre horas extras e adicional noturno não é calculado;
 e o décimo terceiro é lançado como provento do mês, sem separar primeira e segunda parcela.
 
+### Rescisões (RF27): calcular antes de registrar
+
+O RF27 pede "inserir informações para calcular rescisões contratuais (saldo de salário, aviso
+prévio, férias proporcionais e multa rescisória)": os quatro valores da `Rescisao` do
+diagrama. A tela fica em `/clinicas/:id/gestao/rescisoes`, e a rescisão é do CONTRATO
+(um por contrato), endereçada pelo vínculo como o contrato.
+
+**O que entra é o que a pessoa sabe; o que sai é conta.** Entram a data, o motivo, se o
+aviso foi indenizado e, quando há multa, o saldo do FGTS (que mora na Caixa e o sistema não
+tem como saber). Saem os quatro valores e os números que os explicam (dias trabalhados no
+mês, dias de aviso, avos de férias), todos guardados: são o registro do que foi pago, e
+deixam conferir de onde veio cada valor.
+
+| Motivo | Saldo | Aviso (se indenizado) | Férias + 1/3 | Multa do FGTS |
+|---|---|---|---|---|
+| Sem justa causa | sim | 30 dias + 3 por ano, até 90 | sim | 40% |
+| Acordo (art. 484-A) | sim | metade | sim | 20% |
+| Pedido de demissão | sim | não | sim | não |
+| Fim de contrato a prazo | sim | não | sim | não |
+| Justa causa | sim | não | não (Súmula 171) | não |
+
+O mês comercial tem 30 dias (desligar no dia 31 não paga um dia a mais); o aviso indenizado
+projeta o fim do contrato e conta nos avos de férias (art. 487, §1º); a fração de 15 dias
+ou mais conta como mês. Cada valor é uma fração arredondada uma vez, como nos lançamentos.
+
+**Simular não grava** (`POST /rescisoes/{vinculo}/simulacao`), e existe porque registrar
+tem consequência. Na tela, "Calcular" mostra a conta do servidor, e o botão de registrar só
+aparece com ela na tela e grava EXATAMENTE o pedido que a produziu: mexer em qualquer campo
+apaga a conta, para nunca se registrar um valor que não se viu.
+
+**Registrar encerra o contrato.** Três consequências, todas testadas contra o banco:
+
+1. o contrato ganha a demissão e deixa de aceitar edição (`CONTRATO_ENCERRADO`): o salário
+   dele é a base da conta já feita;
+2. **o mês do desligamento sai da folha**: o saldo de salário dele é pago na rescisão, e um
+   contracheque normal pagaria os mesmos dias de novo. O contracheque desse mês (ou de mês
+   posterior) em folha ABERTA sai junto, se estiver vazio; com lançamento, a rescisão é
+   recusada (`CONTRACHEQUE_COM_LANCAMENTOS`), porque apagá-lo levaria um desconto ou um
+   benefício que alguém lançou de propósito. Folha fechada não muda;
+3. desfazer devolve o contrato à vigência. O contracheque não volta sozinho: abrir de novo a
+   folha daquele mês a completa, que é o gesto que já existe para isso.
+
+**O que fica de fora, e é simplificação deliberada:** férias VENCIDAS de períodos
+anteriores (supõe-se gozadas), o 13º proporcional (não está entre os quatro valores do
+diagrama; se a clínica quiser, ele entra como provento do RF24), descontos legais (INSS e
+IRRF, que são do RF26), a indenização por antecipação de contrato a prazo (art. 479) e a
+multa por atraso no pagamento (art. 477). O motivo é texto no banco, pela lição da categoria.
+
 ### As quatro portas de toda escrita, nesta ordem
 
 1. a pessoa tem `adminFolha` (ou é dona) NESTA clínica, conferido no `AcessoClinica`;
@@ -212,7 +261,7 @@ branches que mexem nos dois lados não colidirem no mesmo arquivo).
 - **Tabelas novas** (`contratos_trabalho`, `folhas_pagamento`, `contracheques`,
   `lancamentos_folha`) nascem com a RLS fechada sozinha na subida (`NegacaoPorPadrao`). Elas
   guardam salário: confira com
-  `select relname, relrowsecurity from pg_class where relname in ('contratos_trabalho','folhas_pagamento','contracheques','lancamentos_folha')`.
+  `select relname, relrowsecurity from pg_class where relname in ('contratos_trabalho','folhas_pagamento','contracheques','lancamentos_folha','rescisoes')`.
 - **Tirar alguém da equipe leva o contrato e os contracheques dele** (cascata, pela regra
   "toda FK nova tem `@OnDelete`" da área clínica). Se o grupo quiser guardar o histórico de
   pagamento de quem saiu, o caminho é a mesma trava que os tratamentos usam
@@ -223,5 +272,5 @@ branches que mexem nos dois lados não colidirem no mesmo arquivo).
   totais guardados não mudem. O RF28 deve gravar o salário no fechamento.
 - Mudar a admissão de um contrato não tira o contracheque de uma folha aberta em que ele
   deixou de vigorar.
-- RF27 (rescisões) está em branch própria, empilhada sobre a do RF25. RF26, RF28, RF29,
-  RF22, RF33 e RF36 são os cartões "Em breve".
+- RF26, RF28, RF29, RF22, RF33 e RF36 são os cartões "Em breve".
+- A tabela `rescisoes` também guarda salário (é a mesma conferência de RLS acima).

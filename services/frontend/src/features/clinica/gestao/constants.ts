@@ -1,6 +1,6 @@
 import type { AreaDoMapa } from '../../../components/ui/MapaDeAreas/MapaDeAreas';
 import type { MinhaClinica, Permissoes } from '../types';
-import type { CategoriaLancamento, NaturezaLancamento, TipoLancamento, UnidadeLancamento } from './types';
+import type { CategoriaLancamento, MotivoRescisao, NaturezaLancamento, TipoLancamento, UnidadeLancamento } from './types';
 
 /**
  * As áreas do gerente da clínica: uma por requisito do gerente na lista de requisitos
@@ -31,7 +31,7 @@ export const GRUPOS_GESTAO: readonly GrupoGestao[] = [
       { id: 'descontos', titulo: 'Descontos', descricao: 'Faltas, atrasos, adiantamentos e pensão alimentícia.', rota: '/gestao/folha', permissao: 'adminFolha' },
       { id: 'beneficios', titulo: 'Benefícios e adicionais', descricao: 'Vales, plano de saúde, horas extras e adicionais.', rota: '/gestao/folha', permissao: 'adminFolha' },
       { id: 'calculo', titulo: 'Cálculo do salário', descricao: 'Proventos, descontos legais e líquido de cada um.', permissao: 'adminFolha' },
-      { id: 'rescisoes', titulo: 'Rescisões', descricao: 'Saldo de salário, aviso prévio, férias e multa.', permissao: 'adminFolha' },
+      { id: 'rescisoes', titulo: 'Rescisões', descricao: 'Saldo de salário, aviso prévio, férias e multa.', rota: '/gestao/rescisoes', permissao: 'adminFolha' },
       { id: 'fechamento', titulo: 'Fechar a folha', descricao: 'Encerra o mês e trava os lançamentos.', permissao: 'adminFolha' },
       { id: 'contracheques', titulo: 'Contracheque em PDF', descricao: 'O comprovante de cada profissional.', permissao: 'adminFolha' },
     ],
@@ -110,3 +110,16 @@ export const UNIDADES: Record<UnidadeLancamento, { quantidade: string; base: str
 
 /** O teto do percentual, espelho do `LancamentoService`: o servidor recusa acima dele. */
 export const TETO_PERCENTUAL: Record<NaturezaLancamento, number> = { DESCONTO: 100, PROVENTO: 300 };
+
+/**
+ * Os motivos de desligamento, com o que cada um pede no formulário. `aviso` e `multa`
+ * espelham `MotivoRescisao` no Spring só para a tela não pedir o que não entra na conta;
+ * quem decide o que é devido é o servidor, que ignora o que o motivo não usa.
+ */
+export const MOTIVOS: Record<MotivoRescisao, { rotulo: string; aviso: boolean; multa: boolean }> = {
+  SEM_JUSTA_CAUSA: { rotulo: 'Dispensa sem justa causa', aviso: true, multa: true },
+  JUSTA_CAUSA: { rotulo: 'Dispensa por justa causa', aviso: false, multa: false },
+  PEDIDO_DE_DEMISSAO: { rotulo: 'Pedido de demissão', aviso: false, multa: false },
+  ACORDO: { rotulo: 'Acordo entre as partes', aviso: true, multa: true },
+  TERMINO_DE_CONTRATO: { rotulo: 'Fim de contrato por prazo determinado', aviso: false, multa: false },
+};

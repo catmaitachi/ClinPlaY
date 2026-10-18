@@ -70,19 +70,21 @@ export function SecaoContratos({ clinicaId, aoMudar }: SecaoContratosProps) {
         </tr></thead>
         <tbody>{consulta.dados.map((f) => {
           const c = f.contrato;
+          const encerrado = !!c?.demissao;
+          const detalhe = !c ? 'Sem contrato' : c.demissao ? `${c.cargo} · desligado em ${dataCurta(c.demissao)}` : c.cargo;
           /* Só no celular, onde as colunas de salário e admissão somem. Sem contrato não há o
              que resumir, e o "Sem contrato" já está embaixo do nome. */
           const resumo = c && `${reais(c.salarioBase)} · desde ${dataCurta(c.admissao)}`;
           return <Fragment key={f.vinculoId}>
             <tr>
-              <td><Pessoa nome={f.nome} detalhe={c?.cargo ?? 'Sem contrato'} avatar={f.avatar} />
+              <td><Pessoa nome={f.nome} detalhe={detalhe} avatar={f.avatar} />
                 {resumo && <span className={styles.mobileResumo}>{resumo}</span>}</td>
               <td className={styles.colunaExtra}>{c && reais(c.salarioBase)}</td>
               <td className={styles.colunaExtra}>{c && dataCurta(c.admissao)}</td>
               <td><div className={styles.acoesDaLinha}>
-                <Button inline size="sm" variant="secondary" aria-expanded={editando === f.vinculoId} disabled={acao.enviando}
+                {!encerrado && <Button inline size="sm" variant="secondary" aria-expanded={editando === f.vinculoId} disabled={acao.enviando}
                   aria-label={`${c ? 'Editar' : 'Cadastrar'} o contrato de ${f.nome}`}
-                  onClick={() => abrir(editando === f.vinculoId ? null : f.vinculoId, null)}>{c ? 'Editar' : 'Cadastrar'}</Button>
+                  onClick={() => abrir(editando === f.vinculoId ? null : f.vinculoId, null)}>{c ? 'Editar' : 'Cadastrar'}</Button>}
                 {c && <Button inline size="sm" variant="ghost" className={styles.perigo} disabled={acao.enviando}
                   aria-label={`Excluir o contrato de ${f.nome}`} onClick={() => abrir(null, f.vinculoId)}>Excluir</Button>}
               </div></td>

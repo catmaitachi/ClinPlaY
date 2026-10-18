@@ -29,6 +29,7 @@ public class HistoricoDaFolha {
     /** Valores de {@code EventoHistorico.entidade}, que é texto no diagrama. */
     public static final String CONTRATO = "CONTRATO";
     public static final String FOLHA = "FOLHA";
+    public static final String RESCISAO = "RESCISAO";
 
     private static final Locale BRASIL = Locale.of("pt", "BR");
 
@@ -46,6 +47,15 @@ public class HistoricoDaFolha {
             default -> "atualizado";
         };
         historico.registrar(autor.getClinica(), autor, tipo, CONTRATO, "Contrato de trabalho de " + pessoa + " " + acao + ".");
+    }
+
+    public void rescisao(ClinProfissional autor, TipoEvento tipo, String pessoa) {
+        String acao = switch (tipo) {
+            case CRIOU -> "registrada";
+            case EXCLUIU -> "desfeita";
+            default -> "recalculada";
+        };
+        historico.registrar(autor.getClinica(), autor, tipo, RESCISAO, "Rescisão de " + pessoa + " " + acao + ".");
     }
 
     public void folha(ClinProfissional autor, TipoEvento tipo, String descricao) {

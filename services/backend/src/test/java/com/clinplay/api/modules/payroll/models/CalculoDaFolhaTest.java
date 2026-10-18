@@ -152,10 +152,12 @@ class CalculoDaFolhaTest {
     @CsvSource({
             "2026-10-31, ,           true",
             "2026-11-01, ,           false",
-            "2020-01-01, 2026-10-01, true",
+            "2020-01-01, 2026-11-01, true",
+            "2020-01-01, 2026-10-31, false",
+            "2020-01-01, 2026-10-01, false",
             "2020-01-01, 2026-09-30, false",
     })
-    @DisplayName("o contrato vigora na competência se cobre pelo menos um dia dela")
+    @DisplayName("o contrato entra na folha do mês se foi admitido até ele e não foi desligado nele: a rescisão paga esse mês")
     void vigencia(LocalDate admissao, LocalDate demissao, boolean vigora) {
         ContratoTrabalho contrato = new ContratoTrabalho();
         contrato.setAdmissao(admissao);

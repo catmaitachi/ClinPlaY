@@ -47,3 +47,16 @@ export type Contrato = { id: string; cargo: string; salarioBase: number; admissa
 /** Uma pessoa da equipe, com o contrato ou sem ele: a linha sem contrato é onde nasce o primeiro. */
 export type Funcionario = { vinculoId: string; nome: string; avatar: string | null; contrato: Contrato | null };
 export type ContratoRequest = { cargo: string; salarioBase: number; admissao: string };
+
+/** RF27. */
+export type MotivoRescisao = 'SEM_JUSTA_CAUSA' | 'JUSTA_CAUSA' | 'PEDIDO_DE_DEMISSAO' | 'ACORDO' | 'TERMINO_DE_CONTRATO';
+export type RescisaoRequest = {
+  desligamentoEm: string; motivo: MotivoRescisao; avisoIndenizado: boolean; saldoFgts: number | null;
+};
+/** `id` nulo é uma simulação: a conta feita pelo servidor sem gravar nada. */
+export type Rescisao = {
+  id: string | null; vinculoId: string; nome: string; avatar: string | null; cargo: string; salarioBase: number;
+  admissao: string; desligamentoEm: string; motivo: MotivoRescisao; avisoIndenizado: boolean; saldoFgts: number | null;
+  diasTrabalhados: number; diasDeAviso: number; avosDeFerias: number;
+  saldoSalario: number; avisoPrevio: number; feriasProporcionais: number; multaRescisoria: number; total: number;
+};

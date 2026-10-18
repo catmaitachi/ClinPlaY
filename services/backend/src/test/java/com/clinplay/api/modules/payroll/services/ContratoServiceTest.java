@@ -195,4 +195,17 @@ class ContratoServiceTest {
         verify(historico).contrato(gerente, TipoEvento.EXCLUIU, "Ana");
     }
 
+    @Test
+    @DisplayName("contrato encerrado por rescisão não muda mais: o salário é a base da conta já feita")
+    void encerrado() {
+        ContratoTrabalho contrato = contrato(clinica, "Ana", "3000.00");
+        contrato.setDemissao(LocalDate.of(2026, 10, 18));
+        when(profissionais.findById(contrato.getClinProfissional().getId())).thenReturn(Optional.of(contrato.getClinProfissional()));
+        when(contratos.findByClinProfissionalId(contrato.getClinProfissional().getId())).thenReturn(Optional.of(contrato));
+
+        assertThatThrownBy(() -> servico.salvar(clinica.getId(), usuario, contrato.getClinProfissional().getId(), pedido("4000")))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("CONTRATO_ENCERRADO"));
+        assertThat(contrato.getSalarioBase()).isEqualByComparingTo("3000.00");
+    }
+
 }

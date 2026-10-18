@@ -69,10 +69,15 @@ public class ContratoTrabalho {
         this.clinProfissional = clinProfissional;
     }
 
-    /** Vigora em algum dia do mês: admitido até o fim dele e não desligado antes do começo. */
+    /**
+     * Entra na folha do mês: admitido até o fim dele e não desligado nele nem antes.
+     *
+     * <p>O mês do desligamento fica de fora de propósito: o saldo de salário dele é pago na
+     * rescisão (RF27), e um contracheque normal no mesmo mês pagaria os mesmos dias duas vezes.
+     */
     public boolean vigenteEm(YearMonth competencia) {
         return !admissao.isAfter(competencia.atEndOfMonth())
-                && (demissao == null || !demissao.isBefore(competencia.atDay(1)));
+                && (demissao == null || demissao.isAfter(competencia.atEndOfMonth()));
     }
 
 }
