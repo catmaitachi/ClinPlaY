@@ -243,4 +243,13 @@ class FolhaDePagamentoIT {
         assertThat(rls).hasSize(4).containsOnly(true);
     }
 
+    @Test
+    @DisplayName("a categoria não tem CHECK: o ddl-auto não o reescreveria quando o enum crescesse")
+    void categoriaSemCheck() {
+        List<String> checks = jdbc.queryForList("""
+                select pg_get_constraintdef(oid) from pg_constraint
+                where conrelid = 'clinplay.lancamentos_folha'::regclass and contype = 'c'""", String.class);
+        assertThat(checks).noneMatch(c -> c.contains("categoria"));
+    }
+
 }

@@ -22,6 +22,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -63,9 +64,21 @@ public class LancamentoFolha {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Contracheque contracheque;
 
-    @Enumerated(EnumType.STRING)
+    /**
+     * O nome da categoria, guardado como TEXTO, e não como enum mapeado.
+     *
+     * <p><b>O Hibernate 7 cria um {@code CHECK (categoria in (...))} com os valores do enum
+     * quando cria a tabela, e o {@code ddl-auto=update} nunca o reescreve.</b> Num banco que
+     * nasceu com as categorias de descontos, as de benefícios (RF24) seriam recusadas pelo
+     * próprio Postgres. Nem {@code @Enumerated} nem {@code AttributeConverter} escapam: com
+     * conversor ele ainda enxerga o enum e gera o mesmo {@code CHECK}. Achado pelo
+     * {@code FolhaDePagamentoIT}, o único teste que vê o DDL de verdade. A categoria é a lista
+     * que mais vai crescer na folha; quem confere o valor é o enum, nos acessores abaixo.
+     */
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
     @Column(nullable = false, length = 32)
-    private CategoriaLancamento categoria;
+    private String categoria;
 
     /** Complemento opcional ("dia 12"); obrigatório só nas categorias "outro". */
     @Column(length = DESCRICAO_TAMANHO_MAXIMO)
@@ -91,6 +104,14 @@ public class LancamentoFolha {
         this.contracheque = contracheque;
     }
 
+    public CategoriaLancamento getCategoria() {
+        return categoria == null ? null : CategoriaLancamento.valueOf(categoria);
+    }
+
+    public void setCategoria(CategoriaLancamento categoria) {
+        this.categoria = categoria == null ? null : categoria.name();
+    }
+
     /**
      * Quanto este lançamento vale em reais.
      *
@@ -105,7 +126,7 @@ public class LancamentoFolha {
             return valor.multiply(quantidade).setScale(CASAS, ARREDONDAMENTO);
         }
         BigDecimal numerador = salarioBase.multiply(valor).multiply(quantidade);
-        BigDecimal denominador = CEM.multiply(BigDecimal.valueOf(categoria.getUnidade().getDivisor()));
+        BigDecimal denominador = CEM.multiply(BigDecimal.valueOf(getCategoria().getUnidade().getDivisor()));
         return numerador.divide(denominador, CASAS, ARREDONDAMENTO);
     }
 

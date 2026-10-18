@@ -101,6 +101,25 @@ exatamente meia.
 "Outro desconto" pede descrição (`DESCRICAO_OBRIGATORIA`); nas categorias nomeadas ela é
 complemento opcional. O percentual de desconto vai até 100% da base.
 
+### A categoria é TEXTO no banco, e é a lição mais útil desta área
+
+**O Hibernate 7 cria um `CHECK (coluna in (...))` com os valores do enum para toda coluna
+de enum, e o `ddl-auto=update` nunca reescreve esse `CHECK`.** Num banco que nasceu com as
+categorias de descontos, as de benefícios (RF24) seriam recusadas pelo próprio Postgres
+(`violates check constraint "lancamentos_folha_categoria_check"`). Nada no código avisa: o
+teste de unidade passa, e quem quebra é o banco de quem já tinha a versão anterior.
+
+Nem `@Enumerated(STRING)` nem `AttributeConverter` escapam: com conversor ele ainda enxerga
+o enum e gera o mesmo `CHECK` (testado). O que escapa é mapear a coluna como `String` e
+expor o enum só nos acessores, que é o que `LancamentoFolha.categoria` faz. `natureza` e
+`tipo` continuam com o `CHECK`, porque são listas fechadas de dois valores.
+
+Quem achou foi o `FolhaDePagamentoIT`, que é o único teste que enxerga o DDL de verdade, e
+ele agora confere que a categoria não tem `CHECK`. **A regra vale para o resto do sistema:**
+enum que vai crescer (o `TipoEvento` do histórico é o próximo candidato) precisa do mesmo
+tratamento, ou de um `alter table ... drop constraint` no dia em que crescer. Com o Flyway
+(fase 0 do plano), isso vira migration.
+
 ### As quatro portas de toda escrita, nesta ordem
 
 1. a pessoa tem `adminFolha` (ou é dona) NESTA clínica, conferido no `AcessoClinica`;
