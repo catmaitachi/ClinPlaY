@@ -78,7 +78,8 @@ export function ItemDoDia({ prescricao, acompanhamento, forma, ultimoDia, recent
             <h3 className={styles.nome}>{prescricao.exercicio.nome}</h3>
             {origem}
           </div>
-          {etiqueta}
+          {/* Com feedback pendente a tecla já diz "Contar como foi": a etiqueta repetiria. */}
+          {!pendente && etiqueta}
         </div>
         <ul className={styles.detalhes}>
           <li>
@@ -95,7 +96,8 @@ export function ItemDoDia({ prescricao, acompanhamento, forma, ultimoDia, recent
           </li>
         </ul>
         <ButtonLink to={destino} variant="primary" inline className={styles.tecla}>
-          <PlayMark size={15} aria-hidden="true" />
+          {/* O triângulo começa um exercício; contar como foi é outra ação. */}
+          {pendente ? <Simbolo nome="chat" tamanho={1.05} /> : <PlayMark size={15} aria-hidden="true" />}
           {pendente ? 'Contar como foi' : 'Fazer agora'}
         </ButtonLink>
       </article>

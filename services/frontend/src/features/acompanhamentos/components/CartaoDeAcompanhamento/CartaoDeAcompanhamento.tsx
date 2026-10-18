@@ -7,7 +7,7 @@ import styles from './CartaoDeAcompanhamento.module.css';
 
 type CartaoProps = { acompanhamento: ResumoDoAcompanhamento; hoje: string };
 
-const SITUACAO = { 'em-dia': 'Em dia', atras: 'Atrás do previsto', 'sem-dado': '' } as const;
+const SITUACAO = { 'em-dia': 'Em dia', quase: 'Quase em dia', atras: 'Atrás do previsto', 'sem-dado': '' } as const;
 
 /**
  * Um acompanhamento no início do paciente: título, clínica e profissional, a

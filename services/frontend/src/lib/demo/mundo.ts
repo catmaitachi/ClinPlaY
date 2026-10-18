@@ -233,7 +233,7 @@ export function criarMundo(hoje: Dia): Mundo {
      (ENG-A05); nos demais, fez. Streak 4 hoje, nada feito ainda. */
   const diasExtensao = [-32, -30, -28, -26, -24, -21, -19, -17, -15, -13, -11, -9, -7, -5, -3, -1];
   executou(pExtensao, diasExtensao, progressoJoelho(diasExtensao), -1);
-  const diasPonte = [-31, -29, -27, -25, -23, -21, -19, -17, -14, -12, -10, -8, -5, -3, -1];
+  const diasPonte = [-31, -29, -27, -25, -23, -21, -19, -17, -15, -13, -11, -9, -7, -5, -3, -1];
   executou(pPonte, diasPonte, progressoJoelho(diasPonte), -1);
   executou(pAgachamento, [-18, -16, -13, -11, -9, -7, -5, -3, -1], [[4, null], [4, null], [3, null], [3, 'Mais firme na descida.'], [3, null], [2, null], [2, null], [2, null], [2, 'Já desço mais.']], -1);
 

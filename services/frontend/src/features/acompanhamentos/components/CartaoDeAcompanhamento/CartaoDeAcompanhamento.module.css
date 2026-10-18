@@ -41,6 +41,11 @@
   color: var(--cp-tag-text);
 }
 
+.situacao[data-situacao='quase'] {
+  background: var(--cp-bg-sunken);
+  color: var(--cp-ink);
+}
+
 .situacao[data-situacao='atras'] {
   background: var(--cp-warn-bg);
   color: var(--cp-warn-text);

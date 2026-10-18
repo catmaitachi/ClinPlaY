@@ -108,6 +108,8 @@ export function InicioPacientePage() {
 
   const primeiroNome = usuario?.nome.split(' ')[0] ?? '';
   const subiu = Boolean(recente && recente.streakAntes !== null && streak.dados && streak.dados.atual > recente.streakAntes);
+  /* "Agora não" no feedback também volta para cá: o feito conta, mas falta contar como foi. */
+  const faltaFeedback = todos.some(({ p }) => p.id === recente?.prescricaoId && p.estado.feedbackPendente);
 
   return (
     <main className={styles.pagina}>
@@ -129,8 +131,12 @@ export function InicioPacientePage() {
             </h2>
 
             {recente && (
-              <Callout tom="sucesso" titulo={`${recente.exercicio} feito`}>
-                {subiu ? `Sua sequência subiu para ${streak.dados?.atual} dias.` : 'A clínica já recebeu.'}
+              <Callout tom="sucesso" titulo={`Feito: ${recente.exercicio}`}>
+                {subiu
+                  ? `Sua sequência subiu para ${streak.dados?.atual} dias.`
+                  : faltaFeedback
+                    ? 'A clínica já recebeu. Falta contar como foi.'
+                    : 'A clínica já recebeu.'}
               </Callout>
             )}
 

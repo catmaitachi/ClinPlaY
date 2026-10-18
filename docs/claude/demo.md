@@ -49,7 +49,7 @@ módulo registra o endpoint.
 - **Os números são calculados, não escritos.** Barra, streak, liberação, prazo e
   adesão saem das regras sobre o histórico de execuções, como o servidor fará. O
   teste `servidor.test.ts` confere os números que a spec da demo promete
-  (semana com perdeu, fez e folga, streak 4, barras 81/86, 23/45 e 21/21) e que nenhuma execução escrita cai num
+  (semana com perdeu, fez e folga, streak 4, barras 86/86, 23/45 e 21/21) e que nenhuma execução escrita cai num
   dia bloqueado. Mexeu no mundo, rode `npm test`.
 - **Nada da demo grava na conta real.** Na demo, `lib/supabase.ts` cria o cliente
   com `persistSession: false`: ele não lê a sessão guardada, e qualquer chamada
@@ -96,6 +96,15 @@ Endpoints que as telas usam e que os planos não listavam, já registrados neles
   `sessionStorage` (`features/acompanhamentos/feitoRecente.ts`), lida uma vez.
 - **A barra diz "esperado hoje"**, nunca só "hoje", para a marca não ler como o
   número da paciente.
+- **A situação do cartão tem três níveis**, e nunca contradiz a barra: "Em dia" só
+  com o percentual na marca ou acima dela, "Quase em dia" (neutro) até 5 pontos
+  abaixo, "Atrás do previsto" (aviso) além disso. A regra é `situacaoDaBarra`, em
+  `features/acompanhamentos/formato.ts`. Nasceu de um "Em dia" mostrado a 81% com
+  a marca em 86%.
+- **Feedback pendente não se anuncia duas vezes.** No destaque, a tecla diz
+  "Contar como foi" (com o ícone de conversa, não o triângulo, que é começar
+  exercício) e a etiqueta some; na linha, que não tem tecla, a etiqueta fica. Quem
+  volta pelo "Agora não" lê "A clínica já recebeu. Falta contar como foi."
 - **O início da paciente é a "Semana viva"**, escolhida pelo Lucas entre três
   estruturas (contrato em `.impeccable/surfaces/`).
 - **Cargo legível:** "Responsável" (dourado), "Profissional" (sem permissão) ou as

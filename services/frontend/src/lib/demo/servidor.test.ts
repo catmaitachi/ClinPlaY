@@ -59,7 +59,7 @@ describe('paciente na demonstração', () => {
     const lista = get<ResumoDoAcompanhamento[]>(api, '/api/me/acompanhamentos');
     const porClinica = Object.fromEntries(lista.map((a) => [a.clinica.id, a]));
     assert.equal(lista.length, 3);
-    assert.deepEqual([porClinica.movimento.barra?.percentual, porClinica.movimento.barra?.esperadoHoje], [81, 86]);
+    assert.deepEqual([porClinica.movimento.barra?.percentual, porClinica.movimento.barra?.esperadoHoje], [86, 86]);
     assert.deepEqual([porClinica.respira.barra?.percentual, porClinica.respira.barra?.esperadoHoje], [23, 45]);
     assert.deepEqual([porClinica.equilibrio.barra?.percentual, porClinica.equilibrio.barra?.esperadoHoje], [21, 21]);
   });

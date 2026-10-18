@@ -51,9 +51,10 @@ describe('prescrição por extenso', () => {
 });
 
 describe('barra e lista do dia', () => {
-  it('situação da barra: em dia até 5 pontos atrás da marca de hoje', () => {
+  it('situação da barra: em dia só na marca de hoje, quase até 5 pontos atrás, atrás além disso', () => {
     const b = (percentual: number | null, esperadoHoje: number) => ({ feitas: 0, previstas: 1, percentual, esperadoHoje, periodo: { de: '', ate: '' } });
-    assert.equal(situacaoDaBarra(b(77, 80)), 'em-dia');
+    assert.equal(situacaoDaBarra(b(86, 86)), 'em-dia');
+    assert.equal(situacaoDaBarra(b(81, 86)), 'quase');
     assert.equal(situacaoDaBarra(b(22, 44)), 'atras');
     assert.equal(situacaoDaBarra(b(null, 0)), 'sem-dado');
     assert.equal(situacaoDaBarra(null), 'sem-dado');

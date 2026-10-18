@@ -70,12 +70,15 @@ export function intervaloPorExtenso(dias: number): string {
 }
 
 /**
- * Leitura da barra para quem tem pressa: em dia quando está até 5 pontos atrás da
- * marca de onde deveria estar hoje. Os dois números vêm do servidor.
+ * Leitura da barra para quem tem pressa, ao lado de "esperado hoje": em dia só
+ * quando alcança a marca; até 5 pontos atrás, quase; além disso, atrás. Uma
+ * etiqueta "em dia" ao lado de um número visivelmente atrás da marca seria a tela
+ * se contradizendo. Os dois números vêm do servidor.
  */
-export function situacaoDaBarra(barra: BarraDto | null): 'em-dia' | 'atras' | 'sem-dado' {
+export function situacaoDaBarra(barra: BarraDto | null): 'em-dia' | 'quase' | 'atras' | 'sem-dado' {
   if (!barra || barra.percentual === null) return 'sem-dado';
-  return barra.percentual >= barra.esperadoHoje - 5 ? 'em-dia' : 'atras';
+  if (barra.percentual >= barra.esperadoHoje) return 'em-dia';
+  return barra.percentual >= barra.esperadoHoje - 5 ? 'quase' : 'atras';
 }
 
 /**

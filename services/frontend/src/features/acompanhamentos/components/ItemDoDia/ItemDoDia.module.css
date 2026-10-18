@@ -155,12 +155,12 @@
   min-height: var(--cp-touch-target);
   padding: var(--cp-space-3) var(--cp-space-4);
   border-radius: var(--cp-radius-xl);
-  border: 1px dashed var(--cp-border-soft);
+  /* Fio contínuo, nunca tracejado: na semana logo acima, tracejado quer dizer "perdeu". */
+  border: 1px solid var(--cp-border-soft);
 }
 
-/* Acabou de ser feito: o fio passa a contínuo e verde até a próxima visita. */
+/* Acabou de ser feito: o fio fica verde até a próxima visita. */
 .feito[data-recente] {
-  border-style: solid;
   border-color: var(--cp-primary);
 }
 
