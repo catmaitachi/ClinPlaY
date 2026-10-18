@@ -35,6 +35,7 @@ export type NomeSimbolo =
   | 'person'
   | 'physical_therapy'
   | 'privacy_tip'
+  | 'repeat'
   | 'reviews'
   | 'schedule'
   | 'share'

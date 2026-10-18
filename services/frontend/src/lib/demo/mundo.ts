@@ -184,8 +184,6 @@ export function criarMundo(hoje: Dia): Mundo {
       });
     });
   };
-  const intervaloDeDias = (de: number, ate: number, pular: number[] = []) =>
-    Array.from({ length: ate - de + 1 }, (_, i) => de + i).filter((x) => !pular.includes(x));
 
   /* Gera execuções de um paciente secundário: em cada dia liberado, executa com
      a chance `taxa`; a dificuldade cai de 4 para 2 ao longo do tempo. */
@@ -220,8 +218,8 @@ export function criarMundo(hoje: Dia): Mundo {
     ultimaConsulta: d(-11),
     proximaConsulta: { dia: d(3), hora: '09:30' },
   });
-  const pExtensao = presc(joelho.id, extensao, { series: 3, repeticoes: 8, ida: 3, volta: 3, descanso: 20 }, 1, d(-32), 'Ganhar a extensão completa do joelho.');
-  const pPonte = presc(joelho.id, ponte, { series: 2, repeticoes: 6, ida: 3, volta: 2, descanso: 15 }, 1, d(-32), null);
+  const pExtensao = presc(joelho.id, extensao, { series: 3, repeticoes: 8, ida: 3, volta: 3, descanso: 20 }, 2, d(-32), 'Ganhar a extensão completa do joelho.');
+  const pPonte = presc(joelho.id, ponte, { series: 2, repeticoes: 6, ida: 3, volta: 2, descanso: 15 }, 2, d(-32), null);
   const pAgachamento = presc(joelho.id, agachamento, { series: 2, repeticoes: 5, ida: 4, volta: 3, descanso: 20 }, 2, d(-18), 'Fortalecer o quadríceps sem dor.');
   const progressoJoelho = (dias: number[]): Array<[number, string | null]> =>
     dias.map((desl) => {
@@ -229,11 +227,15 @@ export function criarMundo(hoje: Dia): Mundo {
       const observacao = desl === -1 ? 'Senti o joelho firme hoje.' : desl === -12 ? 'Doeu um pouco no fim da segunda série.' : null;
       return [dificuldade, observacao];
     });
-  const diasExtensao = intervaloDeDias(-32, -1, [-27, -20]);
+  /* A semana da demo (de -6 a hoje) mostra os três estados da streak: no dia -6 ela
+     perdeu dois prazos no Instituto Respira sem fazer nada; no -4, com tudo
+     bloqueado pelo intervalo de 2 dias, foi folga e a sequência não quebrou
+     (ENG-A05); nos demais, fez. Streak 4 hoje, nada feito ainda. */
+  const diasExtensao = [-32, -30, -28, -26, -24, -21, -19, -17, -15, -13, -11, -9, -7, -5, -3, -1];
   executou(pExtensao, diasExtensao, progressoJoelho(diasExtensao), -1);
-  const diasPonte = intervaloDeDias(-32, -1, [-29, -20, -14]);
+  const diasPonte = [-31, -29, -27, -25, -23, -21, -19, -17, -14, -12, -10, -8, -5, -3, -1];
   executou(pPonte, diasPonte, progressoJoelho(diasPonte), -1);
-  executou(pAgachamento, [-18, -16, -14, -12, -9, -7, -5, -3, -1], [[4, null], [4, null], [3, null], [3, 'Mais firme na descida.'], [3, null], [2, null], [2, null], [2, null], [2, 'Já desço mais.']], -1);
+  executou(pAgachamento, [-18, -16, -13, -11, -9, -7, -5, -3, -1], [[4, null], [4, null], [3, null], [3, 'Mais firme na descida.'], [3, null], [2, null], [2, null], [2, null], [2, 'Já desço mais.']], -1);
 
   const pulmao = acomp({
     clinicaId: 'respira',
@@ -245,9 +247,9 @@ export function criarMundo(hoje: Dia): Mundo {
     ultimaConsulta: null,
     proximaConsulta: { dia: d(12), hora: '16:00' },
   });
-  const pDiafragma = presc(pulmao.id, diafragma, { series: 2, repeticoes: 4, ida: 4, volta: 4, descanso: 10 }, 1, d(-9), 'Respirar pela barriga sem esforço.');
+  const pDiafragma = presc(pulmao.id, diafragma, { series: 2, repeticoes: 4, ida: 4, volta: 4, descanso: 10 }, 2, d(-9), 'Respirar pela barriga sem esforço.');
   const pCostal = presc(pulmao.id, costal, { series: 2, repeticoes: 3, ida: 3, volta: 3, descanso: 8 }, 2, d(-9), null);
-  executou(pDiafragma, [-5, -4, -3, -2, -1], [[4, 'Retomei hoje.'], [4, null], [3, null], [3, 'O ar vai mais fundo.'], [3, null]]);
+  executou(pDiafragma, [-5, -3, -1], [[4, 'Retomei hoje.'], [3, 'O ar vai mais fundo.'], [3, null]]);
   executou(pCostal, [-5, -3], [[4, null], [3, null]]);
 
   const equilibrio = acomp({
@@ -367,7 +369,7 @@ export function criarMundo(hoje: Dia): Mundo {
     execucoes,
     solicitacoes,
     historico,
-    recordes: { marina: 21 },
+    recordes: { marina: 30 },
     modoSeguro: { rafael: false },
   };
 }

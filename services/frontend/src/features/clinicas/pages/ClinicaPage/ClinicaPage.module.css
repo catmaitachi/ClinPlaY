@@ -38,6 +38,13 @@
   color: var(--cp-text-soft);
 }
 
+.par {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  white-space: nowrap;
+}
+
 .ponto {
   width: 0.25rem;
   height: 0.25rem;

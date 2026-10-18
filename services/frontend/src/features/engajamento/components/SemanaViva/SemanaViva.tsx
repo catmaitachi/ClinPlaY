@@ -6,10 +6,16 @@ const INICIAL_DO_DIA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const NOME_DO_DIA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const ROTULO: Record<EstadoDoDiaDto, string> = {
   fez: 'fez',
-  neutro: 'sem exercício previsto',
+  neutro: 'folga, sem perder prazo',
   perdeu: 'perdeu um prazo',
   pendente: 'hoje, ainda por fazer',
 };
+
+const LEGENDA: Array<{ estado: EstadoDoDiaDto; rotulo: string }> = [
+  { estado: 'fez', rotulo: 'fez' },
+  { estado: 'neutro', rotulo: 'folga' },
+  { estado: 'perdeu', rotulo: 'perdeu' },
+];
 
 function diaDaSemana(iso: string): number {
   const [a, m, d] = iso.split('-').map(Number);
@@ -66,10 +72,13 @@ export function SemanaViva({ streak, acabouDeFazer = false }: SemanaVivaProps) {
         })}
       </ol>
 
+      {/* Só os estados que aparecem na semana: legenda de estado ausente é texto à toa. */}
       <ul className={styles.legenda} aria-hidden="true">
-        <li data-estado="fez">fez</li>
-        <li data-estado="neutro">folga</li>
-        <li data-estado="perdeu">perdeu</li>
+        {LEGENDA.filter((item) => streak.dias.some((d) => d.estado === item.estado)).map((item) => (
+          <li key={item.estado} data-estado={item.estado}>
+            {item.rotulo}
+          </li>
+        ))}
       </ul>
     </section>
   );

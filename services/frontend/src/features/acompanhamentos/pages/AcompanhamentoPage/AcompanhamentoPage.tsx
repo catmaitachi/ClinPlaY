@@ -92,6 +92,7 @@ function EstadoDaPrescricao({ p: prescricao, hoje }: { p: PrescricaoDto; hoje: s
   if (p.estado.disponivel) {
     return (
       <span className={styles.estado} data-tom={ehUltimoDia(p, hoje) ? 'ultimo' : 'livre'}>
+        {ehUltimoDia(p, hoje) && <Simbolo nome="schedule" tamanho={0.95} />}
         {ehUltimoDia(p, hoje) ? 'Último dia' : p.intervaloDias === 1 ? 'Liberado hoje' : `Liberado até ${dataCurta(p.estado.prazoAte)}`}
       </span>
     );

@@ -47,9 +47,11 @@ export function ClinicaPage() {
             <div className={styles.identidade}>
               <h1 className={styles.titulo}>{p.clinica.nome}</h1>
               <p className={styles.local}>
-                {p.clinica.especialidade}
-                <span aria-hidden="true" className={styles.ponto} />
-                {p.clinica.cidade}, {p.clinica.uf}
+                <span>{p.clinica.especialidade}</span>
+                <span className={styles.par}>
+                  <span aria-hidden="true" className={styles.ponto} />
+                  {p.clinica.cidade}, {p.clinica.uf}
+                </span>
               </p>
               <p className={styles.cargo}>
                 <span className={styles.selo} data-responsavel={p.clinica.cargo.responsavel || undefined}>

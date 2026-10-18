@@ -58,10 +58,13 @@ execução ainda hoje: a primeira que ela fizer sobe a streak.
 | Instituto Respira (respiratória) | Reabilitação pulmonar | Lívia Barros | Atrasada: perdeu os primeiros dias e retomou; barra abaixo da marca de hoje |
 | Clínica Equilíbrio (neurofuncional) | Equilíbrio e marcha | Caio Tanaka | Começou há 3 dias, em dia |
 
-- Streak atual 6 (no dia da última perda, no Instituto Respira, ela fez outro exercício e a streak recomeçou em 1) e
-  recorde 21.
-- Prescrições com Bolha e Dash, intervalos de 1 e 2 dias, uma bloqueada até
-  amanhã, uma no último dia do prazo, as demais liberadas.
+- A semana mostra os três estados da streak: num dia ela perdeu prazos no
+  Instituto Respira sem fazer nada, noutro foi folga (tudo bloqueado pelo
+  intervalo de 2 dias, e a sequência não quebra), nos demais fez. Streak atual 4,
+  recorde 30.
+- Prescrições com Bolha e Dash, intervalos de 1 e 2 dias: as do joelho e a da
+  respiração bloqueadas até amanhã, a expansão costal no último dia do prazo e as
+  do equilíbrio liberadas.
 - Histórico de execuções com dificuldade e observação curta, coerente com o
   andamento de cada um.
 

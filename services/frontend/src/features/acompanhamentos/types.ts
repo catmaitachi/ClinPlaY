@@ -33,6 +33,8 @@ export type PrescricaoDto = {
   intervaloDias: number;
   objetivo: string | null;
   estado: EstadoDaPrescricaoDto;
+  /** Dia da última execução, se houve. */
+  ultimaExecucao: string | null;
 };
 
 export type BarraDto = {

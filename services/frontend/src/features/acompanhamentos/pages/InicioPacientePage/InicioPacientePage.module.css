@@ -55,8 +55,16 @@
 }
 
 /* O exercício da vez pede mais ar do que a fila. */
-.lista > li:first-child {
+.lista > li[data-destaque] {
   margin-bottom: var(--cp-space-3);
+}
+
+/* O feito descendo para o fim da lista: a transição de vista com o tempo e a
+   curva do sistema. Só roda quando o JavaScript a pede (sem pedido de menos
+   movimento). */
+:global(::view-transition-group(*)) {
+  animation-duration: var(--cp-dur-slower);
+  animation-timing-function: var(--cp-ease-out);
 }
 
 .vazio {

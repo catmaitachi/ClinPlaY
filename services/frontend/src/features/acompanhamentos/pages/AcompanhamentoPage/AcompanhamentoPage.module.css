@@ -159,8 +159,9 @@
   color: var(--cp-tag-text);
 }
 
+/* Último dia é urgência, não recompensa: neutro, com o relógio. */
 .estado[data-tom='ultimo'] {
-  background: var(--cp-accent);
+  background: var(--cp-bg-sunken);
   color: var(--cp-ink);
 }
 

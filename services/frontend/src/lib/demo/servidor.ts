@@ -98,6 +98,10 @@ export function criarServidor(mundo: Mundo, pessoaId: string) {
       intervaloDias: p.intervalo,
       objetivo: p.objetivo,
       estado: estadoDto(a, p),
+      ultimaExecucao: (() => {
+        const ultima = execucoesDe(p).at(-1);
+        return ultima ? paraISO(ultima.dia) : null;
+      })(),
     };
   }
 

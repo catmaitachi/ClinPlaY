@@ -6,13 +6,13 @@ import { Segmentado } from '../../../../components/ui/Segmentado/Segmentado';
 import { TextAreaField } from '../../../../components/ui/TextAreaField/TextAreaField';
 import { useAcao } from '../../../../hooks/useAcao';
 import { enviarFeedback, mensagemDeErro } from '../../api';
-import type { EstadoDeVolta } from '../InicioPacientePage/InicioPacientePage';
+import { guardarFeitoRecente } from '../../feitoRecente';
 import styles from './FeedbackPage.module.css';
 
 const NIVEIS = ['0', '1', '2', '3', '4', '5'] as const;
 type Nivel = (typeof NIVEIS)[number];
 
-type EstadoDeChegada = { exercicio?: string; streakAntes?: number };
+type EstadoDeChegada = { exercicio?: string; streakAntes?: number; prescricaoId?: string };
 
 /**
  * O feedback depois da execução (spec/modulos/acompanhamentos.md, "Execução e
@@ -30,10 +30,10 @@ export function FeedbackPage() {
   const acao = useAcao(mensagemDeErro);
 
   const voltar = () => {
-    const estado: EstadoDeVolta = chegada.exercicio
-      ? { feito: { exercicio: chegada.exercicio, streakAntes: chegada.streakAntes ?? Number.POSITIVE_INFINITY } }
-      : {};
-    navigate('/dashboard', { replace: true, state: estado });
+    if (chegada.exercicio && chegada.prescricaoId) {
+      guardarFeitoRecente({ prescricaoId: chegada.prescricaoId, exercicio: chegada.exercicio, streakAntes: chegada.streakAntes ?? null });
+    }
+    navigate('/dashboard', { replace: true });
   };
 
   async function enviar(e: FormEvent) {

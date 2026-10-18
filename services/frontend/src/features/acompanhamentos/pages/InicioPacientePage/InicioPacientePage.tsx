@@ -1,57 +1,113 @@
-import { useLocation } from 'react-router-dom';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { useAuth } from '../../../auth/useAuth';
 import { SemanaViva } from '../../../engajamento/components/SemanaViva/SemanaViva';
+import { useMovimentoReduzido } from '../../../minijogo/hooks/useMovimentoReduzido';
 import { CAMINHO_MEUS_ACOMPANHAMENTOS, CAMINHO_STREAK, mensagemDeErro } from '../../api';
 import { CartaoDeAcompanhamento } from '../../components/CartaoDeAcompanhamento/CartaoDeAcompanhamento';
 import { ItemDoDia } from '../../components/ItemDoDia/ItemDoDia';
+import { esquecerFeitoRecente, lerFeitoRecente } from '../../feitoRecente';
 import { ehUltimoDia, hojeISO, ordenarParaHoje, quandoLibera } from '../../formato';
-import type { ResumoDoAcompanhamento, StreakDto } from '../../types';
+import type { PrescricaoDto, ResumoDoAcompanhamento, StreakDto } from '../../types';
 import styles from './InicioPacientePage.module.css';
 
-/** Volta da execução: o que acabou de ser feito, para a tela marcar. */
-export type EstadoDeVolta = { feito?: { exercicio: string; streakAntes: number } };
+type ItemDaLista = { a: ResumoDoAcompanhamento; p: PrescricaoDto };
+
+/** Cada item tem nome próprio de transição: é o que deixa o navegador mover a linha em vez de trocá-la. */
+const nomeDeTransicao = (id: string) => ({ viewTransitionName: `item-${id}` }) as CSSProperties;
 
 /**
  * O início do paciente (contrato de direção "Semana viva", em
  * `.impeccable/surfaces/`): a streak como semana, o que fazer hoje logo abaixo, e
  * um cartão por acompanhamento. Os dados vêm da API (na demo, da API de
  * demonstração); a tela só exibe o que o servidor decidiu.
+ *
+ * Ao voltar de uma execução, o exercício feito aparece onde estava e desce para
+ * o fim da lista (View Transitions, quando o navegador tem e não há pedido de
+ * menos movimento), marcado "Feito agora" até a próxima visita.
  */
 export function InicioPacientePage() {
   const { usuario } = useAuth();
-  const location = useLocation();
-  const volta = (location.state ?? {}) as EstadoDeVolta;
   const acompanhamentos = useConsulta<ResumoDoAcompanhamento[]>(CAMINHO_MEUS_ACOMPANHAMENTOS, mensagemDeErro);
   const streak = useConsulta<StreakDto>(CAMINHO_STREAK, mensagemDeErro);
+  const movimentoReduzido = useMovimentoReduzido();
+  const [recente] = useState(lerFeitoRecente);
+  const [assentou, setAssentou] = useState(() => recente === null);
   const hoje = hojeISO();
 
+  useEffect(() => {
+    esquecerFeitoRecente();
+  }, []);
+
+  /* O gesto: um instante com o feito no lugar onde estava, depois ele desce. */
+  useEffect(() => {
+    if (assentou || !acompanhamentos.dados) return;
+    const espera = window.setTimeout(() => {
+      const descer = () => flushSync(() => setAssentou(true));
+      if (!movimentoReduzido && document.startViewTransition) document.startViewTransition(descer);
+      else descer();
+    }, 700);
+    return () => window.clearTimeout(espera);
+  }, [assentou, acompanhamentos.dados, movimentoReduzido]);
+
   const ativos = (acompanhamentos.dados ?? []).filter((a) => a.situacao === 'ATIVO');
-  const outros = (acompanhamentos.dados ?? []).filter((a) => a.situacao !== 'ATIVO');
+  const todos: ItemDaLista[] = ativos.flatMap((a) => a.prescricoes.map((p) => ({ a, p })));
+
   const liberados = ordenarParaHoje(
-    ativos.flatMap((a) =>
-      a.prescricoes
-        .filter((p) => p.estado.disponivel || p.estado.feedbackPendente)
-        .map((p) => ({
-          a,
-          p,
-          nome: p.exercicio.nome,
-          prazoAte: p.estado.prazoAte,
-          intervaloDias: p.intervaloDias,
-          feedbackPendente: p.estado.feedbackPendente,
-        })),
-    ),
+    todos
+      .filter(({ p }) => p.estado.disponivel || p.estado.feedbackPendente)
+      .map((item) => ({
+        ...item,
+        nome: item.p.exercicio.nome,
+        prazoAte: item.p.estado.prazoAte,
+        intervaloDias: item.p.intervaloDias,
+        feedbackPendente: item.p.estado.feedbackPendente,
+      })),
     hoje,
   );
-  const proximaLiberacao = ativos
-    .flatMap((a) => a.prescricoes.map((p) => p.estado.proximaLiberacao))
+  const feitosHoje = todos
+    .filter(({ p }) => p.ultimaExecucao === hoje && !p.estado.disponivel && !p.estado.feedbackPendente)
+    .sort((x, y) => (x.p.id === recente?.prescricaoId ? -1 : y.p.id === recente?.prescricaoId ? 1 : 0));
+
+  const itemRecente = feitosHoje.find(({ p }) => p.id === recente?.prescricaoId);
+  const depois: Array<ItemDaLista & { feito: boolean }> = [
+    ...liberados.map((i) => ({ ...i, feito: false })),
+    ...feitosHoje.map((i) => ({ ...i, feito: true })),
+  ];
+  /* Antes de assentar, o feito fica onde estava na lista do dia: a posição que a
+     mesma ordenação daria a ele se ainda estivesse liberado. */
+  const posicaoOriginal = itemRecente
+    ? ordenarParaHoje(
+        [...liberados, itemRecente].map((i) => ({
+          ...i,
+          nome: i.p.exercicio.nome,
+          prazoAte: i.p.estado.prazoAte,
+          intervaloDias: i.p.intervaloDias,
+          feedbackPendente: false,
+        })),
+        hoje,
+      ).findIndex((i) => i.p.id === itemRecente.p.id)
+    : -1;
+  const ordem =
+    !assentou && itemRecente
+      ? [
+          ...depois.slice(0, posicaoOriginal).filter((i) => i.p.id !== itemRecente.p.id),
+          { ...itemRecente, feito: true },
+          ...depois.slice(posicaoOriginal).filter((i) => i.p.id !== itemRecente.p.id),
+        ]
+      : depois;
+  const primeiroLiberado = liberados[0]?.p.id;
+
+  const proximaLiberacao = todos
+    .map(({ p }) => p.estado.proximaLiberacao)
     .filter((d): d is string => Boolean(d))
     .sort()[0];
 
   const primeiroNome = usuario?.nome.split(' ')[0] ?? '';
-  const subiu = volta.feito && streak.dados && streak.dados.atual > volta.feito.streakAntes;
+  const subiu = Boolean(recente && recente.streakAntes !== null && streak.dados && streak.dados.atual > recente.streakAntes);
 
   return (
     <main className={styles.pagina}>
@@ -60,7 +116,7 @@ export function InicioPacientePage() {
       <div className={styles.grade}>
         <div className={styles.principal}>
           {streak.dados ? (
-            <SemanaViva streak={streak.dados} acabouDeFazer={Boolean(subiu)} />
+            <SemanaViva streak={streak.dados} acabouDeFazer={subiu} />
           ) : (
             <div className={styles.esqueletoSemana} aria-hidden={!streak.erro}>
               {streak.erro && <Callout tom="erro">{streak.erro}</Callout>}
@@ -72,8 +128,8 @@ export function InicioPacientePage() {
               Para hoje
             </h2>
 
-            {volta.feito && (
-              <Callout tom="sucesso" titulo={`${volta.feito.exercicio} feito`}>
+            {recente && (
+              <Callout tom="sucesso" titulo={`${recente.exercicio} feito`}>
                 {subiu ? `Sua sequência subiu para ${streak.dados?.atual} dias.` : 'A clínica já recebeu.'}
               </Callout>
             )}
@@ -81,22 +137,29 @@ export function InicioPacientePage() {
             {acompanhamentos.carregando && <div className={styles.esqueletoLista} aria-busy="true" aria-label="Carregando" />}
             {acompanhamentos.erro && <Callout tom="erro">{acompanhamentos.erro}</Callout>}
 
-            {acompanhamentos.dados && liberados.length > 0 && (
-              <ol className={styles.lista}>
-                {liberados.map(({ a, p }, i) => (
-                  <li key={p.id}>
-                    <ItemDoDia prescricao={p} acompanhamento={a} destaque={i === 0} ultimoDia={ehUltimoDia({ prazoAte: p.estado.prazoAte, intervaloDias: p.intervaloDias }, hoje)} />
-                  </li>
-                ))}
-              </ol>
-            )}
-
             {acompanhamentos.dados && liberados.length === 0 && (
               <div className={styles.vazio}>
                 <Simbolo nome="check" tamanho={1.5} className={styles.vazioIcone} />
                 <p className={styles.vazioTitulo}>Tudo feito por hoje</p>
                 {proximaLiberacao && <p className={styles.vazioTexto}>O próximo exercício libera {quandoLibera(proximaLiberacao, hoje)}.</p>}
               </div>
+            )}
+
+            {acompanhamentos.dados && ordem.length > 0 && (
+              <ol className={styles.lista}>
+                {ordem.map(({ a, p, feito }) => (
+                  <li key={p.id} style={nomeDeTransicao(p.id)} data-destaque={p.id === primeiroLiberado || undefined}>
+                    <ItemDoDia
+                      prescricao={p}
+                      acompanhamento={a}
+                      forma={feito ? 'feito' : p.id === primeiroLiberado ? 'destaque' : 'linha'}
+                      ultimoDia={ehUltimoDia({ prazoAte: p.estado.prazoAte, intervaloDias: p.intervaloDias }, hoje)}
+                      recente={p.id === recente?.prescricaoId}
+                      hoje={hoje}
+                    />
+                  </li>
+                ))}
+              </ol>
             )}
           </section>
         </div>
@@ -108,7 +171,7 @@ export function InicioPacientePage() {
           {ativos.map((a) => (
             <CartaoDeAcompanhamento key={a.id} acompanhamento={a} hoje={hoje} />
           ))}
-          {acompanhamentos.dados && ativos.length === 0 && outros.length === 0 && (
+          {acompanhamentos.dados && (acompanhamentos.dados ?? []).length === 0 && (
             <p className={styles.vazioTexto}>Quando um profissional começar um acompanhamento com você, ele aparece aqui.</p>
           )}
         </section>

@@ -64,7 +64,9 @@
   width: min(100%, 2.75rem);
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 2px solid var(--cp-border);
+  /* Folga: anel vazio. O contorno precisa de 3:1 contra o fundo (elemento que
+     carrega significado); o `--cp-text-muted` dá 4,7:1. */
+  border: 2px solid var(--cp-text-muted);
   color: transparent;
 }
 
@@ -75,10 +77,10 @@
   color: var(--cp-surface);
 }
 
-/* Perdeu: um traço apagado no lugar do disco. */
+/* Perdeu: o anel tracejado. Ele se distingue da folga pelo traço, não por ser
+   mais claro: os dois precisam ser vistos. */
 .dia[data-estado='perdeu'] .disco {
   border-style: dashed;
-  border-color: var(--cp-text-faint);
   background: transparent;
 }
 
@@ -139,7 +141,7 @@
   width: 0.75rem;
   height: 0.75rem;
   border-radius: 50%;
-  border: 2px solid var(--cp-border);
+  border: 2px solid var(--cp-text-muted);
 }
 
 .legenda li[data-estado='fez']::before {
@@ -149,5 +151,4 @@
 
 .legenda li[data-estado='perdeu']::before {
   border-style: dashed;
-  border-color: var(--cp-text-faint);
 }

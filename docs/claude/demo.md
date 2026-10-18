@@ -49,7 +49,7 @@ módulo registra o endpoint.
 - **Os números são calculados, não escritos.** Barra, streak, liberação, prazo e
   adesão saem das regras sobre o histórico de execuções, como o servidor fará. O
   teste `servidor.test.ts` confere os números que a spec da demo promete
-  (streak 6, barras 77/80, 22/44 e 21/21) e que nenhuma execução escrita cai num
+  (semana com perdeu, fez e folga, streak 4, barras 81/86, 23/45 e 21/21) e que nenhuma execução escrita cai num
   dia bloqueado. Mexeu no mundo, rode `npm test`.
 - **Nada da demo grava na conta real.** Na demo, `lib/supabase.ts` cria o cliente
   com `persistSession: false`: ele não lê a sessão guardada, e qualquer chamada
@@ -87,8 +87,15 @@ Endpoints que as telas usam e que os planos não listavam, já registrados neles
 
 ### Decisões de tela que valem fora da demo
 
-- **"Último dia" só para prazo de vários dias.** Com intervalo de 1 dia, o prazo é
-  sempre o próprio dia; marcar todo exercício diário como último dia seria ruído.
+- **"Último dia" só para prazo de vários dias**, e neutro (relógio, sem dourado):
+  com intervalo de 1 dia o prazo é sempre o próprio dia, e marcar todo exercício
+  diário como último dia seria ruído. O dourado da tela da paciente fica na semana.
+- **O feito do dia fica na lista**, no fim, com a marca de feito. Na volta da
+  execução ele aparece onde estava e desce (View Transitions; instantâneo com menos
+  movimento), marcado "Feito agora" até a próxima visita. A lembrança vive no
+  `sessionStorage` (`features/acompanhamentos/feitoRecente.ts`), lida uma vez.
+- **A barra diz "esperado hoje"**, nunca só "hoje", para a marca não ler como o
+  número da paciente.
 - **O início da paciente é a "Semana viva"**, escolhida pelo Lucas entre três
   estruturas (contrato em `.impeccable/surfaces/`).
 - **Cargo legível:** "Responsável" (dourado), "Profissional" (sem permissão) ou as

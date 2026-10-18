@@ -42,10 +42,16 @@ describe('o mundo da demonstração', () => {
 });
 
 describe('paciente na demonstração', () => {
-  it('a streak é 6 e o recorde 21, com hoje pendente', () => {
+  it('a streak é 4 e o recorde 30, com hoje pendente', () => {
     const { api } = comoPaciente();
     const s = get<StreakDto>(api, '/api/me/streak');
-    assert.deepEqual([s.atual, s.recorde, s.dias.at(-1)?.estado], [6, 21, 'pendente']);
+    assert.deepEqual([s.atual, s.recorde, s.dias.at(-1)?.estado], [4, 30, 'pendente']);
+  });
+
+  it('a semana mostra os três estados: perdeu, fez, folga, fez, fez, fez e hoje', () => {
+    const { api } = comoPaciente();
+    const s = get<StreakDto>(api, '/api/me/streak');
+    assert.deepEqual(s.dias.map((d) => d.estado), ['perdeu', 'fez', 'neutro', 'fez', 'fez', 'fez', 'pendente']);
   });
 
   it('três acompanhamentos ativos com andamentos diferentes', () => {
@@ -53,8 +59,8 @@ describe('paciente na demonstração', () => {
     const lista = get<ResumoDoAcompanhamento[]>(api, '/api/me/acompanhamentos');
     const porClinica = Object.fromEntries(lista.map((a) => [a.clinica.id, a]));
     assert.equal(lista.length, 3);
-    assert.deepEqual([porClinica.movimento.barra?.percentual, porClinica.movimento.barra?.esperadoHoje], [77, 80]);
-    assert.deepEqual([porClinica.respira.barra?.percentual, porClinica.respira.barra?.esperadoHoje], [22, 44]);
+    assert.deepEqual([porClinica.movimento.barra?.percentual, porClinica.movimento.barra?.esperadoHoje], [81, 86]);
+    assert.deepEqual([porClinica.respira.barra?.percentual, porClinica.respira.barra?.esperadoHoje], [23, 45]);
     assert.deepEqual([porClinica.equilibrio.barra?.percentual, porClinica.equilibrio.barra?.esperadoHoje], [21, 21]);
   });
 
@@ -83,7 +89,7 @@ describe('paciente na demonstração', () => {
     assert.equal(depois.barra!.feitas, antes.barra!.feitas + 1);
     assert.equal(depois.prescricoes.find((p) => p.id === unipodal.id)?.estado.proximaLiberacao, amanha);
     assert.equal(depois.execucoes[0].observacao, 'Fácil.');
-    assert.equal(get<StreakDto>(api, '/api/me/streak').atual, 7);
+    assert.equal(get<StreakDto>(api, '/api/me/streak').atual, 5);
   });
 
   it('ACO-A02 tentar executar antes de o intervalo passar é recusado', () => {

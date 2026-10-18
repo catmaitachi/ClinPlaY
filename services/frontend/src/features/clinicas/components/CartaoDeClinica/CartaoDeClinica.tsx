@@ -25,9 +25,12 @@ export function CartaoDeClinica({ clinica }: { clinica: MinhaClinica }) {
         </span>
       </span>
       <span className={styles.local}>
-        {clinica.especialidade}
-        <span aria-hidden="true" className={styles.ponto} />
-        {clinica.cidade}, {clinica.uf}
+        <span>{clinica.especialidade}</span>
+        {/* O ponto anda com o texto seguinte: nunca sobra sozinho no fim da linha. */}
+        <span className={styles.par}>
+          <span aria-hidden="true" className={styles.ponto} />
+          {clinica.cidade}, {clinica.uf}
+        </span>
       </span>
       {itens.length > 0 ? (
         <span className={styles.atencao}>

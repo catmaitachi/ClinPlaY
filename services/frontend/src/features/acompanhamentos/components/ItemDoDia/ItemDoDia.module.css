@@ -25,21 +25,17 @@
   font-weight: 800;
 }
 
+/* Clínica e acompanhamento empilhados, sem separador: um ponto entre os dois
+   sobrava sozinho no fim da linha quando a clínica quebrava no celular. */
 .origem {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--cp-space-2);
-  margin: var(--cp-space-1) 0 0;
+  display: grid;
+  margin-top: var(--cp-space-1);
   font-size: var(--cp-step--1);
   color: var(--cp-text-soft);
 }
 
-.ponto {
-  width: 0.25rem;
-  height: 0.25rem;
-  border-radius: 50%;
-  background: currentColor;
+.titulo {
+  color: var(--cp-text-soft);
 }
 
 .detalhes {
@@ -81,9 +77,10 @@
   white-space: nowrap;
 }
 
-/* O dourado da tela: recompensa e urgência boa. Texto navy sobre o dourado. */
+/* Último dia: urgência, não recompensa. Neutra, com o relógio; o dourado da
+   tela fica na semana. */
 .etiqueta[data-tom='ultimo'] {
-  background: var(--cp-accent);
+  background: var(--cp-bg-sunken);
   color: var(--cp-ink);
 }
 
@@ -148,4 +145,45 @@
 .linha:focus-visible {
   outline: none;
   box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+}
+
+/* Já feito hoje: plano (só se lê), no fim da lista, com a marca verde. */
+.feito {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-height: var(--cp-touch-target);
+  padding: var(--cp-space-3) var(--cp-space-4);
+  border-radius: var(--cp-radius-xl);
+  border: 1px dashed var(--cp-border-soft);
+}
+
+/* Acabou de ser feito: o fio passa a contínuo e verde até a próxima visita. */
+.feito[data-recente] {
+  border-style: solid;
+  border-color: var(--cp-primary);
+}
+
+.marca {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--cp-primary);
+  color: var(--cp-surface);
+}
+
+.quando {
+  display: grid;
+  justify-items: end;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  text-align: right;
+}
+
+.agora {
+  font-weight: 700;
+  color: var(--cp-primary-text);
 }

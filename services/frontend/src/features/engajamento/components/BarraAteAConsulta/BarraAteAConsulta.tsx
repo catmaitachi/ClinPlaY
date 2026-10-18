@@ -36,7 +36,7 @@ export function BarraAteAConsulta({ barra, tamanho = 'normal' }: BarraAteAConsul
       </div>
       <p className={styles.legenda}>
         <span className={styles.percentual}>{barra.percentual}%</span>
-        <span className={styles.esperado}>hoje: {barra.esperadoHoje}%</span>
+        <span className={styles.esperado}>esperado hoje: {barra.esperadoHoje}%</span>
       </p>
     </div>
   );

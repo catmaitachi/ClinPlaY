@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { api, ApiError } from '../../../../lib/api';
@@ -23,6 +23,8 @@ type Etapa =
 export function ExecucaoPage() {
   const { acompanhamentoId = '', prescricaoId = '' } = useParams();
   const navigate = useNavigate();
+  /* Chegou por link direto (primeira entrada do histórico): sair volta ao início, e não para fora do app. */
+  const primeiraEntrada = useLocation().key === 'default';
   const [etapa, setEtapa] = useState<Etapa>({ tag: 'iniciando' });
 
   useEffect(() => {
@@ -36,7 +38,10 @@ export function ExecucaoPage() {
         if (prescricao.estado.feedbackPendente) {
           const pendente = acompanhamento.execucoes.find((e) => e.prescricaoId === prescricaoId && e.dificuldade === null);
           if (pendente && vivo) {
-            navigate(`/execucoes/${pendente.id}/feedback`, { replace: true, state: { exercicio: prescricao.exercicio.nome } });
+            navigate(`/execucoes/${pendente.id}/feedback`, {
+              replace: true,
+              state: { exercicio: prescricao.exercicio.nome, prescricaoId },
+            });
             return;
           }
         }
@@ -65,7 +70,7 @@ export function ExecucaoPage() {
     setEtapa({ tag: 'concluindo' });
     try {
       await concluirExecucao(inicio.execucaoId);
-      navigate(`/execucoes/${inicio.execucaoId}/feedback`, { replace: true, state: { exercicio, streakAntes } });
+      navigate(`/execucoes/${inicio.execucaoId}/feedback`, { replace: true, state: { exercicio, streakAntes, prescricaoId } });
     } catch (erro) {
       setEtapa({ tag: 'falha', mensagem: mensagemDeErro(erro) });
     }
@@ -84,7 +89,7 @@ export function ExecucaoPage() {
             config={etapa.inicio.config}
             modo="execucao"
             aoConcluir={() => void aoConcluir()}
-            aoSair={() => navigate(-1)}
+            aoSair={() => (primeiraEntrada ? navigate('/dashboard', { replace: true }) : navigate(-1))}
           />
         </>
       )}

@@ -1,5 +1,12 @@
 /* Selo da demonstração: navy no canto inferior, pequeno, sempre visível. Não
-   pode ser confundido com a tela: é o aviso de que nada aqui é de verdade. */
+   pode ser confundido com a tela: é o aviso de que nada aqui é de verdade.
+
+   Enquanto ele existe, a página ganha embaixo a folga da altura dele (duas
+   linhas no celular), para o fim do conteúdo poder rolar para cima dele. */
+:global(body):has(.selo) {
+  padding-bottom: calc(2 * var(--cp-space-4) + 4.5rem);
+}
+
 .selo {
   position: fixed;
   left: 50%;
