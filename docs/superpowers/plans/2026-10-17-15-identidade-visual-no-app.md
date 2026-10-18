@@ -34,9 +34,8 @@ Valem as do [plano mestre](2026-10-17-00-plano-mestre.md#global-constraints). Po
 
 ## Andamento (17/10/2026)
 
-Tarefas 1 a 3 fechadas e verificadas no navegador. Tarefa 4 fechada nas telas
-públicas; as logadas receberam só as trocas mecânicas (variante, tokens, guarda
-de hover) sem verificação visual. Detector do impeccable sem achado bloqueante:
+Tarefas 1 a 4 fechadas e verificadas no navegador, as logadas em 18/10/2026
+com a conta real e com o perfil de teste. Detector do impeccable sem achado bloqueante:
 os três avisos são da curva com passo além do lugar do float, aprovada na landing.
 
 ## Tarefas
@@ -68,8 +67,8 @@ os três avisos são da curva com passo além do lugar do float, aprovada na lan
 - [x] Dívida mecânica: V6, V7, V8.
 - [x] Copy: V9, a exclamação do painel e o texto da 404. As demais telas de conta já estavam curtas.
 - [x] Respiro nas telas de conta públicas (cabeçalho, título e frase de apoio).
-- [ ] Conferir no navegador. Feito para recuperação de senha e cadastro de paciente; as telas logadas (painel, perfil, administração, conta em análise e desabilitada) pedem backend e sessão e ainda não foram abertas.
-- [ ] Respiro e ícones nas telas logadas, depois de vê-las: fica para quando houver sessão, ou para os planos de identidade e administração, que as refazem.
+- [x] Conferir no navegador (18/10/2026): administração e perfil com a conta real do Lucas; painel de paciente e de fisioterapeuta, conta em análise e desabilitada pelo perfil de teste (`?mock=`, ver `docs/claude/auth-e-supabase.md`). Desktop e 375px. Achados corrigidos: a visão geral do admin transbordava 233px no celular, a tabela de conselhos mais 1px, e o aviso do painel não tinha ícone.
+- [x] Respiro e ícones nas telas logadas: vistas, já seguem o sistema; o que muda nelas a partir daqui é regra de negócio dos planos de identidade e administração.
 - [x] Commit por grupo de telas.
 
 ### Task 5: Fechamento

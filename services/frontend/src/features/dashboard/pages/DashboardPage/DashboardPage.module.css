@@ -36,18 +36,6 @@
   color: var(--cp-text-soft);
 }
 
-.aviso {
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: var(--cp-radius-md);
-  background: var(--cp-warn-bg);
-  border: 1px solid var(--cp-warn-border);
-  color: var(--cp-warn-text);
-  font-size: var(--cp-step--1);
-  font-weight: 700;
-  line-height: 1.45;
-}
-
 /* ---- Hover só onde existe ponteiro de verdade ----
    Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
    outro lugar: o card fica elevado, o botão fica aceso, e nada disso responde a

@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { CabecalhoApp } from '../../../../components/layout/CabecalhoApp/CabecalhoApp';
+import { Callout } from '../../../../components/ui/Callout/Callout';
 import { LogoHorizontal } from '../../../../components/ui/Logo/LogoHorizontal';
 import { useAuth } from '../../../auth/useAuth';
 /* Os rótulos de papel nasceram aqui e hoje têm dois donos, com o perfil. Fonte
@@ -44,10 +45,12 @@ export function DashboardPage() {
         </p>
 
         {usuario.dadosProfissionais && !usuario.dadosProfissionais.verificado && (
-          <p className={styles.aviso}>
+          /* `Callout`, como o mesmo aviso no perfil: o ícone diz o estado antes da
+             frase (direção visual, 17/10/2026). */
+          <Callout tom="aviso">
             Seu registro profissional ainda não foi verificado. A validação junto ao
             conselho acontece automaticamente e não bloqueia o uso da plataforma.
-          </p>
+          </Callout>
         )}
 
       </main>
