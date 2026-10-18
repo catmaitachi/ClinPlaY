@@ -1,4 +1,6 @@
 import type { CSSProperties } from 'react';
+import { ButtonLink } from '../../../../components/ui/Button/Button';
+import { PlayMark } from '../../../../components/ui/icons';
 import { hifenizar } from '../../../../lib/hifenizacao';
 import { HERO_MIDIA } from '../../content';
 import { MediaFrame } from '../MediaFrame/MediaFrame';
@@ -34,11 +36,20 @@ export function Hero() {
             )}
           </p>
         </div>
+
+        {/* A demonstração (spec F10): a tecla 3D do hero, sozinha na linha. É o
+            acento dourado da página; o "Criar conta" verde fica no cabeçalho. */}
+        <div className={styles.acao} data-entra="subir" style={ordem(2)}>
+          <ButtonLink to="/demo" variant="accent" inline>
+            <PlayMark size={15} aria-hidden="true" />
+            Ver demonstração
+          </ButtonLink>
+        </div>
       </div>
 
       {/* O palco: uma faixa de verde vivo de ponta a ponta, com borda em onda e
           o notebook nascendo do fundo claro para dentro dela. */}
-      <div className={styles.campo} data-entra="palco" style={ordem(2)}>
+      <div className={styles.campo} data-entra="palco" style={ordem(3)}>
         <div className={`${styles.palco} onda onda-so-topo`} />
         <MediaFrame
           mock="painel"

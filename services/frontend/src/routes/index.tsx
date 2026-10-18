@@ -185,6 +185,14 @@ export const routes: RouteObject[] = [
       },
     ],
   },
+  /* A porta da demonstração (spec/frontend/demo.md): pública, fora do
+     `AuthShell`, e por `lazy`, para não pesar em quem não a abre. */
+  {
+    path: '/demo',
+    lazy: async () => ({
+      Component: (await import('../features/demo/pages/EscolhaDaDemoPage/EscolhaDaDemoPage')).EscolhaDaDemoPage,
+    }),
+  },
   /* Páginas de texto públicas. Fora do `AuthShell` porque ninguém precisa de
      sessão para ler uma política de privacidade, e é isso que as mantém longe do
      SDK do Supabase no pacote. */
