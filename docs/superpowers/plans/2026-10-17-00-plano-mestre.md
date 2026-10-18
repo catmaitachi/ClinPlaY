@@ -28,6 +28,7 @@ Valem para toda tarefa de todo plano. Os valores vêm da spec, sem reinterpreta�
 - Administrador do sistema não tem acesso a dado de saúde. (regra R16)
 - Nomes de domínio em português, iguais aos do glossário; um módulo só fala com outro pela interface pública dele. `[R:SIS-P6]`
 - Frontend: React 19, TypeScript, Vite, CSS Modules, React Compiler; nenhuma biblioteca de animação, 3D ou gráfico. Mobile primeiro, contraste AA, foco visível, alvo de toque de 44px, movimento reduzido respeitado. `[D:F1]` `[D:F2]`
+- Toda tela nova ou refeita segue [`spec/frontend/identidade-visual.md`](../../../spec/frontend/identidade-visual.md) e `docs/claude/design-system.md`: direção minimalista, Inter e Nunito na escala única, material por função, a tecla 3D sozinha. `[D:F8]` `[D:F9]`
 - Nunca: alterar arquivo de `spec/marca/`, versionar segredo, exibir número inventado, ligar o gateway simulado onde cobra dinheiro de verdade, enfraquecer ou apagar teste para passar. (spec, seção 10)
 - Convenções do repositório que a spec não repete e continuam valendo: uma pasta por componente, cor/espaço/raio/sombra/duração só por token, nenhum import de `index.ts` de barril (importe o arquivo), rota que lê sessão entra dentro do `AuthShell`, documentação viva em `docs/claude/` atualizada no mesmo commit.
 - O teste é escrito antes do código que o faz passar, e cada critério de aceite (`XXX-Ann` na spec) é citado por pelo menos um teste. `[R:SIS-P6]`
@@ -69,7 +70,7 @@ Quatro movimentos, nesta ordem:
    documentos, modo seguro, aprovação de administrador.
 3. **Construir os módulos que faltam, na ordem da spec** (3 a 11), cada um com
    backend, migration, tempo real, tela e testes dos critérios de aceite.
-4. **Fechar:** landing "A contagem", revisão final e o teste do caminho do MVP.
+4. **Fechar:** o que falta na landing (carga sob demanda e pendências), revisão final e o teste do caminho do MVP.
 
 Cada plano de módulo termina com o módulo utilizável de ponta a ponta. Nenhum
 termina com "backend pronto, tela depois".
@@ -142,7 +143,7 @@ Cada linha vira tarefa. "Resolve" é o plano e a tarefa.
 | D12 | Cache só no cliente | Cache em Redis `[D:A8]` | Fase 0, tarefa 7 |
 | D13 | Sem canal de tempo real | STOMP, um canal por conta `[T]` | Fase 0, tarefa 9 |
 | D14 | `Cupom.planos` são nomes soltos; uso não é contado | Cupom ligado a planos do catálogo, uso contado `[D:P9]` | Assinaturas, tarefa 6 |
-| D15 | A landing tem direção própria (LavaLamp, DotMesh, Hero) | "A contagem", com motor próprio `[D:LAN-Q5]` | Landing |
+| D15 | ~~A landing tem direção própria~~ | Resolvida em 17/10/2026: a landing atual substitui "A contagem" `[D:F7]` | Spec atualizada |
 | D16 | Landing no pacote de entrada, por decisão de desempenho (`docs/claude/landing.md`) | Landing carregada sob demanda (LAN-01) | Landing, tarefa 1 (medir antes de decidir) |
 | D17 | Estatísticas só de contas | Contas, clínicas, assinaturas e acompanhamentos ativos `[R:ADM-Q4]` | Administração, tarefa 4 |
 | D18 | Clínica sem `publica`, sem fuso e sem operante; qualquer pessoa com a tag pede vínculo; CNPJ obrigatório | Clínica pública ou privada, busca, fuso, operante; CNPJ opcional `[T]` `[R:CLI-Q1]` | Clínicas, tarefas 1 a 3 |
@@ -292,7 +293,7 @@ Fase 0 ──> Identidade ──> Clínicas ──> Assinaturas ──┐
    │            │                                             └──> Notificações
    │            └──> Administração (cresce junto com cada módulo)
    └──> Minijogos (frontend puro, pode andar em paralelo à Identidade)
-Landing: depende só de Minijogos (roteiro compartilhado); pode andar em paralelo.
+Landing: não depende de nenhum módulo; pode andar em paralelo.
 Revisão final: depois de tudo.
 ```
 
@@ -327,7 +328,7 @@ exigir a cobertura dos critérios.
 | 10 | [Pagamentos](2026-10-17-10-pagamentos.md) | Cobrança, repasse, reembolso | 6 |
 | 11 | [Notificações](2026-10-17-11-notificacoes.md) | Lembrete push diário | 5 |
 | 12 | [Administração](2026-10-17-12-administracao.md) | Painel completo, registro de ações | 7 |
-| 13 | [Landing](2026-10-17-13-landing.md) | "A contagem" completa | 6 |
+| 13 | [Landing](2026-10-17-13-landing.md) | A landing atual fechada: carga sob demanda, pendências, limpeza | 4 |
 | 14 | [Revisão final e aceite](2026-10-17-14-revisao-final-e-aceite.md) | Caminho do MVP, desempenho, acessibilidade, marca | 6 |
 
 ## 9. Decisões que o Lucas precisa tomar
@@ -335,7 +336,7 @@ exigir a cobertura dos critérios.
 Nenhuma bloqueia a tarefa 1 da fase 0. Estão em ordem de quando passam a bloquear. Os itens 7 a 10 são os conflitos entre a branch da clínica (decisões do grupo) e a spec (texto do Lucas); o plano segue a spec por padrão e muda de rumo com um "não" seu.
 
 1. **Aprovar a lista da seção 5.** Bloqueia a tarefa 3 da fase 0 (Testcontainers) e as seguintes.
-2. **Landing: trocar a atual por "A contagem"?** A atual funciona, tem cadastro e login embutidos e está documentada em 45 kB de `docs/claude/landing.md`. A spec manda a nova; o plano de landing a constrói ao lado e só troca `/` quando ela estiver completa. Bloqueia a tarefa 5 da landing.
+2. ~~**Landing: trocar a atual por "A contagem"?**~~ Respondida em 17/10/2026: a landing atual fica e substitui "A contagem" (`[D:F7]`).
 3. **`AGENTS.md`**: trocar o arquivo de 2.700 linhas por um ponteiro para `CLAUDE.md`. Apaga conteúdo; por isso depende de um "sim". Bloqueia o passo 6 da tarefa 11 da fase 0.
 4. **Regra de nome único do exercício** (EXE): a spec diz "único dentro da clínica"; o plano propõe único entre os não arquivados, para um nome arquivado poder ser reaproveitado. É `[R]` meu e está marcado no plano de exercícios.
 5. **Dia da execução** (ACO): o plano conta o dia local da CONCLUSÃO, não do início, quando a execução atravessa a meia-noite. É `[R]` meu e está marcado no plano de acompanhamentos.

@@ -248,7 +248,7 @@ Spring, monólito modular ──valida o JWT pelo JWKS──────┘
 | Pagamento | Porta única, com gateway simulado no MVP | `[D:M1]` |
 | Clientes | Web na primeira versão; app depois, consumindo a mesma API | `[D:S1]` |
 | Frontend web | React 19, TypeScript, Vite, CSS Modules, React Compiler; sem biblioteca de animação, 3D ou gráfico | `[D:F1]` |
-| Landing | No frontend do produto, carregada sob demanda; animação, vidro e 3D por código próprio, orquestrados por um motor em TypeScript. Ver [frontend/landing.md](frontend/landing.md) | `[D:F6]` |
+| Landing | No frontend do produto, carregada sob demanda; animação por código próprio e referência externa adaptada, não instalada. Ver [frontend/landing.md](frontend/landing.md) e a [identidade visual](frontend/identidade-visual.md) | `[D:F6]` `[D:F7]` |
 | Marca | Paleta e logo fixas, em [marca/](marca/) | `[D:F3]` |
 | Ambiente | Docker Compose com frontend, backend e Redis | `[R:PLA-P7]` |
 

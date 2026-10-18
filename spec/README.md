@@ -44,7 +44,7 @@ simulado.
 | [00-sistema.md](00-sistema.md) | Objetivo, atores, glossário, mapa de módulos, modelo de domínio, regras transversais, arquitetura, limites, critérios de sucesso |
 | [decisoes.md](decisoes.md) | Registro de cada decisão: o que veio do código e dos documentos anteriores, o que o Lucas respondeu, o que foi delegado |
 | [modulos/](modulos/) | Um arquivo por módulo: requisitos, regras, entidades, tempo real, decisões por delegação, critérios de aceite e a situação no código |
-| [frontend/](frontend/) | Spec de frontend. Por ora, só a [landing](frontend/landing.md) |
+| [frontend/](frontend/) | Spec de frontend: a [identidade visual](frontend/identidade-visual.md) do produto e a [landing](frontend/landing.md) |
 | [marca/](marca/) | Arquivos da logo e valores fixos da marca. **Não podem ser alterados.** |
 
 ## Módulos, na ordem de construção
@@ -66,7 +66,7 @@ está na seção "Situação no código" de cada módulo).
 | 10 | [pagamentos](modulos/pagamentos.md) | Ausente | [pagamentos](../docs/superpowers/plans/2026-10-17-10-pagamentos.md) |
 | 11 | [notificacoes](modulos/notificacoes.md) | Ausente | [notificacoes](../docs/superpowers/plans/2026-10-17-11-notificacoes.md) |
 | 12 | [administracao](modulos/administracao.md) | Parcial: usuários, conselhos, cupons, estatísticas de contas | [administracao](../docs/superpowers/plans/2026-10-17-12-administracao.md) |
-| | [landing](frontend/landing.md) | Existe uma landing no produto; a direção "A contagem" tem só o trecho 1, num protótipo | [landing](../docs/superpowers/plans/2026-10-17-13-landing.md) |
+| | [landing](frontend/landing.md) | Construída e aprovada em 17/10/2026; falta a carga sob demanda e a lista de pendências | [landing](../docs/superpowers/plans/2026-10-17-13-landing.md) |
 
 ## Como cada afirmação é marcada
 

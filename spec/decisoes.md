@@ -54,6 +54,9 @@ uma data própria. Decisão nova entra no fim da tabela correspondente, com a da
 | F4 | Regras finas de UI dos documentos antigos | Fora da spec do sistema; referência para a spec de frontend |
 | F5 | Copy sem travessão e sem métrica inventada | Mantida |
 | F6 | O código tem uma landing própria (`features/landing`, com LavaLamp e DotMesh; `docs/claude/landing.md`). Decisão de 10/10/2026, tomada sem considerá-la | A landing vive no frontend do produto e é carregada sob demanda. Animação, vidro e 3D são código próprio: um motor em TypeScript orquestra tudo o que se move, e referência externa é adaptada, não instalada. A F1 continua valendo como está |
+| F7 | (17/10/2026) A landing refeita no produto (`features/landing`, `docs/claude/landing.md`), focada na clínica e minimalista | Aprovada pelo Lucas no lugar de "A contagem" (LAN-Q5). Da F6 continuam a carga sob demanda e a regra de adaptar referência; o motor em TypeScript era o mecanismo de "A contagem" e não se aplica à landing atual, que anima com CSS e um observador só. Ver [frontend/landing.md](frontend/landing.md) |
+| F8 | (17/10/2026) Direção visual: profissional com gamificação nos detalhes; minimalista, pouco texto, ícones, respiro; material por função; a tecla 3D anda sozinha | Vale para o produto inteiro. Ver [frontend/identidade-visual.md](frontend/identidade-visual.md) |
+| F9 | (17/10/2026) Tipografia e chrome público da landing para o site inteiro | Inter no texto, Nunito nos títulos e na marca, e a escala da landing em todas as telas (o piso de 18px do corpo, da LAN-P2, deixa de valer). Privacidade, Termos e a rota não encontrada usam o cabeçalho e o rodapé da landing |
 
 ## Divergências entre o texto novo e os documentos antigos
 
@@ -164,3 +167,4 @@ Nenhuma até agora.
 | Data | Mudança | Efeito |
 |---|---|---|
 | 17/10/2026 | O Lucas desistiu de refazer o sistema do zero e pediu que a spec virasse um plano sobre o repositório ClinPlaY existente, com revisão de qualidade, integração, arquitetura e implementação minuciosa do que falta | A11 e A12; a spec ganha a seção "Situação no código" em cada módulo; o plano mestre lista as divergências. Nenhuma decisão funcional de 10/10/2026 mudou |
+| 17/10/2026 | O Lucas aprovou a landing refeita no produto no lugar de "A contagem" e pediu que a linguagem dela fosse aplicada ao resto do site, junto ao plano | F7, F8 e F9; `frontend/landing.md` reescrito; `frontend/identidade-visual.md` criado; LAN-P1 a LAN-P9 e LAN-A01 a LAN-A05 deixam de valer |
