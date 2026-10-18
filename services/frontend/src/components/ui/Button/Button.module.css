@@ -1,8 +1,10 @@
 /**
  * Botão ClinPlaY.
  *
- * `primary` e `accent` são a **tecla 3D gamificada**: espessura sólida embaixo,
- * brilho no topo e um halo neomórfico ambiente. Ela sobe no hover e AFUNDA de
+ * `primary` e `accent` são a **tecla 3D gamificada**: espessura sólida embaixo
+ * e brilho no topo, SEM sombra projetada (17/10/2026: o halo colorido embaixo
+ * borrava a espessura, e a tecla lia como flutuando em vez de apoiada). O volume
+ * é só a espessura. Ela sobe no hover e AFUNDA de
  * verdade no clique — a espessura encolhe e o corpo desce até encostar. É o
  * gesto que o app tinha nas telas de login e que dá o tom de jogo.
  *
@@ -82,8 +84,8 @@
 .primary {
   background: linear-gradient(180deg, var(--cp-primary-bright) 0%, var(--cp-primary) 100%);
   color: var(--cp-white);
-  /* Três camadas: espessura sólida + halo colorido + brilho interno. */
-  box-shadow: var(--cp-key-primary), var(--cp-shadow-primary), var(--cp-key-gloss);
+  /* Duas camadas: espessura sólida + brilho interno. */
+  box-shadow: var(--cp-key-primary), var(--cp-key-gloss);
   overflow: hidden; /* segura a varredura dentro do raio */
 }
 
@@ -91,8 +93,7 @@
   /* Desce 5px e a espessura vira 1px: o corpo encosta na base. A soma dos dois
      (5 + 1 ≈ 6, a espessura de repouso) é o que faz o clique parecer físico. */
   transform: translateY(5px);
-  box-shadow: var(--cp-key-primary-active), 0 2px 6px -2px rgba(18, 169, 126, 0.5),
-    var(--cp-key-gloss);
+  box-shadow: var(--cp-key-primary-active), var(--cp-key-gloss);
 }
 
 /* ---- Acento: a tecla dourada. Um chamado por tela — dois competem e nenhum
@@ -100,43 +101,42 @@
 .accent {
   background: linear-gradient(180deg, var(--cp-accent-bright) 0%, var(--cp-accent-deep) 100%);
   color: var(--cp-navy);
-  box-shadow: var(--cp-key-accent), var(--cp-shadow-accent), var(--cp-key-gloss);
+  box-shadow: var(--cp-key-accent), var(--cp-key-gloss);
   overflow: hidden;
 }
 
 .accent:active:not(:disabled) {
   transform: translateY(5px);
-  box-shadow: var(--cp-key-accent-active), 0 2px 6px -2px rgba(245, 158, 11, 0.5),
-    var(--cp-key-gloss);
+  box-shadow: var(--cp-key-accent-active), var(--cp-key-gloss);
 }
 
-/* ---- Neomórfico: extrudado do fundo. Só funciona sobre `--cp-bg`.
-       Ganha uma espessura discreta para conversar com a tecla principal sem
-       disputar com ela. ---- */
+/* ---- Neomórfico: a tecla de apoio, com a espessura discreta da tecla
+       principal e um fio de contorno. Sem sombra difusa (17/10/2026): os botões
+       em relevo têm volume só pela espessura, e a luz branca do neomorfismo
+       acendia um halo em volta do botão sobre fundo de cor. ---- */
 .neu {
   background: var(--cp-bg);
   color: var(--cp-ink);
-  box-shadow: 0 4px 0 var(--cp-border-soft), var(--cp-neu-md);
+  box-shadow: 0 4px 0 var(--cp-border-soft), inset 0 0 0 1px var(--cp-border-soft);
 }
 
 .neu:active:not(:disabled) {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--cp-border-soft), var(--cp-neu-pressed);
+  box-shadow: 0 1px 0 var(--cp-border-soft), inset 0 0 0 1px var(--cp-border-soft);
 }
 
-/* ---- Secundário: a peça neomórfica em branco, para uso sobre card claro
-       (é o botão do Google nas telas de auth). ---- */
+/* ---- Secundário: a mesma tecla de apoio em branco, para uso sobre card
+       claro ou campo de cor (o botão do Google, o "Enviar link ao paciente"). ---- */
 .secondary {
   background: var(--cp-surface);
   color: var(--cp-ink);
   font-weight: 700;
-  box-shadow: 0 4px 0 var(--cp-border-soft), var(--cp-neu-sm),
-    0 0 0 1px var(--cp-border-soft) inset;
+  box-shadow: 0 4px 0 var(--cp-border-soft), inset 0 0 0 1px var(--cp-border-soft);
 }
 
 .secondary:active:not(:disabled) {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--cp-border-soft), var(--cp-neu-pressed);
+  box-shadow: 0 1px 0 var(--cp-border-soft), inset 0 0 0 1px var(--cp-border-soft);
 }
 
 /* ---- Fantasma: sem superfície, para ação terciária e navegação ---- */
@@ -152,6 +152,28 @@
 
 .ghostDark:active:not(:disabled) {
   background: rgba(255, 255, 255, 0.24);
+}
+
+/* ---- Link: a ação que fica AO LADO da tecla 3D ----
+   Regra (17/10/2026): a tecla nunca encosta noutra caixa. Ao lado dela, uma
+   segunda caixa sempre tem outra espessura, outra altura ou outro material, e o
+   par lê torto; texto sublinhado não tem caixa para destoar. Sobre um campo de
+   cor, o campo escolhe a cor do link por `--cp-link-cor`. */
+.link {
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 6px;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  /* `--cp-link-cor` deixa um campo de cor escolher a cor do link sem disputar
+     especificidade com esta classe (ver o "ghostDark" acima). */
+  color: var(--cp-link-cor, var(--cp-primary-text));
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.link:active:not(:disabled) {
+  opacity: 0.7;
 }
 
 /* O anel padrão é verde sobre `--cp-bg` e sumiria no fundo verde. */
@@ -249,7 +271,11 @@
 .primary,
 .accent,
 .neu,
-.secondary {
+.secondary,
+.link {
+  /* O link não tem espessura, mas leva a MESMA margem: numa linha centrada,
+     é isso que alinha o texto dele ao centro da face da tecla, e não ao do
+     conjunto face mais espessura. */
   margin-bottom: 6px;
 }
 
@@ -299,6 +325,13 @@
   }
 }
 
+/* Fantasma sobre fundo escuro: base fora da guarda de hover (ver o bloco abaixo). */
+.ghostDark {
+  background: transparent;
+  color: var(--cp-white);
+  box-shadow: none;
+}
+
 /* ---- Hover só onde existe ponteiro de verdade ----
    Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
    outro lugar: o card fica elevado, o botão fica aceso, e nada disso responde a
@@ -315,27 +348,25 @@
   .primary:hover:not(:disabled) {
     /* Sobe 2px E ganha 2px de espessura: a tecla parece levantar da mesa. */
     transform: translateY(-2px);
-    box-shadow: var(--cp-key-primary-hover), 0 18px 30px -10px rgba(18, 169, 126, 0.6),
-      var(--cp-key-gloss);
+    box-shadow: var(--cp-key-primary-hover), var(--cp-key-gloss);
     filter: brightness(1.04);
   }
 
   .accent:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: var(--cp-key-accent-hover), 0 18px 30px -10px rgba(245, 158, 11, 0.55),
-      var(--cp-key-gloss);
+    box-shadow: var(--cp-key-accent-hover), var(--cp-key-gloss);
     filter: brightness(1.05);
   }
 
   .neu:hover:not(:disabled) {
     color: var(--cp-primary-hover);
     transform: translateY(-2px);
-    box-shadow: 0 6px 0 var(--cp-border-soft), var(--cp-neu-hover);
+    box-shadow: 0 6px 0 var(--cp-border-soft), inset 0 0 0 1px var(--cp-border-soft);
   }
 
   .secondary:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 6px 0 var(--cp-border-soft), var(--cp-neu-md), 0 0 0 1px var(--cp-border) inset;
+    box-shadow: 0 6px 0 var(--cp-border-soft), inset 0 0 0 1px var(--cp-border);
   }
 
   .ghost:hover:not(:disabled) {
@@ -353,11 +384,11 @@
      Isto é uma variante do sistema, e não um `:hover` remendado na página, porque
      `.ghost:hover:not(:disabled)` tem especificidade maior que uma classe local:
      toda tentativa de corrigir a cor do lado de fora perde a disputa em silêncio,
-     e a próxima pessoa refaz o mesmo remendo. */
-  .ghostDark {
-    background: transparent;
-    color: var(--cp-white);
-    box-shadow: none;
+     e a próxima pessoa refaz o mesmo remendo. A cor base mora FORA deste
+     bloco (logo acima dele): aqui dentro, no toque, o rótulo herdava o verde e
+     sumia contra o gradiente. */
+  .link:hover:not(:disabled) {
+    text-decoration-color: currentColor;
   }
 
   .ghostDark:hover:not(:disabled) {

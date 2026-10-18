@@ -1,0 +1,120 @@
+.abertura {
+  /* O corpo do título manda no resto: o diâmetro da esfera e o passo da pauta
+     saem dele, para os três andarem juntos em qualquer tela. */
+  --titulo-corpo: clamp(2.5rem, 13vw, 4.25rem);
+  --d: calc(var(--titulo-corpo) * 3.7);
+  --passo: calc(var(--titulo-corpo) * 1.04);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: var(--cp-e7);
+  min-height: 100svh;
+  padding: 6.5rem var(--cp-margem) var(--cp-e5);
+  background: var(--campo-fundo);
+  color: var(--campo-texto);
+  overflow: clip;
+}
+
+/* O fundo do campo, que a esfera repete por dentro. Duas camadas:
+   - a pauta, uma régua em cada linha de base do título, repetida pelo campo
+     todo. É o que a lente curva, e é o ritmo vertical da página à mostra.
+     0.849em é onde a linha de base da Nunito cai numa linha de 1.04em;
+   - a luz que a esfera derrama em volta de si. */
+.pauta {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to bottom, var(--campo-regua) 0 1px, transparent 1px),
+    radial-gradient(
+      calc(var(--d) * 1.9) calc(var(--d) * 1.5) at var(--cx, 30%) var(--cy, 45%),
+      rgb(14 138 102 / 0.42),
+      rgb(14 138 102 / 0) 72%
+    );
+  background-size:
+    100% var(--passo),
+    100% 100%;
+  background-position:
+    0 calc(var(--t-y, 0px) + var(--titulo-corpo) * 0.849),
+    0 0;
+  background-repeat: repeat, no-repeat;
+  pointer-events: none;
+}
+
+.cena {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cp-e6);
+  align-self: center;
+}
+
+.titulo {
+  font-family: var(--cp-fonte-jogo);
+  font-size: var(--titulo-corpo);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.linha {
+  display: block;
+}
+
+/* Dentro da esfera, a cópia fica na mesma caixa que o título ocupa no palco. */
+.tituloCopia {
+  position: absolute;
+  left: var(--t-x);
+  top: var(--t-y);
+  width: var(--t-l);
+}
+
+.apoio {
+  display: grid;
+  justify-items: start;
+  gap: var(--cp-e5);
+  max-width: 34rem;
+}
+
+.lead {
+  font-size: var(--cp-corpo);
+  text-wrap: pretty;
+}
+
+.painel {
+  z-index: 3;
+}
+
+@media (min-width: 56rem) {
+  .abertura {
+    --titulo-corpo: clamp(4.25rem, min(8.4vw, 13svh), 6rem);
+    gap: var(--cp-e6);
+  }
+
+  .lead {
+    font-size: var(--cp-corpo-grande);
+    line-height: 1.5;
+  }
+}
+
+/* Com largura para duas colunas, o texto de apoio vai para a direita do título
+   e o painel cabe na primeira tela. O corpo do título cede o que for preciso
+   para a coluna da direita ter pelo menos 21rem. */
+@media (min-width: 77.5rem) {
+  .abertura {
+    --titulo-corpo: clamp(4.25rem, min((100vw - 2 * var(--cp-margem) - 24rem) / 9.4, 13svh), 6rem);
+  }
+
+  .cena {
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: end;
+    gap: var(--cp-e7);
+  }
+
+  .apoio {
+    justify-self: end;
+    max-width: 26rem;
+    padding-bottom: 0.4rem;
+  }
+}

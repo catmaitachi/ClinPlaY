@@ -72,6 +72,13 @@ executado. A escala tipográfica existia e quase ninguém a usava; os tokens de
 espaço existiam e não escalavam; a regra de hover estava escrita neste arquivo e
 o CSS não a aplicava.
 
+### A marca tem fonte própria (`--cp-font-brand`)
+
+O logotipo lia `--cp-font-body`. Enquanto o corpo era Nunito isso não aparecia;
+na troca da landing para Inter (17/10/2026), a marca mudaria junto sem ninguém
+pedir. `Logo` e `LogoHorizontal` leem `--cp-font-brand`, que é Nunito e não muda
+com a tipografia do texto.
+
 ### Tipografia: um par de tracking e leading POR DEGRAU
 
 `--cp-tracking-N` e `--cp-leading-N` acompanham `--cp-step-N`. Ao escolher um
@@ -141,6 +148,26 @@ do feedback, nunca se remove o feedback.
 quer BORDA, um limite explícito que o relevo neomórfico não dá porque separa por
 sombra e não por linha.
 
+### A tecla 3D anda sozinha (17/10/2026)
+
+Ao lado de uma tecla 3D, qualquer outra CAIXA destoa: a espessura da tecla vive
+fora da caixa dela, então o vizinho sempre tem outra espessura (o `neu` tem 4px
+contra 6), outra altura (o fantasma da chamada final tinha 66px contra 60) ou
+outro material (o link plano do cabeçalho). Três regras foram comparadas na
+vitrine (espessura por dentro, base compartilhada, tecla sozinha) e a escolhida
+foi a mais simples: **a tecla nunca encosta noutra caixa.** A ação secundária ao
+lado dela é a variante `link`: texto sublinhado, sem caixa para destoar. Sobre
+um campo de cor, o campo escolhe a cor do link por `--cp-link-cor`, e não por uma
+classe local, que perderia a disputa de especificidade em silêncio.
+
+O link leva a MESMA `margin-bottom: 6px` das variantes com relevo, mesmo sem ter
+espessura: numa linha centrada é isso que alinha o texto dele ao centro da FACE
+da tecla, e não ao do conjunto face mais espessura. Medido: os dois centros caem
+no mesmo pixel.
+
+Aplicado na landing (cabeçalho, hero, chamada final). O resto do app ainda usa
+`neu` e `ghost` ao lado da tecla em alguns lugares; a troca é a próxima etapa.
+
 ### Raio: a escala tem regra de uso
 
 `pill` para interativo com rótulo, `lg` para campo e poço, `xl` para bloco dentro
@@ -194,3 +221,29 @@ sem ninguém notar, porque nada quebra.
 Foram 34 propriedades faltando em 14 arquivos, achadas com uma varredura que
 cruza `font-size: var(--cp-step-N)` com a presença de `letter-spacing` e
 `line-height` no mesmo bloco. **Título novo declara o par do próprio degrau.**
+
+### A marca tem o gradiente em movimento (17/10/2026)
+
+O "PlaY" e o triângulo de play das duas formas da marca (`Logo` e `LogoHorizontal`)
+mostram o gradiente da marca deslizando ida e volta (8 s por trecho), parado sob
+qualquer pedido de menos movimento. Parado, ele é exatamente o `--cp-grad-logo` de
+sempre. Como cada forma faz isso (CSS no HTML, SMIL e `userSpaceOnUse` no SVG) está
+em `docs/claude/landing.md`, "Marca com gradiente que anda". Mexeu no gradiente de
+uma, mexa na outra: as duas formas carregam os MESMOS valores.
+
+## Direção visual do produto (17/10/2026, pedido do dono)
+
+O tom é **profissional mesclado com gamificação**: a seriedade de um produto de
+saúde para clínica, com o jogo aparecendo em detalhes (a tecla 3D, o play da
+marca, o gradiente que anda, as entradas com movimento), nunca como enfeite que
+disputa a leitura. Quatro regras práticas, que valem para toda tela nova:
+
+- **Minimalista.** Cada peça precisa justificar o lugar. Fundo limpo, um assunto
+  por seção, nada de mancha, textura ou efeito de fundo só para preencher.
+- **Pouco texto.** Frase curta, sem repetir no parágrafo o que a lista ou o título
+  já dizem. Na dúvida, corte.
+- **Ícones para indicar.** Item de lista, ação e estado levam ícone (Material 3 via
+  `Simbolo`), porque o ícone diz do que se trata antes da leitura. Ícone
+  decorativo sem função, não.
+- **Respiro.** Espaçamento generoso entre seções e entre blocos; quando houver
+  dúvida entre apertar e respirar, respire.

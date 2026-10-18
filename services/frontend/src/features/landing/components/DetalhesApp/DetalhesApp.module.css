@@ -1,0 +1,264 @@
+/* ---- Três cartões soltos sobre a faixa verde ----
+   Uma grade de 12 colunas em que os cartões se SOBREPÕEM só nas bordas: o
+   exercício é o maior e manda na composição, o retorno encosta no alto à direita
+   por cima da beira do vídeo (decorativo), e o modo seguro fecha embaixo à
+   direita sobre a quina do exercício. Nenhum cartão cobre texto de outro; a
+   sobreposição é o que faz os três lerem como um só momento do app. */
+.cena {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: auto auto;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+  padding-block: var(--cp-space-4);
+}
+
+.cartao {
+  position: relative;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+  padding: var(--cp-space-4);
+  text-align: left;
+}
+
+.exercicio {
+  grid-column: 1 / 8;
+  grid-row: 1;
+  z-index: 1;
+  rotate: -2deg;
+}
+
+.retorno {
+  grid-column: 7 / 13;
+  grid-row: 1;
+  align-self: start;
+  z-index: 2;
+  margin-top: 1.5rem;
+  rotate: 2.5deg;
+}
+
+.seguro {
+  grid-column: 7 / 13;
+  grid-row: 2;
+  align-self: start;
+  z-index: 3;
+  margin-top: -1.25rem;
+  rotate: -1.5deg;
+}
+
+/* Em tela estreita o cartão do modo seguro ganha duas colunas: com seis, o
+   rótulo e a chave não cabiam numa linha. */
+@media (max-width: 30rem) {
+  .seguro {
+    grid-column: 5 / 13;
+  }
+}
+
+/* A flutuação mora em `translate`, separada do `rotate` que inclina cada
+   cartão: as duas se somam. Ritmos e fases diferentes, para os três nunca
+   subirem juntos, e parada fora da tela (`data-revelar`, ver `useCenas`). */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-reduzir-movimento='true'])) .cartao {
+    animation: flutuar 6.5s var(--cp-ease-in-out) infinite;
+  }
+
+  :global(html:not([data-reduzir-movimento='true'])) .retorno {
+    animation-duration: 8s;
+    animation-delay: -3s;
+  }
+
+  :global(html:not([data-reduzir-movimento='true'])) .seguro {
+    animation-duration: 7.2s;
+    animation-delay: -5s;
+  }
+
+  :global([data-revelar='false']) .cartao {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes flutuar {
+  50% {
+    translate: 0 -0.8rem;
+  }
+}
+
+/* ---- Exercício ---- */
+.video {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--cp-space-3);
+  border-radius: var(--cp-radius-md);
+  background: linear-gradient(135deg, var(--cp-green-100), var(--cp-green-200));
+}
+
+.play {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding-left: 0.2rem;
+  border-radius: 50%;
+  background: var(--cp-surface);
+  color: var(--cp-green-700);
+  box-shadow: var(--cp-shadow-card);
+}
+
+.duracao {
+  /* No canto ESQUERDO: o direito fica sob a beira do cartão do retorno. */
+  position: absolute;
+  left: var(--cp-space-2);
+  bottom: var(--cp-space-2);
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--cp-radius-pill);
+  background: rgba(var(--cp-shadow-tint), 0.7);
+  font-size: var(--cp-step--2);
+  font-weight: 700;
+  color: var(--cp-white);
+}
+
+.rotulo {
+  font-size: var(--cp-step--2);
+  font-weight: 700;
+  letter-spacing: var(--cp-tracking-caps);
+  text-transform: uppercase;
+  color: var(--cp-text-muted);
+}
+
+.titulo {
+  margin-top: 0.15rem;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.dose {
+  display: flex;
+  gap: var(--cp-space-2);
+  margin: var(--cp-space-3) 0 0;
+}
+
+.dose div {
+  flex: 1;
+  padding: var(--cp-space-2);
+  border-radius: var(--cp-radius-md);
+  background: var(--cp-bg);
+}
+
+.dose dt {
+  font-size: var(--cp-step--2);
+  color: var(--cp-text-muted);
+}
+
+.dose dd {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.obs {
+  margin-top: var(--cp-space-3);
+  font-size: var(--cp-step--1);
+  color: var(--cp-text);
+}
+
+/* ---- Retorno ---- */
+.quem {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--cp-green-100);
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  color: var(--cp-green-800);
+}
+
+.nome {
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.quando {
+  font-size: var(--cp-step--2);
+  color: var(--cp-text-muted);
+}
+
+.estrelas {
+  display: flex;
+  margin-top: var(--cp-space-3);
+  color: var(--cp-accent);
+}
+
+.comentario {
+  margin-top: var(--cp-space-2);
+  font-size: var(--cp-step-0);
+  font-weight: 600;
+  color: var(--cp-ink);
+}
+
+/* ---- Modo seguro ---- */
+.seguroTopo {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin-bottom: var(--cp-space-3);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text);
+}
+
+.seguroTopo > span:first-child {
+  color: var(--cp-green-700);
+}
+
+/* A chave ligada: trilho verde, bolinha à direita. */
+.chave {
+  position: relative;
+  width: 2rem;
+  height: 1.1rem;
+  margin-left: auto;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-primary);
+}
+
+.chave::after {
+  content: '';
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--cp-white);
+}
+
+.avatarOculto {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--cp-bg-sunken) 0 0.3rem,
+    var(--cp-bg) 0.3rem 0.6rem
+  );
+}
+
+.mascarado {
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--cp-ink);
+}

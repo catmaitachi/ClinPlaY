@@ -2,6 +2,16 @@
 
 Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão.
 
+### DESLIGADO por ora (17/10/2026)
+
+O tema escuro está desligado: o produto pinta sempre o claro, seja qual for a
+escolha guardada ou o modo do sistema. O interruptor é `TEMA_ESCURO_LIGADO` em
+`lib/tema.ts`, espelhado por `var ligado` no script inline do `index.html` (a
+mesma duplicação descrita abaixo). Com ele em `false`, a escolha de tema some de
+`/perfil`, mas continua sendo lida e salva no servidor, e o bloco
+`[data-tema='escuro']` do `theme.css` fica intacto. Religar é trocar os dois para
+`true`; nada mais precisa voltar.
+
 ### Tema escuro (06/09/2026)
 
 **Este arquivo recusou o tema escuro por meses, e o argumento continua certo:** o
@@ -150,3 +160,20 @@ ocorrências são todas `color:`, nenhuma é `background:` — ele é a cor de �
 texto da marca, não o verde do hover de um botão. No escuro ele precisa CLAREAR
 (verde-300) em vez de escurecer, o que só faz sentido lido pelo papel real.
 Renomear é outro commit, mecânico.
+
+### Os campos de cor da landing no escuro (17/10/2026)
+
+O escuro herdava os campos do claro, e a landing virava três manchas: o palco
+verde aceso (`--cp-grad-banner`), o dourado ofuscante da vitrine do paciente
+(`--cp-grad-accent`) e a trilha navy (`--cp-grad-moss`) sumindo num fundo também
+navy. Os três ganharam valor próprio no bloco `[data-tema='escuro']`: o verde
+desce para 900→700, o dourado perde o tom claro de cima (navy sobre ele segue
+acima de 7:1) e a trilha fica MAIS FUNDA que o fundo, puxada para o
+verde-petróleo, para voltar a ler como faixa. A regra geral: **campo de cor no
+escuro desce um degrau, e campo navy desce abaixo do fundo**, nunca fica igual a
+ele.
+
+A lava da landing no escuro (`verdeEscuro`) perdeu o acento dourado: verde-600
+com dourado-600 misturava em verde-oliva, que lia como lama sobre o navy. Agora
+são só verdes 700/800/900, mais fundos e com mais contraste com o título.
+

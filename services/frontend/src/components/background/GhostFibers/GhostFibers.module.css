@@ -1,0 +1,31 @@
+.area {
+  position: absolute;
+  inset: 0;
+  /* Decorativo: nunca captura clique nem toque do conteúdo por cima. */
+  pointer-events: none;
+  overflow: hidden;
+  /* Camada própria: sem isso o navegador repinta o conteúdo junto com cada quadro. */
+  contain: strict;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* ---- Fallback sem WebGL2 ----
+   Uma faixa diagonal na mesma paleta e na mesma inclinação das fitas, parada. Quem
+   cai aqui vê uma versão calma da mesma tela, não um buraco. */
+.fallback {
+  background:
+    linear-gradient(
+      162deg,
+      transparent 30%,
+      var(--cp-lava-1) 46%,
+      var(--cp-lava-3) 52%,
+      transparent 68%
+    );
+  opacity: 0.6;
+}

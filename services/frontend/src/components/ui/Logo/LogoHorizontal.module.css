@@ -8,7 +8,7 @@
 /* Os mesmos valores tipográficos do `Logo`: se a marca mudar de fonte ou de
    peso, os dois componentes têm de mudar juntos. */
 .texto {
-  font-family: var(--cp-font-body);
+  font-family: var(--cp-font-brand);
   font-size: 34px;
   font-weight: 900;
 }

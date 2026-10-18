@@ -1,0 +1,17 @@
+.acao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cp-space-3);
+  margin-top: var(--cp-space-6);
+}
+
+/* A linha do aviso tem altura reservada: o recado aparece sem empurrar o jogo
+   logo abaixo. Claro porque o botão mora na faixa verde da landing. */
+.aviso {
+  min-height: 1.5em;
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  color: var(--cp-text-on-dark);
+  overflow-wrap: anywhere;
+}

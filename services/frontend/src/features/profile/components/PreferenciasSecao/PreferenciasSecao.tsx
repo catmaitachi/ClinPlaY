@@ -2,6 +2,7 @@ import { Callout } from '../../../../components/ui/Callout/Callout';
 import { CheckCircleIcon, EyeIcon, MoonIcon, SunIcon } from '../../../../components/ui/icons';
 import type { Preferencias, TamanhoFonte, Tema } from '../../../auth/types';
 import type { EdicaoPreferencias } from '../../hooks/usePreferencias';
+import { TEMA_ESCURO_LIGADO } from '../../../../lib/tema';
 import { SecaoPerfil } from '../SecaoPerfil/SecaoPerfil';
 import styles from './PreferenciasSecao.module.css';
 
@@ -111,56 +112,59 @@ export function PreferenciasSecao({ preferencias }: PreferenciasSecaoProps) {
           </div>
         </fieldset>
 
-        <fieldset className={styles.grupo}>
-          <legend className={styles.rotulo}>Tema</legend>
+        {/* Tema escuro desligado por ora: sem ele, a escolha não teria efeito visível. */}
+        {TEMA_ESCURO_LIGADO && (
+          <fieldset className={styles.grupo}>
+            <legend className={styles.rotulo}>Tema</legend>
 
-          <div className={styles.fichas}>
-            {TEMAS.map(({ valor, rotulo, apoio }) => {
-              const ativa = valores.tema === valor;
+            <div className={styles.fichas}>
+              {TEMAS.map(({ valor, rotulo, apoio }) => {
+                const ativa = valores.tema === valor;
 
-              return (
-                <label
-                  key={valor}
-                  className={[styles.ficha, styles.fichaTema, ativa && styles.fichaAtiva]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  <input
-                    type="radio"
-                    name="tema"
-                    value={valor}
-                    checked={ativa}
-                    disabled={salvando === 'tema'}
-                    onChange={() => void trocar('tema', valor)}
-                    className="sr-only"
-                  />
-                  {/* A amostra é um disco meio claro e meio escuro, e ela existe
-                      porque o rótulo sozinho não mostra o resultado: aqui, ao
-                      contrário da escala de fonte, a ficha não pode ser lida NA
-                      aparência que aplica sem repintar a página inteira. */}
-                  <span
-                    /* `SISTEMA` não tem classe própria: ele É o disco de base, com as
-                       duas metades. Filtrar em vez de interpolar direto evita a classe
-                       literal "undefined" no DOM. */
-                    className={[styles.amostraTema, styles[`disco_${valor}`]]
+                return (
+                  <label
+                    key={valor}
+                    className={[styles.ficha, styles.fichaTema, ativa && styles.fichaAtiva]
                       .filter(Boolean)
                       .join(' ')}
-                    aria-hidden="true"
                   >
-                    {valor === 'ESCURO' ? <MoonIcon size={15} /> : <SunIcon size={15} />}
-                  </span>
-                  <span className={styles.ajusteTexto}>
-                    <span className={styles.fichaRotulo}>{rotulo}</span>
-                    <span className={styles.fichaApoio}>{apoio}</span>
-                  </span>
-                  {ativa && (
-                    <CheckCircleIcon size={17} className={styles.fichaCheck} aria-hidden="true" />
-                  )}
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
+                    <input
+                      type="radio"
+                      name="tema"
+                      value={valor}
+                      checked={ativa}
+                      disabled={salvando === 'tema'}
+                      onChange={() => void trocar('tema', valor)}
+                      className="sr-only"
+                    />
+                    {/* A amostra é um disco meio claro e meio escuro, e ela existe
+                        porque o rótulo sozinho não mostra o resultado: aqui, ao
+                        contrário da escala de fonte, a ficha não pode ser lida NA
+                        aparência que aplica sem repintar a página inteira. */}
+                    <span
+                      /* `SISTEMA` não tem classe própria: ele É o disco de base, com as
+                         duas metades. Filtrar em vez de interpolar direto evita a classe
+                         literal "undefined" no DOM. */
+                      className={[styles.amostraTema, styles[`disco_${valor}`]]
+                        .filter(Boolean)
+                        .join(' ')}
+                      aria-hidden="true"
+                    >
+                      {valor === 'ESCURO' ? <MoonIcon size={15} /> : <SunIcon size={15} />}
+                    </span>
+                    <span className={styles.ajusteTexto}>
+                      <span className={styles.fichaRotulo}>{rotulo}</span>
+                      <span className={styles.fichaApoio}>{apoio}</span>
+                    </span>
+                    {ativa && (
+                      <CheckCircleIcon size={17} className={styles.fichaCheck} aria-hidden="true" />
+                    )}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
 
         <fieldset className={styles.grupo}>
           <legend className={styles.rotulo}>Ajustes de acessibilidade</legend>

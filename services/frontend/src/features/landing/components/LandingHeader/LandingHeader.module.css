@@ -12,6 +12,15 @@
      isto, uma faixa invisível de 84px atravessaria o topo do hero comendo cliques
      em tudo o que passa por baixo dela. */
   pointer-events: none;
+  transition: transform var(--cp-dur-base) var(--cp-ease-out);
+}
+
+/* Recolhido ao rolar para baixo, de volta ao rolar para cima (ver o TSX). Sobe
+   a própria altura e mais um pouco, para a sombra da pílula sair junto. O foco
+   de teclado dentro dele o traz de volta: tabular até um link invisível seria
+   pior do que o cabeçalho reaparecer. */
+.recolhido:not(:focus-within) {
+  transform: translateY(calc(-100% - var(--cp-space-4)));
 }
 
 /**
@@ -216,11 +225,6 @@
 
 .formada .acoes {
   transform: none;
-}
-
-.entrar {
-  /* O "Entrar" é ação secundária: fica ao lado do CTA sem disputar peso. */
-  color: var(--cp-ink);
 }
 
 /* ---- Botão do menu (só no mobile) ---- */

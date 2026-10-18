@@ -28,7 +28,9 @@
 
 .titulo {
   font-family: var(--cp-font-display);
-  font-size: clamp(15px, 1.5vw, 19px);
+  /* Pela largura da TELA (`cqi`), não da janela: no celular estreito de uma
+     janela larga o `vw` dava 19px e o título quebrava em quatro linhas. */
+  font-size: clamp(15px, 7.4cqi, 19px);
   font-weight: 600;
   color: var(--cp-ink);
   line-height: 1.25;
@@ -134,212 +136,10 @@
   flex: none;
 }
 
-/* ---- Arena do mini-jogo ---- */
-.telaJogo {
-  background: var(--cp-grad-moss);
-}
-
-.telaJogo .titulo {
-  color: var(--cp-white);
-}
-
-.telaJogo .rotulo {
-  color: var(--cp-green-300);
-}
-
-.arena {
-  position: relative;
-  flex: 1;
-  min-height: 130px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--cp-radius-lg);
-  background: rgba(0, 0, 0, 0.18);
-  overflow: hidden;
-}
-
-.alvoExterno,
-.alvoMedio,
-.alvoInterno {
-  position: absolute;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-}
-
-.alvoExterno {
-  width: 130px;
-  height: 130px;
-  border: 2px dashed rgba(110, 216, 184, 0.4);
-}
-
-.alvoMedio {
-  width: 90px;
-  height: 90px;
-  border: 2px solid rgba(110, 216, 184, 0.7);
-}
-
-.alvoInterno {
-  position: relative;
-  width: 54px;
-  height: 54px;
-  color: var(--cp-green-900);
-  background: var(--cp-accent);
-  box-shadow: 0 0 28px rgba(252, 211, 77, 0.55);
-}
-
-/* Rastro do movimento: gira devagar em volta do alvo. */
-.trilhaMovimento {
-  position: absolute;
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  border-top-color: var(--cp-accent);
-  animation: girar 3.2s linear infinite;
-}
-
-@keyframes girar {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.rodapeJogo {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--cp-space-3);
-}
-
-.metrica {
-  font-family: var(--cp-font-display);
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--cp-white);
-  line-height: 1.1;
-}
-
-.notas {
-  display: flex;
-  gap: 5px;
-}
-
-.estrelaCheia,
-.estrelaVazia {
-  width: 13px;
-  height: 13px;
-  border-radius: 3px;
-  transform: rotate(45deg);
-}
-
-.estrelaCheia {
-  background: var(--cp-accent);
-}
-
-.estrelaVazia {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-/* ---- Sequência ---- */
-.streakTopo {
-  display: flex;
-  align-items: center;
-  gap: var(--cp-space-3);
-}
-
-.streakIcone {
-  color: var(--cp-accent-deep);
-  flex: none;
-}
-
-.streakNumero {
-  font-family: var(--cp-font-display);
-  font-size: 38px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--cp-ink);
-}
-
-.calendario {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 7px;
-  flex: 1;
-  align-content: center;
-}
-
-.diaFeito,
-.diaVazio {
-  aspect-ratio: 1;
-  border-radius: 7px;
-}
-
-.diaFeito {
-  background: linear-gradient(150deg, var(--cp-green-400), var(--cp-green-600));
-}
-
-.diaVazio {
-  background: var(--cp-bg-sunken);
-  box-shadow: var(--cp-neu-inset);
-}
-
-.legenda {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--cp-text-muted);
-}
-
-/* ---- Painel da clínica ---- */
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.kpi {
-  padding: 12px;
-  border-radius: var(--cp-radius-md);
-  background: var(--cp-bg);
-  box-shadow: var(--cp-neu-xs);
-}
-
-.kpiValor {
-  margin-top: 2px;
-  font-family: var(--cp-font-display);
-  font-size: clamp(18px, 2vw, 24px);
-  font-weight: 700;
-  color: var(--cp-ink);
-  line-height: 1.1;
-}
-
-.grafico {
-  display: flex;
-  align-items: flex-end;
-  gap: clamp(6px, 1.4cqi, 12px);
-  flex: 1;
-  min-height: 110px;
-  padding: 14px;
-  border-radius: var(--cp-radius-lg);
-  background: var(--cp-bg-sunken);
-  box-shadow: var(--cp-neu-inset);
-}
-
-.barra {
-  flex: 1;
-  border-radius: 6px 6px 3px 3px;
-  background: linear-gradient(180deg, var(--cp-green-400), var(--cp-green-600));
-}
-
-/* A última barra é a do "hoje": dourada, para o olho terminar a leitura nela. */
-.barra:last-child {
-  background: linear-gradient(180deg, var(--cp-gold-300), var(--cp-gold-500));
-}
-
 /* ================= Vida dentro dos mocks =================
    As animações rodam uma vez, na entrada. O truque do `paused`: enquanto a
    seção que envolve o mock ainda não foi revelada (`data-revelar="false"`, posto
-   pelo `useRevelarAoEntrar`), a animação fica parada no primeiro quadro; quando
+   pelo `useCenas`), a animação fica parada no primeiro quadro; quando
    o atributo vira `true`, o seletor deixa de valer e ela roda. Assim a barra não
    cresce longe dos olhos, no meio da página, antes de alguém chegar nela.
 
@@ -351,55 +151,38 @@
     animation: crescerBarra 1.1s var(--cp-ease-out) 240ms both;
   }
 
-  .barra {
-    transform-origin: bottom center;
-    animation: crescerColuna 700ms var(--cp-ease-spring) both;
-  }
-
-  /* Cada coluna sobe um pouco depois da anterior: o gráfico se desenha. */
-  .barra:nth-child(1) { animation-delay: 200ms; }
-  .barra:nth-child(2) { animation-delay: 280ms; }
-  .barra:nth-child(3) { animation-delay: 360ms; }
-  .barra:nth-child(4) { animation-delay: 440ms; }
-  .barra:nth-child(5) { animation-delay: 520ms; }
-  .barra:nth-child(6) { animation-delay: 600ms; }
-  .barra:nth-child(7) { animation-delay: 680ms; }
-
-  .diaFeito {
-    animation: acenderDia 420ms var(--cp-ease-spring) both;
-    /* `--ordem` não existe: o atraso sai do próprio índice via nth-child abaixo,
-       porque a grade tem número fixo de células. */
-  }
-
-  .diaFeito:nth-child(4n + 1) { animation-delay: 260ms; }
-  .diaFeito:nth-child(4n + 2) { animation-delay: 320ms; }
-  .diaFeito:nth-child(4n + 3) { animation-delay: 380ms; }
-  .diaFeito:nth-child(4n) { animation-delay: 440ms; }
-
-  .item {
+  /* Linhas de lista entram uma depois da outra: a tela se preenche. */
+  .item,
+  .paciente,
+  .evento {
     animation: entrarItem 520ms var(--cp-ease-out) both;
+    animation-delay: calc(280ms + var(--i, 0) * 100ms);
   }
 
-  .item:nth-child(1) { animation-delay: 280ms; }
-  .item:nth-child(2) { animation-delay: 380ms; }
-  .item:nth-child(3) { animation-delay: 480ms; }
+  .item:nth-child(2), .paciente:nth-child(2), .evento:nth-child(2) { --i: 1; }
+  .item:nth-child(3), .paciente:nth-child(3), .evento:nth-child(3) { --i: 2; }
+  .paciente:nth-child(4) { --i: 3; }
+  .paciente:nth-child(5) { --i: 4; }
+  .paciente:nth-child(6) { --i: 5; }
+  .paciente:nth-child(7) { --i: 6; }
 
-  .kpiValor,
-  .streakNumero,
-  .metrica,
-  .progressoValor {
-    animation: subirNumero 620ms var(--cp-ease-out) 320ms both;
+  .progressoValor,
+  .retorno {
+    animation: subirNumero 620ms var(--cp-ease-out) 620ms both;
+  }
+
+  .pulso {
+    animation: pulso 1.8s var(--cp-ease-in-out) 3;
   }
 
   /* Congela tudo até a seção entrar na tela. */
   [data-revelar='false'] .progressoPreenchido,
-  [data-revelar='false'] .barra,
-  [data-revelar='false'] .diaFeito,
   [data-revelar='false'] .item,
-  [data-revelar='false'] .kpiValor,
-  [data-revelar='false'] .streakNumero,
-  [data-revelar='false'] .metrica,
-  [data-revelar='false'] .progressoValor {
+  [data-revelar='false'] .paciente,
+  [data-revelar='false'] .evento,
+  [data-revelar='false'] .progressoValor,
+  [data-revelar='false'] .retorno,
+  [data-revelar='false'] .pulso {
     animation-play-state: paused;
   }
 
@@ -408,15 +191,6 @@
     to { transform: scaleX(1); }
   }
 
-  @keyframes crescerColuna {
-    from { transform: scaleY(0); }
-    to { transform: scaleY(1); }
-  }
-
-  @keyframes acenderDia {
-    from { opacity: 0; transform: scale(0.4); }
-    to { opacity: 1; transform: scale(1); }
-  }
 
   @keyframes entrarItem {
     from { opacity: 0; transform: translateX(-10px); }
@@ -428,35 +202,354 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* O alvo do mini-jogo respira, como se estivesse esperando o movimento. */
-  .alvoInterno {
-    animation: pulsarAlvo 2.6s var(--cp-ease-in-out) infinite;
-  }
-
-  @keyframes pulsarAlvo {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 28px rgba(252, 211, 77, 0.55); }
-    50% { transform: scale(1.08); box-shadow: 0 0 40px rgba(252, 211, 77, 0.75); }
-  }
-
-  .alvoMedio {
-    animation: pulsarAnel 2.6s var(--cp-ease-in-out) 200ms infinite;
-  }
-
-  @keyframes pulsarAnel {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.06); opacity: 0.7; }
+  @keyframes pulso {
+    50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--cp-primary) 22%, transparent); }
   }
 }
 
-/* Marca de indicador sem indicador: a mesma altura que o número ocupava, para o
-   mock não mudar de proporção, e o tom do poço, que na linguagem do sistema é o
-   que ainda vai receber conteúdo. */
-.kpiVazio {
-  display: block;
-  width: 2.6rem;
-  height: 0.85rem;
-  margin-top: 0.35rem;
+/* ---- Dentro do celular (MediaFrame) ----
+   O mock foi desenhado como um cartão numa janela larga. No celular ele É a
+   tela: sem cartão, sem raio, com a folga da ilha no topo. */
+[data-aparelho='celular'] .tela {
+  gap: var(--cp-space-4);
+  /* O topo livra a ilha (0,75rem + 1,05rem de altura). */
+  padding: 2.5rem 1.1rem 1.1rem;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* ---- Retorno da execução (vitrine do profissional) ---- */
+.retorno {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--cp-radius-md);
+  background: var(--cp-tag-accent-bg);
+}
+
+.retornoNota {
+  display: flex;
+  gap: 1px;
+  font-size: 17px;
+  color: var(--cp-accent-deep);
+}
+
+.retornoTexto {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cp-ink);
+}
+
+/* ================= Painel de gestão (notebook do hero) =================
+   Uma tela de app de verdade, não um cartão: menu, lista e coluna lateral, no
+   fundo do app. As colunas aparecem conforme a largura do PRÓPRIO mock
+   (`.tela` é o contêiner): no notebook encolhido do celular sobra a lista. */
+.gestao {
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  background: var(--cp-bg);
+}
+
+.gestaoGrade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+}
+
+.menu,
+.lateral {
+  display: none;
+}
+
+@container (min-width: 34rem) {
+  .gestaoGrade {
+    grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.6fr);
+  }
+
+  .lateral {
+    display: flex;
+  }
+}
+
+@container (min-width: 46rem) {
+  .gestaoGrade {
+    grid-template-columns: auto minmax(0, 1fr) minmax(12.5rem, 0.6fr);
+  }
+
+  .menu {
+    display: flex;
+  }
+}
+
+.menu {
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 10px;
+  background: var(--cp-surface);
+  border-right: 1px solid var(--cp-border-soft);
+}
+
+.menuMarca {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0 0 12px 6px;
   border-radius: var(--cp-radius-sm);
+  background: var(--cp-grad-banner);
+  color: var(--cp-accent);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--cp-radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  white-space: nowrap;
+}
+
+.menuItem[data-ativo] {
+  background: var(--cp-selected-bg);
+  color: var(--cp-selected-text);
+}
+
+.principal,
+.lateral {
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(12px, 2.6cqi, 22px);
+}
+
+.principal {
+  display: flex;
+}
+
+.lateral {
+  border-left: 1px solid var(--cp-border-soft);
+}
+
+.tituloPainel {
+  font-family: var(--cp-font-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+/* O interruptor desligado: a clínica vê os nomes, e o modo seguro está a um toque. */
+.seguro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  white-space: nowrap;
+}
+
+.chave {
+  position: relative;
+  width: 26px;
+  height: 15px;
+  border-radius: var(--cp-radius-pill);
   background: var(--cp-bg-sunken);
   box-shadow: var(--cp-neu-inset);
+}
+
+.chave::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--cp-surface);
+  box-shadow: 0 1px 2px rgba(var(--cp-shadow-tint), 0.3);
+}
+
+.pacientes,
+.eventos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Linha de paciente: avatar, quem é, quanto do plano já foi, e o estado. A
+   barra só entra quando há largura para ela não espremer o nome. */
+.paciente {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.pacientes .paciente {
+  padding: 8px 10px;
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-md);
+  background: var(--cp-surface);
+}
+
+.pacienteBarra {
+  display: none;
+  height: 6px;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+}
+
+.pacienteBarra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--cp-green-500), var(--cp-green-300));
+}
+
+@container (min-width: 30rem) {
+  .pacientes .paciente {
+    grid-template-columns: auto minmax(0, 1.5fr) minmax(2.5rem, 1fr) auto;
+  }
+
+  .pacienteBarra {
+    display: block;
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.pacienteInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pacienteNome,
+.pacientePlano {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pacienteNome {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.pacientePlano {
+  font-size: 11px;
+  color: var(--cp-text-muted);
+}
+
+.pedido {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-surface);
+}
+
+.pedidoAcoes {
+  display: flex;
+  gap: 6px;
+}
+
+.aprovar,
+.recusar {
+  flex: 1;
+  padding: 6px 0;
+  border-radius: var(--cp-radius-sm);
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.aprovar {
+  background: var(--cp-primary-deep);
+  color: var(--cp-white);
+}
+
+.recusar {
+  border: 1px solid var(--cp-border-soft);
+  color: var(--cp-text-soft);
+}
+
+.aoVivo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.aoVivo .rotulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pulso {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cp-primary);
+}
+
+.evento {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  white-space: nowrap;
+  gap: 8px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--cp-text);
+}
+
+.evento > span:first-child {
+  color: var(--cp-primary);
+}
+
+.evento > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.evento b {
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.quando {
+  font-size: 10.5px;
+  color: var(--cp-text-muted);
+  white-space: nowrap;
+}
+
+/* Tela estreita (o celular): o selo desce para baixo do título. Os nomes de
+   exercício são curtos para caber numa linha com a dose ao lado. */
+@container (max-width: 17rem) {
+  .linhaTopo {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .item {
+    padding: 9px 10px;
+  }
 }

@@ -1,26 +1,32 @@
 import { Suspense, lazy } from 'react';
-import { Tag } from '../../../../components/ui/Tag/Tag';
-import { CheckCircleIcon } from '../../../../components/ui/icons';
+import type { CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
+import { hifenizar } from '../../../../lib/hifenizacao';
+import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
+import type { NomeSimbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import styles from './AuthSection.module.css';
+import { TextoFlutuante } from '../TextoFlutuante/TextoFlutuante';
 
 /**
  * O cartão vem por `lazy` porque ele arrasta o SDK do Supabase (54 kB gzip).
- * Sendo a segunda seção, ninguém o vê no primeiro quadro: ele chega enquanto o
- * visitante ainda lê o hero, e o esqueleto segura o espaço para o layout não
+ * Ninguém o vê no primeiro quadro: ele chega enquanto o visitante ainda lê o
+ * hero, e o esqueleto segura o espaço para o layout não
  * saltar quando chegar.
  */
 const AuthCard = lazy(() => import('../AuthCard').then((m) => ({ default: m.AuthCard })));
 
 /* Nada aqui promete preço ou plano: o modelo comercial ainda não existe, e
    "sem cartão de crédito" seria uma promessa que ninguém no time fez. */
-const VANTAGENS = [
-  'Um cadastro só, para todas as clínicas em que você se tratar',
-  'Paciente, fisioterapeuta ou clínica no mesmo formulário',
-  'Seus dados de saúde ficam visíveis só para quem trata você',
+const VANTAGENS: Array<{ icone: NomeSimbolo; texto: string }> = [
+  { icone: 'clinical_notes', texto: 'Prescreva os seus exercícios' },
+  { icone: 'lock', texto: 'Dado de saúde só para a equipe' },
 ];
 
 /**
- * Segunda seção da landing: criar conta ou entrar sem sair da página.
+ * Criar conta ou entrar sem sair da página. O cadastro daqui é só do
+ * FISIOTERAPEUTA (17/10/2026): a landing fala com a clínica, e o paciente
+ * chega por um link que o profissional envia (`/paciente`). Quem é paciente e
+ * caiu aqui encontra esse caminho no texto, sem a ficha de perfil no cartão.
  *
  * COLUNA ÚNICA centralizada, título em cima e cartão embaixo. Ver o cabeçalho do
  * CSS para as duas razões: o hero logo acima já é texto à esquerda com peça à
@@ -29,25 +35,26 @@ const VANTAGENS = [
 export function AuthSection() {
 
   return (
-    <section className={styles.secao} aria-labelledby="comecar-titulo">
+    <section className={styles.secao} aria-labelledby="comecar-titulo" data-cena data-flutua>
       <div className={styles.conteudo}>
-        <div className={styles.texto}>
-          <Tag dot>Leva um minuto</Tag>
-
+        <div className={styles.texto} data-entra="subir">
           <h2 id="comecar-titulo" className={styles.titulo}>
-            Crie sua conta e comece hoje
+            <TextoFlutuante partes={['Crie sua conta de fisioterapeuta']} />
           </h2>
 
           <p className={styles.subtitulo}>
-            Paciente ou fisioterapeuta, o cadastro é o mesmo. Já tem conta? Use a aba
-            Entrar.
+            {hifenizar(
+              'Depois, envie o link de cadastro aos seus pacientes. Já tem conta?',
+            )}{' '}
+            <a href="#entrar">Entre por aqui</a>. É paciente?{' '}
+            <Link to="/paciente">Crie a sua aqui</Link>.
           </p>
 
           <ul className={styles.vantagens}>
             {VANTAGENS.map((item) => (
-              <li key={item} className={styles.vantagem}>
-                <CheckCircleIcon size={19} aria-hidden="true" />
-                {item}
+              <li key={item.texto} className={styles.vantagem}>
+                <Simbolo nome={item.icone} />
+                {item.texto}
               </li>
             ))}
           </ul>
@@ -58,11 +65,11 @@ export function AuthSection() {
             formulário ficava abaixo da dobra: a pessoa chegava no lugar certo
             olhando para o lugar errado. `#comecar` abre o cartão no cadastro e
             `#entrar` no login (ver AuthCard) — o destino é o mesmo elemento, o
-            que muda é qual aba o cartão lê do hash. */}
-        <span id="comecar" className={styles.ancora} aria-hidden="true" />
-        <span id="entrar" className={styles.ancora} aria-hidden="true" />
-
-        <div className={styles.cartao}>
+            que muda é qual aba o cartão lê do hash. Moram DENTRO do `.cartao`:
+            como filhas da grade, cada uma ganhava o `gap` e o vão triplicava. */}
+        <div className={styles.cartao} data-entra="subir" style={{ '--ordem': 1 } as CSSProperties}>
+          <span id="comecar" className={styles.ancora} aria-hidden="true" />
+          <span id="entrar" className={styles.ancora} aria-hidden="true" />
           <Suspense fallback={<div className={styles.esqueleto} aria-hidden="true" />}>
             <AuthCard />
           </Suspense>

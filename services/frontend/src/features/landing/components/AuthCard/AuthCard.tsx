@@ -110,6 +110,7 @@ export function AuthCard() {
                longe de onde o olho está quando termina de ler o formulário. */
             <CadastroForm
               seletor="linha"
+              papelFixo="fisio"
               rodape={
                 <p className={styles.rodape}>
                   Já tem uma conta?{' '}

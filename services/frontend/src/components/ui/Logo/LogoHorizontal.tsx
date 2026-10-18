@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion';
 import styles from './LogoHorizontal.module.css';
 
 type LogoHorizontalProps = {
@@ -29,6 +30,9 @@ const TOPO_LINHA = BASE - 1.011 * S - (ALTURA_LINHA - 1.364 * S) / 2;
 const MARK_ALTURA = 0.6 * S;
 const MARK_TOPO = TOPO_LINHA + 0.45 * ALTURA_LINHA + 0.15 * MARK_ALTURA;
 const MARK_ESCALA = MARK_ALTURA / 512;
+/** O triângulo do `PlayMark`, no viewBox 256x512 dele. */
+const TRIANGULO =
+  'M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z';
 
 /** Largura de "PlaY" enquanto a medição real não chega (Nunito 900, ~1.91em). */
 const LARGURA_PLAY_ESTIMADA = 1.91 * S;
@@ -54,6 +58,12 @@ const LARGURA_PLAY_ESTIMADA = 1.91 * S;
  */
 export function LogoHorizontal({ height = 34, className }: LogoHorizontalProps) {
   const id = useId().replace(/:/g, '');
+  /* As duas vias de "menos movimento": a do sistema e a da conta, que o
+     `AplicarPreferencias` escreve no `html`. */
+  const reduzirMovimento =
+    usePrefersReducedMotion() ||
+    (typeof document !== 'undefined' &&
+      document.documentElement.dataset.reduzirMovimento === 'true');
   const playRef = useRef<SVGTextElement>(null);
   const [larguraPlay, setLarguraPlay] = useState(LARGURA_PLAY_ESTIMADA);
 
@@ -77,6 +87,11 @@ export function LogoHorizontal({ height = 34, className }: LogoHorizontalProps) 
      símbolo tem dentro da própria caixa: o viewBox dele é 256x512 numa caixa
      quadrada de 0.6em, então o triângulo visível começa 0.15em à direita. */
   const markX = JUNCAO + 0.95 * larguraPlay - 0.1 * S + 0.15 * S;
+  const transformMarca = `translate(${markX.toFixed(2)} ${MARK_TOPO.toFixed(2)}) scale(${MARK_ESCALA.toFixed(5)})`;
+  /* Onde o gradiente termina: a ponta direita e a base do triângulo visível
+     (no viewBox dele, x 168 e y 405 de 256x512). */
+  const fimX = markX + 168 * MARK_ESCALA;
+  const fimY = MARK_TOPO + 405 * MARK_ESCALA;
 
   return (
     <svg
@@ -91,10 +106,47 @@ export function LogoHorizontal({ height = 34, className }: LogoHorizontalProps) 
       <defs>
         {/* Mesmo gradiente de `--cp-grad-logo`: 135deg em CSS é a diagonal do
             canto superior esquerdo para o inferior direito. */}
-        <linearGradient id={`play-${id}`} x1="0" y1="0" x2="1" y2="1">
+        {/* UM gradiente para "PlaY" e o triângulo juntos (17/10/2026): em
+            `userSpaceOnUse`, ele vai do começo do "PlaY" até a ponta do
+            triângulo, e as duas peças pegam a cor do lugar onde estão. Com o
+            gradiente por peça (`objectBoundingBox`), o triângulo repetiria a
+            faixa inteira do verde ao dourado dentro dele. Mesmos stops de
+            `--cp-grad-logo`, na diagonal. */}
+        <linearGradient
+          id={`play-${id}`}
+          gradientUnits="userSpaceOnUse"
+          x1={JUNCAO}
+          y1={TOPO_LINHA}
+          x2={fimX.toFixed(2)}
+          y2={fimY.toFixed(2)}
+          spreadMethod="reflect"
+        >
           <stop offset="10%" stopColor="#59b89c" />
           <stop offset="95%" stopColor="#fcd34d" />
+          {/* O gradiente desliza ida e volta, como o do `Logo` empilhado (8 s por
+              trecho). Com `reflect`, andar 85% do vetor inverte os lados do
+              verde e do dourado sem costura. É SMIL, porque gradiente de SVG não
+              anda por CSS, e por isso o movimento reduzido é decidido aqui: sem
+              o elemento, o gradiente fica parado na posição de sempre. */}
+          {!reduzirMovimento && (
+            <animateTransform
+              attributeName="gradientTransform"
+              type="translate"
+              values={`0 0; ${(0.85 * (fimX - JUNCAO)).toFixed(2)} ${(0.85 * (fimY - TOPO_LINHA)).toFixed(2)}; 0 0`}
+              keyTimes="0; 0.5; 1"
+              calcMode="spline"
+              keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"
+              dur="16s"
+              repeatCount="indefinite"
+            />
+          )}
         </linearGradient>
+        {/* O contorno do triângulo, para recortar o retângulo pintado com o
+            gradiente. Pintar o caminho direto não serve: dentro do `scale`, o
+            espaço do gradiente seria o do símbolo, e não o do logo. */}
+        <clipPath id={`marca-${id}`}>
+          <path transform={transformMarca} d={TRIANGULO} />
+        </clipPath>
       </defs>
 
       <text
@@ -120,17 +172,17 @@ export function LogoHorizontal({ height = 34, className }: LogoHorizontalProps) 
         PlaY
       </text>
 
-      <g
-        transform={`translate(${markX.toFixed(2)} ${MARK_TOPO.toFixed(2)}) scale(${MARK_ESCALA.toFixed(5)})`}
+      <rect
+        x={markX.toFixed(2)}
+        y={MARK_TOPO.toFixed(2)}
+        width={(256 * MARK_ESCALA).toFixed(2)}
+        height={MARK_ALTURA.toFixed(2)}
+        fill={`url(#play-${id})`}
+        clipPath={`url(#marca-${id})`}
         /* Mesmo valor do `Logo` empilhado, e por isso vem de token: as duas
            formas da marca têm de carregar os MESMOS valores. */
         style={{ opacity: 'var(--cp-logo-mark-alfa)' }}
-      >
-        <path
-          d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"
-          fill="var(--cp-accent-deep, #f59e0b)"
-        />
-      </g>
+      />
     </svg>
   );
 }

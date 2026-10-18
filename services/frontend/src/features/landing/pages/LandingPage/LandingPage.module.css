@@ -1,61 +1,58 @@
 .pagina {
+  /* Tipografia da landing (17/10/2026): Inter no texto e a Nunito da marca nos
+     títulos (a Bricolage Grotesque foi tentada e descartada no mesmo dia). Fica
+     escopada aqui até o resto do site seguir a landing. */
+  --cp-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cp-font-display: var(--cp-font-brand);
+  /* Escala de texto MENOR que a do app (17/10/2026), para a landing ficar limpa:
+     cada degrau desce mais ou menos um nível, e o título do hero, que mais
+     gritava, desce quase dois. Os componentes não mudam: eles pedem
+     `--cp-step-N` e recebem o daqui. `--cp-step--1` e `--cp-step--2` ficam como
+     estão, porque abaixo deles o texto deixa de ser legível. */
+  --cp-step-0: clamp(0.91rem, 0.88rem + 0.12vw, 0.99rem);
+  --cp-step-1: clamp(0.99rem, 0.95rem + 0.2vw, 1.12rem);
+  --cp-step-2: clamp(1.1rem, 1.04rem + 0.32vw, 1.3rem);
+  --cp-step-3: clamp(1.26rem, 1.15rem + 0.5vw, 1.52rem);
+  --cp-step-4: clamp(1.52rem, 1.3rem + 0.95vw, 2.1rem);
+  --cp-step-5: clamp(1.78rem, 1.45rem + 1.5vw, 2.62rem);
+  --cp-step-6: clamp(2.05rem, 1.56rem + 2.1vw, 3.15rem);
   position: relative;
   min-height: 100%;
   background: var(--cp-bg);
+  font-family: var(--cp-font-body);
+}
+
+/* O hero sobre `--cp-bg` puro (17/10/2026): sem fundo animado e sem manchas de
+   cor. A landing busca o minimalismo, e o que dá cor ao hero é o notebook. */
+.trecho {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Puxar a página além do rodapé mostrava o fundo da raiz (`--cp-bg`), mais claro
+   que o rodapé (`--cp-bg-sunken`), e a faixa lia como branca (17/10/2026). Só na
+   landing: sem elástico vertical, e onde o navegador ignora isso a raiz já tem a
+   cor do rodapé. O topo não sofre com a troca, porque sem elástico não há área
+   acima do cabeçalho para aparecer, e a página em si continua em `--cp-bg`. */
+:global(html):has(.pagina) {
+  overscroll-behavior-y: none;
+  background-color: var(--cp-bg-sunken);
+}
+
+:global(html):has(.pagina) :global(body) {
+  background: transparent;
 }
 
 .conteudo {
   min-height: 100vh;
 }
-/* ---- Faixa de recursos ---- */
-.recursos {
-  /* Faixa de tom levemente diferente: separa o miolo do produto do resto da
-     página sem precisar de linha divisória. O tom NÃO é o do fundo — é o lavado
-     verde de `--cp-band-rgb`, e por isso ele tem token próprio: no claro ele
-     LEVANTA um passo a partir do fundo, no escuro ele levanta a partir de um
-     fundo escuro, e a conta de qual tom faz isso é diferente nos dois. */
-  background: linear-gradient(
-    180deg,
-    rgba(var(--cp-band-rgb), 0) 0%,
-    rgba(var(--cp-band-rgb), 0.75) 22%,
-    rgba(var(--cp-band-rgb), 0) 100%
-  );
-  padding-block: var(--cp-section-y) 0;
-}
-
-.recursosCabecalho {
-  width: 100%;
-  max-width: var(--cp-container);
-  margin: 0 auto;
-  padding: 0 var(--cp-gutter);
-}
-
-.recursosTitulo {
-  max-width: 20ch;
-  margin-top: var(--cp-space-4);
-  font-size: var(--cp-step-4);
-  line-height: var(--cp-leading-4);
-  letter-spacing: var(--cp-tracking-4);
-  font-weight: 700;
-}
-
-.recursosTexto {
-  max-width: 54ch;
-  margin-top: var(--cp-space-3);
-  font-size: var(--cp-step-1);
-  line-height: var(--cp-leading-1);
-  letter-spacing: var(--cp-tracking-1);
-  color: var(--cp-text-soft);
-}
-
-@media (max-width: 760px) {
-  .recursosCabecalho {
-    text-align: center;
-  }
-
-  .recursosTitulo,
-  .recursosTexto {
-    margin-left: auto;
-    margin-right: auto;
-  }
+/* ---- Faixa verde ----
+   Do fim do hero até o cadastro (17/10/2026): trilha da clínica e as duas
+   vitrines num fundo só. Começa no verde-800 em que o palco do hero termina, e é
+   isso que apaga a costura entre os dois. Fica nos verdes fundos (800 e 900) de
+   propósito: o texto em cima é claro, e o 800 dá 5,4:1 com branco, enquanto os
+   verdes do hero (400 a 600) não passam de 3:1. A base em onda (`.onda-so-base`)
+   é a entrada orgânica do cadastro, que aparece por baixo dela. */
+.faixaVerde {
+  background: linear-gradient(180deg, var(--cp-green-800) 0%, var(--cp-green-900) 100%);
 }

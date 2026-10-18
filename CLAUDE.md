@@ -5,8 +5,17 @@ mudança. As decisões por área moram em `docs/claude/`, e **a regra da
 documentação viva continua a mesma**: antes de mexer numa área, leia o arquivo
 dela; ao terminar, registre a decisão NELE, no mesmo commit.
 
+**Spec e plano (17/10/2026).** O que o sistema deve ser está em `spec/`, e o
+caminho do código atual até lá está em `docs/superpowers/plans/`, começando pelo
+plano mestre. **Quando este arquivo ou um de `docs/claude/` contradisser a spec,
+vale a spec**, e a divergência já está listada na seção 3 do plano mestre com a
+tarefa que a resolve. Ao fechar a tarefa, corrija o documento da área no mesmo
+commit. Módulo novo: leia o plano dele antes de escrever código.
+
 | Vai mexer em | Leia |
 |---|---|
+| Qualquer módulo novo (clínicas, assinaturas, minijogos, exercícios, agenda, acompanhamentos, engajamento, pagamentos, notificações) | `spec/modulos/<módulo>.md` e `docs/superpowers/plans/2026-10-17-00-plano-mestre.md` |
+| Testes, CI, migrations (Flyway), cache, tempo real, fronteiras de módulo | `docs/superpowers/plans/2026-10-17-01-fase0-fundacao-e-qualidade.md` (os documentos `docs/claude/qualidade.md` e `docs/claude/tempo-real.md` nascem nele) |
 | Landing, páginas institucionais, cabeçalho público, lava lamp, DotMesh | `docs/claude/landing.md` |
 | Perfil, avatar, desabilitar conta, preferências | `docs/claude/perfil-e-conta.md` |
 | Tema escuro, contraste medido | `docs/claude/tema-escuro.md` |
@@ -110,7 +119,10 @@ poucos pixels põe o símbolo em cima das letras em vez de encostado nelas.
 
 **A tecla 3D** é a assinatura do produto: espessura sólida embaixo
 (`--cp-key-*`), brilho interno no topo (`--cp-key-gloss`), varredura de reflexo
-no hover. Ela sobe 2px no hover e desce 5px no clique enquanto a espessura
+no hover, e **nenhuma sombra projetada** (17/10/2026): o halo colorido embaixo
+borrava a espessura e a tecla parecia flutuar em vez de estar apoiada. Vale para
+todo botão em relevo: `neu` e `secondary` também têm só espessura e um fio de
+contorno, sem a sombra difusa do neumorfismo. Ela sobe 2px no hover e desce 5px no clique enquanto a espessura
 encolhe para 1px, e a soma dos dois é o que faz o toque parecer físico. A
 espessura é `box-shadow`, **nunca `border-bottom`**: borda entra no cálculo de
 altura e faria o layout saltar a cada hover. Em compensação, a espessura fica
@@ -150,7 +162,8 @@ src/
     background/   LavaLamp (metaballs em raymarching, WebGL), DotMesh
     layout/       AuthLayout, AuthBanner
     ui/           Button/ButtonLink, Surface, Bezel, Tag, Callout, campos (TextField,
-                  TextAreaField, SelectField), Segmentado, Logo, icons
+                  TextAreaField, SelectField), Segmentado, Logo, icons,
+                  Simbolo (ícones Material 3: a lista de nomes espelha o index.html)
   features/
     auth/         sessão, cadastro, recuperação
     landing/      tela de apresentação pública
@@ -178,6 +191,10 @@ gosto: `onColor` (véu branco translúcido com desfoque) sobre cor, `float`
 branco faz o botão desaparecer, que é literalmente o que aconteceu com o botão de
 voltar do perfil ao encolher. Um componente que atravessa os dois fundos troca de
 `variant`, não recebe remendo de CSS por fora.
+
+Ao lado de uma tecla 3D (`primary`, `accent`), a ação secundária é `link`,
+nunca outra caixa: ver "A tecla 3D anda sozinha" em
+`docs/claude/design-system.md`.
 
 Para **navegar**, use
 `ButtonLink`: um `<button onClick={navigate}>` não abre em nova aba nem é

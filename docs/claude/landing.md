@@ -5,12 +5,11 @@ Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão.
 ### Tela inicial (`features/landing`)
 
 Rota `/`, pública. **A ordem conta uma história, e não é negociável por
-conveniência**: hero (a promessa) → cadastro/login → como funciona (o fluxo) →
-mini-jogo (o que torna a plataforma diferente) → tratamento (o que ela entrega no
-dia a dia) → sequência (o que sustenta a rotina) → clínica (o lado de quem
-administra) → para quem é → chamada final. Os quatro do meio são os `SHOWCASES`,
-e a ordem deles no array É a ordem da narrativa. Rota desconhecida cai aqui, não
-no login.
+conveniência**: hero (o painel da clínica) → como a clínica trabalha (a trilha) →
+o profissional → o paciente (o mini-jogo jogável) → cadastro/login do
+fisioterapeuta, que fecha a página. As duas vitrines do meio são os `SHOWCASES`, e a
+ordem deles no array É a ordem da narrativa. Rota desconhecida cai aqui, não no
+login. Ver "Landing focada na clínica", abaixo.
 
 **Mobile é centralizado e mais espaçado.** Sem a coluna de ilustração, texto
 alinhado à esquerda vira uma coluna estreita colada na borda. Abaixo de 760px os
@@ -19,8 +18,10 @@ esquerda (ícone e texto precisam de margem comum) mas o bloco vai para o centro
 com `width: fit-content; margin-inline: auto`. Os espaçamentos verticais sobem um
 degrau.
 
-**No mobile, "para quem é" é carrossel** (`scroll-snap` nativo, sem biblioteca:
-o gesto, a inércia e a acessibilidade de rolagem vêm do sistema). Três cartões
+**No mobile, "para quem é" era carrossel**; a seção saiu em 17/10/2026, e a
+regra geral do fim deste parágrafo continua valendo. Ele usava `scroll-snap`
+nativo, sem biblioteca: o gesto, a inércia e a acessibilidade de rolagem vêm
+do sistema. Três cartões
 altos empilhados viram uma coluna que ninguém termina de rolar. O destaque do
 cartão da vez NÃO usa `hover`, que não existe no toque: um `IntersectionObserver`
 marca `data-ativo` no mais visível, e é ele que acende o ícone e alimenta os
@@ -521,6 +522,536 @@ entrada.
   no lugar do valor. Os números de UM paciente numa tela de exemplo (68% do
   tratamento, 92% de precisão, 12 dias seguidos) ficam: aquilo era resultado
   agregado do produto, isto é campo preenchido de uma ilustração.
+
+### Cabeçalho só aparece ao rolar para cima (17/10/2026, vale sobre o que vem abaixo)
+
+A pílula flutuante recolhe acima da tela quando a página desce e volta a qualquer
+subida (`.recolhido` no `LandingHeader`, `translateY` com a transição base). Nos
+primeiros 120px ela fica sempre visível, e variações de até 4px não contam, para o
+tremor do trackpad não a fazer piscar. Nunca recolhe com o menu do celular aberto
+(o painel desce dela), e o foco de teclado dentro dela a traz de volta
+(`:focus-within`): tabular até um link invisível seria pior do que ela reaparecer.
+Medido: 92px de base visível subindo, −16px recolhida descendo.
+
+### Rodapé com a marca gigante (17/10/2026)
+
+A pedido do dono, tudo no eixo do centro: no topo o direito autoral e, abaixo
+dele, Privacidade e Termos de uso numa linha (um traço separador foi tentado e
+saiu); o topo do rodapé entra em onda (`.onda-so-topo`), no lugar do fio reto;
+embaixo a marca toda em branco, palavra e triângulo (o triângulo em absoluto, na
+posição do `Logo`, para não tirar a palavra do centro; `line-height: 1` para a
+máscara não cortar o pingo do "i"),
+como marca d'água, centrada (`clamp(4.5rem, 16vw, 11rem)`, tipografia e tracking do `Logo`).
+A palavra fica INTEIRA dentro da página, com folga embaixo, e uma máscara a apaga
+de cima para baixo (branco cheio no topo, sumindo na base). Uma versão em que a
+borda da página cortava a base da palavra foi recusada. Branco sobre o
+fundo do rodapé é contraste baixo de propósito: não é texto a ler, e fica em
+`aria-hidden`, porque a marca já está no cabeçalho. Uma primeira versão usava o
+`LogoHorizontal` colorido na largura toda; o dono pediu menor, branca e sem o
+triângulo. A coluna de
+CONTATO saiu: os valores dela ainda eram de trabalho (`CONTATOS` em `content.ts`,
+que continua lá) e voltam quando houver canais que alguém atende. Isso revoga a
+regra antiga de que o rodapé responde "com quem eu falo" (ver mais abaixo); a outra
+pergunta, "o que rege o uso disto", segue respondida pelos documentos. Os links têm
+44px de alvo de toque.
+
+### Vitrine do profissional sem aparelho (17/10/2026)
+
+O celular saiu da vitrine do profissional. No lugar, `DetalhesApp` (`mock:
+'detalhes'`): três cartões brancos soltos sobre a faixa verde, um para cada item da
+lista ao lado. O exercício como é prescrito (vídeo, séries, carga, observação), o
+retorno do paciente (nota e comentário) e o modo seguro ligado com o nome mascarado.
+A grade de 12 colunas os sobrepõe SÓ nas bordas: o retorno encosta na beira do vídeo
+(decorativo) e o modo seguro na quina de baixo do exercício. Nenhum cartão cobre
+texto de outro; a primeira versão cobria o comentário e a observação, e foi
+refeita. Inclinações e ritmos de flutuação diferentes (6,5 s, 8 s e 7,2 s,
+defasados, em `translate` para somar com o `rotate`), parados fora da tela e sob
+menos movimento. Abaixo de 30rem o modo seguro ganha duas colunas, senão o rótulo
+quebrava. A peça é `aria-hidden`: o texto da seção já diz o mesmo. O `MockTratamento`
+e o `JogoIsometria` ficam no repositório, sem uso na landing.
+
+### Marca com gradiente que anda, títulos que flutuam, faixa verde (17/10/2026)
+
+- **Gradiente da marca em movimento** (adaptado do Gradient Text do React Bits,
+  variante linear, ida e volta, 8 s por trecho). Vale para as duas formas da marca
+  e inclui o triângulo de play. No `Logo` empilhado (HTML), o "PlaY" usa
+  `--cp-grad-logo-fluxo` (verde, dourado, verde) com o dobro do tamanho e anda de
+  uma ponta à outra; parado, mostra a primeira metade, que é o `--cp-grad-logo`. O
+  triângulo é uma máscara sobre o mesmo gradiente, com tamanho 400% e posição
+  calibrada para mostrar só a cor do canto do "PlaY" onde ele se apoia, no mesmo
+  tempo. No `LogoHorizontal` (SVG), um gradiente só em `userSpaceOnUse` cobre
+  "PlaY" e triângulo juntos (o triângulo é um retângulo recortado pelo contorno,
+  porque dentro do `scale` o espaço do gradiente seria o do símbolo), e anda por
+  `animateTransform` (SMIL, já que gradiente de SVG não anima por CSS). As duas vias
+  de menos movimento param tudo: CSS pela media query e por
+  `data-reduzir-movimento`, SVG sem renderizar o `animateTransform`.
+- **Float ao carregar a seção, uma vez, e depois parado** (adaptado do Scroll Float
+  do React Bits, efeito `float`). Quando uma seção chega à tela (o `data-entrou` da
+  coreografia das cenas), ela entra INTEIRA: as letras do título sobem flutuando
+  (`TextoFlutuante`: começam invisíveis, 55% abaixo e esticadas 12%, assentam em
+  0,5 s com uma curva que passa pouco do lugar, 14 ms entre letras com teto de
+  300 ms) e os blocos `[data-entra]` das seções `data-flutua` usam o mesmo gesto em
+  escala de bloco (`flutuar-bloco` em `global.css`: 1.5rem, 4%, 0,45 s, 60 ms entre
+  blocos). A distorção do original (2.3x, vindo de 120% abaixo) e a primeira
+  calibragem (0,9 s) foram recusadas por lentas e distorcidas demais; os tempos
+  ficam no bloco, não na seção, para o notebook do hero manter os dele. Depois
+  disso a seção fica parada; rolar de volta não desfaz. Vale para o hero (título e
+  parágrafo), a trilha, as vitrines e o cadastro. O palco do notebook do hero fica
+  de fora e mantém o gesto próprio. Duas versões recusadas no mesmo dia: um Fold
+  Text que desdobrava as letras, e este mesmo float LIGADO À ROLAGEM, que deixava a
+  seção pela metade enquanto ela não subia o bastante ("sem meios-termos, a seção
+  carrega inteira"). O traço entre as fases da trilha, que é pseudo-elemento e
+  fica fora do `[data-entra]`, entra junto com a seção, para não aparecer sozinho
+  antes dela. Sem observador ou com menos movimento, tudo aparece parado. Leitor de
+  tela lê o título numa cópia `sr-only`. Sem GSAP: o original custaria ~25 kB no
+  pacote inicial.
+- **Faixa verde do hero até o cadastro.** O palco do hero escurece para baixo
+  (500 → 700 → 800, num degradê de altura fixa de 18rem, com o 800 de cor de fundo
+  depois dele, porque o palco desce uma tela além do hero). Logo abaixo, a
+  `.faixaVerde` do `LandingPage` leva a trilha da clínica e as DUAS vitrines num
+  degradê só (800 → 900), sem fundo próprio nas seções e por isso sem costura
+  entre elas. A base dela é em onda (`.onda-so-base`), a entrada orgânica do
+  cadastro. São os verdes mais fundos porque o texto em cima é claro: o 800 dá
+  5,4:1 com branco; os verdes claros do hero não passam de 3:1. Nós das fases
+  brancos com ícone em verde-800, anel do selo na cor do campo, traço do branco ao
+  dourado. Nas vitrines (`campo: 'escuro'`, que substituiu o `navy`), texto em
+  `--cp-text-on-dark` e ícones em `--cp-green-200`: o 200 como TEXTO dá 3,8:1 sobre
+  o verde e não passa.
+
+### Uma borda orgânica só (17/10/2026)
+
+A onda ficou só no TOPO do palco verde do hero (`.onda .onda-so-topo`; a classe
+nova em `global.css` zera a altura da onda de baixo). A base do verde e as duas
+faixas navy (trilha da clínica e vitrine do paciente) voltaram a ter borda reta:
+`Steps` e `Showcase` não usam mais `.onda`. Os pares `onda-b` e `onda-c`
+continuam em `global.css`, sem uso.
+
+O hero tem UM respiro (`--respiro` em `.hero`, `clamp(3.5rem, 9vh, 6rem)`), usado
+duas vezes: da pílula do cabeçalho até o título e dos botões até o notebook. Iguais,
+o texto fica centrado entre as duas peças. Como o cabeçalho é fixo, o topo do hero
+soma onde a pílula termina na tela (`--fim-cabecalho`: 74px no celular, 80px a
+partir de 860px, o mesmo corte do `LandingHeader`) ao respiro. Medido: 69/71px no
+desktop e 73/74px no celular. Mudou a altura da pílula, mude `--fim-cabecalho`.
+
+No celular (até 859px) o hero tem `min-height: 100svh`: mais curto, a faixa navy da
+trilha aparecia no pé da tela ao abrir o site. A sobra é verde porque o `.palco`
+desce uma tela além do campo (`bottom: -100svh`) e o `.hero` o corta com
+`overflow-y: clip`; o topo da faixa continua ancorado no notebook (36% do campo).
+No desktop nada muda, porque lá o hero já passa da dobra.
+
+O hero NÃO tem botões (17/10/2026): "Criar conta" e "Ver como funciona" saíram a
+pedido do dono. O cadastro continua no "Criar conta" do cabeçalho e na seção de
+cadastro no fim da página; a navegação, nas âncoras do cabeçalho. O respiro de baixo
+agora vai do parágrafo até o notebook, igual ao de cima (65/67px medidos). O ícone
+`expand_more`, que só a seta do "Ver como funciona" usava, saiu da lista do
+`Simbolo` e da URL da fonte no `index.html`.
+
+### Ajustes da landing minimalista (17/10/2026)
+
+- **Escala de texto subiu ~5%** em relação à redução logo abaixo (título do hero com
+  teto de 3.15rem). Continua abaixo da escala do app.
+- **Copy enxuta, passada pelo humanizer.** O texto de cada bloco não repete o que a
+  lista logo abaixo já diz: a vitrine do paciente perdeu o item "Um mini-jogo em
+  cada exercício" (o texto já fala dele) e ficou com dois. "Leva um minuto" saiu
+  do cadastro: era tempo que ninguém mediu. Sem travessão, sem tríade de enfeite.
+- **Notebook com os cantos arredondados, em cima e na frente.** Um raio só
+  (`--raio-canto` na `.cena`, que tampa e base dividem) = raio da tela + aro,
+  concêntrico com a tela. Os cantos de cima da tampa e os da frente da mesa
+  arredondam; os da dobradiça ficam retos, onde as duas peças se encontram. O 3D
+  acompanha assim: a face plana de cada borda (`.espessura` na tampa, `.frente` na
+  base) cobre só o trecho reto entre os raios, e o volume da curva é uma pilha de
+  24 fatias com o mesmo contorno (`.fatia`, `.fatiaBase`), pintadas com o mesmo
+  degradê da face reta. Duas armadilhas já pisadas: com 4 fatias o passo passava de
+  2px e o canto, de frente, lia como uma pilha de chapas; e uma fatia no plano da
+  casca da tampa disputava a profundidade com ela e pintava o tampo fechado. Por
+  isso as da tampa ficam estritamente entre 0 e 1 da grossura, e as da base vão até
+  1 (lá não há plano no fundo). Conferido aberto, fechando e fechado, também
+  ampliado 5×. Mudar grossura ou raio não pede mexer nas fatias, que se posicionam
+  em fração da grossura.
+- **Sem faixa clara ao puxar além do rodapé.** A raiz era `--cp-bg` e o rodapé é
+  `--cp-bg-sunken`, então o elástico do navegador mostrava uma faixa mais clara.
+  Na landing (`html:has(.pagina)`), `overscroll-behavior-y: none` e a raiz com a
+  cor do rodapé, para navegador que ignora a propriedade.
+- O subtítulo da trilha ("Tudo num painel só.") ganhou `margin-inline: auto`: o
+  `p` global tem `max-width: 65ch`, e a frase curta saía fora do eixo do título.
+
+### Landing minimalista (17/10/2026)
+
+O dono pediu a landing mais limpa. Três mudanças:
+
+- **Hero sobre `--cp-bg` puro.** Saíram também as manchas radiais estáticas que
+  tinham substituído o fundo animado (descritas logo abaixo): nada de cor atrás do
+  texto. A cor do hero é o notebook.
+- **A vitrine do paciente é só texto.** Saíram o celular com o `JogoIsometria` e os
+  cartões flutuantes. `mock` virou opcional no `content.ts`; sem ele o `Showcase`
+  não renderiza mídia. O `JogoIsometria` continua no repositório, sem uso.
+- **Escala de texto menor, só na landing.** `.pagina` redefine `--cp-step-0` a
+  `--cp-step-6`, cerca de um degrau abaixo da escala do app (o título do hero quase
+  dois: teto de 3rem em vez de 4.4rem). Os componentes não mudaram, e os degraus
+  negativos ficaram como estão para não perder legibilidade. Tudo em `rem`, então a
+  preferência de tamanho de fonte da conta (`data-tamanho-fonte`) continua valendo.
+
+### Hero sem fundo animado (17/10/2026)
+
+A landing não tem mais canvas nenhum. O hero ganhou um fundo PARADO em CSS
+(`.trecho` em `LandingPage.module.css`): três manchas radiais com os tokens
+`--cp-lava-*`, verde no canto esquerdo, dourado no direito e verde sob o notebook,
+longe do eixo do texto, para que título e parágrafo caiam sobre `--cp-bg` puro.
+`GhostFibers` e `LavaLamp` ficam no design system, sem uso, como as duas versões
+animadas para comparar; a seção abaixo descreve a das fibras. Voltar a qualquer uma é
+repor o componente dentro de `.trecho` com `className` de camada atrás
+(`z-index: -1`) e a máscara de borda que saiu junto com a classe `.lava`.
+
+### Ghost Fibers no lugar da lava lamp do hero (17/10/2026, vale sobre o que vem abaixo)
+
+O fundo do hero passou a ser `GhostFibers` (`components/background/GhostFibers`),
+adaptado do Ghost Fibers do React Bits (MIT): três fitas de fios pontilhados que
+torcem e dobram com profundidade de campo. A `LavaLamp` continua no design system,
+mas hoje SEM USO em lugar nenhum: voltar para ela é trocar uma linha no
+`LandingPage.tsx` (e repor a leitura de `useTemaAtivo` para a paleta). Se a troca
+for aprovada de vez, ela pode sair.
+
+- **Tinta, não luz.** O original é luz com bloom sobre fundo escuro. O hero é claro,
+  então ficou só o caminho de "light mode" dele: a luz somada de cada pixel vira
+  opacidade de tinta verde (`--cp-green-400` perto, `--cp-green-300` atrás) e as
+  dobras e o cintilar acendem em `--cp-gold-400`. Bloom, mouse e pulso de clique
+  saíram: o fundo é decorativo e tem `pointer-events: none`.
+- **O teto de tinta é 0,42, e é o PARÁGRAFO que manda nele.** Medido: `--cp-text`
+  sobre `--cp-green-400` a 42% dá 4,6:1 (piso AA); o título navy fica acima de 9:1.
+  A primeira calibragem (green-500 a 80%) deixava o parágrafo em ~3,4:1 no celular,
+  onde a fita passa inteira por trás dele. Não suba o teto nem escureça o fio sem
+  refazer essa conta.
+- **Posição: `centroY` 0,3.** O hero é alto e o notebook ocupa a metade de baixo; o
+  eixo das fitas sobe para a altura do título por um deslocamento em NDC, depois da
+  projeção, para a perspectiva não mudar. Em tela estreita a fita encolhe até 42%.
+- **Custo é de vértice:** 3 × 56 fios × 208 contas (~35 mil instâncias) a 30 fps, menos
+  de dois terços do original. Precisa de WebGL2; sem ele, uma faixa diagonal estática
+  em `--cp-lava-*`. Segue o contrato de canvas da `LavaLamp` (para fora da tela e com
+  a aba oculta, um quadro sob movimento reduzido, limpa o contexto no unmount).
+- **Não tem paleta escura.** Com o tema escuro desligado, a landing deixou de ler
+  `useTemaAtivo`. Ao religar o tema, as fibras precisam de uma calibragem própria
+  para fundo escuro (provavelmente o modo luz + bloom do original).
+
+### Lava lamp só no hero, paciente em navy (17/10/2026, vale sobre o que vem abaixo)
+
+- **A lava lamp é do hero e de mais ninguém.** Havia uma por trecho claro
+  (hero, vitrines e cadastro); agora há um `LavaLamp` só na página, atrás do
+  `Hero`. O fundo animado abre a página e não compete com o conteúdo das
+  seções. A faixa `.recursos` das vitrines continua com o lavado verde, sem
+  animação, e o `AuthSection` fica direto sobre `--cp-bg`.
+- **A vitrine do paciente saiu do dourado para o navy da trilha da clínica**
+  (`campo: 'navy'` em `content.ts`, `.navy` no `Showcase.module.css`), com os
+  mesmos tons de texto do `Steps`: título branco, texto em `--cp-green-200`,
+  ícones e selo em `--cp-green-300`. O aviso do `CompartilharPaciente` passou de
+  navy para `--cp-text-on-dark`. `campo: 'dourado'` deixou de existir: nenhuma
+  outra vitrine o usava. O dourado continua como acento pontual (a fase final da
+  trilha, o botão do jogo).
+
+### Landing focada na clínica (17/10/2026, vale sobre o que vem abaixo)
+
+O dono pediu a landing com foco na CLÍNICA, mostrando em detalhe o lado do
+profissional e o do paciente. A identidade do redesign do mesmo dia fica; mudam
+a ordem, o hero e as portas de cadastro.
+
+- **Hero: notebook com o painel de gestão** (`MockPainel`), no palco verde onde
+  antes estava o celular com o jogo. Lista de pacientes com o estado de cada um,
+  pedido de vínculo esperando aprovação, eventos ao vivo, equipe com a permissão
+  de cada profissional e o modo seguro no topo. **Nenhum número agregado**: a
+  fileira de indicadores com barra no lugar do valor saiu junto com o gráfico,
+  porque retângulo no lugar de conteúdo é o padrão genérico que a crítica do
+  impeccable recusa. Progresso de UM paciente fica (é campo de ilustração).
+  As colunas do painel aparecem pela largura do próprio mock (`@container` em
+  `.tela`): no notebook encolhido do celular sobra só a lista, legível. A
+  legenda "Exemplo de tela" sobre o verde é navy (o gradiente não muda de tema).
+- **A trilha navy virou o trabalho da clínica** (`Steps`, `#clinica`): montar a
+  equipe, aprovar os pacientes, acompanhar pelo histórico. Mesma peça, outro
+  conteúdo (`PASSOS`).
+- **Duas vitrines, profissional e paciente** (`#profissional`, `#paciente`). As
+  âncoras do cabeçalho passaram a ser Clínica, Profissional e Paciente, na ordem
+  da página. O paciente usa `arranjo: 'centro'` no campo dourado com o
+  `JogoIsometria` jogável (`mock: 'jogo'` no `Showcase`); o painel da clínica ao
+  lado do celular continua contando que o que o paciente faz chega na hora.
+  `MockJogo` e `MockSequencia` saíram: ilustravam o que agora se joga.
+- **"Para quem é" saiu.** As três vitrines que vieram no lugar dele já são os
+  três públicos, cada um com a sua tela. A versão não commitada do componente
+  está em `git stash list` ("backup: Audiences antes de sair da landing").
+- **Um celular só, em toda a página** (`Celular`, segunda rodada do mesmo dia).
+  A proporção do iPhone da Magic UI (quase 1:2,04) num aparelho estreito dava
+  uma torre de 488px com aro navy de 6px, e o dono leu como "fino, alto e de
+  borda grossa". Agora é 10:17 com 16,5rem (~450px de altura), aro de 0,3rem com
+  um fio claro de metal, e raio interno igual ao externo menos o aro. O da
+  vitrine do profissional chegou a afundar na onda dourada; saiu, porque os dois
+  celulares da página precisam ser a mesma peça. O retorno do paciente (nota e
+  comentário) continua logo abaixo do cabeçalho do mock: na tela baixa, o que
+  fica embaixo é o que o aparelho corta.
+- **Os cartões da vitrine do paciente ficam soltos e flutuam; o celular não.**
+  Eles encostavam no aparelho e passavam por cima da borda, e a cena embolava.
+  Agora há folga (`column-gap`) e cada um flutua no seu ritmo (6,5 s e 8 s,
+  defasados), parado fora da tela e sob menos movimento. A flutuação usa a
+  propriedade `translate`, separada do `transform` que inclina o cartão: no
+  mesmo `transform`, a animação apagaria a inclinação.
+- **Notebook em 2.5D, pronto para vídeo** (`MediaFrame`). Tampa reclinada 3°
+  com perspectiva, aro mais claro no canto superior esquerdo (a luz do sistema),
+  câmera, reflexo no vidro, e embaixo a mesa do teclado em trapézio (teclas como
+  textura de baixo contraste e trackpad), a borda frontal com o rebaixo do dedo
+  e a sombra de contato. As medidas saem de `cqi` do próprio notebook, e a
+  largura desconta os 12% que a base passa da tampa, senão ela sairia da
+  goteira no celular. A tela recebe vídeo por `HERO_MIDIA` em `content.ts`
+  (instruções de formato ali): `VideoTela` só toca na tela e com a aba em
+  primeiro plano, e sob menos movimento fica no `poster` com controles. Sem
+  vídeo, segue o mock.
+- **O tamanho de fonte do mock segue a tela (`cqi`), não a janela (`vw`).** Com
+  `vw`, o celular estreito numa janela larga recebia 19px e o título quebrava em
+  quatro linhas. Abaixo de 17rem o selo desce para baixo do título e a dose do
+  exercício para baixo do nome.
+
+**O cartão da landing cadastra só fisioterapeuta** (`CadastroForm papelFixo`).
+Com um papel só, a ficha de perfil some e fica a foto; o Konami Code continua
+acrescentando "Administrador" (`papeis` no `PerfilEImagem`). Não há papel novo no
+backend.
+
+**O paciente se cadastra em `/paciente`**, pelo link que o profissional envia.
+É o mesmo `CadastroForm` com `papelFixo="paciente"`, no `AuthLayout`, dentro do
+`AuthShell` e fora do `ProtectedRoute` (quem chega ainda não tem conta). A seção
+de cadastro da landing aponta para lá numa frase ("É paciente?").
+
+**"Enviar link ao paciente"** (`CompartilharPaciente`, na vitrine do paciente):
+`navigator.share` onde existe (abre a lista do sistema, por onde o profissional
+já fala com o paciente); sem ele, `navigator.clipboard.writeText`; e se a cópia
+for negada, o aviso mostra o próprio link para seleção manual. Fechar a lista do
+sistema (`AbortError`) não é falha. O aviso é `role="status"` com altura
+reservada, para não empurrar o jogo logo abaixo. No painel embutido do app, que
+não tem nem share nem permissão de cópia, o terceiro caminho foi o conferido.
+
+**O link "Entrar" do erro de e-mail duplicado é `/#entrar`**, com a barra. Na
+landing continua sendo navegação só de hash (dispara `hashchange` e troca a aba);
+em `/paciente` ele carrega a landing já no login. `#entrar` sozinho, lá, só mudava
+o hash da própria `/paciente`.
+
+**Terceira rodada (17/10/2026), a pedido do dono:**
+
+- **Sem legenda "Exemplo de tela".** Ela marcava o mock como ilustração; o dono
+  preferiu a tela limpa.
+- **Os dois celulares com as MESMAS medidas, 264 × 504** (11:21). O do
+  profissional media isso porque o conteúdo esticava a caixa (o mínimo
+  automático do `aspect-ratio`), e o do jogo ficava em 449. Agora a proporção é
+  travada com `min-height: 0`, e quem passa da tela é cortado por ela.
+- **Toda lista em UMA linha**, até ~30 caracteres, inclusive dentro dos mocks
+  (exercícios, eventos ao vivo). O limite está no tipo `Item` de `content.ts`.
+- **Botões em relevo sem sombra difusa**, não só a tecla 3D: `neu` e
+  `secondary` ficaram com a espessura sólida e um fio de contorno. A luz branca
+  do neomorfismo acendia um halo em volta do "Enviar link ao paciente" no campo
+  dourado.
+- ~~Aparelhos inclinando para longe do ponteiro~~: entrou e saiu no mesmo dia,
+  o dono não gostou do efeito (ver "Quarta rodada").
+- **Justificado com hífen de verdade** (`hifenizar`, `lib/hifenizacao.ts`). Os
+  padrões do TeX para o português (pacote `hyphen`, 2,4 kB gzip na entrada)
+  inserem hífens flexíveis, e o navegador mostra o hífen só onde a linha quebra.
+  Saiu o `hyphens: auto` com a checagem `sabeHifenizar`: no Chrome do Linux ele
+  não hifeniza nada, e cada navegador que hifeniza quebra num lugar diferente.
+  Mínimos do LaTeX para o português (2 letras antes, 3 depois), só palavras de 7
+  letras ou mais e nunca entre duas vogais. Parágrafos justificados em coluna de
+  30rem ou mais, centrados abaixo disso; títulos nunca. O `text-wrap: pretty`
+  continua: às vezes ele dispensa uma hifenização para não deixar uma palavra
+  sozinha na última linha, a mesma troca que o LaTeX faz.
+- **Texto centrado em toda a página**, inclusive na vitrine lado a lado e no
+  cadastro de desktop largo, que eram alinhados à esquerda.
+
+**Quarta rodada (17/10/2026):**
+
+- **Sem inclinação no hover.** O `useInclinacao` saiu inteiro.
+- **A tampa do notebook fecha com a rolagem** conforme ele sai do hero, e
+  reabre na volta (animação ligada à rolagem, `view-timeline`, detalhes no
+  `MediaFrame.module.css`). Sem suporte ou com menos movimento, fica aberta.
+- **O notebook ganhou grossura e virou 3D de verdade.** Fechada, a tampa era uma
+  folha, e pior: girando em 3D sobre uma base desenhada em 2D, ela fechava mais
+  larga que a base (medido: 1307 contra 1147px) e parava no ar, acima da mesa.
+  Agora tampa e mesa são planos no mesmo espaço 3D (`.cena`, `preserve-3d`),
+  com a mesa da profundidade da tampa, e a tampa fechada pousa nela com a mesma
+  largura. A grossura são duas faces dobradas a 90°: a borda de cima da tampa e
+  a borda da frente da base, que ficam de frente quando ela fecha. A tela some
+  pela face de trás (`backface-visibility`) e quem aparece fechado é a casca. A
+  perspectiva é em `cqi` (450cqi, olho 40cqi acima da dobradiça) para a
+  deformação ser a mesma em qualquer largura; a frente da mesa passa 8% de cada
+  lado, e o notebook desconta 20% da largura para ela.
+- **A chamada final saiu.** Logo depois do cadastro, ela repetia o convite que a
+  pessoa tinha acabado de ver; o cadastro fecha a página.
+- **"em casa" no dourado DA PALETA, nas letras.** O texto em `--cp-gold-600`
+  (#a86707, o único dourado que passa contraste como texto) lia como marrom, e
+  o dourado da marca (#fcd34d) daria 1,4:1. Uma faixa de marca-texto dourada
+  atrás de letras navy foi tentada e recusada: o dono quer o dourado NAS
+  letras. Ficou a linguagem da tecla 3D: letra `--cp-accent` com contorno navy
+  (`-webkit-text-stroke` com `paint-order: stroke fill`, o traço por baixo do
+  preenchimento) e espessura sólida navy embaixo, sem desfoque. O contorno
+  separa a letra do fundo claro; no escuro o dourado contrasta sozinho.
+- **A tampa é uma caixa, e o notebook não tem frestas.** Uma tampa de plano
+  único, com a borda de cima subindo acima dela, fechada parecia ter grossura
+  só na beirada. Agora a casca de trás (`.costas`) fica recuada pela grossura
+  (`--tampa-grossura`), e a borda vai de ponta a ponta ligando as duas. O verde
+  do palco aparecia em três lugares, e os três saíram: o recuo de um fio entre
+  a mesa e a dobradiça (a casca da tampa fechada já esconde a piscada que ele
+  evitava), as pontas da borda recuadas e os cantos grandes da tampa e da mesa,
+  que deixavam planos retos sem encontro. Com a tampa a meio caminho, o fundo
+  ainda aparece no triângulo das laterais, entre a borda da tampa e a mesa: é a
+  perspectiva correta de um notebook entreaberto visto de frente.
+
+**Quinta rodada (17/10/2026):**
+
+- **Tampa e base com cantos externos retos.** Em 3D, qualquer arredondado
+  deixava pontas sem encontro entre a frente e a casca.
+- **"em casa" na cor do título.** Dourado em qualquer forma (texto 600, faixa
+  de marca-texto, letra com contorno e espessura, dourado puro) foi recusado;
+  o título é de uma cor só.
+- **Os pontos da trilha ficaram flat**, sem halo nem espessura: a fase só se
+  lê, e o relevo prometia um botão.
+- **Tema escuro:** os campos de cor desceram um degrau (ver `tema-escuro.md`)
+  e a lava escura ficou só em verdes fundos.
+
+Custo medido no pacote de entrada, depois das quatro rodadas: JS 84,3 kB e CSS
+13,0 kB gzip (antes 85,9 e 12,6). O SDK do Supabase segue fora da entrada.
+
+### Redesign de 17/10/2026 (vale sobre o que vem abaixo)
+
+A landing foi refeita inteira depois de uma crítica com o impeccable, a
+taste-skill e a ui-ux-pro-max, e ajustada em duas rodadas com o dono no mesmo
+dia. A identidade fica (paleta esmeralda, navy e dourado, neumorfismo, tecla 3D,
+lava lamp); mudam composição, cor, tipografia, ícones e movimento. As seções mais
+abaixo deste arquivo registram decisões anteriores e continuam valendo onde este
+bloco não diz o contrário.
+
+**Direção:** conteúdo centralizado, campos de cor viva com borda orgânica, as
+bolhas da lava lamp como textura das seções claras, e o produto (jogar o exercício) no primeiro quadro.
+
+- **Tipografia: Inter no texto, Nunito (a fonte da logo) nos títulos.** A
+  Bricolage Grotesque foi tentada e descartada pelo dono no mesmo dia. Escopada em
+  `.pagina` até o resto do site seguir a landing. O logotipo lê `--cp-font-brand`.
+- **Ícones Material 3** (Material Symbols Rounded) pelo componente `Simbolo`.
+  A folha do Google é pedida com `icon_names=`: só os glifos usados, 8,8 kB. Cada
+  item de lista tem o ícone DELE (em `content.ts`), não o mesmo conferido verde.
+- **Hero.** Coluna centrada, sem etiqueta nem lista de destaques. Embaixo, um
+  PALCO verde de ponta a ponta com borda em onda (`.onda`); o
+  celular nasce do fundo claro para dentro dele. Já foi faixa reta (cortava o
+  hero numa linha dura) e depois bloco de cantos redondos na largura do conteúdo
+  (o celular furava o topo e sobrava verde vazio embaixo). Os dois painéis
+  ENCOSTAM no celular e passam um pouco por cima da borda dele, em alturas
+  diferentes, e a instrução do jogo ("Segure até o anel fechar") mora DENTRO da
+  tela, acima da tecla, em vez de legenda solta no verde. No palco, o `JogoIsometria`:
+  segurar a tecla enche o anel; completar sobe a série, a sequência (12 → 13,
+  número que rola) e o painel da clínica ao lado. A tecla fica logo abaixo do
+  anel para caber na primeira dobra de 1440×900 (medido: base em 859px). A
+  isometria dura 3 s, não os 30 reais.
+- **Aparelhos grandes e de borda fina.** `Celular` (proporção do iPhone da Magic
+  UI, em CSS) com 21rem e bezel de 2,4%; o notebook do painel da clínica vai a
+  58rem com bezel de 0,9%. A borda grossa da primeira versão fazia a moldura
+  disputar com a tela.
+- **Cadastro lado a lado a partir de 1100px**, texto grudado no topo enquanto o
+  formulário rola. A tentativa antiga falhou por dar MEIA largura ao cartão; aqui
+  ele mantém os 40rem.
+- **Como funciona é uma trilha de fases** num campo navy com borda em onda: nós com o
+  ícone da fase e o número num selo, ligados por um traço estático, o último
+  dourado. **A barra que se preenchia com a rolagem saiu**: ela andava na
+  horizontal enquanto o dedo descia, e o olho não liga uma coisa à outra.
+- **As vitrines não repetem arranjo** (jogo e tratamento lado a lado
+  alternando, sequência num campo dourado, clínica centrada com o notebook). O
+  arranjo, o campo e o ícone do selo vêm de `content.ts`.
+- **Para quem é: a cor do público na CAPA, o corpo claro.** Os três cartões de
+  cor cheia saíram (brigavam lado a lado e punham o texto corrido em cima da
+  cor). Cada cartão tem raio orgânico, uma capa no gradiente do público que
+  termina em onda, com o ícone num seixo branco e o nome curto ("Paciente",
+  "Fisioterapeuta", "Clínica"), e um corpo `--cp-surface` com o texto e os itens,
+  cujo ícone vem num disco tingido com a cor do público (`color-mix`). As
+  linhas são da grade e os cartões as herdam (`subgrid`, 5 linhas: capa, texto e
+  os três itens): o conteúdo fica alinhado entre os três cartões, mesmo com
+  textos de tamanhos diferentes, e no carrossel também.
+- ~~Chamada final em seixo~~: saiu em 17/10/2026 (ver "Quarta rodada").
+- **Justificado à moda do LaTeX** só em coluna de 30rem ou mais. A versão deste
+  bloco dependia do navegador hifenizar; foi trocada por hífens dos padrões do
+  TeX (ver "Terceira rodada", acima).
+
+**Animação: UMA coreografia, orquestrada num lugar só** (substitui "UM momento
+orquestrado" e a tentativa de animações ligadas à rolagem do mesmo dia).
+`useCenas` é um `IntersectionObserver` para a página inteira: cada `[data-cena]`
+ganha `data-revelar` (portão de desempenho dos mocks) e `data-entrou` (para
+sempre). Os filhos `[data-entra="gesto"]` entram com a MESMA duração, curva e
+passo de escalonamento (`--cp-cena-*` no `theme.css`), escalonados por
+`--ordem`; muda só o gesto:
+
+| Onde | Gesto |
+|---|---|
+| Texto de toda seção | `subir` |
+| Palco do hero | `palco` (sobe e cresce) |
+| Fases da trilha | `acender`, uma depois da outra |
+| Celular das vitrines | `girar` (sobe e se endireita para o lado do texto) |
+| Notebook da clínica | `tampa` |
+| Chamada final | `aproximar` |
+
+**A seção nunca entra, só o que está dentro dela.** O campo navy abria com
+`clip-path` e o dourado em cortina, e os dois nasciam invisíveis: rolando até
+eles, a página mostrava um buraco que "estourava" quando o observador disparava
+(o defeito relatado na trilha). Faixa de cor é fixa; a forma dela é a onda.
+
+**Borda orgânica** (`.onda` em `global.css`): as faixas de ponta a ponta (palco
+do hero, "Como funciona", campo dourado) terminam em onda por `mask`, com uma
+onda diferente no topo e na base. São TRÊS pares (`--onda-topo-a…c`,
+`--onda-base-a…c` no `:root`), assimétricos, com cristas de altura e largura
+diferentes, e cada faixa usa o seu (`.onda`, `.onda-b`, `.onda-c`) com alturas
+próprias: a primeira versão tinha UMA onda quase simétrica repetida em toda
+faixa, e o dono leu como padrão, não como forma orgânica. A capa de cada público
+usa a base de um par diferente. Bloco de cor contido usa o raio orgânico, cada
+canto diferente, em três variações (`--cp-radius-organic`, `-2`, `-3`) para
+vizinhos não sairem carimbados; controle e formulário seguem no raio regular,
+porque forma estranha em campo parece defeito.
+
+Os gestos moram em `global.css`. O estado inicial só se esconde com `.cenas` no
+`html` (o observador rodou) e sem pedido de menos movimento por NENHUMA das duas
+vias (sistema ou `data-reduzir-movimento`): sem JS, nada fica invisível. Saiu o
+`useRevelarAoEntrar`, que era um observador por vitrine.
+
+**Sem pontos, bolhas padronizadas.** O `DotGrid` (grade de pontos com molas,
+em canvas 2D) entrou e saiu no mesmo dia: o dono pediu as bolhas no lugar dele.
+A lava lamp saiu do hero e cobre os TRÊS trechos claros da página (hero +
+cadastro, recursos, públicos + chamada final), uma por trecho, em
+`LandingPage`. Elas ROLAM com o conteúdo: uma camada única presa à janela
+(`position: fixed`) foi tentada no mesmo dia e rejeitada, porque o fundo ficava
+parado enquanto a página corria por cima. Três contextos WebGL, mas cada um para
+quando sai da tela, então roda um, às vezes dois. Cada lava se desvanece no
+topo e na base do trecho (máscara de 6%), para a bolha cortada no limite não
+virar linha reta; as faixas de cor, opacas, ficam entre os trechos. Caíram a
+máscara radial e o véu do fim do hero.
+O `DotMesh` continua só no cabeçalho do perfil.
+
+Custo medido no pacote de entrada, contra o início do dia: JS 82,17 → 84,04 kB
+gzip, CSS 11,17 → 13,37 kB, mais a fonte de ícones (8,8 kB).
+
+### Correções da crítica de 17/10/2026
+
+Uma crítica com o impeccable e o inspector da taste-skill achou defeitos que não
+eram de gosto. Eles foram corrigidos antes de qualquer mudança visual, para não
+se misturarem a ela:
+
+- **Vão triplo acima do cartão de cadastro.** As âncoras `#comecar` e `#entrar`
+  eram filhas da grade `.conteudo`, e cada uma ganhava o `gap`: ~168px mortos. Elas
+  moram agora DENTRO do `.cartao`, ainda coladas nele.
+- **`ghostDark` invisível no toque.** A cor base estava dentro da guarda de hover,
+  então em aparelho de toque o "Já tenho conta" herdava o verde e dava ~1,3:1
+  sobre o gradiente. Só o `:hover` fica dentro da guarda.
+- **O palco cortava o mock no celular.** `overflow: hidden` faz do `.palco` um
+  contêiner de rolagem, e contêiner de rolagem perde o mínimo automático do
+  `aspect-ratio`: o 4:3 ficava mais baixo que o mock e cortava a legenda da
+  sequência e o placar do jogo. Com `overflow: clip` o palco cresce até caber e
+  continua recortando a mídia nos cantos.
+- **A sequência se desmentia.** O mock dizia "12 dias seguidos" e a maior corrente
+  acesa tinha 5. Agora os 12 últimos dias até hoje estão acesos.
+- **Contraste:** `--cp-tag-text` passou a `--cp-green-800` (3,7 → 4,5:1 sobre
+  `--cp-green-100`), o rodapé passou de `--cp-text-muted` a `--cp-text-soft` (o fundo
+  dele é mais escuro que `--cp-bg`) e o `.skip-link` usa `--cp-primary-deep`.
+- **Copy que prometia o que não existe.** "Paciente, fisioterapeuta ou clínica"
+  saiu (o cadastro não tem caminho de clínica) e "Criar conta grátis" virou "Criar
+  conta" (não existe modelo comercial que sustente "grátis").
+
+**Continua aberto, e é decisão do dono:** texto branco sobre o verde da marca. É
+o mesmo caso da tecla primária registrado em `tema-escuro.md` (2,6:1), e vale
+também para o parágrafo da chamada final (branco a 86% sobre o gradiente, 2,6:1).
 
 ### Páginas que faltavam (`features/institucional`)
 

@@ -1,0 +1,1 @@
+export { TextoFlutuante } from './TextoFlutuante';

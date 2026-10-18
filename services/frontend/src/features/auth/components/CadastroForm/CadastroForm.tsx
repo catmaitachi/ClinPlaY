@@ -24,6 +24,7 @@ import { AvatarUpload } from '../AvatarUpload';
 import { PasswordRequirements } from '../PasswordRequirements';
 import { AdminNotice, ProfessionalFields } from '../ProfessionalFields';
 import { RoleTabs } from '../RoleTabs';
+import type { Role } from '../../types';
 import { PerfilEImagem } from './PerfilEImagem';
 import { useCadastroForm } from './useCadastroForm';
 import form from '../../styles/authForm.module.css';
@@ -45,6 +46,12 @@ type CadastroFormProps = {
    *   cartão da landing, que é largo e baixo.
    */
   seletor?: 'abas' | 'linha';
+  /**
+   * Cadastro de UM papel só, sem a escolha de perfil (17/10/2026): o cartão da
+   * landing cadastra fisioterapeuta, e `/paciente` cadastra paciente. O
+   * desbloqueio administrativo continua valendo e acrescenta "Administrador".
+   */
+  papelFixo?: Exclude<Role, 'admin'>;
   className?: string;
 };
 
@@ -66,6 +73,7 @@ export function CadastroForm({
   rodape,
   rotuloEnvio = 'Finalizar cadastro',
   seletor = 'abas',
+  papelFixo,
   className,
 }: CadastroFormProps) {
   const {
@@ -97,9 +105,13 @@ export function CadastroForm({
     trocarPapel,
     voltar,
     handleSubmit,
-  } = useCadastroForm();
+  } = useCadastroForm(papelFixo);
 
   const { unlocked } = useAdminUnlock();
+  const papeis: Role[] = [
+    ...(papelFixo ? [papelFixo] : (['paciente', 'fisio'] as const)),
+    ...(unlocked ? (['admin'] as const) : []),
+  ];
   const { conselhos, carregando: carregandoConselhos } = useConselhos(ehFisio);
 
   return (
@@ -150,7 +162,7 @@ export function CadastroForm({
           <PerfilEImagem
             papel={role}
             aoMudarPapel={trocarPapel}
-            mostrarAdmin={unlocked}
+            papeis={papeis}
             aoEscolherImagem={guardarAvatarPendente}
           />
         ) : (
@@ -158,12 +170,14 @@ export function CadastroForm({
             <div className={styles.avatar}>
               <AvatarUpload layout="row" onChange={guardarAvatarPendente} />
             </div>
-            <RoleTabs
-              value={role}
-              onChange={trocarPapel}
-              showAdmin={unlocked}
-              caption="Cadastrar como"
-            />
+            {!papelFixo && (
+              <RoleTabs
+                value={role}
+                onChange={trocarPapel}
+                showAdmin={unlocked}
+                caption="Cadastrar como"
+              />
+            )}
           </>
         )}
 
@@ -278,12 +292,13 @@ export function CadastroForm({
         {emailDuplicado && (
           <div className={form.erro} role="alert">
             Já existe uma conta com <strong>{email}</strong>.{' '}
-            {/* ÂNCORA nativa, não `Link`. Este formulário só existe dentro do
-                cartão da landing, e "entrar" ali é trocar de aba na mesma página.
-                O `AuthCard` escuta `hashchange`, e `Link` navega por
-                `history.pushState`, que NÃO dispara esse evento: o link mudaria a
-                URL e a aba ficaria onde estava, sem erro nenhum no console. */}
-            <a href="#entrar" className={form.erroLink}>
+            {/* ÂNCORA nativa, não `Link`. No cartão da landing "entrar" é trocar
+                de aba na mesma página: o `AuthCard` escuta `hashchange`, e `Link`
+                navega por `history.pushState`, que NÃO dispara esse evento (a URL
+                mudaria e a aba ficaria onde estava, sem erro nenhum no console).
+                O `/` na frente é por causa de `/paciente`: de lá, a âncora carrega
+                a landing já no login; de dentro dela, continua sendo só o hash. */}
+            <a href="/#entrar" className={form.erroLink}>
               Entrar
             </a>{' '}
             ou{' '}

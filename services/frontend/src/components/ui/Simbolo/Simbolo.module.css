@@ -1,0 +1,21 @@
+/* Material Symbols Rounded: os cantos arredondados conversam com a Nunito da
+   marca e com o raio da tecla. A fonte é variável; preenchimento e peso vêm daqui. */
+.simbolo {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  font-family: 'Material Symbols Rounded';
+  font-size: var(--simbolo-tam, 1.25em);
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+  font-variation-settings: 'FILL' var(--simbolo-cheio, 0), 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}

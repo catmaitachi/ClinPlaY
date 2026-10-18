@@ -9,6 +9,13 @@ import type { Tema } from '../features/auth/types';
  */
 export const CHAVE_TEMA = 'clinplay:tema';
 
+/**
+ * Desligado por ora (17/10/2026): o produto pinta sempre o claro, seja qual for a escolha
+ * guardada ou o modo do sistema. A escolha continua sendo lida e salva, então religar é
+ * trocar isto para `true` aqui E no script inline do `index.html`, que tem a mesma chave.
+ */
+export const TEMA_ESCURO_LIGADO = false;
+
 const ESCOLHAS: readonly Tema[] = ['SISTEMA', 'CLARO', 'ESCURO'];
 
 /** Cor de fundo por tema, para a barra do navegador no mobile acompanhar a página. */
@@ -42,6 +49,7 @@ export function temaGuardado(): Tema {
 
 /** Traduz a escolha em cor concreta. É a mesma regra que o script do `index.html` aplica. */
 function resolver(escolha: Tema): 'claro' | 'escuro' {
+  if (!TEMA_ESCURO_LIGADO) return 'claro';
   if (escolha === 'SISTEMA') return consultaDoSistema().matches ? 'escuro' : 'claro';
   return escolha === 'ESCURO' ? 'escuro' : 'claro';
 }

@@ -1,15 +1,5 @@
-import type { ComponentType, SVGProps } from 'react';
-import {
-  ChartIcon,
-  ClinicIcon,
-  GamepadIcon,
-  ShieldIcon,
-  StreakIcon,
-  TreatmentIcon,
-  UserIcon,
-} from '../../components/ui/icons';
+import type { NomeSimbolo } from '../../components/ui/Simbolo/Simbolo';
 
-type Icone = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
 
 /**
  * Conteúdo da tela de apresentação.
@@ -25,16 +15,53 @@ type Icone = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
  */
 
 /** Chave do mock exibido enquanto o GIF da funcionalidade não existe. */
-export type TipoMock = 'tratamento' | 'jogo' | 'sequencia' | 'painel';
+export type TipoMock = 'tratamento' | 'painel';
+
+/**
+ * A tela do notebook no hero. Enquanto `video` for `undefined`, ela mostra o
+ * mock do painel de gestão; com ele, o vídeo toca dentro da tela, mudo e em
+ * laço, só enquanto aparece (ver `VideoTela`).
+ *
+ * Para trocar: o arquivo em `public/midia/` e o caminho aqui (`/midia/...`).
+ * MP4 em H.264, 16:10 (a tela não corta, mas `cover` recortaria outra
+ * proporção), mudo, de 6 a 12 s fechando o laço sem salto, até ~2 MB. O
+ * `poster` é o primeiro quadro em WEBP: segura a tela enquanto o vídeo carrega e
+ * é o quadro parado de quem pede menos movimento.
+ */
+export const HERO_MIDIA: { video?: string; poster?: string; descricao: string } = {
+  video: undefined,
+  poster: undefined,
+  descricao:
+    'O painel de gestão da clínica em uso: a lista de pacientes, um pedido de vínculo sendo aprovado e os eventos chegando ao vivo.',
+};
+
+/**
+ * Item de lista com o seu ícone Material (ver `Simbolo`). UMA linha, até ~30
+ * caracteres: é o que cabe ao lado do ícone na coluna do celular de 375px, e
+ * item que quebra em duas linhas deixa de ser lido como lista (17/10/2026).
+ */
+export type Item = { icone: NomeSimbolo; texto: string };
 
 export type Showcase = {
+  /** Também é a âncora da seção no cabeçalho (`#profissional`, `#paciente`). */
   id: string;
-  etiqueta: string;
+  icone: NomeSimbolo;
   titulo: string;
   texto: string;
-  itens: string[];
-  icone: Icone;
-  mock: TipoMock;
+  itens: Item[];
+  /**
+   * A tela da vitrine: um mock num aparelho, o mini-jogo jogável, ou `detalhes`,
+   * três cartões do app flutuando sem aparelho (a do profissional, desde
+   * 17/10/2026). Sem ela, a vitrine é só texto (a do paciente).
+   */
+  mock?: TipoMock | 'jogo' | 'detalhes';
+  /**
+   * Composição do bloco. `lado`: texto e tela lado a lado, alternando; `centro`:
+   * texto centralizado em cima e a tela larga embaixo. Vizinhos não repetem.
+   */
+  arranjo: 'lado' | 'centro';
+  /** O bloco está sobre a faixa verde escura da landing: texto claro. */
+  campo?: 'escuro';
   /**
    * Caminho do GIF/vídeo da funcionalidade, quando existir. Enquanto for
    * `undefined`, a moldura mostra o mock — a seção nunca fica com buraco.
@@ -45,127 +72,68 @@ export type Showcase = {
 };
 
 /**
- * A ordem conta uma história, e é por isso que ela não é alfabética nem por
- * importância: o visitante chega, cria a conta, entende o fluxo ("como
- * funciona"), vê o que torna a plataforma diferente (o mini-jogo), então o que
- * ela entrega no dia a dia (o tratamento), o que sustenta a rotina (a sequência)
- * e, por fim, o lado de quem administra (a clínica).
+ * A landing fala com a CLÍNICA (17/10/2026), e a ordem segue quem age no
+ * tratamento: o hero mostra o painel de gestão, "Como funciona" é o trabalho da
+ * clínica (`PASSOS`), e as duas vitrines abaixo são o profissional e o paciente,
+ * nessa ordem. O paciente fecha porque é ali que o produto se joga.
  */
 export const SHOWCASES: Showcase[] = [
   {
-    id: 'jogo',
-    etiqueta: 'Execução',
-    titulo: 'Um mini-jogo em cada exercício',
+    id: 'profissional',
+    icone: 'physical_therapy',
+    titulo: 'Prescreva uma vez e acompanhe cada execução',
     texto:
-      'A parte mais difícil da fisioterapia é fazer em casa, sozinho, no décimo dia. O exercício vira jogo: o tratamento se torna uma experiência.',
+      'Cada exercício leva objetivo e vídeo de execução. O retorno do paciente chega a cada sessão.',
     itens: [
-      'Um jogo pensado para o movimento de cada exercício',
-      'Feedback na hora, sem esperar a próxima consulta',
-      'Avaliação de 0 a 5 e comentário ao terminar',
+      { icone: 'format_list_numbered', texto: 'Séries, carga e observações' },
+      { icone: 'reviews', texto: 'Nota e comentário por execução' },
+      { icone: 'visibility_off', texto: 'Modo seguro para dado sensível' },
     ],
-    icone: GamepadIcon,
-    mock: 'jogo',
+    mock: 'detalhes',
+    arranjo: 'lado',
+    campo: 'escuro',
   },
   {
-    id: 'tratamento',
-    etiqueta: 'Tratamento',
-    titulo: 'O plano do fisioterapeuta, inteiro, no bolso do paciente',
+    id: 'paciente',
+    icone: 'sports_esports',
+    titulo: 'Para o paciente, o exercício vira jogo',
     texto:
-      'Cada exercício chega com objetivo, séries, carga e vídeo de execução, do jeito que foi prescrito, sem papel amassado no meio do caminho.',
+      'O difícil é fazer o exercício em casa, sozinho, no décimo dia. Por isso cada um vira um mini-jogo.',
     itens: [
-      'Séries, repetições e observações por exercício',
-      'Vídeo de execução e instruções passo a passo',
-      'Progresso visível para paciente e clínica',
+      { icone: 'local_fire_department', texto: 'Sequência de dias seguidos' },
+      { icone: 'link', texto: 'Entra pelo link que você envia' },
     ],
-    icone: TreatmentIcon,
-    mock: 'tratamento',
-  },
-  {
-    id: 'sequencia',
-    etiqueta: 'Constância',
-    titulo: 'A sequência que segura a rotina',
-    texto:
-      'Dias seguidos viram um número que o paciente não quer zerar. O calendário mostra o mês inteiro: o que foi feito e o que ficou para trás.',
-    itens: [
-      'Contagem de dias consecutivos por clínica',
-      'Calendário do mês com o histórico de execuções',
-      'Lembretes no horário que o paciente escolher',
-    ],
-    icone: StreakIcon,
-    mock: 'sequencia',
-  },
-  {
-    id: 'clinica',
-    etiqueta: 'Clínica',
-    titulo: 'A clínica enxerga tudo antes da consulta',
-    texto:
-      'Adesão, evolução e feedback de cada paciente em um painel só. A conversa começa do ponto onde o tratamento realmente está.',
-    itens: [
-      'Equipe, pacientes e permissões em um lugar',
-      'Histórico de eventos de tudo que a equipe faz',
-      'Modo seguro para esconder dado sensível em tela compartilhada',
-    ],
-    icone: ChartIcon,
-    mock: 'painel',
+    arranjo: 'centro',
+    campo: 'escuro',
   },
 ];
 
 export type Passo = {
   numero: string;
+  icone: NomeSimbolo;
   titulo: string;
   texto: string;
 };
 
+/** O trabalho da clínica, na ordem em que ele acontece. */
 export const PASSOS: Passo[] = [
   {
-    numero: '01',
-    titulo: 'Vincule-se à clínica',
-    texto:
-      'O paciente pede vínculo e a clínica aprova. Todo tratamento nasce dentro dessa relação, nada de conta solta.',
+    numero: '1',
+    icone: 'groups',
+    titulo: 'Monte a equipe',
+    texto: 'Aprove os fisioterapeutas e defina o que cada um pode ver.',
   },
   {
-    numero: '02',
-    titulo: 'Receba o tratamento',
-    texto:
-      'O fisioterapeuta monta o plano com os exercícios, a configuração de cada um e o período. O paciente recebe na hora.',
+    numero: '2',
+    icone: 'how_to_reg',
+    titulo: 'Aprove os pacientes',
+    texto: 'O paciente pede o vínculo pelo link que você envia. O tratamento começa quando a clínica aprova.',
   },
   {
-    numero: '03',
-    titulo: 'Jogue, avalie, evolua',
-    texto:
-      'O paciente executa em casa, dá nota ao que sentiu e mantém a sequência. A clínica acompanha o progresso em tempo real.',
-  },
-];
-
-export type Publico = {
-  id: string;
-  icone: Icone;
-  titulo: string;
-  texto: string;
-  itens: string[];
-};
-
-export const PUBLICOS: Publico[] = [
-  {
-    id: 'paciente',
-    icone: UserIcon,
-    titulo: 'Para o paciente',
-    texto: 'Saber exatamente o que fazer hoje e ter vontade de fazer amanhã.',
-    itens: ['Exercícios guiados com vídeo', 'Mini-jogos e sequência diária', 'Progresso do tratamento'],
-  },
-  {
-    id: 'fisioterapeuta',
-    icone: ShieldIcon,
-    titulo: 'Para o fisioterapeuta',
-    texto: 'Prescrever uma vez e acompanhar a execução real, dia a dia.',
-    itens: ['Tratamentos e exercícios próprios', 'Feedback do paciente por execução', 'Modo seguro para dados sensíveis'],
-  },
-  {
-    id: 'clinica',
-    icone: ClinicIcon,
-    titulo: 'Para a clínica',
-    texto: 'Equipe, pacientes e resultados sob a mesma gestão.',
-    itens: ['Aprovação de pacientes e equipe', 'Permissões por profissional', 'Histórico completo de eventos'],
+    numero: '3',
+    icone: 'history',
+    titulo: 'Acompanhe pelo histórico',
+    texto: 'Cada prescrição e execução fica registrada, e a consulta seguinte começa de onde o tratamento está.',
   },
 ];
 
@@ -182,9 +150,9 @@ export const CONTATOS = [
   { rotulo: '(11) 90000-0000', href: 'tel:+5511900000000', tipo: 'telefone' },
 ] as const;
 
-/** Âncoras da navegação do cabeçalho. */
+/** Âncoras da navegação do cabeçalho: os três lados do tratamento, na ordem da página. */
 export const SECOES_NAV = [
-  { href: '#como-funciona', rotulo: 'Como funciona' },
-  { href: '#recursos', rotulo: 'Recursos' },
-  { href: '#para-quem', rotulo: 'Para quem é' },
+  { href: '#clinica', rotulo: 'Clínica' },
+  { href: '#profissional', rotulo: 'Profissional' },
+  { href: '#paciente', rotulo: 'Paciente' },
 ] as const;

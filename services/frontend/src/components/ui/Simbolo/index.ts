@@ -1,0 +1,1 @@
+export { Simbolo } from './Simbolo';

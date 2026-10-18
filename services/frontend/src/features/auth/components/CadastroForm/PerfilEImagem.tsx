@@ -15,8 +15,11 @@ const OPCOES: { valor: Role; rotulo: string; icone: Icone }[] = [
 type PerfilEImagemProps = {
   papel: Role;
   aoMudarPapel: (papel: Role) => void;
-  /** Inclui "Administrador" nas opções (liberado pelo Konami Code). */
-  mostrarAdmin: boolean;
+  /**
+   * Os perfis oferecidos. "Administrador" só entra liberado pelo Konami Code, e
+   * com UM perfil só a escolha some e fica a foto.
+   */
+  papeis: Role[];
   aoEscolherImagem: (arquivo: File | null) => void;
 };
 
@@ -40,16 +43,17 @@ type PerfilEImagemProps = {
 export function PerfilEImagem({
   papel,
   aoMudarPapel,
-  mostrarAdmin,
+  papeis,
   aoEscolherImagem,
 }: PerfilEImagemProps) {
-  const opcoes = mostrarAdmin ? OPCOES : OPCOES.filter((o) => o.valor !== 'admin');
+  const opcoes = OPCOES.filter((o) => papeis.includes(o.valor));
 
   return (
     /* O wrapper é o container de consulta: `@container` precisa de um ancestral
        com `container-type`, e a própria linha não pode consultar a si mesma. */
     <div className={styles.wrap}>
       <div className={styles.linha}>
+        {opcoes.length > 1 && (
         <fieldset className={styles.grupo}>
           <legend className={styles.rotulo}>Meu perfil é de</legend>
 
@@ -79,6 +83,7 @@ export function PerfilEImagem({
             })}
           </div>
         </fieldset>
+        )}
 
         <div className={styles.bloco}>
           <span className={styles.rotulo}>Foto de perfil</span>

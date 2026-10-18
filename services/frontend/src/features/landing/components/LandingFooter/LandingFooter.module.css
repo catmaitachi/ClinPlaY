@@ -1,148 +1,113 @@
+/* O fundo é o mesmo que a raiz da landing pinta além do rodapé (ver
+   `LandingPage.module.css`), para a página terminar sem faixa de outra cor. O
+   topo entra em onda (`.onda .onda-so-topo`, no JSX), que substituiu o fio reto
+   de borda. */
 .rodape {
-  border-top: 1px solid var(--cp-border-soft);
   background: var(--cp-bg-sunken);
+  overflow: hidden;
 }
 
-/**
- * Assinatura à esquerda, as duas colunas de informação à direita.
- *
- * `auto` na segunda coluna, e não `1fr`: com duas listas curtas, uma fração
- * esticaria "Privacidade" e "Termos de uso" por meia tela de espaço vazio. Elas
- * ocupam o que precisam e encostam na borda direita, e a folga toda vai para o
- * vão entre a marca e elas, que é onde folga vira respiro em vez de buraco.
- */
-.conteudo {
-  display: grid;
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: start;
+/* ---- O topo: direito autoral e, abaixo dele, os documentos ---- */
+.topo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cp-space-1);
   width: 100%;
   max-width: var(--cp-container);
   margin: 0 auto;
-  padding: clamp(2.5rem, 5vw, 4.5rem) var(--cp-gutter);
+  /* A onda come o topo do rodapé: o conteúdo começa abaixo dela. */
+  padding: calc(var(--onda-alt-topo) + clamp(1rem, 3vw, 1.75rem)) var(--cp-gutter) 0;
 }
 
-@media (min-width: 780px) {
-  .conteudo {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-}
-
-.marca {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--cp-space-4);
-}
-
-/* O direito autoral debaixo da marca, que é onde uma assinatura leva a data. Ele
-   tinha uma faixa de base só para si, com borda própria, para carregar oito
-   caracteres. */
 .copyright {
+  /* O `max-width: none` anula o `65ch` global do `p`, que prendia a caixa à
+     esquerda. */
+  max-width: none;
   margin: 0;
+  text-align: center;
   font-size: var(--cp-step--1);
   line-height: var(--cp-leading--1);
-  letter-spacing: var(--cp-tracking--1);
-  color: var(--cp-text-muted);
+  color: var(--cp-text-soft); /* sobre o fundo do rodapé, muted dava 4,3:1 */
 }
 
-/* Flex, e não `grid` com `repeat(auto-fit, …)`: o bloco vive numa faixa `auto` da
-   grade de cima, então a largura dele é intrínseca, e `auto-fit` sem largura
-   definida para medir resolve sempre em UMA coluna. As duas listas empilhavam
-   uma sobre a outra num rodapé com meia tela vazia ao lado. */
-.colunas {
+.documentos {
   display: flex;
   flex-wrap: wrap;
-  gap: clamp(2rem, 5vw, 4rem);
-}
-
-.coluna {
-  display: flex;
-  flex-direction: column;
-  gap: var(--cp-space-2);
-}
-
-/* `h2` por semântica (é um título de seção do rodapé), mas com o tamanho de um
-   rótulo: hierarquia visual e hierarquia de documento não precisam coincidir. */
-.colunaTitulo {
-  font-family: var(--cp-font-body);
-  font-size: var(--cp-step--2);
-  line-height: var(--cp-leading--2);
-  font-weight: 800;
-  letter-spacing: var(--cp-tracking-caps);
-  text-transform: uppercase;
-  color: var(--cp-text-muted);
+  justify-content: center;
+  gap: var(--cp-space-2) var(--cp-space-6);
 }
 
 .link {
-  /* Alvo confortável mesmo em lista densa de links. */
-  padding: 3px 0;
-  font-size: var(--cp-step-0);
-  line-height: var(--cp-leading-0);
-  font-weight: 600;
-  color: var(--cp-text);
-  transition: color var(--cp-dur-fast) var(--cp-ease-out);
-}
-
-/* Contato leva ícone, os documentos não: aqui o ícone diz o CANAL (escrever ou
-   ligar), que é informação, não enfeite. */
-.linkContato {
-  display: flex;
+  /* Alvo de toque: 44px de altura sem aumentar a letra. */
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 3px 0;
-  font-size: var(--cp-step-0);
-  line-height: var(--cp-leading-0);
-  font-weight: 600;
+  min-height: var(--cp-touch-target);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
   color: var(--cp-text);
   transition: color var(--cp-dur-fast) var(--cp-ease-out);
 }
 
-.linkContato svg {
-  color: var(--cp-primary);
-  flex: none;
-}
-
-/* Toque tem resposta, e ela não pode depender de `:hover`, que no celular gruda
-   até o dedo cair em outro lugar. */
-.link:active,
-.linkContato:active {
+.link:active {
   color: var(--cp-primary-text);
 }
 
-@media (max-width: 760px) {
-  .conteudo {
-    gap: var(--cp-space-7);
-    text-align: center;
-  }
-
-  .marca {
-    align-items: center;
-  }
-
-  .colunas {
-    flex-direction: column;
-    gap: var(--cp-space-6);
-    align-items: center;
-  }
-
-  .coluna {
-    align-items: center;
-  }
-
-  .linkContato {
-    justify-content: center;
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--cp-primary-text);
   }
 }
 
-/* ---- Hover só onde existe ponteiro de verdade ----
-   Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
-   outro lugar: o card fica elevado, o botão fica aceso, e nada disso responde a
-   nada. A regra do projeto já dizia que feedback dependente de hover não existe
-   no mobile; este bloco é o CSS finalmente obedecendo. O que precisa de resposta
-   ao toque vive em `:active`, que existe nos dois mundos. */
-@media (hover: hover) and (pointer: fine) {
-  .link:hover,
-  .linkContato:hover {
-    color: var(--cp-primary-hover);
-  }
+/* ---- A marca em branco, apagando embaixo ----
+   Só a palavra, branca e sem o triângulo, num tamanho que acompanha a tela sem
+   ocupar a largura toda. Ela fica INTEIRA dentro da página (cortada pela borda,
+   na versão anterior, não ficou bom) e a máscara a apaga de cima para baixo: o
+   topo das letras é branco cheio e a base some no fundo do rodapé. Branco sobre
+   esse fundo é contraste baixo DE PROPÓSITO: é marca d'água, não texto a ler. */
+.assinatura {
+  --marca-tam: clamp(4.5rem, 16vw, 11rem);
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: clamp(1rem, 3vw, 2rem) auto 0;
+  padding: 0 var(--cp-gutter) clamp(1.5rem, 4vw, 2.5rem);
+  -webkit-mask-image: linear-gradient(180deg, #000 25%, transparent 95%);
+  mask-image: linear-gradient(180deg, #000 25%, transparent 95%);
+}
+
+.marca {
+  margin: 0;
+  font-family: var(--cp-font-brand);
+  font-size: var(--marca-tam);
+  font-weight: 900;
+  /* 1, e não o 0.8 do `Logo`: com a linha mais baixa que a letra, o pingo do
+     "i" passava do topo da caixa e a máscara o cortava. */
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--cp-white);
+  user-select: none;
+}
+
+/* O tracking da marca, o mesmo do `Logo`: geometria, não hierarquia. */
+.clin {
+  letter-spacing: -0.02em;
+}
+
+.play {
+  position: relative;
+  letter-spacing: -0.035em;
+}
+
+/* Mesma posição e tamanho do triângulo do `Logo` (0.6em, apoiado no canto de
+   baixo à direita do "PlaY"), em absoluto: fora do fluxo, ele não desloca o
+   centro da palavra. Branco como ela; quem o apaga é a mesma máscara. */
+.simbolo {
+  position: absolute;
+  left: calc(95% - 0.1em);
+  top: 45%;
+  width: 0.6em;
+  height: 0.6em;
+  transform: translateY(15%);
+  color: var(--cp-white);
 }
