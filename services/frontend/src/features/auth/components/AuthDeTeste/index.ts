@@ -1,0 +1,1 @@
+export { AuthDeTeste } from './AuthDeTeste';

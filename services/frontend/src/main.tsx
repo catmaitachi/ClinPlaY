@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { routes } from './routes'
 import { iniciarTema } from './lib/tema'
+import { perfilDeTesteAtivo } from './lib/perfilDeTeste'
 import './styles/global.css'
 
 /* Antes de qualquer render: o script inline do `index.html` já pintou o primeiro
@@ -11,6 +12,11 @@ import './styles/global.css'
    porque o tema vale para a landing pública tanto quanto para o painel, e a landing
    vive fora do `AuthProvider`. */
 iniciarTema()
+
+/* Só em `vite dev`: lê o `?mock=` de TODA carga, inclusive da landing, que pode
+   nem chegar a carregar o Supabase. Sem isso o `?mock=sair` em `/` não limparia o
+   perfil de teste, e ele voltaria na próxima tela logada. Ver `lib/perfilDeTeste.ts`. */
+if (import.meta.env.DEV) perfilDeTesteAtivo()
 
 /* Data router: a árvore em `routes` usa `lazy` por rota, que é recurso do data
    router. Ele também servia à prop `viewTransition` dos <Link> entre login e
