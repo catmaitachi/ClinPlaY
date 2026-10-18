@@ -395,3 +395,82 @@ describe('profissional na demonstração', () => {
     assert.throws(() => api({ metodo: 'DELETE', caminho: '/api/clinicas/movimento' }), erroCom(501));
   });
 });
+
+describe('mudar o tratamento na demonstração (ACO-13, ACO-14, ACO-Q8)', () => {
+  const doPaciente = (mundo: ReturnType<typeof criarMundo>, clinicaId: string, pacienteId: string) =>
+    mundo.acompanhamentos.find((a) => a.clinicaId === clinicaId && a.pacienteId === pacienteId && a.situacao === 'ATIVO')!;
+  const tempos = { series: 3, repeticoes: 10, ida: 3, volta: 3, descanso: 20 };
+
+  it('o profissional do tratamento renomeia, e isso entra no histórico da clínica', () => {
+    const { mundo, api } = comoProfissional();
+    const a = doPaciente(mundo, 'movimento', 'eduardo');
+    assert.equal(get<AcompanhamentoDto>(api, `/api/acompanhamentos/${a.id}`).podeEditar, true);
+    const r = put(api, `/api/acompanhamentos/${a.id}`, { titulo: 'Cervical, fase 2' }) as AcompanhamentoDto;
+    assert.equal(r.titulo, 'Cervical, fase 2');
+    assert.throws(() => put(api, `/api/acompanhamentos/${a.id}`, { titulo: 'x' }), erroCom(400, 'DADOS_INVALIDOS'));
+    const ultimo = mundo.historico.at(-1)!;
+    assert.equal(ultimo.tipo, 'TRATAMENTO_EDITADO');
+    assert.deepEqual(ultimo.alvo, { tipo: 'TRATAMENTO', id: a.id, nome: 'Cervical, fase 2' });
+  });
+
+  it('ajustar a prescrição confere os limites e vale dali em diante', () => {
+    const { mundo, api } = comoProfissional();
+    const a = doPaciente(mundo, 'movimento', 'eduardo');
+    const p = mundo.prescricoes.find((x) => x.acompanhamentoId === a.id)!;
+    const execucoesAntes = mundo.execucoes.filter((e) => e.prescricaoId === p.id).length;
+    assert.throws(
+      () => put(api, `/api/prescricoes/${p.id}`, { objetivo: null, config: { ...tempos, series: 0 }, intervaloDias: 31 }),
+      (e: unknown) => e instanceof ErroDaDemo && e.status === 400 && Boolean(e.campos?.series) && Boolean(e.campos?.intervaloDias),
+    );
+    const r = put(api, `/api/prescricoes/${p.id}`, { objetivo: 'Sem dor ao virar', config: tempos, intervaloDias: 3 }) as AcompanhamentoDto;
+    const nova = r.prescricoes.find((x) => x.id === p.id)!;
+    assert.deepEqual(nova.config, tempos);
+    assert.equal(nova.intervaloDias, 3);
+    assert.equal(nova.objetivo, 'Sem dor ao virar');
+    assert.equal(mundo.execucoes.filter((e) => e.prescricaoId === p.id).length, execucoesAntes, 'o passado fica como estava');
+    assert.equal(mundo.historico.at(-1)!.tipo, 'PRESCRICAO_ALTERADA');
+  });
+
+  it('adicionar exercício só da biblioteca da clínica, uma vez, e ele libera no mesmo dia', () => {
+    const { mundo, api } = comoProfissional();
+    const a = doPaciente(mundo, 'movimento', 'eduardo');
+    const jaTem = new Set(mundo.prescricoes.filter((x) => x.acompanhamentoId === a.id).map((x) => x.exercicioId));
+    const deOutra = mundo.exercicios.find((e) => e.clinicaId === 'respira')!;
+    const livre = mundo.exercicios.find((e) => e.clinicaId === 'movimento' && !jaTem.has(e.id))!;
+    const corpo = (exercicioId: string) => ({ exercicioId, objetivo: null, config: tempos, intervaloDias: 1 });
+    assert.throws(() => post(api, `/api/acompanhamentos/${a.id}/prescricoes`, corpo(deOutra.id)), erroCom(400, 'DADOS_INVALIDOS'));
+    assert.throws(() => post(api, `/api/acompanhamentos/${a.id}/prescricoes`, corpo([...jaTem][0])), erroCom(409, 'PRESCRICAO_DUPLICADA'));
+    const r = post(api, `/api/acompanhamentos/${a.id}/prescricoes`, corpo(livre.id)) as AcompanhamentoDto;
+    const nova = r.prescricoes.find((x) => x.exercicio.id === livre.id)!;
+    assert.equal(nova.estado.disponivel, true);
+    assert.equal(nova.desde, hojeISO);
+    // A biblioteca para prescrever é de todo profissional da clínica, mesmo sem a permissão de exercícios.
+    const biblioteca = get<Array<{ id: string }>>(criarServidor(mundo, 'bruno'), '/api/clinicas/movimento/exercicios');
+    assert.ok(biblioteca.some((e) => e.id === livre.id));
+  });
+
+  it('finalizar fecha o tratamento para mudanças', () => {
+    const { mundo, api } = comoProfissional();
+    const a = doPaciente(mundo, 'movimento', 'eduardo');
+    const r = post(api, `/api/acompanhamentos/${a.id}/finalizar`) as AcompanhamentoDto;
+    assert.equal(r.situacao, 'FINALIZADO');
+    assert.equal(r.podeEditar, false);
+    assert.throws(() => put(api, `/api/acompanhamentos/${a.id}`, { titulo: 'Outro nome' }), erroCom(403));
+    assert.equal(mundo.historico.at(-1)!.tipo, 'TRATAMENTO_FINALIZADO');
+  });
+
+  it('o tratamento de outro profissional só muda com a permissão de acompanhamentos', () => {
+    const { mundo } = comoProfissional();
+    const daLucia = doPaciente(mundo, 'equilibrio', 'lucia');
+    const doEduardo = doPaciente(mundo, 'movimento', 'eduardo');
+    // Júlia tem a permissão na Equilíbrio; Bruno não tem nenhuma na Movimento.
+    const julia = criarServidor(mundo, 'julia');
+    assert.equal(get<AcompanhamentoDto>(julia, `/api/acompanhamentos/${daLucia.id}`).podeEditar, true);
+    assert.equal((put(julia, `/api/acompanhamentos/${daLucia.id}`, { titulo: 'Vertigem' }) as AcompanhamentoDto).titulo, 'Vertigem');
+    assert.throws(() => put(criarServidor(mundo, 'bruno'), `/api/acompanhamentos/${doEduardo.id}`, { titulo: 'Outro' }), erroCom(404));
+    // A paciente vê o próprio tratamento, mas não o muda.
+    const marina = criarServidor(mundo, 'marina');
+    const daMarina = doPaciente(mundo, 'movimento', 'marina');
+    assert.equal(get<AcompanhamentoDto>(marina, `/api/acompanhamentos/${daMarina.id}`).podeEditar, false);
+  });
+});

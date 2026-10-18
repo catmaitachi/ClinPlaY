@@ -1,5 +1,13 @@
 import { api, ApiError } from '../../lib/api';
-import type { AcompanhamentoDto, GraficosDto, InicioDeExecucaoDto, ResumoDoAcompanhamento, StreakDto } from './types';
+import type {
+  AcompanhamentoDto,
+  EdicaoDePrescricao,
+  GraficosDto,
+  InicioDeExecucaoDto,
+  NovaPrescricao,
+  ResumoDoAcompanhamento,
+  StreakDto,
+} from './types';
 
 /* Os endpoints de acompanhamentos e engajamento dos planos 08 e 09. Na demo, a
    API de demonstração responde a estes mesmos caminhos. */
@@ -9,7 +17,28 @@ export const CAMINHO_STREAK = '/api/me/streak';
 export const caminhoDoAcompanhamento = (id: string) => `/api/acompanhamentos/${id}`;
 export const caminhoDosGraficos = (id: string) => `/api/acompanhamentos/${id}/graficos`;
 
+/** A biblioteca da clínica, de onde sai o exercício que se adiciona ao tratamento. */
+export const caminhoDaBiblioteca = (clinicaId: string) => `/api/clinicas/${clinicaId}/exercicios`;
+
 export type { AcompanhamentoDto, GraficosDto, ResumoDoAcompanhamento, StreakDto };
+
+/* Mudar o tratamento (ACO-13): cada chamada devolve o tratamento atualizado. */
+
+export function renomearTratamento(id: string, titulo: string) {
+  return api<AcompanhamentoDto>(caminhoDoAcompanhamento(id), { method: 'PUT', body: { titulo } });
+}
+
+export function alterarPrescricao(prescricaoId: string, dados: EdicaoDePrescricao) {
+  return api<AcompanhamentoDto>(`/api/prescricoes/${prescricaoId}`, { method: 'PUT', body: dados });
+}
+
+export function adicionarPrescricao(acompanhamentoId: string, dados: NovaPrescricao) {
+  return api<AcompanhamentoDto>(`/api/acompanhamentos/${acompanhamentoId}/prescricoes`, { method: 'POST', body: dados });
+}
+
+export function finalizarTratamento(id: string) {
+  return api<AcompanhamentoDto>(`/api/acompanhamentos/${id}/finalizar`, { method: 'POST' });
+}
 
 export function iniciarExecucao(prescricaoId: string) {
   return api<InicioDeExecucaoDto>(`/api/prescricoes/${prescricaoId}/execucoes/iniciar`, { method: 'POST' });

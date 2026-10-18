@@ -1,0 +1,150 @@
+import { useState, type FormEvent } from 'react';
+import { Button } from '../../../../components/ui/Button/Button';
+import { Callout } from '../../../../components/ui/Callout/Callout';
+import { SelectField } from '../../../../components/ui/SelectField/SelectField';
+import { TextField } from '../../../../components/ui/TextField/TextField';
+import { useAcao } from '../../../../hooks/useAcao';
+import { ApiError } from '../../../../lib/api';
+import { validar } from '../../../../lib/minijogos/limites';
+import type { CampoDeTempo, ConfiguracaoDeTempos } from '../../../../lib/minijogos/roteiro';
+import type { ExercicioDaBiblioteca } from '../../../clinicas/types';
+import { metadadosDe } from '../../../minijogo/catalogo';
+import { adicionarPrescricao, alterarPrescricao, mensagemDeErro } from '../../api';
+import { duracaoAproximada } from '../../formato';
+import type { AcompanhamentoDto, EdicaoDePrescricao, PrescricaoDto } from '../../types';
+import styles from './FormularioDePrescricao.module.css';
+
+const TEMPOS: Array<{ campo: CampoDeTempo; rotulo: string; dica?: string }> = [
+  { campo: 'series', rotulo: 'Séries' },
+  { campo: 'repeticoes', rotulo: 'Repetições' },
+  { campo: 'ida', rotulo: 'Ida', dica: '· s' },
+  { campo: 'volta', rotulo: 'Volta', dica: '· s' },
+  { campo: 'descanso', rotulo: 'Descanso', dica: '· s' },
+];
+
+type Props = { aoSalvar: (a: AcompanhamentoDto) => void; aoCancelar: () => void } & (
+  | { modo: 'ajustar'; prescricao: PrescricaoDto }
+  | { modo: 'adicionar'; acompanhamentoId: string; biblioteca: readonly ExercicioDaBiblioteca[] }
+);
+
+/**
+ * Ajustar uma prescrição, ou adicionar um exercício da biblioteca ao tratamento
+ * (ACO-03, ACO-04). Ao escolher o exercício, os tempos recomendados dele vêm
+ * preenchidos (EXE-Q4) e o profissional ajusta para o paciente. Os limites são
+ * os dos minijogos; o servidor confere de novo e o erro volta no campo. Mudar a
+ * prescrição vale dali em diante (ACO-Q8), e o formulário diz isso.
+ */
+export function FormularioDePrescricao(props: Props) {
+  const inicial: EdicaoDePrescricao & { exercicioId: string } =
+    props.modo === 'ajustar'
+      ? { exercicioId: props.prescricao.exercicio.id, objetivo: props.prescricao.objetivo, config: props.prescricao.config, intervaloDias: props.prescricao.intervaloDias }
+      : { exercicioId: '', objetivo: null, config: { series: 2, repeticoes: 6, ida: 3, volta: 3, descanso: 15 }, intervaloDias: 1 };
+  const [dados, setDados] = useState(inicial);
+  const [campos, setCampos] = useState<Record<string, string>>({});
+  const acao = useAcao((erro) => {
+    setCampos(erro instanceof ApiError && erro.campos ? erro.campos : {});
+    return mensagemDeErro(erro);
+  });
+
+  function escolherExercicio(id: string) {
+    if (props.modo !== 'adicionar') return;
+    const e = props.biblioteca.find((x) => x.id === id);
+    setDados((d) => (e ? { ...d, exercicioId: id, config: e.tempos, intervaloDias: e.intervaloDias } : { ...d, exercicioId: id }));
+  }
+
+  async function enviar(ev: FormEvent) {
+    ev.preventDefault();
+    setCampos({});
+    const corpo = { objetivo: dados.objetivo?.trim() || null, config: dados.config, intervaloDias: dados.intervaloDias };
+    const r = await acao.executar(
+      () => (props.modo === 'ajustar' ? alterarPrescricao(props.prescricao.id, corpo) : adicionarPrescricao(props.acompanhamentoId, { ...corpo, exercicioId: dados.exercicioId })),
+      '',
+    );
+    if (r.ok) props.aoSalvar(r.valor);
+  }
+
+  const erro = (campo: string) => campos[campo] && <p className={styles.erro}>{campos[campo]}</p>;
+  const numero = (valor: string) => (valor === '' ? Number.NaN : Number(valor));
+  const setTempo = (campo: CampoDeTempo, valor: string) => setDados((d) => ({ ...d, config: { ...d.config, [campo]: numero(valor) } as ConfiguracaoDeTempos }));
+  const temposValidos = Object.keys(validar(dados.config)).length === 0;
+  const escolhido = props.modo === 'adicionar' && props.biblioteca.find((e) => e.id === dados.exercicioId);
+  const prontoParaEnviar = props.modo === 'ajustar' || Boolean(dados.exercicioId);
+
+  return (
+    <form className={styles.form} onSubmit={(ev) => void enviar(ev)} noValidate>
+      {props.modo === 'adicionar' && (
+        <div className={styles.largo}>
+          <SelectField
+            label="Exercício"
+            placeholder={props.biblioteca.length ? 'Escolha da biblioteca' : 'Todos os exercícios já estão no tratamento'}
+            value={dados.exercicioId}
+            onChange={(e) => escolherExercicio(e.target.value)}
+            options={props.biblioteca.map((e) => ({ value: e.id, label: `${e.nome} · ${metadadosDe(e.minijogo)?.nome ?? ''}` }))}
+            disabled={props.biblioteca.length === 0}
+          />
+          {erro('exercicioId')}
+          {escolhido && <p className={styles.dica}>Os tempos abaixo são os recomendados para {escolhido.nome}. Ajuste para este paciente.</p>}
+        </div>
+      )}
+
+      <div className={styles.largo}>
+        <TextField
+          label="Objetivo"
+          hint="· opcional"
+          value={dados.objetivo ?? ''}
+          maxLength={200}
+          onChange={(e) => setDados((d) => ({ ...d, objetivo: e.target.value }))}
+        />
+        {erro('objetivo')}
+      </div>
+
+      <fieldset className={styles.tempos}>
+        <legend className={styles.legenda}>Tempos</legend>
+        {TEMPOS.map(({ campo, rotulo, dica }) => (
+          <div key={campo} className={styles.campo}>
+            <TextField
+              label={rotulo}
+              hint={dica}
+              type="number"
+              inputMode="numeric"
+              value={Number.isNaN(dados.config[campo]) ? '' : String(dados.config[campo])}
+              onChange={(e) => setTempo(campo, e.target.value)}
+            />
+            {erro(campo)}
+          </div>
+        ))}
+        <div className={styles.campo}>
+          <TextField
+            label="Intervalo"
+            hint="· dias"
+            type="number"
+            inputMode="numeric"
+            value={Number.isNaN(dados.intervaloDias) ? '' : String(dados.intervaloDias)}
+            onChange={(e) => setDados((d) => ({ ...d, intervaloDias: numero(e.target.value) }))}
+          />
+          {erro('intervaloDias')}
+        </div>
+      </fieldset>
+
+      <p className={styles.dica} aria-live="polite">
+        {temposValidos ? `Cerca de ${duracaoAproximada(dados.config)} por execução.` : 'Confira os tempos para ver a duração.'}
+        {props.modo === 'ajustar' && ' A mudança vale a partir de hoje; o que já foi feito não muda.'}
+      </p>
+
+      {acao.erro && Object.keys(campos).length === 0 && (
+        <div className={styles.largo}>
+          <Callout tom="erro">{acao.erro}</Callout>
+        </div>
+      )}
+
+      <div className={styles.acoes}>
+        <Button type="submit" variant="primary" size="sm" inline disabled={acao.enviando || !prontoParaEnviar}>
+          {acao.enviando ? 'Salvando…' : props.modo === 'ajustar' ? 'Salvar ajuste' : 'Adicionar ao tratamento'}
+        </Button>
+        <Button type="button" variant="link" inline onClick={props.aoCancelar} disabled={acao.enviando}>
+          Cancelar
+        </Button>
+      </div>
+    </form>
+  );
+}

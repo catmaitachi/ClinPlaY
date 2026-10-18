@@ -1,0 +1,218 @@
+/* Um exercício do tratamento: flat, separado do próximo por fio. Ele responde à
+   própria largura: largo, os dados à esquerda e a linha da dificuldade à direita. */
+.cartao {
+  container: prescricao / inline-size;
+  display: grid;
+  gap: var(--cp-space-4);
+  padding-block: var(--cp-space-5);
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--cp-space-2) var(--cp-space-4);
+}
+
+.identidade {
+  display: grid;
+  gap: var(--cp-space-2);
+  min-width: 0;
+}
+
+.nome {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chip[data-tom='livre'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.chip[data-tom='atencao'] {
+  background: var(--cp-warn-bg);
+  color: var(--cp-warn-text);
+}
+
+.corpo {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+@container prescricao (min-width: 44rem) {
+  .corpo {
+    grid-template-columns: minmax(0, 1.25fr) minmax(16rem, 1fr);
+    align-items: start;
+  }
+}
+
+.dados {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.objetivo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cp-space-2);
+  margin: 0;
+  color: var(--cp-ink);
+  font-weight: 600;
+}
+
+.objetivo > :first-child {
+  flex: none;
+  color: var(--cp-primary-text);
+  transform: translateY(0.15em);
+}
+
+/* Ficha do que foi prescrito: rótulo pequeno em cima, valor embaixo. */
+.ficha,
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--cp-space-3) var(--cp-space-4);
+  margin: 0;
+}
+
+.ficha div,
+.numeros div {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.ficha dt,
+.numeros dt {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.ficha dd,
+.numeros dd {
+  margin: 0;
+  color: var(--cp-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Os números do que aconteceu ficam num poço: é o resultado, não a receita. */
+.numeros {
+  padding: var(--cp-space-3) var(--cp-space-4);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+}
+
+.tendencia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text);
+}
+
+.tendencia[data-tom='bom'] {
+  color: var(--cp-primary-text);
+}
+
+.tendencia[data-tom='atencao'] {
+  color: var(--cp-warn-text);
+}
+
+.instrucoes {
+  display: grid;
+  gap: var(--cp-space-2);
+}
+
+.abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  width: max-content;
+  min-height: var(--cp-touch-target);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  list-style: none;
+  cursor: pointer;
+}
+
+.abrir::-webkit-details-marker {
+  display: none;
+}
+
+.abrir:focus-visible {
+  outline: none;
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .abrir:hover {
+    color: var(--cp-ink);
+  }
+}
+
+.seta {
+  transition: transform var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.instrucoes[open] .seta {
+  transform: rotate(180deg);
+}
+
+.texto,
+.cuidados {
+  margin: 0;
+  max-width: 65ch;
+  color: var(--cp-text);
+}
+
+.cuidados {
+  color: var(--cp-warn-text);
+}
+
+.grafico {
+  display: grid;
+  gap: var(--cp-space-1);
+  margin: 0;
+}
+
+.legenda {
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.esperando {
+  height: 9rem;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+}

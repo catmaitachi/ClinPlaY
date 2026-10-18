@@ -27,8 +27,11 @@ export type EstadoDaPrescricaoDto = {
 
 export type PrescricaoDto = {
   id: string;
-  exercicio: { nome: string; instrucoes: string };
+  /** Texto do exercício, sempre o atual da biblioteca (EXE-Q4). */
+  exercicio: { id: string; nome: string; instrucoes: string; cuidados: string | null };
   minijogo: MinijogoId;
+  /** Desde quando esta prescrição vale. */
+  desde: string;
   config: ConfiguracaoDeTempos;
   intervaloDias: number;
   objetivo: string | null;
@@ -75,7 +78,14 @@ export type ExecucaoDto = {
 export type AcompanhamentoDto = ResumoDoAcompanhamento & {
   inicio: string;
   execucoes: ExecucaoDto[];
+  /** Quem vê pode mudar nome, prescrições e finalizar (ACO-13, ACO-14). Sempre falso para o paciente. */
+  podeEditar: boolean;
 };
+
+/** O que o profissional ajusta numa prescrição; vale dali em diante (ACO-Q8). */
+export type EdicaoDePrescricao = { objetivo: string | null; config: ConfiguracaoDeTempos; intervaloDias: number };
+
+export type NovaPrescricao = EdicaoDePrescricao & { exercicioId: string };
 
 export type EstadoDoDiaDto = 'fez' | 'neutro' | 'perdeu' | 'pendente';
 

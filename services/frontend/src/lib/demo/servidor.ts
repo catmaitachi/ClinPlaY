@@ -2,6 +2,7 @@ import { MINIJOGOS } from '../../features/minijogo/catalogo.ts';
 import type {
   AcompanhamentoDto,
   BarraDto,
+  EdicaoDePrescricao,
   EstadoDaPrescricaoDto,
   ExecucaoDto,
   GraficosDto,
@@ -139,8 +140,9 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const exercicio = mundo.exercicios.find((x) => x.id === p.exercicioId)!;
     return {
       id: p.id,
-      exercicio: { nome: exercicio.nome, instrucoes: exercicio.instrucoes },
+      exercicio: { id: exercicio.id, nome: exercicio.nome, instrucoes: exercicio.instrucoes, cuidados: exercicio.cuidados },
       minijogo: exercicio.minijogo,
+      desde: paraISO(p.inicio),
       config: p.config,
       intervaloDias: p.intervalo,
       objetivo: p.objetivo,
@@ -211,7 +213,22 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const execucoes = prescricoesDe(a)
       .flatMap((p) => execucoesDe(p).map((e) => execucaoDto(p, e)))
       .sort((x, y) => y.dia.localeCompare(x.dia));
-    return { ...resumoDto(a), inicio: paraISO(a.inicio), execucoes };
+    return { ...resumoDto(a), inicio: paraISO(a.inicio), execucoes, podeEditar: editavelPorMim(a) };
+  }
+
+  /**
+   * Quem muda o tratamento (ACO-13, ACO-14): o profissional dele, ou quem tem a
+   * permissão de acompanhamentos na clínica, enquanto ele está proposto ou ativo.
+   */
+  function editavelPorMim(a: Acompanhamento) {
+    const meu = a.profissionalId === pessoaId || pode(cargoEm(a.clinicaId), 'ACOMPANHAMENTOS');
+    return ehProfissional && meu && (a.situacao === 'ATIVO' || a.situacao === 'PROPOSTO');
+  }
+
+  function tratamentoEditavel(id: string) {
+    const a = acompanhamento(id);
+    if (!editavelPorMim(a)) throw semPermissao();
+    return a;
   }
 
   function graficosDto(a: Acompanhamento): GraficosDto {
@@ -428,8 +445,10 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       resposta.agendaDaEquipe = daClinica.filter(comConsultaDesde(hoje)).sort(porHorario).map(consultaDto);
     }
     if (algumaGestao) {
+      // Invertido antes de ordenar: no mesmo minuto, o registrado por último vem primeiro.
       resposta.historico = mundo.historico
         .filter((h) => h.clinicaId === clinicaId)
+        .reverse()
         .sort((x, y) => y.dia - x.dia || y.hora.localeCompare(x.hora))
         .map(eventoDoHistorico);
     }
@@ -781,6 +800,76 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
         return { id: x.id, clinica: { id: c.id, nome: c.nome, cidade: c.cidade, uf: c.uf }, em: paraISO(x.em) };
       });
 
+
+  /* ---- Mudar o tratamento: nome, prescrições e fim (ACO-13, ACO-Q8) ---- */
+
+  const alvoDoTratamento = (a: Acompanhamento): Evento['alvo'] => ({ tipo: 'TRATAMENTO', id: a.id, nome: a.titulo });
+
+  /** Objetivo opcional, tempos dentro dos limites dos minijogos (MIN-A02) e intervalo de 1 a 30 dias (ACO-Q12). */
+  function validarPrescricao(corpo: unknown) {
+    const c = (corpo ?? {}) as Partial<EdicaoDePrescricao>;
+    const campos: Record<string, string> = {};
+    const config = c.config;
+    if (!config) campos.series = 'Informe os tempos.';
+    else Object.assign(campos, validar(config));
+    const { min, max } = LIMITES_DO_PRODUTO.intervaloDias;
+    if (!Number.isInteger(c.intervaloDias) || c.intervaloDias! < min || c.intervaloDias! > max) campos.intervaloDias = `Use um número inteiro entre ${min} e ${max}.`;
+    const objetivo = c.objetivo?.trim() || null;
+    if (objetivo && objetivo.length > 200) campos.objetivo = 'Até 200 caracteres.';
+    if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
+    return { config: config!, intervalo: c.intervaloDias!, objetivo };
+  }
+
+  function editarTratamento(id: string, corpo: unknown) {
+    const a = tratamentoEditavel(id);
+    const titulo = ((corpo as { titulo?: string })?.titulo ?? '').trim();
+    if (titulo.length < 2 || titulo.length > 80) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', { titulo: 'De 2 a 80 caracteres.' });
+    a.titulo = titulo;
+    registrar(a.clinicaId, 'TRATAMENTO_EDITADO', 'renomeou o tratamento', alvoDoTratamento(a));
+    return acompanhamentoDto(a);
+  }
+
+  /** Vale dali em diante; o que já aconteceu não é recalculado (ACO-Q8). */
+  function alterarPrescricao(prescricaoId: string, corpo: unknown) {
+    const p = mundo.prescricoes.find((x) => x.id === prescricaoId);
+    if (!p) throw naoEncontrado();
+    const a = tratamentoEditavel(p.acompanhamentoId);
+    Object.assign(p, validarPrescricao(corpo));
+    const exercicio = mundo.exercicios.find((x) => x.id === p.exercicioId)!;
+    registrar(a.clinicaId, 'PRESCRICAO_ALTERADA', `ajustou ${exercicio.nome} em`, alvoDoTratamento(a));
+    return acompanhamentoDto(a);
+  }
+
+  /** Só da biblioteca da clínica do tratamento (EXE-07), e um exercício aparece uma vez por tratamento. */
+  function adicionarPrescricao(id: string, corpo: unknown) {
+    const a = tratamentoEditavel(id);
+    const exercicioId = (corpo as { exercicioId?: string })?.exercicioId ?? '';
+    const exercicio = mundo.exercicios.find((x) => x.id === exercicioId && x.clinicaId === a.clinicaId);
+    if (!exercicio) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', { exercicioId: 'Escolha um exercício da biblioteca.' });
+    if (prescricoesDe(a).some((p) => p.exercicioId === exercicioId)) {
+      throw new ErroDaDemo(409, 'PRESCRICAO_DUPLICADA', 'Este exercício já está no tratamento.', { exercicioId: 'Este exercício já está no tratamento.' });
+    }
+    const dados = validarPrescricao(corpo);
+    mundo.prescricoes.push({ id: novoId('pre'), acompanhamentoId: a.id, exercicioId, inicio: hoje, ...dados });
+    registrar(a.clinicaId, 'PRESCRICAO_ADICIONADA', `adicionou ${exercicio.nome} a`, alvoDoTratamento(a));
+    return acompanhamentoDto(a);
+  }
+
+  /** Finalizar é do tratamento ativo; a proposta se cancela, não se finaliza (ACO-P3). */
+  function finalizarTratamento(id: string) {
+    const a = tratamentoEditavel(id);
+    if (a.situacao !== 'ATIVO') throw new ErroDaDemo(409, 'SITUACAO_INVALIDA', 'Só um tratamento ativo pode ser finalizado.');
+    a.situacao = 'FINALIZADO';
+    registrar(a.clinicaId, 'TRATAMENTO_FINALIZADO', 'finalizou o tratamento', alvoDoTratamento(a));
+    return acompanhamentoDto(a);
+  }
+
+  /** A biblioteca para prescrever: todo profissional ativo da clínica lê; gerir é da permissão de exercícios. */
+  function bibliotecaDaClinica(clinicaId: string) {
+    if (!cargoEm(clinicaId)) throw naoEncontrado();
+    return mundo.exercicios.filter((e) => e.clinicaId === clinicaId).map(exercicioDaBiblioteca);
+  }
+
   function prescricaoDoPaciente(id: string) {
     const p = mundo.prescricoes.find((x) => x.id === id);
     const a = p && mundo.acompanhamentos.find((x) => x.id === p.acompanhamentoId);
@@ -852,6 +941,11 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       return { ligado: mundo.modoSeguro[pessoaId] };
     }],
     ['GET', /^\/api\/acompanhamentos\/([\w-]+)$/, (m) => acompanhamentoDto(acompanhamento(m[1]))],
+    ['PUT', /^\/api\/acompanhamentos\/([\w-]+)$/, (m, corpo) => editarTratamento(m[1], corpo)],
+    ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/prescricoes$/, (m, corpo) => adicionarPrescricao(m[1], corpo)],
+    ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/finalizar$/, (m) => finalizarTratamento(m[1])],
+    ['PUT', /^\/api\/prescricoes\/([\w-]+)$/, (m, corpo) => alterarPrescricao(m[1], corpo)],
+    ['GET', /^\/api\/clinicas\/([\w-]+)\/exercicios$/, (m) => bibliotecaDaClinica(m[1])],
     ['GET', /^\/api\/acompanhamentos\/([\w-]+)\/graficos$/, (m) => {
       const a = acompanhamento(m[1]);
       if (a.pacienteId === pessoaId) throw new ErroDaDemo(403, 'SEM_PERMISSAO', 'Os gráficos são do profissional.');

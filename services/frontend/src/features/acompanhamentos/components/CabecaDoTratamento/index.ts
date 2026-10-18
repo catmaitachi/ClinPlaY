@@ -1,0 +1,1 @@
+export { CabecaDoTratamento } from './CabecaDoTratamento';

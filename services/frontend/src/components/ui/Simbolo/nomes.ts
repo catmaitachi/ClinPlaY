@@ -52,6 +52,8 @@ export type NomeSimbolo =
   | 'sports_esports'
   | 'star'
   | 'support_agent'
+  | 'trending_down'
+  | 'trending_flat'
   | 'trending_up'
   | 'tune'
   | 'unfold_more'

@@ -4,21 +4,14 @@
   max-width: 52rem;
 }
 
+/* No painel do profissional o tratamento usa a largura do meio: gráficos e
+   exercícios se arrumam em colunas. A paciente lê numa coluna só. */
+.pagina[data-profissional] {
+  max-width: none;
+}
+
 .voltar {
   justify-self: start;
-}
-
-.cabeca {
-  display: grid;
-  gap: var(--cp-space-3);
-}
-
-.titulo {
-  margin: 0;
-  font-size: var(--cp-step-4);
-  line-height: var(--cp-leading-4);
-  letter-spacing: var(--cp-tracking-4);
-  font-weight: 800;
 }
 
 .quem,
@@ -62,14 +55,7 @@
   font-weight: 800;
 }
 
-.nota {
-  margin: calc(-1 * var(--cp-space-2)) 0 0;
-  font-size: var(--cp-step--1);
-  color: var(--cp-text-soft);
-}
-
-.prescricoes,
-.historico {
+.prescricoes {
   display: grid;
   gap: var(--cp-space-3);
   margin: 0;
@@ -167,128 +153,6 @@
 
 .estado[data-tom='bloqueado'] {
   background: var(--cp-bg-sunken);
-  color: var(--cp-text-soft);
-}
-
-.execucao {
-  display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--cp-space-2) var(--cp-space-4);
-  padding: var(--cp-space-3) 0;
-  border-bottom: 1px solid var(--cp-border-faint);
-}
-
-/* Feedback que o profissional ainda não viu: uma etiqueta junto da data. */
-.novo {
-  display: inline-block;
-  margin-top: var(--cp-space-1);
-  padding: 0 var(--cp-space-2);
-  border-radius: var(--cp-radius-pill);
-  background: var(--cp-tag-bg);
-  color: var(--cp-tag-text);
-  font-size: var(--cp-step--2);
-  font-weight: 800;
-  letter-spacing: var(--cp-tracking-caps);
-  text-transform: uppercase;
-}
-
-.execucao > :last-child:not(.dificuldade):not(.semFeedback) {
-  grid-column: 2 / -1;
-  justify-self: start;
-}
-
-.execucaoData {
-  display: grid;
-  justify-items: start;
-  font-size: var(--cp-step--1);
-  color: var(--cp-text-soft);
-  font-variant-numeric: tabular-nums;
-}
-
-.execucaoCorpo {
-  display: grid;
-  gap: var(--cp-space-1);
-}
-
-.execucaoNome {
-  font-weight: 600;
-  color: var(--cp-ink);
-}
-
-.observacao {
-  color: var(--cp-text-soft);
-}
-
-.dificuldade {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  font-size: var(--cp-step--1);
-  font-weight: 700;
-  color: var(--cp-text-soft);
-  font-variant-numeric: tabular-nums;
-}
-
-.pontoDificuldade {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--cp-border);
-}
-
-.pontoDificuldade[data-cheio] {
-  background: var(--cp-primary);
-}
-
-.dificuldade > span:last-child {
-  margin-left: var(--cp-space-1);
-}
-
-.semFeedback {
-  font-size: var(--cp-step--1);
-  color: var(--cp-text-faint);
-}
-
-.pequenos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: var(--cp-space-5);
-}
-
-.pequeno {
-  display: grid;
-  gap: var(--cp-space-3);
-  margin: 0;
-  padding: var(--cp-space-4);
-  border-radius: var(--cp-radius-xl);
-  border: 1px solid var(--cp-border-soft);
-}
-
-.pequenoTitulo {
-  font-weight: 700;
-  color: var(--cp-ink);
-}
-
-.barraDeAcao {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--cp-space-3);
-}
-
-.naoVistos {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cp-space-2);
-  margin: 0;
-  font-weight: 700;
-  color: var(--cp-primary-text);
-}
-
-.vazio {
-  margin: 0;
   color: var(--cp-text-soft);
 }
 

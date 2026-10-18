@@ -1,0 +1,91 @@
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.execucao {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--cp-space-2) var(--cp-space-4);
+  padding: var(--cp-space-3) 0;
+  border-bottom: 1px solid var(--cp-border-faint);
+}
+
+/* Feedback que o profissional ainda não viu: uma etiqueta junto da data. */
+.novo {
+  display: inline-block;
+  margin-top: var(--cp-space-1);
+  padding: 0 var(--cp-space-2);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step--2);
+  font-weight: 800;
+  letter-spacing: var(--cp-tracking-caps);
+  text-transform: uppercase;
+}
+
+.ver {
+  grid-column: 2 / -1;
+  justify-self: start;
+}
+
+.data {
+  display: grid;
+  justify-items: start;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.corpo {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.nome {
+  font-weight: 600;
+  color: var(--cp-ink);
+}
+
+.observacao {
+  color: var(--cp-text-soft);
+}
+
+.dificuldade {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.pontoDificuldade {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--cp-border);
+}
+
+.pontoDificuldade[data-cheio] {
+  background: var(--cp-primary);
+}
+
+.dificuldade > span:last-child {
+  margin-left: var(--cp-space-1);
+}
+
+.semFeedback {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-faint);
+}
+
+.vazio {
+  margin: 0;
+  color: var(--cp-text-soft);
+}
