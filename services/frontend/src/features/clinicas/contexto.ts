@@ -29,9 +29,9 @@ export function useClinicaAberta(): ClinicaAberta {
   return valor;
 }
 
-/** O número ao lado de um item do menu: quantos pacientes pedem atenção, quantas consultas há hoje. */
+/** O número ao lado de um item do menu: quantos tratamentos pedem atenção, quantas consultas há hoje. */
 export function contagemDoItem(item: ItemDoMenu | 'ao-vivo', aberta: ClinicaAberta): number {
-  if (item === 'pacientes' && aberta.painel) return porAtencao(aberta.painel.meusAcompanhamentos).atencao.length;
+  if (item === 'tratamentos' && aberta.painel) return porAtencao(aberta.painel.meusAcompanhamentos).atencao.length;
   if (item === 'agenda' && aberta.aoVivo) return aberta.aoVivo.consultasDeHoje.length;
   if (item === 'ao-vivo' && aberta.aoVivo) return aberta.aoVivo.solicitacoes?.length ?? 0;
   return 0;

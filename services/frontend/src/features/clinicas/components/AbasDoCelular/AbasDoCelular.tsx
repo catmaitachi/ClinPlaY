@@ -6,10 +6,10 @@ import { contagemDoItem, useClinicaAberta } from '../../contexto';
 import { AlternarModoSeguro } from '../AlternarModoSeguro/AlternarModoSeguro';
 import styles from './AbasDoCelular.module.css';
 
-type Aba = { destino: 'pacientes' | 'agenda' | 'ao-vivo'; rotulo: string; icone: NomeSimbolo };
+type Aba = { destino: 'tratamentos' | 'agenda' | 'ao-vivo'; rotulo: string; icone: NomeSimbolo };
 
 const ABAS: Aba[] = [
-  { destino: 'pacientes', rotulo: 'Pacientes', icone: 'groups' },
+  { destino: 'tratamentos', rotulo: 'Tratamentos', icone: 'clinical_notes' },
   { destino: 'agenda', rotulo: 'Agenda', icone: 'calendar_month' },
   { destino: 'ao-vivo', rotulo: 'Ao vivo', icone: 'sensors' },
 ];
@@ -23,7 +23,7 @@ export function AbasDoCelular() {
   const aberta = useClinicaAberta();
   const mais = useDivulgacao();
   const { pathname } = useLocation();
-  const resto = aberta.painel ? itensDoMenu(aberta.painel).filter((i) => i !== 'pacientes' && i !== 'agenda') : [];
+  const resto = aberta.painel ? itensDoMenu(aberta.painel).filter((i) => i !== 'tratamentos' && i !== 'agenda') : [];
   const noResto = resto.some((i) => pathname.startsWith(`/clinicas/${aberta.clinicaId}/${i}`));
 
   return (
@@ -39,7 +39,7 @@ export function AbasDoCelular() {
                   {contagem > 0 && (
                     <span className={styles.contagem}>
                       {contagem}
-                      <span className="sr-only">{a.destino === 'pacientes' ? ' pedem atenção' : a.destino === 'agenda' ? ' hoje' : ' pedidos'}</span>
+                      <span className="sr-only">{a.destino === 'tratamentos' ? ' pedem atenção' : a.destino === 'agenda' ? ' hoje' : ' pedidos'}</span>
                     </span>
                   )}
                 </span>

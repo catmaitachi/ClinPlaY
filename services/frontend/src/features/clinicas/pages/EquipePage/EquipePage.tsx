@@ -8,11 +8,11 @@ import styles from '../secoes.module.css';
 export function EquipePage() {
   const { painel, clinicaId } = useClinicaAberta();
   if (!painel) return null;
-  if (!painel.equipe) return <Navigate to={`/clinicas/${clinicaId}/pacientes`} replace />;
+  if (!painel.equipe) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
   return (
     <div className={styles.pagina}>
       <header className={styles.cabeca}>
-        <h1 className={styles.titulo}>Equipe</h1>
+        <h1 className={styles.titulo}>Profissionais</h1>
         <p className={styles.resumo}>Quem atende nesta clínica e o que cada um pode fazer aqui.</p>
       </header>
       <ul className={styles.tabela}>

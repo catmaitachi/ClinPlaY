@@ -6,7 +6,7 @@ import styles from '../secoes.module.css';
 export function DadosDaClinicaPage() {
   const { painel, clinicaId } = useClinicaAberta();
   if (!painel) return null;
-  if (!painel.dados) return <Navigate to={`/clinicas/${clinicaId}/pacientes`} replace />;
+  if (!painel.dados) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
   const { clinica, dados } = painel;
   return (
     <div className={styles.pagina}>

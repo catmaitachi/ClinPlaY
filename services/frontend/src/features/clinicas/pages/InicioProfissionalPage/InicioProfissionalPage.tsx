@@ -29,7 +29,7 @@ export function InicioProfissionalPage() {
   if (clinicas.dados.length > 0) {
     const lembrada = clinicaLembrada();
     const destino = clinicas.dados.find((c) => c.id === lembrada) ?? clinicas.dados[0];
-    return <Navigate to={`/clinicas/${destino.id}/pacientes`} replace />;
+    return <Navigate to={`/clinicas/${destino.id}/tratamentos`} replace />;
   }
 
   return (

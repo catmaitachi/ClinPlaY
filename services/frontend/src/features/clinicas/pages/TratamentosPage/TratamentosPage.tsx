@@ -7,21 +7,21 @@ import { LinhaDePaciente, type PainelDaLinha } from '../../components/LinhaDePac
 import { useClinicaAberta } from '../../contexto';
 import type { AcompanhamentoNaClinica } from '../../types';
 import { useListaComTransicao } from '../../useListaComTransicao';
-import styles from './PacientesPage.module.css';
+import styles from './TratamentosPage.module.css';
 
 /**
- * A tela de abertura da clínica (decisão F12): os pacientes do profissional, com
+ * A tela de abertura da clínica (decisão F12): os tratamentos do profissional, com
  * quem pede atenção no topo e a ação do momento na própria linha. Resolvida a
  * ação, a linha desce para o bloco certo, deslizando (View Transitions; na hora
  * com menos movimento), como o exercício feito no início da paciente.
  */
-export function PacientesPage() {
+export function TratamentosPage() {
   const { painel, carregando, erro, recarregar, clinicaId } = useClinicaAberta();
   const [aberto, setAberto] = useState<{ id: string; painel: PainelDaLinha } | null>(null);
   const lista = useListaComTransicao(painel?.meusAcompanhamentos ?? null, (a) => a.id);
   const hoje = hojeISO();
 
-  if (carregando) return <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando os pacientes" />;
+  if (carregando) return <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando os tratamentos" />;
   if (erro) return <Callout tom="erro">{erro}</Callout>;
   if (!painel || !lista) return null;
 
@@ -48,14 +48,14 @@ export function PacientesPage() {
   return (
     <div className={styles.pagina}>
       <header className={styles.cabeca}>
-        <h1 className={styles.titulo}>Pacientes</h1>
+        <h1 className={styles.titulo}>Tratamentos</h1>
         {/* Com o bloco "Pedem sua atenção" na tela, ele mesmo conta; o resumo só fala quando não há ninguém. */}
         {atencao.length === 0 && lista.length > 0 && <p className={styles.resumo}>Ninguém pedindo atenção agora.</p>}
       </header>
 
       {lista.length === 0 && (
         <div className={styles.vazio}>
-          <p className={styles.vazioTitulo}>Nenhum paciente seu nesta clínica ainda</p>
+          <p className={styles.vazioTitulo}>Nenhum tratamento seu nesta clínica ainda</p>
           <p className={styles.vazioTexto}>Quando você começar um acompanhamento aqui, o paciente aparece nesta lista, com o que ele fez em casa.</p>
         </div>
       )}

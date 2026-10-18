@@ -157,15 +157,15 @@ export const routes: RouteObject[] = [
                 .PainelProfissional,
             }),
             children: [
-              { index: true, element: <Navigate to="pacientes" replace /> },
+              { index: true, element: <Navigate to="tratamentos" replace /> },
               {
-                path: 'pacientes',
+                path: 'tratamentos',
                 lazy: async () => ({
-                  Component: (await import('../features/clinicas/pages/PacientesPage/PacientesPage')).PacientesPage,
+                  Component: (await import('../features/clinicas/pages/TratamentosPage/TratamentosPage')).TratamentosPage,
                 }),
               },
               {
-                path: 'pacientes/:acompanhamentoId',
+                path: 'tratamentos/:acompanhamentoId',
                 lazy: async () => ({
                   Component: (await import('../features/acompanhamentos/pages/AcompanhamentoPage/AcompanhamentoPage'))
                     .AcompanhamentoPage,
@@ -184,7 +184,7 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
-                path: 'equipe',
+                path: 'profissionais',
                 lazy: async () => ({
                   Component: (await import('../features/clinicas/pages/EquipePage/EquipePage')).EquipePage,
                 }),

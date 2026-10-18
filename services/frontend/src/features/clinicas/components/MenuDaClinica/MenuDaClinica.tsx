@@ -17,7 +17,7 @@ type Props = { recolhido: boolean; aoAlternar: () => void };
  */
 export function MenuDaClinica({ recolhido, aoAlternar }: Props) {
   const aberta = useClinicaAberta();
-  const itens = aberta.painel ? itensDoMenu(aberta.painel) : (['pacientes', 'agenda'] as ItemDoMenu[]);
+  const itens = aberta.painel ? itensDoMenu(aberta.painel) : (['tratamentos', 'agenda'] as ItemDoMenu[]);
 
   return (
     <div className={styles.menu}>
@@ -35,7 +35,7 @@ export function MenuDaClinica({ recolhido, aoAlternar }: Props) {
                     {contagem > 0 && (
                       <span className={styles.contagem}>
                         {contagem}
-                        <span className="sr-only">{item === 'pacientes' ? ' pedem atenção' : ' hoje'}</span>
+                        <span className="sr-only">{item === 'tratamentos' ? ' pedem atenção' : ' hoje'}</span>
                       </span>
                     )}
                   </>

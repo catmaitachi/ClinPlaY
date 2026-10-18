@@ -13,8 +13,8 @@
  */
 .painel {
   --cabeca: 4.5rem;
-  --menu-largo: 15rem;
-  --menu-estreito: 4.75rem;
+  --menu-largo: 16rem;
+  --menu-estreito: 5.25rem;
   --menu: var(--menu-largo);
   --trilho: 19.5rem;
 
@@ -74,15 +74,16 @@
   scrollbar-color: var(--cp-border-soft) transparent;
 }
 
+/* As colunas laterais só seguram o painel de cada uma (fio fino e fundo um tom
+   acima da base, nos próprios componentes), com um respiro em volta. */
 .menu {
   grid-area: menu;
-  border-right: 1px solid var(--cp-border-faint);
+  padding: var(--cp-space-3) 0 var(--cp-space-3) var(--cp-space-3);
 }
 
-/* O trilho é discreto de propósito: sem fundo próprio, só o fio que o separa. */
 .trilho {
   grid-area: trilho;
-  border-left: 1px solid var(--cp-border-faint);
+  padding: var(--cp-space-3) var(--cp-space-3) var(--cp-space-3) 0;
 }
 
 .conteudo {

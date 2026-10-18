@@ -8,7 +8,7 @@ import styles from '../secoes.module.css';
 export function ExerciciosPage() {
   const { painel, clinicaId } = useClinicaAberta();
   if (!painel) return null;
-  if (!painel.exercicios) return <Navigate to={`/clinicas/${clinicaId}/pacientes`} replace />;
+  if (!painel.exercicios) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
   return (
     <div className={styles.pagina}>
       <header className={styles.cabeca}>

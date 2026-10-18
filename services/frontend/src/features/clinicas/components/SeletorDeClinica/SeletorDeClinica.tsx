@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useDivulgacao } from '../../../../hooks/useDivulgacao';
-import { iconeDoCargo, rotuloDoCargo } from '../../cargo';
+import { iconeDoCargo } from '../../cargo';
 import type { MinhaClinica } from '../../types';
 import styles from './SeletorDeClinica.module.css';
 
@@ -10,21 +10,12 @@ type Props = { atual: MinhaClinica | null; clinicas: MinhaClinica[] };
 /** Quantas coisas pedem atenção numa clínica: o que o ponto e o número do seletor contam. */
 const totalDeAtencao = (c: MinhaClinica) => c.atencao.feedbacksNaoVistos + c.atencao.solicitacoesPendentes + c.atencao.consultasPorMarcar;
 
-function resumo(c: MinhaClinica): string {
-  const partes: string[] = [];
-  const { feedbacksNaoVistos: f, solicitacoesPendentes: s, consultasPorMarcar: m } = c.atencao;
-  if (f) partes.push(f === 1 ? '1 feedback' : `${f} feedbacks`);
-  if (s) partes.push(s === 1 ? '1 pedido' : `${s} pedidos`);
-  if (m) partes.push(m === 1 ? '1 consulta por marcar' : `${m} consultas por marcar`);
-  return partes.length ? partes.join(', ') : 'Nada pendente';
-}
-
 /**
  * A clínica em que o profissional está, ao lado do retrato, e a troca entre elas
- * num clique (decisão F12). Cada clínica diz o que pede atenção ali; o ponto no
- * gatilho avisa quando é OUTRA clínica que está chamando, porque a aberta já
- * mostra o dela na tela. Embaixo, as duas portas para ter mais uma: criar a
- * própria ou pedir para entrar numa.
+ * num clique (decisão F12). Enxuto de propósito: o nome no gatilho; na lista, o
+ * ícone do cargo, o nome e quantas pendências há (ou a marca da aberta). O ponto
+ * no gatilho avisa quando é OUTRA clínica que está chamando. Embaixo, as duas
+ * portas para ter mais uma: criar a própria ou pedir para entrar numa.
  *
  * Trocar de clínica mantém a seção: quem está na agenda de uma vai para a agenda
  * da outra.
@@ -32,20 +23,14 @@ function resumo(c: MinhaClinica): string {
 export function SeletorDeClinica({ atual, clinicas }: Props) {
   const d = useDivulgacao();
   const { pathname } = useLocation();
-  const secao = atual ? (pathname.split(`/clinicas/${atual.id}/`)[1]?.split('/')[0] ?? 'pacientes') : 'pacientes';
-  const destinoDaSecao = ['pacientes', 'agenda', 'ao-vivo'].includes(secao) ? secao : 'pacientes';
+  const secao = atual ? (pathname.split(`/clinicas/${atual.id}/`)[1]?.split('/')[0] ?? 'tratamentos') : 'tratamentos';
+  const destinoDaSecao = ['tratamentos', 'agenda', 'ao-vivo'].includes(secao) ? secao : 'tratamentos';
   const outrasChamando = clinicas.some((c) => c.id !== atual?.id && totalDeAtencao(c) > 0);
 
   return (
     <div className={styles.area} ref={d.areaRef}>
       <button type="button" className={styles.gatilho} onClick={d.alternar} {...d.gatilho}>
-        <span className={styles.icone} aria-hidden="true">
-          <Simbolo nome={atual ? iconeDoCargo(atual.cargo) : 'domain'} tamanho={1.05} />
-        </span>
-        <span className={styles.texto}>
-          <span className={styles.nome}>{atual?.nome ?? 'Clínica'}</span>
-          {atual && <span className={styles.cargo}>{rotuloDoCargo(atual.cargo)}</span>}
-        </span>
+        <span className={styles.nome}>{atual?.nome ?? 'Clínica'}</span>
         {outrasChamando && (
           <span className={styles.ponto}>
             <span className="sr-only">, outra clínica pede atenção</span>
@@ -72,18 +57,14 @@ export function SeletorDeClinica({ atual, clinicas }: Props) {
                   <span className={styles.icone} aria-hidden="true">
                     <Simbolo nome={iconeDoCargo(c.cargo)} tamanho={1.05} />
                   </span>
-                  <span className={styles.texto}>
-                    <span className={styles.nome}>{c.nome}</span>
-                    <span className={styles.cargo}>
-                      {rotuloDoCargo(c.cargo)} · {resumo(c)}
-                    </span>
-                  </span>
+                  <span className={styles.nome}>{c.nome}</span>
                   {eAtual ? (
                     <Simbolo nome="check" tamanho={1.15} className={styles.marcada} />
                   ) : (
                     pendente > 0 && (
-                      <span className={styles.contagem} aria-hidden="true">
+                      <span className={styles.contagem}>
                         {pendente}
+                        <span className="sr-only"> pendências</span>
                       </span>
                     )
                   )}

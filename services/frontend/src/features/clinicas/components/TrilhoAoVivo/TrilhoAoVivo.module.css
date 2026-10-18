@@ -1,33 +1,62 @@
-/* Discreto de propósito: texto um passo menor, sem cartões, separado por espaço. */
+/* Um painel discreto: fundo um tom acima da base, fio fino em volta, seções
+   separadas por fio. Texto um passo menor, sem cartões. */
 .trilho {
   display: grid;
-  gap: var(--cp-space-6);
-  padding: var(--cp-space-5) var(--cp-space-4) var(--cp-space-7);
+  align-content: start;
+  min-height: 100%;
+  border: 1px solid var(--cp-border-faint);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-painel-lateral);
   font-size: var(--cp-step--1);
   line-height: var(--cp-leading--1);
 }
 
 .esqueleto {
   height: 16rem;
-  margin: var(--cp-space-5) var(--cp-space-4);
-  border-radius: var(--cp-radius-lg);
+  border-radius: var(--cp-radius-xl);
   background: var(--cp-bg-sunken);
 }
 
-.secao {
-  display: grid;
-  gap: var(--cp-space-3);
+.secao + .secao {
+  border-top: 1px solid var(--cp-border-faint);
 }
 
 .titulo {
+  margin: 0;
+  font: inherit;
+}
+
+/* O título inteiro é o botão que recolhe: alvo grande, seta que gira. */
+.alternar {
   display: flex;
   align-items: center;
   gap: var(--cp-space-2);
-  margin: 0;
-  font-family: var(--cp-font-body);
-  font-size: var(--cp-step--1);
-  font-weight: 700;
+  width: 100%;
+  min-height: var(--cp-touch-target);
+  padding: var(--cp-space-2) var(--cp-space-4);
+  border: none;
+  border-radius: var(--cp-radius-xl);
+  background: none;
   color: var(--cp-ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.alternar:focus-visible {
+  outline: none;
+  box-shadow: inset var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .alternar:hover .seta {
+    color: var(--cp-ink);
+  }
+}
+
+.rotulo {
+  flex: 1;
 }
 
 .iconeTitulo {
@@ -35,9 +64,25 @@
 }
 
 .numero {
-  margin-left: auto;
   font-variant-numeric: tabular-nums;
   color: var(--cp-text-soft);
+}
+
+.seta {
+  color: var(--cp-text-muted);
+  transition: transform var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.alternar[aria-expanded='false'] .seta {
+  transform: rotate(-90deg);
+}
+
+.corpo {
+  padding: 0 var(--cp-space-4) var(--cp-space-4);
+}
+
+.corpo[hidden] {
+  display: none;
 }
 
 /* O pulso do "ao vivo": um ponto que respira. Parado com menos movimento. */
@@ -45,7 +90,7 @@
   position: relative;
   width: 0.55rem;
   height: 0.55rem;
-  margin-inline: 0.2rem 0.3rem;
+  margin-inline: 0.25rem 0.3rem;
   border-radius: 50%;
   background: var(--cp-primary);
 }
@@ -75,7 +120,7 @@
 
 .lista {
   display: grid;
-  gap: var(--cp-space-1);
+  gap: 0.125rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -91,34 +136,36 @@
   min-width: 0;
 }
 
-.nome,
-.frase {
+.nome {
+  overflow: hidden;
   color: var(--cp-ink);
   font-weight: 600;
-}
-
-.frase strong {
-  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .detalhe {
   color: var(--cp-text-soft);
 }
 
-/* ---- Linhas que levam ao paciente ---- */
+/* ---- Linhas que levam ao tratamento ---- */
 
 .evento,
 .consulta {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--cp-space-3);
+  align-items: baseline;
+  gap: 0 var(--cp-space-3);
   padding: var(--cp-space-2);
   margin-inline: calc(-1 * var(--cp-space-2));
   border-radius: var(--cp-radius-sm);
   color: inherit;
   text-decoration: none;
   transition: background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+/* Duas linhas: quem e quando; o exercício e a nota embaixo. */
+.evento {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .consulta {
@@ -143,19 +190,32 @@
   }
 }
 
-.marca {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: var(--cp-tag-bg);
-  color: var(--cp-tag-text);
+.exercicio {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--cp-space-2);
+  min-width: 0;
+  color: var(--cp-text-soft);
 }
 
-.marca[data-tipo='EXECUCAO'] {
+.nomeExercicio {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A dificuldade como número pequeno, flat: dado que só se lê. */
+.nota {
+  flex: none;
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: var(--cp-radius-pill);
   background: var(--cp-bg-sunken);
-  color: var(--cp-text-soft);
+  color: var(--cp-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .quando,
@@ -171,7 +231,7 @@
   color: var(--cp-ink);
 }
 
-/* O que acabou de chegar acende e esfria. Sem animação, fica só o fundo por um tempo. */
+/* O que acabou de chegar acende e esfria. Sem animação, fica só o fundo. */
 [data-novo] > .evento,
 .pedido[data-novo] {
   background: var(--cp-tag-bg);
@@ -199,11 +259,13 @@
   }
 }
 
-/* ---- Pedidos ---- */
+/* ---- Pedidos: nome à esquerda, aprovar e recusar em ícone à direita ---- */
 
 .pedido {
   display: grid;
-  gap: var(--cp-space-2);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cp-space-1) var(--cp-space-3);
   padding: var(--cp-space-2);
   margin-inline: calc(-1 * var(--cp-space-2));
   border-radius: var(--cp-radius-sm);
@@ -211,25 +273,36 @@
 
 .respostas {
   display: flex;
-  align-items: center;
-  gap: var(--cp-space-4);
+  gap: var(--cp-space-2);
 }
 
-/* Aprovar é peça que se manipula, pequena: relevo discreto, afunda no clique. */
+.aprovar,
+.recusar {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border-radius: 50%;
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+}
+
+/* O alvo de 44px sem engordar a linha. */
+.aprovar::after,
+.recusar::after {
+  content: '';
+  position: absolute;
+  inset: -0.2rem;
+}
+
+/* Aprovar é peça que se manipula: relevo discreto. Recusar é flat, menor peso. */
 .aprovar {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cp-space-1);
-  min-height: 2.25rem;
-  padding: 0 var(--cp-space-3);
   border: 1px solid var(--cp-border-soft);
-  border-radius: var(--cp-radius-pill);
   background: var(--cp-bg);
   box-shadow: var(--cp-neu-xs);
   color: var(--cp-primary-text);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
 }
 
 .aprovar:active:not(:disabled) {
@@ -237,29 +310,9 @@
 }
 
 .recusar {
-  min-height: 2.25rem;
-  padding: 0;
-  border: none;
+  border: 1px solid transparent;
   background: none;
   color: var(--cp-text-soft);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-/* O alvo de 44px sem engordar a linha. */
-.aprovar,
-.recusar {
-  position: relative;
-}
-
-.aprovar::after,
-.recusar::after {
-  content: '';
-  position: absolute;
-  inset: -0.25rem -0.25rem;
 }
 
 .aprovar:focus-visible,
@@ -280,10 +333,12 @@
   }
 
   .recusar:hover:not(:disabled) {
-    color: var(--cp-ink);
+    border-color: var(--cp-border-soft);
+    color: var(--cp-danger-text);
   }
 }
 
 .erro {
+  grid-column: 1 / -1;
   color: var(--cp-danger-text);
 }

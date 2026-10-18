@@ -8,7 +8,7 @@ import styles from '../secoes.module.css';
 export function HistoricoPage() {
   const { painel, clinicaId } = useClinicaAberta();
   if (!painel) return null;
-  if (!painel.historico) return <Navigate to={`/clinicas/${clinicaId}/pacientes`} replace />;
+  if (!painel.historico) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
   const agora = new Date();
   return (
     <div className={styles.pagina}>

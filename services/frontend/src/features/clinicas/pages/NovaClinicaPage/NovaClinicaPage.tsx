@@ -45,7 +45,7 @@ export function NovaClinicaPage() {
     e.preventDefault();
     setCampos({});
     const r = await acao.executar(() => criarClinica(dados), '');
-    if (r.ok) navigate(`/clinicas/${r.valor.id}/pacientes`, { replace: true });
+    if (r.ok) navigate(`/clinicas/${r.valor.id}/tratamentos`, { replace: true });
   }
 
   const erro = (campo: string) => campos[campo] && <p className={styles.erro}>{campos[campo]}</p>;

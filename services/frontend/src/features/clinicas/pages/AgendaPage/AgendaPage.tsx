@@ -41,7 +41,7 @@ function Dias({ consultas, clinicaId, hoje, comProfissional }: { consultas: Cons
               {comProfissional ? (
                 <div className={styles.registro}>{conteudo}</div>
               ) : (
-                <Link to={`/clinicas/${clinicaId}/pacientes/${c.acompanhamentoId}`} className={styles.registro}>
+                <Link to={`/clinicas/${clinicaId}/tratamentos/${c.acompanhamentoId}`} className={styles.registro}>
                   {conteudo}
                 </Link>
               )}

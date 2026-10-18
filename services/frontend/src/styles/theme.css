@@ -72,6 +72,9 @@
   --cp-white: #ffffff;
   --cp-bg: #eef3f4; /* base do app e do neumorfismo */
   --cp-bg-sunken: #e3ebed; /* poços, trilhos, campos afundados */
+  /* Painéis laterais (menu e trilho do painel do profissional): um tom acima da base,
+     para separar sem caixa pesada. */
+  --cp-painel-lateral: color-mix(in srgb, var(--cp-surface) 45%, var(--cp-bg));
   --cp-surface: #ffffff;
 
   /* ---- Sombra: o navy da marca com alfa, nunca preto puro ----

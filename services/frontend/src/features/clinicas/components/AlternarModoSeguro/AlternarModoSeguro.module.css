@@ -7,6 +7,7 @@
 .rotulo {
   flex: 1;
   text-align: left;
+  white-space: nowrap;
 }
 
 /* No menu lateral recolhido (o contêiner `menu-da-clinica` estreito), vira só

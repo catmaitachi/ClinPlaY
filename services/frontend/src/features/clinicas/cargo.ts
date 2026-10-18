@@ -27,27 +27,28 @@ export function iconeDoCargo(cargo: Cargo): NomeSimbolo {
 }
 
 /** Os destinos do menu lateral do painel do profissional. */
-export type ItemDoMenu = 'pacientes' | 'agenda' | 'exercicios' | 'equipe' | 'historico' | 'clinica';
+export type ItemDoMenu = 'tratamentos' | 'agenda' | 'pacientes' | 'profissionais' | 'exercicios' | 'historico' | 'clinica';
 
 export const ITENS_DO_MENU: Record<ItemDoMenu, { rotulo: string; icone: NomeSimbolo }> = {
-  pacientes: { rotulo: 'Pacientes', icone: 'groups' },
+  tratamentos: { rotulo: 'Tratamentos', icone: 'clinical_notes' },
   agenda: { rotulo: 'Agenda', icone: 'calendar_month' },
+  pacientes: { rotulo: 'Pacientes', icone: 'groups' },
+  profissionais: { rotulo: 'Profissionais', icone: 'badge' },
   exercicios: { rotulo: 'Exercícios', icone: 'physical_therapy' },
-  equipe: { rotulo: 'Equipe', icone: 'badge' },
   historico: { rotulo: 'Histórico', icone: 'history' },
   clinica: { rotulo: 'Clínica', icone: 'domain' },
 };
 
 /**
- * O que o menu mostra, na ordem do trabalho do dia. Pacientes e agenda são de todo
+ * O que o menu mostra, na ordem do trabalho do dia. Tratamentos e agenda são de todo
  * profissional; o resto aparece só quando o painel trouxe a seção, porque quem
  * decide o que o cargo libera é o servidor. O que não é permitido some, não fica
  * cinza: um item desabilitado promete uma porta que nunca abre.
  */
 export function itensDoMenu(painel: Partial<PainelDaClinica>): ItemDoMenu[] {
-  const itens: ItemDoMenu[] = ['pacientes', 'agenda'];
+  const itens: ItemDoMenu[] = ['tratamentos', 'agenda'];
+  if (painel.equipe) itens.push('profissionais');
   if (painel.exercicios) itens.push('exercicios');
-  if (painel.equipe) itens.push('equipe');
   if (painel.historico) itens.push('historico');
   if (painel.dados) itens.push('clinica');
   return itens;

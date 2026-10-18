@@ -18,11 +18,11 @@ describe('cargo na clínica', () => {
     assert.equal(rotuloDoCargo({ responsavel: false, permissoes: ['EXERCICIOS', 'PACIENTES', 'AGENDA'] }), 'Exercícios, pacientes e agenda');
   });
 
-  it('o menu traz pacientes e agenda sempre, e o resto só quando o painel trouxe a seção', () => {
-    assert.deepEqual(itensDoMenu({ meusAcompanhamentos: [] }), ['pacientes', 'agenda']);
+  it('o menu traz tratamentos e agenda sempre, e o resto só quando o painel trouxe a seção', () => {
+    assert.deepEqual(itensDoMenu({ meusAcompanhamentos: [], minhaAgenda: [] }), ['tratamentos', 'agenda']);
     assert.deepEqual(
       itensDoMenu({ meusAcompanhamentos: [], historico: [], agendaDaEquipe: [], dados: { cnpj: '', tag: '', publica: true } }),
-      ['pacientes', 'agenda', 'historico', 'clinica'],
+      ['tratamentos', 'agenda', 'historico', 'clinica'],
     );
   });
 });

@@ -3,34 +3,33 @@
   min-width: 0;
 }
 
-/* Peça que se manipula: relevo discreto sobre a base, afunda ao pressionar. */
+/* Gatilho enxuto: o nome, a seta e um fio fino em volta. Sem relevo. */
 .gatilho {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--cp-space-3);
-  max-width: min(22rem, 52vw);
-  min-height: 3rem;
-  padding: var(--cp-space-1) var(--cp-space-3) var(--cp-space-1) var(--cp-space-2);
+  gap: var(--cp-space-2);
+  max-width: min(20rem, 60vw);
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-3) 0 var(--cp-space-4);
   border: 1px solid var(--cp-border-soft);
   border-radius: var(--cp-radius-pill);
-  background: var(--cp-bg);
-  box-shadow: var(--cp-neu-xs);
+  background: transparent;
   color: var(--cp-ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: box-shadow var(--cp-dur-fast) var(--cp-ease-out), border-color var(--cp-dur-fast) var(--cp-ease-out);
+  transition: border-color var(--cp-dur-fast) var(--cp-ease-out), background var(--cp-dur-fast) var(--cp-ease-out);
 }
 
 .gatilho:active,
 .gatilho[aria-expanded='true'] {
-  box-shadow: var(--cp-neu-pressed);
+  background: var(--cp-bg-sunken);
 }
 
 .gatilho:focus-visible {
   outline: none;
-  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+  box-shadow: var(--cp-ring-focus);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -39,36 +38,11 @@
   }
 }
 
-.icone {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  background: var(--cp-tag-bg);
-  color: var(--cp-tag-text);
-}
-
-.texto {
-  display: grid;
-  min-width: 0;
-}
-
 .nome {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   font-weight: 700;
-  font-size: var(--cp-step-0);
-  line-height: var(--cp-leading-0);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cargo {
-  overflow: hidden;
-  font-size: var(--cp-step--1);
-  line-height: var(--cp-leading--1);
-  color: var(--cp-text-soft);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -78,27 +52,27 @@
   color: var(--cp-text-muted);
 }
 
-/* Outra clínica chamando: um ponto verde no canto do ícone. */
+/* Outra clínica chamando: um ponto verde no canto de cima do gatilho, longe do nome. */
 .ponto {
   position: absolute;
-  top: var(--cp-space-1);
-  left: calc(var(--cp-space-2) + 1.75rem);
-  width: 0.7rem;
-  height: 0.7rem;
+  top: -0.1rem;
+  right: 0.4rem;
+  width: 0.6rem;
+  height: 0.6rem;
   border: 2px solid var(--cp-bg);
   border-radius: 50%;
   background: var(--cp-primary);
 }
 
-/* ---- O painel ---- */
+/* ---- A lista ---- */
 
 .painel {
   position: absolute;
   top: calc(100% + var(--cp-space-3));
   right: 0;
   z-index: var(--cp-z-overlay);
-  width: min(24rem, calc(100vw - 2 * var(--cp-space-4)));
-  padding: var(--cp-space-3);
+  width: min(20rem, calc(100vw - 2 * var(--cp-space-4)));
+  padding: var(--cp-space-2);
   border: 1px solid var(--cp-border-soft);
   border-radius: var(--cp-radius-xl);
   background: var(--cp-surface);
@@ -130,7 +104,7 @@
 
 .titulo {
   margin: 0;
-  padding: var(--cp-space-1) var(--cp-space-3) var(--cp-space-2);
+  padding: var(--cp-space-2) var(--cp-space-3) var(--cp-space-1);
   font-size: var(--cp-step--1);
   font-weight: 700;
   color: var(--cp-text-soft);
@@ -138,7 +112,7 @@
 
 .lista {
   display: grid;
-  gap: var(--cp-space-1);
+  gap: 0.125rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -148,8 +122,8 @@
   display: flex;
   align-items: center;
   gap: var(--cp-space-3);
-  min-height: 3.5rem;
-  padding: var(--cp-space-2) var(--cp-space-3);
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-3);
   border-radius: var(--cp-radius-md);
   color: var(--cp-ink);
   text-decoration: none;
@@ -176,26 +150,26 @@
   }
 }
 
-.clinica .cargo {
-  white-space: normal;
+.icone {
+  display: inline-flex;
+  flex: none;
+  color: var(--cp-primary-text);
 }
 
 .marcada {
   flex: none;
-  margin-left: auto;
   color: var(--cp-primary-text);
 }
 
+/* Verde fundo com branco: 5:1. O verde da marca com branco não passa. */
 .contagem {
   display: grid;
   flex: none;
   place-items: center;
   min-width: 1.5rem;
   height: 1.5rem;
-  margin-left: auto;
   padding-inline: var(--cp-space-2);
   border-radius: var(--cp-radius-pill);
-  /* O verde fundo leva o número a 5:1; o verde da marca com branco não passa. */
   background: var(--cp-primary-deep);
   color: var(--cp-surface);
   font-size: var(--cp-step--1);
@@ -230,33 +204,5 @@
 @media (hover: hover) and (pointer: fine) {
   .acao:hover {
     background: var(--cp-bg);
-  }
-}
-
-/* No celular, o gatilho mostra só o nome, que é o que diz onde a pessoa está: o
-   ícone e o cargo continuam na lista aberta. */
-@media (max-width: 59.99rem) {
-  .gatilho > .icone {
-    display: none;
-  }
-
-  .gatilho {
-    gap: var(--cp-space-2);
-    padding-inline: var(--cp-space-4) var(--cp-space-2);
-  }
-
-  .ponto {
-    top: var(--cp-space-1);
-    left: var(--cp-space-2);
-  }
-}
-
-@media (max-width: 34rem) {
-  .gatilho .cargo {
-    display: none;
-  }
-
-  .gatilho {
-    max-width: 64vw;
   }
 }

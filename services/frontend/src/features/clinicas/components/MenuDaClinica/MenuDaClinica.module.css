@@ -10,7 +10,10 @@
   justify-content: space-between;
   gap: var(--cp-space-5);
   min-height: 100%;
-  padding: var(--cp-space-5) var(--cp-space-3);
+  padding: var(--cp-space-3);
+  border: 1px solid var(--cp-border-faint);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-painel-lateral);
 }
 
 .itens {
@@ -99,6 +102,8 @@
 .pe {
   display: grid;
   gap: var(--cp-space-3);
+  padding-top: var(--cp-space-3);
+  border-top: 1px solid var(--cp-border-faint);
 }
 
 .recolher {

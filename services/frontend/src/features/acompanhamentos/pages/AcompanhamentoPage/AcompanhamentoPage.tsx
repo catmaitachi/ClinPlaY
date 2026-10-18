@@ -43,13 +43,13 @@ export function AcompanhamentoPage() {
   return (
     <div className={styles.pagina}>
       <ButtonLink
-        to={ehPaciente || !a ? '/dashboard' : `/clinicas/${a.clinica.id}/pacientes`}
+        to={ehPaciente || !a ? '/dashboard' : `/clinicas/${a.clinica.id}/tratamentos`}
         variant="link"
         inline
         className={styles.voltar}
       >
         <ArrowLeftIcon size={16} aria-hidden="true" />
-        {ehPaciente || !a ? 'Início' : 'Pacientes'}
+        {ehPaciente || !a ? 'Início' : 'Tratamentos'}
       </ButtonLink>
 
       {consulta.carregando && !a && <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando" />}

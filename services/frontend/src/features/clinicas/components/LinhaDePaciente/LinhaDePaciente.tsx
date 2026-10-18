@@ -67,7 +67,7 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
         </span>
 
         <span className={styles.quem}>
-          <Link to={`/clinicas/${clinicaId}/pacientes/${a.id}`} className={styles.nome}>
+          <Link to={`/clinicas/${clinicaId}/tratamentos/${a.id}`} className={styles.nome}>
             {a.paciente.nome}
           </Link>
           <span className={styles.titulo}>{a.titulo}</span>
