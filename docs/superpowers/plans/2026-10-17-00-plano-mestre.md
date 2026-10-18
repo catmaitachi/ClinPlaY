@@ -297,7 +297,7 @@ Landing: não depende de nenhum módulo; pode andar em paralelo.
 Revisão final: depois de tudo.
 ```
 
-Paralelismo seguro: Minijogos e Landing com Identidade; Agenda e Exercícios entre
+Paralelismo seguro: Identidade visual no app (plano 15) com a fase 0; Minijogos e Landing com Identidade; Agenda e Exercícios entre
 si, depois de Clínicas. O resto é sequencial.
 
 ## 7. Definição de pronto
@@ -330,6 +330,7 @@ exigir a cobertura dos critérios.
 | 12 | [Administração](2026-10-17-12-administracao.md) | Painel completo, registro de ações | 7 |
 | 13 | [Landing](2026-10-17-13-landing.md) | A landing atual fechada: carga sob demanda, pendências, limpeza | 4 |
 | 14 | [Revisão final e aceite](2026-10-17-14-revisao-final-e-aceite.md) | Caminho do MVP, desempenho, acessibilidade, marca | 6 |
+| 15 | [Identidade visual no app](2026-10-17-15-identidade-visual-no-app.md) | A linguagem da landing nas telas que já existem; frontend puro, em paralelo à fase 0 | 5 |
 
 ## 9. Decisões que o Lucas precisa tomar
 
