@@ -133,9 +133,79 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
-                path: '/clinicas/:clinicaId',
+                path: '/clinicas/nova',
                 lazy: async () => ({
-                  Component: (await import('../features/clinicas/pages/ClinicaPage/ClinicaPage')).ClinicaPage,
+                  Component: (await import('../features/clinicas/pages/NovaClinicaPage/NovaClinicaPage')).NovaClinicaPage,
+                }),
+              },
+              {
+                path: '/clinicas/procurar',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/ProcurarClinicaPage/ProcurarClinicaPage'))
+                    .ProcurarClinicaPage,
+                }),
+              },
+            ],
+          },
+          {
+            /* O painel do profissional, sempre dentro de uma clínica (F12): casca
+               própria, com menu lateral e trilho ao vivo. O acompanhamento é a
+               mesma tela do lado do paciente, aberta dentro da casca. */
+            path: '/clinicas/:clinicaId',
+            lazy: async () => ({
+              Component: (await import('../features/clinicas/layouts/PainelProfissional/PainelProfissional'))
+                .PainelProfissional,
+            }),
+            children: [
+              { index: true, element: <Navigate to="pacientes" replace /> },
+              {
+                path: 'pacientes',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/PacientesPage/PacientesPage')).PacientesPage,
+                }),
+              },
+              {
+                path: 'pacientes/:acompanhamentoId',
+                lazy: async () => ({
+                  Component: (await import('../features/acompanhamentos/pages/AcompanhamentoPage/AcompanhamentoPage'))
+                    .AcompanhamentoPage,
+                }),
+              },
+              {
+                path: 'agenda',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/AgendaPage/AgendaPage')).AgendaPage,
+                }),
+              },
+              {
+                path: 'exercicios',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/ExerciciosPage/ExerciciosPage')).ExerciciosPage,
+                }),
+              },
+              {
+                path: 'equipe',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/EquipePage/EquipePage')).EquipePage,
+                }),
+              },
+              {
+                path: 'historico',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/HistoricoPage/HistoricoPage')).HistoricoPage,
+                }),
+              },
+              {
+                path: 'clinica',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/DadosDaClinicaPage/DadosDaClinicaPage'))
+                    .DadosDaClinicaPage,
+                }),
+              },
+              {
+                path: 'ao-vivo',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/AoVivoPage/AoVivoPage')).AoVivoPage,
                 }),
               },
             ],

@@ -41,15 +41,15 @@ export function AcompanhamentoPage() {
   const hoje = hojeISO();
 
   return (
-    <main className={styles.pagina}>
+    <div className={styles.pagina}>
       <ButtonLink
-        to={ehPaciente || !a ? '/dashboard' : `/clinicas/${a.clinica.id}`}
+        to={ehPaciente || !a ? '/dashboard' : `/clinicas/${a.clinica.id}/pacientes`}
         variant="link"
         inline
         className={styles.voltar}
       >
         <ArrowLeftIcon size={16} aria-hidden="true" />
-        {ehPaciente || !a ? 'Início' : a.clinica.nome}
+        {ehPaciente || !a ? 'Início' : 'Pacientes'}
       </ButtonLink>
 
       {consulta.carregando && !a && <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando" />}
@@ -82,7 +82,7 @@ export function AcompanhamentoPage() {
           {ehPaciente ? <VistaDaPaciente a={a} hoje={hoje} /> : <VistaDoProfissional a={a} recarregar={consulta.recarregar} />}
         </>
       )}
-    </main>
+    </div>
   );
 }
 

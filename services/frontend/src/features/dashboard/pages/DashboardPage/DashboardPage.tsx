@@ -27,7 +27,7 @@ export function DashboardPage() {
   if (usuario.papel === 'FISIOTERAPEUTA' && moduloDisponivel('clinicas')) return <InicioProfissionalPage />;
 
   return (
-    <main className={styles.conteudo}>
+    <div className={styles.conteudo}>
       <h1 className={styles.titulo}>Olá, {usuario.nome.split(' ')[0]}</h1>
       <p className={styles.subtitulo}>Sua conta está ativa. A área de treinos entra aqui nas próximas entregas.</p>
 
@@ -39,6 +39,6 @@ export function DashboardPage() {
           conselho acontece automaticamente e não bloqueia o uso da plataforma.
         </Callout>
       )}
-    </main>
+    </div>
   );
 }

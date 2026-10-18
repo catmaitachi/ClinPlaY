@@ -24,6 +24,7 @@ commit. Módulo novo: leia o plano dele antes de escrever código.
 | React Compiler, `npm run doctor`, linha de base de achados | `docs/claude/react-compiler-e-doctor.md` |
 | Spring, Supabase, e-mail, FKs, RLS, Storage, pendências do painel | `docs/claude/auth-e-supabase.md` |
 | Demonstração (`/demo`, `?demo=`), API de demonstração, perfis de teste, `lib/modulos.ts` | `docs/claude/demo.md` |
+| Painel do profissional (`/clinicas/{id}/…`), menu lateral, trilho ao vivo, seletor de clínica | `docs/claude/painel-profissional.md` |
 
 ---
 

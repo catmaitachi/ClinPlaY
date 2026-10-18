@@ -1,0 +1,148 @@
+/**
+ * A grade do painel do profissional. Desktop primeiro, porque é onde o trabalho
+ * clínico acontece; três faixas de largura:
+ *
+ * - 75rem ou mais: menu (largo ou recolhido, a escolha da pessoa), conteúdo e
+ *   trilho ao vivo.
+ * - de 60rem a 75rem: o menu fica só nos ícones e o trilho estreita.
+ * - abaixo de 60rem: abas embaixo, e o trilho vira a aba "Ao vivo".
+ *
+ * O menu e o trilho grudam sob o cabeçalho e rolam por dentro; o conteúdo rola
+ * com a página, para a rolagem do navegador (e a do celular) continuar sendo a
+ * de sempre.
+ */
+.painel {
+  --cabeca: 4.5rem;
+  --menu-largo: 15rem;
+  --menu-estreito: 4.75rem;
+  --menu: var(--menu-largo);
+  --trilho: 19.5rem;
+
+  display: grid;
+  grid-template-columns: var(--menu) minmax(0, 1fr) var(--trilho);
+  grid-template-rows: var(--cabeca) auto;
+  grid-template-areas:
+    'cabeca cabeca cabeca'
+    'menu conteudo trilho';
+  min-height: 100dvh;
+  background: var(--cp-bg);
+}
+
+.painel[data-recolhido] {
+  --menu: var(--menu-estreito);
+}
+
+/* ---- Cabeçalho ---- */
+
+.cabeca {
+  grid-area: cabeca;
+  position: sticky;
+  top: 0;
+  z-index: var(--cp-z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-4);
+  padding-inline: var(--cp-space-5);
+  border-bottom: 1px solid var(--cp-border-faint);
+  background: var(--cp-bg);
+}
+
+.marca {
+  display: inline-flex;
+  flex: none;
+}
+
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-width: 0;
+}
+
+/* ---- Menu e trilho: grudam sob o cabeçalho ---- */
+
+.menu,
+.trilho {
+  position: sticky;
+  top: var(--cabeca);
+  align-self: start;
+  height: calc(100dvh - var(--cabeca));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cp-border-soft) transparent;
+}
+
+.menu {
+  grid-area: menu;
+  border-right: 1px solid var(--cp-border-faint);
+}
+
+/* O trilho é discreto de propósito: sem fundo próprio, só o fio que o separa. */
+.trilho {
+  grid-area: trilho;
+  border-left: 1px solid var(--cp-border-faint);
+}
+
+.conteudo {
+  grid-area: conteudo;
+  min-width: 0;
+  padding: var(--cp-space-6) clamp(var(--cp-space-5), 3vw, var(--cp-space-7)) var(--cp-space-8);
+}
+
+.conteudo:focus {
+  outline: none;
+}
+
+/* ---- Faixa do meio: menu só nos ícones ---- */
+
+@media (max-width: 74.99rem) {
+  .painel {
+    --menu: var(--menu-estreito);
+    --trilho: 17rem;
+  }
+}
+
+/* ---- Celular e tablet em pé: abas embaixo ---- */
+
+@media (max-width: 59.99rem) {
+  .painel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      'cabeca'
+      'conteudo';
+  }
+
+  .cabeca {
+    gap: var(--cp-space-3);
+    padding-inline: var(--cp-space-4);
+  }
+
+  /* A marca encolhe no celular para o nome da clínica caber: é ele que diz onde
+     a pessoa está. */
+  .marca svg {
+    width: auto;
+    height: 1.5rem;
+  }
+
+  .menu,
+  .trilho {
+    display: none;
+  }
+
+  .conteudo {
+    padding: var(--cp-space-5) var(--cp-space-4) var(--cp-space-7);
+  }
+
+  /* A altura das abas vira folga: o painel a reserva embaixo, e o selo da demo
+     lê a mesma variável para nascer acima delas em vez de por cima. */
+  :global(body):has(.painel) {
+    --cp-folga-inferior: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .painel {
+    padding-bottom: var(--cp-folga-inferior);
+  }
+}

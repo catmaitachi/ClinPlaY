@@ -1,0 +1,124 @@
+.pagina {
+  display: grid;
+  gap: var(--cp-space-6);
+  max-width: 64rem;
+}
+
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--cp-space-2) var(--cp-space-5);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.resumo {
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+.esqueleto {
+  height: 24rem;
+  max-width: 64rem;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+}
+
+.bloco {
+  display: grid;
+  gap: var(--cp-space-3);
+}
+
+.subtitulo {
+  margin: 0;
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.lista {
+  container: pacientes / inline-size;
+  display: grid;
+  gap: var(--cp-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:global(::view-transition-group(*)) {
+  animation-duration: var(--cp-dur-slow);
+  animation-timing-function: var(--cp-ease-out);
+}
+
+.encerrados {
+  display: grid;
+  gap: var(--cp-space-3);
+}
+
+.resumoEncerrados {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  width: max-content;
+  min-height: var(--cp-touch-target);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  list-style: none;
+  cursor: pointer;
+}
+
+.resumoEncerrados::-webkit-details-marker {
+  display: none;
+}
+
+/* A seta gira quando abre: é o que diz que o bloco abre. */
+.seta {
+  transition: transform var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.encerrados[open] .seta {
+  transform: rotate(180deg);
+}
+
+.resumoEncerrados:focus-visible {
+  outline: none;
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}
+
+.contagem {
+  font-variant-numeric: tabular-nums;
+}
+
+.vazio {
+  display: grid;
+  gap: var(--cp-space-2);
+  padding: var(--cp-space-6);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.vazioTitulo {
+  margin: 0;
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.vazioTexto {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--cp-text-soft);
+}

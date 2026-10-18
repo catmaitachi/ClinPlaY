@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { AcompanhamentoDto, ResumoDoAcompanhamento, StreakDto } from '../../features/acompanhamentos/types.ts';
-import type { MinhaClinica, PainelDaClinica } from '../../features/clinicas/types.ts';
+import type { AoVivoDaClinica, ClinicaPublica, MinhaClinica, PainelDaClinica } from '../../features/clinicas/types.ts';
 import { criarMundo } from './mundo.ts';
 import { deISO, paraISO } from './regras/dias.ts';
 import { estadoDaPrescricao } from './regras/linhaDoTempo.ts';
@@ -15,10 +15,19 @@ function comoPaciente() {
   const mundo = criarMundo(HOJE);
   return { mundo, api: criarServidor(mundo, 'marina') };
 }
+/* Um relógio de mentira: o paciente fictício do trilho ao vivo só age quando o teste avança o tempo. */
 function comoProfissional() {
   const mundo = criarMundo(HOJE);
-  return { mundo, api: criarServidor(mundo, 'rafael') };
+  const relogio = { ms: new Date(2026, 9, 18, 9, 0).getTime() };
+  const api = criarServidor(mundo, 'rafael', {
+    agora: () => new Date(relogio.ms),
+    simulacao: { primeiraMs: 10_000, intervaloMs: 30_000, maximo: 3 },
+  });
+  return { mundo, api, avancar: (ms: number) => (relogio.ms += ms) };
 }
+const post = (api: ReturnType<typeof criarServidor>, caminho: string, corpo?: unknown) => api({ metodo: 'POST', caminho, corpo });
+const erroCom = (status: number, codigo?: string) => (e: unknown) =>
+  e instanceof ErroDaDemo && e.status === status && (codigo === undefined || e.codigo === codigo);
 const get = <T,>(api: ReturnType<typeof criarServidor>, caminho: string) => api({ metodo: 'GET', caminho }) as T;
 
 describe('o mundo da demonstração', () => {
@@ -135,17 +144,19 @@ describe('profissional na demonstração', () => {
     const { api } = comoProfissional();
     const secoes = (id: string) => {
       const p = get<PainelDaClinica>(api, `/api/clinicas/${id}/painel`);
-      return ['equipe', 'solicitacoes', 'exercicios', 'agendaDaEquipe', 'historico'].filter((s) => s in p);
+      return ['equipe', 'exercicios', 'agendaDaEquipe', 'historico', 'dados'].filter((s) => s in p);
     };
-    assert.deepEqual(secoes('movimento'), ['equipe', 'solicitacoes', 'exercicios', 'agendaDaEquipe', 'historico']);
-    assert.deepEqual(secoes('respira'), ['solicitacoes', 'agendaDaEquipe', 'historico']);
+    assert.deepEqual(secoes('movimento'), ['equipe', 'exercicios', 'agendaDaEquipe', 'historico', 'dados']);
+    assert.deepEqual(secoes('respira'), ['agendaDaEquipe', 'historico']);
     assert.deepEqual(secoes('equilibrio'), []);
   });
 
-  it('com a permissão de pacientes vê só as solicitações de paciente', () => {
+  it('com a permissão de pacientes, o trilho ao vivo traz só as solicitações de paciente', () => {
     const { api } = comoProfissional();
-    const respira = get<PainelDaClinica>(api, '/api/clinicas/respira/painel');
+    const respira = get<AoVivoDaClinica>(api, '/api/clinicas/respira/ao-vivo');
+    assert.ok(respira.solicitacoes!.length > 0);
     assert.ok(respira.solicitacoes!.every((s) => s.tipo === 'PACIENTE'));
+    assert.equal(get<AoVivoDaClinica>(api, '/api/clinicas/equilibrio/ao-vivo').solicitacoes, undefined);
   });
 
   it('Marina aparece na Clínica Movimento com feedback não visto, e Jorge com a consulta por marcar', () => {
@@ -153,7 +164,8 @@ describe('profissional na demonstração', () => {
     const movimento = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel');
     const marina = movimento.meusAcompanhamentos.find((a) => a.paciente.id === 'marina')!;
     const jorge = movimento.meusAcompanhamentos.find((a) => a.paciente.id === 'jorge')!;
-    assert.ok(marina.feedbacksNaoVistos > 0);
+    assert.ok(marina.feedbacksNovos.length > 0);
+    assert.ok(marina.feedbacksNovos.every((f) => f.dificuldade >= 0 && f.exercicio));
     assert.equal(jorge.faltaMarcarConsulta, true);
   });
 
@@ -173,11 +185,115 @@ describe('profissional na demonstração', () => {
     const detalhe = get<AcompanhamentoDto>(api, `/api/acompanhamentos/${marina.id}`);
     for (const e of detalhe.execucoes.filter((x) => !x.vistoPeloProfissional)) api({ metodo: 'POST', caminho: `/api/feedbacks/${e.id}/visto` });
     const depois = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').meusAcompanhamentos.find((a) => a.paciente.id === 'marina')!;
-    assert.equal(depois.feedbacksNaoVistos, 0);
+    assert.equal(depois.feedbacksNovos.length, 0);
+  });
+
+  it('aprovar uma solicitação tira ela do trilho e entra no histórico', () => {
+    const { api } = comoProfissional();
+    const [primeira] = get<AoVivoDaClinica>(api, '/api/clinicas/movimento/ao-vivo').solicitacoes!;
+    post(api, `/api/clinicas/movimento/solicitacoes/${primeira.id}/aprovar`);
+    assert.ok(!get<AoVivoDaClinica>(api, '/api/clinicas/movimento/ao-vivo').solicitacoes!.some((s) => s.id === primeira.id));
+    assert.match(get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').historico![0].descricao, new RegExp(`aprovou o vínculo de ${primeira.nome}`));
+  });
+
+  it('CLI-A07: sem a permissão de profissionais, não aprova pedido de profissional', () => {
+    const { mundo, api } = comoProfissional();
+    mundo.solicitacoes.push({ id: 'sol-x', clinicaId: 'respira', nome: 'Teste', tipo: 'PROFISSIONAL', em: HOJE });
+    assert.throws(() => post(api, '/api/clinicas/respira/solicitacoes/sol-x/aprovar'), erroCom(403, 'SEM_PERMISSAO'));
+  });
+
+  it('marcar a consulta do Jorge tira o "falta marcar" e muda a agenda', () => {
+    const { api } = comoProfissional();
+    const jorge = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').meusAcompanhamentos.find((a) => a.paciente.id === 'jorge')!;
+    post(api, '/api/clinicas/movimento/agenda/consultas', { pacienteVinculoId: jorge.paciente.vinculoId, data: amanha, hora: '14:00' });
+    const depois = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel');
+    const jorgeDepois = depois.meusAcompanhamentos.find((a) => a.id === jorge.id)!;
+    assert.equal(jorgeDepois.faltaMarcarConsulta, false);
+    assert.equal(jorgeDepois.proximaConsulta, `${amanha}T14:00:00`);
+    assert.ok(depois.minhaAgenda.some((c) => c.acompanhamentoId === jorge.id));
+  });
+
+  it('AGE-A01: consulta não sobrepõe outra do mesmo profissional, nem em outra clínica', () => {
+    const { api } = comoProfissional();
+    const jorge = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').meusAcompanhamentos.find((a) => a.paciente.id === 'jorge')!;
+    // Otávio, no Instituto Respira, tem consulta amanhã às 08:30.
+    assert.throws(
+      () => post(api, '/api/clinicas/movimento/agenda/consultas', { pacienteVinculoId: jorge.paciente.vinculoId, data: amanha, hora: '09:00' }),
+      erroCom(409, 'CONSULTA_SOBREPOSTA'),
+    );
+    assert.throws(
+      () => post(api, '/api/clinicas/movimento/agenda/consultas', { pacienteVinculoId: jorge.paciente.vinculoId, data: '2020-01-01', hora: '09:00' }),
+      erroCom(400, 'DADOS_INVALIDOS'),
+    );
+  });
+
+  it('o trilho ao vivo abre o dia com as execuções de hoje, mais recentes primeiro', () => {
+    const { api } = comoProfissional();
+    const eventos = get<AoVivoDaClinica>(api, '/api/clinicas/respira/ao-vivo').eventos;
+    assert.equal(eventos[0].quando, `${hojeISO}T07:42:00`);
+    assert.equal(eventos[0].tipo, 'FEEDBACK');
+    const lucia = get<AoVivoDaClinica>(api, '/api/clinicas/equilibrio/ao-vivo').eventos[0];
+    assert.deepEqual([lucia.tipo, lucia.dificuldade], ['EXECUCAO', null]);
+  });
+
+  it('o paciente fictício age com o tempo, só no que está liberado, e para no máximo', () => {
+    const { mundo, api, avancar } = comoProfissional();
+    const antes = mundo.execucoes.length;
+    get(api, '/api/me/clinicas');
+    assert.equal(mundo.execucoes.length, antes);
+    avancar(10_000);
+    get(api, '/api/me/clinicas');
+    assert.equal(mundo.execucoes.length, antes + 1);
+    const nova = mundo.execucoes.at(-1)!;
+    assert.deepEqual([nova.dia, nova.hora, nova.vistoPeloProfissional], [HOJE, '09:00', false]);
+    avancar(10 * 60_000);
+    get(api, '/api/me/clinicas');
+    assert.equal(mundo.execucoes.length, antes + 3);
+    // Cada execução simulada caiu num dia liberado: a prova é a mesma do mundo inteiro.
+    for (const e of mundo.execucoes.slice(antes)) {
+      const p = mundo.prescricoes.find((x) => x.id === e.prescricaoId)!;
+      const anteriores = mundo.execucoes.filter((x) => x.prescricaoId === p.id && x !== e && (x.dia < e.dia || mundo.execucoes.indexOf(x) < mundo.execucoes.indexOf(e))).map((x) => x.dia);
+      assert.ok(estadoDaPrescricao({ inicio: p.inicio, intervalo: p.intervalo, execucoes: anteriores, hoje: e.dia }).disponivel);
+    }
+  });
+
+  it('o paciente fictício prefere a clínica que está aberta', () => {
+    const { mundo, api, avancar } = comoProfissional();
+    avancar(10_000);
+    get(api, '/api/clinicas/movimento/ao-vivo');
+    const nova = mundo.execucoes.at(-1)!;
+    const p = mundo.prescricoes.find((x) => x.id === nova.prescricaoId)!;
+    assert.equal(mundo.acompanhamentos.find((a) => a.id === p.acompanhamentoId)!.clinicaId, 'movimento');
+    assert.equal(get<AoVivoDaClinica>(api, '/api/clinicas/movimento/ao-vivo').eventos[0].id, nova.id);
+  });
+
+  it('criar uma clínica faz do profissional o responsável, e a tag é única', () => {
+    const { api } = comoProfissional();
+    const nova = { nome: 'Clínica Horizonte', cnpj: '11.222.333/0001-81', tag: 'horizonte', uf: 'MG', cidade: 'Belo Horizonte', especialidade: 'Ortopedia' };
+    const criada = post(api, '/api/clinicas', nova) as MinhaClinica;
+    assert.deepEqual(criada.cargo, { responsavel: true, permissoes: [] });
+    assert.ok(get<MinhaClinica[]>(api, '/api/me/clinicas').some((c) => c.id === criada.id));
+    assert.throws(() => post(api, '/api/clinicas', { ...nova, tag: 'movimento' }), (e: unknown) => e instanceof ErroDaDemo && e.campos?.tag !== undefined);
+    assert.throws(() => post(api, '/api/clinicas', { ...nova, tag: 'outra', cnpj: '123' }), (e: unknown) => e instanceof ErroDaDemo && e.campos?.cnpj !== undefined);
+  });
+
+  it('a busca acha só clínicas públicas em que ele não está, sem ligar para acento', () => {
+    const { api } = comoProfissional();
+    const todas = get<ClinicaPublica[]>(api, '/api/clinicas/busca?q=');
+    assert.deepEqual(todas.map((c) => c.id).sort(), ['aquarela', 'reabilita', 'vitalis']);
+    assert.deepEqual(get<ClinicaPublica[]>(api, '/api/clinicas/busca?q=pediatrica').map((c) => c.id), ['aquarela']);
+  });
+
+  it('pedir vínculo marca o pedido na busca e não deixa pedir duas vezes', () => {
+    const { api } = comoProfissional();
+    post(api, '/api/vinculos/solicitacoes', { clinicaId: 'vitalis' });
+    assert.ok(get<ClinicaPublica[]>(api, '/api/clinicas/busca?q=vitalis')[0].pedidoEnviado);
+    assert.throws(() => post(api, '/api/vinculos/solicitacoes', { clinicaId: 'vitalis' }), erroCom(409, 'PEDIDO_DUPLICADO'));
+    assert.throws(() => post(api, '/api/vinculos/solicitacoes', { clinicaId: 'serena' }), erroCom(404));
   });
 
   it('o que a demo não simula responde que não está disponível', () => {
     const { api } = comoProfissional();
-    assert.throws(() => api({ metodo: 'DELETE', caminho: '/api/clinicas/movimento' }), (e: unknown) => e instanceof ErroDaDemo && e.status === 501);
+    assert.throws(() => api({ metodo: 'DELETE', caminho: '/api/clinicas/movimento' }), erroCom(501));
   });
 });

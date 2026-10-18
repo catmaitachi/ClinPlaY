@@ -84,6 +84,20 @@ Endpoints que as telas usam e que os planos não listavam, já registrados neles
 - `GET /api/me/streak` devolve também os últimos 7 dias, com o estado de cada um
   (plano 09, tarefa 4).
 - `PUT /api/me/modo-seguro` (plano 02, tarefa 6), e `modoSeguro` no perfil.
+- Do painel do profissional (F12), registrados nos planos 03 e 07:
+  `GET /api/clinicas/{id}/ao-vivo`, aprovar e recusar pedido, marcar consulta,
+  criar clínica, buscar clínica e pedir vínculo. Ver
+  `docs/claude/painel-profissional.md`.
+
+### O paciente fictício do trilho ao vivo
+
+Na sessão de profissional, a API de demonstração faz um paciente agir sozinho: 12
+segundos depois de abrir e a cada 35 segundos, até oito vezes, um paciente do
+profissional (nunca a Marina) faz um exercício LIBERADO e responde o feedback, de
+preferência na clínica aberta. Ele respeita as regras de liberação, e o teste
+confere isso como confere o resto do mundo. O relógio é injetável
+(`criarServidor(mundo, pessoa, { agora, simulacao })`): os testes avançam o tempo
+em vez de esperar.
 
 ### Decisões de tela que valem fora da demo
 

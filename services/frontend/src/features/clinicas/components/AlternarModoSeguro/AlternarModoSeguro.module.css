@@ -1,7 +1,37 @@
 .envoltorio {
   display: grid;
-  justify-items: end;
   gap: var(--cp-space-1);
+}
+
+/* No menu largo o interruptor ocupa a linha. */
+.rotulo {
+  flex: 1;
+  text-align: left;
+}
+
+/* No menu lateral recolhido (o contêiner `menu-da-clinica` estreito), vira só
+   ícone e trilho; o nome continua para o leitor de tela. */
+@container menu-da-clinica (max-width: 8rem) {
+  .interruptor {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--cp-space-1);
+    padding: var(--cp-space-2);
+    border-radius: var(--cp-radius-lg);
+  }
+
+  .rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .dica {
+    display: none;
+  }
 }
 
 /* Um interruptor é peça que o usuário manipula: relevo discreto com fio. */

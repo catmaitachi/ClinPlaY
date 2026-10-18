@@ -1,0 +1,159 @@
+/* Só abaixo de 60rem: acima disso o menu lateral faz este papel. */
+.abas {
+  display: none;
+}
+
+@media (max-width: 59.99rem) {
+  .abas {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--cp-z-sticky);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: var(--cp-space-1) var(--cp-space-2) calc(var(--cp-space-1) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--cp-border-soft);
+    background: var(--cp-surface);
+  }
+}
+
+.aba {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  min-height: 3.75rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--cp-radius-md);
+  background: none;
+  color: var(--cp-text-soft);
+  font: inherit;
+  font-size: var(--cp-step--2);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.aba[aria-current='page'],
+.aba[data-ativa] {
+  color: var(--cp-primary-text);
+}
+
+/* O ícone da aba ativa afunda num poço pequeno, como o item ativo do menu largo. */
+.icone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 1.9rem;
+  border-radius: var(--cp-radius-pill);
+}
+
+.aba[aria-current='page'] .icone,
+.aba[data-ativa] .icone {
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.aba:active .icone {
+  background: var(--cp-bg-sunken);
+}
+
+.aba:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+.contagem {
+  position: absolute;
+  top: -0.2rem;
+  right: 0.35rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding-inline: var(--cp-space-1);
+  border: 2px solid var(--cp-surface);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-primary-deep);
+  color: var(--cp-surface);
+  font-size: var(--cp-step--2);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mais {
+  position: relative;
+  display: grid;
+}
+
+/* A folha nasce de baixo, colada na direita, acima das abas. */
+.folha {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--cp-space-3));
+  display: grid;
+  gap: var(--cp-space-3);
+  width: min(18rem, calc(100vw - 2 * var(--cp-space-4)));
+  padding: var(--cp-space-3);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+}
+
+.folha[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folha {
+    transform-origin: bottom right;
+    animation: subir var(--cp-dur-base) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.itens {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-height: var(--cp-touch-target);
+  padding-inline: var(--cp-space-3);
+  border-radius: var(--cp-radius-md);
+  color: var(--cp-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.item[aria-current='page'] {
+  background: var(--cp-bg-sunken);
+  color: var(--cp-ink);
+}
+
+.item:active {
+  background: var(--cp-bg-sunken);
+}
+
+.item:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}

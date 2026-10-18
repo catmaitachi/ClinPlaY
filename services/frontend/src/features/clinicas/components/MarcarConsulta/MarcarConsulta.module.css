@@ -1,0 +1,32 @@
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--cp-space-6) var(--cp-space-4);
+  /* Espaço para o erro de campo, que fica embaixo dele sem empurrar a linha. */
+  padding-bottom: var(--cp-space-4);
+}
+
+.campo {
+  position: relative;
+  flex: 1 1 10rem;
+  max-width: 14rem;
+}
+
+.enviar {
+  flex: none;
+}
+
+.erro {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-danger-text);
+}
+
+.campo .erro {
+  position: absolute;
+  top: calc(100% + var(--cp-space-1));
+  left: 0;
+  right: 0;
+}

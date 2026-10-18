@@ -2,7 +2,10 @@
    pode ser confundido com a tela: é o aviso de que nada aqui é de verdade.
 
    Enquanto ele existe, a página ganha embaixo a folga da altura dele (duas
-   linhas no celular), para o fim do conteúdo poder rolar para cima dele. */
+   linhas no celular), para o fim do conteúdo poder rolar para cima dele.
+   `--cp-folga-inferior` é o que outra peça fixa já ocupa embaixo (as abas do
+   painel do profissional no celular, que reservam a própria folga): o selo
+   nasce acima dela. */
 :global(body):has(.selo) {
   padding-bottom: calc(2 * var(--cp-space-4) + 4.5rem);
 }
@@ -10,7 +13,7 @@
 .selo {
   position: fixed;
   left: 50%;
-  bottom: var(--cp-space-4);
+  bottom: calc(var(--cp-space-4) + var(--cp-folga-inferior, 0px));
   z-index: var(--cp-z-overlay);
   display: flex;
   flex-wrap: wrap;

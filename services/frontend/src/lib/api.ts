@@ -34,7 +34,7 @@ export async function api<T>(caminho: string, { body, headers, ...opcoes }: Opco
     try {
       return (await responderNaDemo(perfil, opcoes.method ?? 'GET', caminho, body)) as T;
     } catch (erro) {
-      if (erro instanceof ErroDaDemo) throw new ApiError(erro.status, erro.codigo, erro.message);
+      if (erro instanceof ErroDaDemo) throw new ApiError(erro.status, erro.codigo, erro.message, erro.campos);
       throw erro;
     }
   }

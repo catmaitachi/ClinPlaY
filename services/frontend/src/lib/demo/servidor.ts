@@ -12,16 +12,21 @@ import type {
 } from '../../features/acompanhamentos/types.ts';
 import type {
   AcompanhamentoNaClinica,
+  AoVivoDaClinica,
   Cargo,
+  ClinicaPublica,
+  ConsultaDaAgenda,
+  EventoAoVivo,
   MinhaClinica,
+  NovaClinica,
   PainelDaClinica,
   Permissao,
 } from '../../features/clinicas/types.ts';
 import { calcularBarra } from './regras/barra.ts';
-import { type Dia, paraISO } from './regras/dias.ts';
+import { type Dia, deISO, paraISO } from './regras/dias.ts';
 import { estadoDaPrescricao, type Prescrito } from './regras/linhaDoTempo.ts';
 import { calcularStreak } from './regras/streak.ts';
-import type { Acompanhamento, Mundo, Prescricao } from './mundo.ts';
+import type { Acompanhamento, Execucao, Mundo, Prescricao } from './mundo.ts';
 
 /**
  * A API de demonstração (spec/frontend/demo.md, F11): responde no navegador, no
@@ -32,21 +37,47 @@ import type { Acompanhamento, Mundo, Prescricao } from './mundo.ts';
 export class ErroDaDemo extends Error {
   readonly status: number;
   readonly codigo: string;
-  constructor(status: number, codigo: string, mensagem: string) {
+  readonly campos?: Record<string, string>;
+  constructor(status: number, codigo: string, mensagem: string, campos?: Record<string, string>) {
     super(mensagem);
     this.status = status;
     this.codigo = codigo;
+    this.campos = campos;
   }
 }
 
 export type Requisicao = { metodo: string; caminho: string; corpo?: unknown };
 
 const naoEncontrado = () => new ErroDaDemo(404, 'NAO_ENCONTRADO', 'Não encontramos o que você procurou.');
+const semPermissao = () => new ErroDaDemo(403, 'SEM_PERMISSAO', 'Seu cargo nesta clínica não permite isso.');
 
-export function criarServidor(mundo: Mundo, pessoaId: string) {
+/** Minúsculas e sem acento, para a busca achar "equilibrio" em "Equilíbrio". */
+const normalizar = (texto: string) => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
+
+/** Duração de uma consulta, para a regra de não sobrepor (AGE-A01). */
+const DURACAO_DA_CONSULTA_MIN = 50;
+
+/**
+ * O relógio da demo, injetável para os testes: o paciente fictício do trilho ao
+ * vivo age a cada `intervaloMs` depois de `primeiraMs`, e para em `maximo` para a
+ * demo não virar ruído.
+ */
+export type OpcoesDoServidor = { agora?: () => Date; simulacao?: { primeiraMs: number; intervaloMs: number; maximo: number } };
+
+const SIMULACAO_PADRAO = { primeiraMs: 12_000, intervaloMs: 35_000, maximo: 8 };
+
+export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoServidor = {}) {
   const { hoje } = mundo;
+  const agora = opcoes.agora ?? (() => new Date());
+  const ritmo = opcoes.simulacao ?? SIMULACAO_PADRAO;
+  const inicioDaSessao = agora().getTime();
+  let simulacoesFeitas = 0;
+  let proximoId = 1;
+  const novoId = (prefixo: string) => `demo-${prefixo}-${proximoId++}`;
+  const horaAgora = () => agora().toTimeString().slice(0, 5);
   const emAndamento = new Map<string, string>(); // execucaoId → prescricaoId
-  let proximaExecucao = 1;
 
   const pessoa = (id: string) => mundo.pessoas.find((p) => p.id === id);
   const nomeDe = (id: string) => pessoa(id)?.nome ?? '';
@@ -236,41 +267,64 @@ export function criarServidor(mundo: Mundo, pessoaId: string) {
     );
   }
 
+  const vinculoDoPaciente = (clinicaId: string, pacienteId: string) => `vp-${clinicaId}-${pacienteId}`;
+
   function acompanhamentoNaClinica(a: Acompanhamento): AcompanhamentoNaClinica {
-    const execucoes = prescricoesDe(a).flatMap(execucoesDe);
-    const comFeedback = execucoes.filter((e) => e.dificuldade !== null);
-    const ultimo = comFeedback.at(-1);
+    const comFeedback = prescricoesDe(a)
+      .flatMap((p) => execucoesDe(p).map((e) => ({ p, e })))
+      .filter(({ e }) => e.dificuldade !== null)
+      .sort((x, y) => x.e.dia - y.e.dia || (x.e.hora ?? '').localeCompare(y.e.hora ?? ''));
+    const ultimo = comFeedback.at(-1)?.e;
     return {
       id: a.id,
       titulo: a.titulo,
       situacao: a.situacao,
-      paciente: { id: a.pacienteId, nome: nomeVisivel(a.pacienteId) },
-      adesao: barraDto(a)?.percentual ?? null,
+      paciente: { id: a.pacienteId, nome: nomeVisivel(a.pacienteId), vinculoId: vinculoDoPaciente(a.clinicaId, a.pacienteId) },
+      barra: barraDto(a),
       ultimoFeedback: ultimo ? { dia: paraISO(ultimo.dia), dificuldade: ultimo.dificuldade as number } : null,
-      feedbacksNaoVistos: comFeedback.filter((e) => !e.vistoPeloProfissional).length,
+      feedbacksNovos: comFeedback
+        .filter(({ e }) => !e.vistoPeloProfissional)
+        .reverse()
+        .map(({ p, e }) => ({
+          id: e.id,
+          exercicio: mundo.exercicios.find((x) => x.id === p.exercicioId)!.nome,
+          dia: paraISO(e.dia),
+          dificuldade: e.dificuldade as number,
+          observacao: modoSeguro() ? null : e.observacao,
+        })),
       proximaConsulta: consultaIso(a),
       faltaMarcarConsulta: ativo(a) && !a.proximaConsulta && a.ultimaConsulta !== null,
     };
   }
 
+  const consultaDto = (a: Acompanhamento): ConsultaDaAgenda => ({
+    id: `con-${a.id}`,
+    acompanhamentoId: a.id,
+    quando: consultaIso(a)!,
+    paciente: nomeVisivel(a.pacienteId),
+    profissional: nomeDe(a.profissionalId),
+  });
+  const porHorario = (x: Acompanhamento, y: Acompanhamento) => (consultaIso(x) ?? '').localeCompare(consultaIso(y) ?? '');
+  const comConsultaDesde = (dia: Dia) => (a: Acompanhamento) => Boolean(a.proximaConsulta && a.proximaConsulta.dia >= dia);
+
   function painel(clinicaId: string): PainelDaClinica {
+    avancarSimulacao(clinicaId);
     const clinica = minhasClinicas().find((c) => c.id === clinicaId);
     if (!clinica) throw naoEncontrado();
     const cargo = clinica.cargo;
     const ordem = { ATIVO: 0, PROPOSTO: 1, AGUARDANDO_PAGAMENTO: 2, FINALIZADO: 3, RECUSADO: 4, CANCELADO: 5 };
-    const meus = mundo.acompanhamentos
-      .filter((a) => a.clinicaId === clinicaId && a.profissionalId === pessoaId)
-      .sort((x, y) => ordem[x.situacao] - ordem[y.situacao])
-      .map(acompanhamentoNaClinica);
+    const daClinica = mundo.acompanhamentos.filter((a) => a.clinicaId === clinicaId);
+    const meus = daClinica.filter((a) => a.profissionalId === pessoaId);
     const algumaGestao = cargo.responsavel || cargo.permissoes.length > 0;
-    const resposta: PainelDaClinica = { clinica, meusAcompanhamentos: meus };
+    const resposta: PainelDaClinica = {
+      clinica,
+      meusAcompanhamentos: [...meus].sort((x, y) => ordem[x.situacao] - ordem[y.situacao]).map(acompanhamentoNaClinica),
+      minhaAgenda: meus.filter(comConsultaDesde(hoje)).sort(porHorario).map(consultaDto),
+    };
     if (pode(cargo, 'PROFISSIONAIS')) {
       resposta.equipe = mundo.vinculos
         .filter((v) => v.clinicaId === clinicaId)
         .map((v) => ({ id: v.pessoaId, nome: nomeDe(v.pessoaId), cargo: { responsavel: v.responsavel, permissoes: v.permissoes } }));
-    }
-    if (pode(cargo, 'PACIENTES') || pode(cargo, 'PROFISSIONAIS')) {
-      resposta.solicitacoes = solicitacoesVisiveis(clinicaId, cargo).map((s) => ({ id: s.id, nome: s.nome, tipo: s.tipo, em: paraISO(s.em) }));
     }
     if (pode(cargo, 'EXERCICIOS')) {
       resposta.exercicios = mundo.exercicios
@@ -285,19 +339,197 @@ export function criarServidor(mundo: Mundo, pessoaId: string) {
         }));
     }
     if (pode(cargo, 'AGENDA')) {
-      resposta.agendaDaEquipe = mundo.acompanhamentos
-        .filter((a) => a.clinicaId === clinicaId && a.proximaConsulta && a.proximaConsulta.dia >= hoje)
-        .sort((x, y) => (consultaIso(x) ?? '').localeCompare(consultaIso(y) ?? ''))
-        .map((a) => ({ id: a.id, quando: consultaIso(a)!, paciente: nomeVisivel(a.pacienteId), profissional: nomeDe(a.profissionalId) }));
+      resposta.agendaDaEquipe = daClinica.filter(comConsultaDesde(hoje)).sort(porHorario).map(consultaDto);
     }
     if (algumaGestao) {
       resposta.historico = mundo.historico
         .filter((h) => h.clinicaId === clinicaId)
-        .sort((x, y) => y.dia - x.dia)
+        .sort((x, y) => y.dia - x.dia || y.hora.localeCompare(x.hora))
         .map((h) => ({ id: h.id, quando: `${paraISO(h.dia)}T${h.hora}:00`, quem: h.quem, descricao: h.descricao }));
+    }
+    if (pode(cargo, 'CLINICA')) {
+      const c = mundo.clinicas.find((x) => x.id === clinicaId)!;
+      resposta.dados = { cnpj: c.cnpj, tag: c.tag, publica: c.publica };
     }
     return resposta;
   }
+
+  /* ---- O trilho ao vivo ---- */
+
+  const candidatoDaSimulacao = (clinicaAberta?: string) => {
+    const sorte = (simulacoesFeitas * 7 + 3) % 11;
+    const todos = mundo.acompanhamentos
+      .filter((a) => ativo(a) && a.pacienteId !== 'marina' && mundo.vinculos.some((v) => v.pessoaId === pessoaId && v.clinicaId === a.clinicaId))
+      .filter((a) => a.profissionalId === pessoaId)
+      .flatMap((a) => prescricoesDe(a).map((p) => ({ a, p })))
+      .filter(({ a, p }) => {
+        const e = estadoDto(a, p);
+        return e.disponivel && !e.feedbackPendente;
+      });
+    // Na clínica que a pessoa está olhando, quando houver o que fazer lá: é onde o "ao vivo" aparece.
+    const naAberta = todos.filter(({ a }) => a.clinicaId === clinicaAberta);
+    const candidatos = naAberta.length ? naAberta : todos;
+    return candidatos.length ? { ...candidatos[sorte % candidatos.length], sorte } : null;
+  };
+
+  /**
+   * O paciente fictício do outro lado da tela: de tempos em tempos, um paciente do
+   * profissional faz um exercício liberado e responde o feedback, como faria em
+   * casa. Respeita as mesmas regras de liberação (só faz o que está disponível) e
+   * para no máximo da sessão.
+   */
+  function avancarSimulacao(clinicaAberta?: string) {
+    if (!ehProfissional) return;
+    const decorrido = agora().getTime() - inicioDaSessao;
+    while (simulacoesFeitas < ritmo.maximo && decorrido >= ritmo.primeiraMs + simulacoesFeitas * ritmo.intervaloMs) {
+      const alvo = candidatoDaSimulacao(clinicaAberta);
+      if (!alvo) return;
+      const dificuldade = 1 + (alvo.sorte % 4);
+      const observacoes = ['Hoje foi mais leve.', 'Senti firmeza.', null, 'Cansei no fim.', null];
+      mundo.execucoes.push({
+        id: novoId('exe'),
+        prescricaoId: alvo.p.id,
+        dia: hoje,
+        hora: horaAgora(),
+        dificuldade,
+        observacao: observacoes[alvo.sorte % observacoes.length],
+        vistoPeloProfissional: false,
+      });
+      simulacoesFeitas++;
+    }
+  }
+
+  function eventoDto(a: Acompanhamento, p: Prescricao, e: Execucao): EventoAoVivo {
+    return {
+      id: e.id,
+      quando: e.hora ? `${paraISO(e.dia)}T${e.hora}:00` : paraISO(e.dia),
+      tipo: e.dificuldade === null ? 'EXECUCAO' : 'FEEDBACK',
+      paciente: nomeVisivel(a.pacienteId),
+      acompanhamentoId: a.id,
+      exercicio: mundo.exercicios.find((x) => x.id === p.exercicioId)!.nome,
+      dificuldade: e.dificuldade,
+    };
+  }
+
+  function aoVivo(clinicaId: string): AoVivoDaClinica {
+    avancarSimulacao(clinicaId);
+    const cargo = cargoEm(clinicaId);
+    if (!cargo) throw naoEncontrado();
+    const meus = mundo.acompanhamentos.filter((a) => a.clinicaId === clinicaId && a.profissionalId === pessoaId);
+    const eventos = meus
+      .flatMap((a) => prescricoesDe(a).flatMap((p) => execucoesDe(p).filter((e) => e.dia >= hoje - 1).map((e) => ({ a, p, e }))))
+      .sort((x, y) => y.e.dia - x.e.dia || (y.e.hora ?? '').localeCompare(x.e.hora ?? ''))
+      .slice(0, 8)
+      .map(({ a, p, e }) => eventoDto(a, p, e));
+    const deHoje = (pode(cargo, 'AGENDA') ? mundo.acompanhamentos.filter((a) => a.clinicaId === clinicaId) : meus)
+      .filter((a) => a.proximaConsulta?.dia === hoje)
+      .sort(porHorario)
+      .map(consultaDto);
+    const resposta: AoVivoDaClinica = { eventos, consultasDeHoje: deHoje };
+    if (pode(cargo, 'PACIENTES') || pode(cargo, 'PROFISSIONAIS')) {
+      resposta.solicitacoes = solicitacoesVisiveis(clinicaId, cargo).map((x) => ({ id: x.id, nome: x.nome, tipo: x.tipo, em: paraISO(x.em) }));
+    }
+    return resposta;
+  }
+
+  /* ---- Ações do profissional ---- */
+
+  function registrar(clinicaId: string, descricao: string) {
+    mundo.historico.push({ id: novoId('his'), clinicaId, dia: hoje, hora: horaAgora(), quem: nomeDe(pessoaId), descricao });
+  }
+
+  function responderSolicitacao(clinicaId: string, solicitacaoId: string, aprovar: boolean) {
+    const s = mundo.solicitacoes.find((x) => x.id === solicitacaoId && x.clinicaId === clinicaId);
+    if (!s) throw naoEncontrado();
+    if (!pode(cargoEm(clinicaId), s.tipo === 'PACIENTE' ? 'PACIENTES' : 'PROFISSIONAIS')) throw semPermissao();
+    mundo.solicitacoes = mundo.solicitacoes.filter((x) => x !== s);
+    registrar(clinicaId, aprovar ? `aprovou o vínculo de ${s.nome}` : `recusou o pedido de vínculo de ${s.nome}`);
+    return null;
+  }
+
+  function marcarConsulta(clinicaId: string, corpo: unknown) {
+    const { pacienteVinculoId, data, hora } = (corpo ?? {}) as { pacienteVinculoId?: string; data?: string; hora?: string };
+    const a = mundo.acompanhamentos.find(
+      (x) => x.clinicaId === clinicaId && x.profissionalId === pessoaId && ativo(x) && vinculoDoPaciente(x.clinicaId, x.pacienteId) === pacienteVinculoId,
+    );
+    if (!a) throw naoEncontrado();
+    const campos: Record<string, string> = {};
+    if (!data || !/^\d{4}-\d{2}-\d{2}$/.test(data)) campos.data = 'Escolha o dia.';
+    else if (deISO(data) < hoje) campos.data = 'Escolha hoje ou um dia à frente.';
+    if (!hora || !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) campos.hora = 'Escolha o horário.';
+    if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
+    const dia = deISO(data!);
+    const minutos = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
+    const sobrepoe = mundo.acompanhamentos.some(
+      (x) =>
+        x !== a &&
+        x.profissionalId === pessoaId &&
+        x.proximaConsulta?.dia === dia &&
+        Math.abs(minutos(x.proximaConsulta.hora) - minutos(hora!)) < DURACAO_DA_CONSULTA_MIN,
+    );
+    if (sobrepoe) throw new ErroDaDemo(409, 'CONSULTA_SOBREPOSTA', 'Você já tem consulta nesse horário.', { hora: 'Já há consulta sua nesse horário.' });
+    a.proximaConsulta = { dia, hora: hora! };
+    return consultaDto(a);
+  }
+
+  function criarClinica(corpo: unknown): MinhaClinica {
+    const c = (corpo ?? {}) as Partial<NovaClinica>;
+    const campos: Record<string, string> = {};
+    const nome = c.nome?.trim() ?? '';
+    const cnpj = (c.cnpj ?? '').replace(/\D/g, '');
+    const tag = c.tag?.trim().toLowerCase() ?? '';
+    if (nome.length < 2) campos.nome = 'Diga o nome da clínica.';
+    if (cnpj.length !== 14) campos.cnpj = 'O CNPJ tem 14 números.';
+    if (!/^[a-z0-9-]{3,30}$/.test(tag)) campos.tag = 'De 3 a 30 letras, números ou hífen.';
+    else if (mundo.clinicas.some((x) => x.tag === tag)) campos.tag = 'Essa tag já é de outra clínica.';
+    if (!UFS.includes(c.uf ?? '')) campos.uf = 'Escolha o estado.';
+    if (!c.cidade?.trim()) campos.cidade = 'Diga a cidade.';
+    if (!c.especialidade?.trim()) campos.especialidade = 'Diga a especialidade.';
+    if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
+    const id = novoId('cli');
+    const formatado = cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+    mundo.clinicas.push({ id, nome, cnpj: formatado, tag, uf: c.uf!, cidade: c.cidade!.trim(), especialidade: c.especialidade!.trim(), publica: false });
+    mundo.vinculos.push({ clinicaId: id, pessoaId, responsavel: true, permissoes: [] });
+    registrar(id, 'criou a clínica');
+    return minhasClinicas().find((x) => x.id === id)!;
+  }
+
+  function buscarClinicas(caminho: string): ClinicaPublica[] {
+    const q = normalizar(new URLSearchParams(caminho.split('?')[1] ?? '').get('q') ?? '').trim();
+    const minhas = new Set(mundo.vinculos.filter((v) => v.pessoaId === pessoaId).map((v) => v.clinicaId));
+    return mundo.clinicas
+      .filter((c) => c.publica && !minhas.has(c.id))
+      .filter((c) => !q || [c.nome, c.cidade, c.especialidade, c.tag].some((t) => normalizar(t).includes(q)))
+      .map((c) => ({
+        id: c.id,
+        nome: c.nome,
+        tag: c.tag,
+        cidade: c.cidade,
+        uf: c.uf,
+        especialidade: c.especialidade,
+        pedidoEnviado: mundo.pedidosEnviados.some((x) => x.clinicaId === c.id && x.pessoaId === pessoaId),
+      }));
+  }
+
+  function pedirVinculo(corpo: unknown) {
+    const clinicaId = (corpo as { clinicaId?: string })?.clinicaId ?? '';
+    const c = mundo.clinicas.find((x) => x.id === clinicaId && x.publica);
+    if (!c || cargoEm(clinicaId)) throw naoEncontrado();
+    if (mundo.pedidosEnviados.some((x) => x.clinicaId === clinicaId && x.pessoaId === pessoaId)) {
+      throw new ErroDaDemo(409, 'PEDIDO_DUPLICADO', 'Você já pediu para entrar nesta clínica.');
+    }
+    const pedido = { id: novoId('ped'), clinicaId, pessoaId, em: hoje };
+    mundo.pedidosEnviados.push(pedido);
+    return { id: pedido.id };
+  }
+
+  const meusPedidos = () =>
+    mundo.pedidosEnviados
+      .filter((x) => x.pessoaId === pessoaId)
+      .map((x) => {
+        const c = mundo.clinicas.find((y) => y.id === x.clinicaId)!;
+        return { id: x.id, clinica: { id: c.id, nome: c.nome, cidade: c.cidade, uf: c.uf }, em: paraISO(x.em) };
+      });
 
   function prescricaoDoPaciente(id: string) {
     const p = mundo.prescricoes.find((x) => x.id === id);
@@ -312,7 +544,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string) {
     if (estado.feedbackPendente) throw new ErroDaDemo(409, 'FEEDBACK_PENDENTE', 'Conte como foi a última vez antes de começar de novo.');
     if (!estado.disponivel) throw new ErroDaDemo(409, 'EXERCICIO_BLOQUEADO', 'Este exercício ainda não liberou.');
     const exercicio = mundo.exercicios.find((x) => x.id === p.exercicioId)!;
-    const execucaoId = `demo-exe-${proximaExecucao++}`;
+    const execucaoId = novoId('exe');
     emAndamento.set(execucaoId, p.id);
     return { execucaoId, minijogo: exercicio.minijogo, config: p.config };
   }
@@ -323,7 +555,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string) {
     if (mundo.execucoes.some((e) => e.id === execucaoId)) return { execucaoId };
     const prescricaoId = emAndamento.get(execucaoId);
     if (!prescricaoId) throw naoEncontrado();
-    mundo.execucoes.push({ id: execucaoId, prescricaoId, dia: hoje, dificuldade: null, observacao: null, vistoPeloProfissional: false });
+    mundo.execucoes.push({ id: execucaoId, prescricaoId, dia: hoje, hora: horaAgora(), dificuldade: null, observacao: null, vistoPeloProfissional: false });
     emAndamento.delete(execucaoId);
     return { execucaoId };
   }
@@ -356,13 +588,14 @@ export function criarServidor(mundo: Mundo, pessoaId: string) {
     return { ...p, modoSeguro: ehProfissional ? Boolean(mundo.modoSeguro[pessoaId]) : undefined };
   }
 
-  type Rota = [string, RegExp, (m: RegExpMatchArray, corpo: unknown) => unknown];
+  type Rota = [string, RegExp, (m: RegExpMatchArray, corpo: unknown, caminho: string) => unknown];
   const rotas: Rota[] = [
     ['GET', /^\/api\/minijogos$/, () => MINIJOGOS],
     ['GET', /^\/api\/me$/, () => perfil()],
     ['GET', /^\/api\/me\/acompanhamentos$/, () => mundo.acompanhamentos.filter((a) => a.pacienteId === pessoaId).map(resumoDto)],
     ['GET', /^\/api\/me\/streak$/, () => streakDto()],
-    ['GET', /^\/api\/me\/clinicas$/, () => minhasClinicas()],
+    ['GET', /^\/api\/me\/clinicas$/, () => (avancarSimulacao(), minhasClinicas())],
+    ['GET', /^\/api\/me\/solicitacoes$/, () => meusPedidos()],
     ['PUT', /^\/api\/me\/modo-seguro$/, (_, corpo) => {
       if (!ehProfissional) throw new ErroDaDemo(403, 'SEM_PERMISSAO', 'O modo seguro é do profissional.');
       mundo.modoSeguro[pessoaId] = Boolean((corpo as { ligado?: boolean })?.ligado);
@@ -374,7 +607,17 @@ export function criarServidor(mundo: Mundo, pessoaId: string) {
       if (a.pacienteId === pessoaId) throw new ErroDaDemo(403, 'SEM_PERMISSAO', 'Os gráficos são do profissional.');
       return graficosDto(a);
     }],
+    ['GET', /^\/api\/clinicas\/busca$/, (_, __, caminho) => buscarClinicas(caminho)],
+    ['POST', /^\/api\/clinicas$/, (_, corpo) => {
+      // Clínica é do profissional (CLI-01): a paciente da demo não cria.
+      if (!ehProfissional) throw new ErroDaDemo(403, 'SEM_PERMISSAO', 'Só profissionais criam clínicas.');
+      return criarClinica(corpo);
+    }],
+    ['POST', /^\/api\/vinculos\/solicitacoes$/, (_, corpo) => pedirVinculo(corpo)],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/painel$/, (m) => painel(m[1])],
+    ['GET', /^\/api\/clinicas\/([\w-]+)\/ao-vivo$/, (m) => aoVivo(m[1])],
+    ['POST', /^\/api\/clinicas\/([\w-]+)\/solicitacoes\/([\w-]+)\/(aprovar|recusar)$/, (m) => responderSolicitacao(m[1], m[2], m[3] === 'aprovar')],
+    ['POST', /^\/api\/clinicas\/([\w-]+)\/agenda\/consultas$/, (m, corpo) => marcarConsulta(m[1], corpo)],
     ['POST', /^\/api\/prescricoes\/([\w-]+)\/execucoes\/iniciar$/, (m) => iniciar(m[1])],
     ['POST', /^\/api\/execucoes\/concluir$/, (_, corpo) => concluir(corpo)],
     ['POST', /^\/api\/execucoes\/([\w-]+)\/feedback$/, (m, corpo) => feedback(m[1], corpo)],
@@ -385,7 +628,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string) {
     const semConsulta = caminho.split('?')[0];
     for (const [verbo, padrao, executar] of rotas) {
       const m = semConsulta.match(padrao);
-      if (m && verbo === metodo.toUpperCase()) return executar(m, corpo);
+      if (m && verbo === metodo.toUpperCase()) return executar(m, corpo, caminho);
     }
     throw new ErroDaDemo(501, 'INDISPONIVEL_NA_DEMO', 'Isto não está disponível na demonstração.');
   };

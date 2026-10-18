@@ -112,7 +112,7 @@ export function InicioPacientePage() {
   const faltaFeedback = todos.some(({ p }) => p.id === recente?.prescricaoId && p.estado.feedbackPendente);
 
   return (
-    <main className={styles.pagina}>
+    <div className={styles.pagina}>
       <h1 className={styles.titulo}>Olá, {primeiroNome}</h1>
 
       <div className={styles.grade}>
@@ -182,6 +182,6 @@ export function InicioPacientePage() {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }

@@ -13,7 +13,17 @@ import type { SituacaoDoAcompanhamento } from '../../features/acompanhamentos/ty
 
 export type Pessoa = { id: string; nome: string; email: string; telefone: string; nascimento: string };
 
-export type Clinica = { id: string; nome: string; especialidade: string; cidade: string; uf: string };
+export type Clinica = {
+  id: string;
+  nome: string;
+  especialidade: string;
+  cidade: string;
+  uf: string;
+  cnpj: string;
+  tag: string;
+  /** Aparece na busca de clínicas (CLI-06). */
+  publica: boolean;
+};
 
 export type VinculoProfissional = { clinicaId: string; pessoaId: string; responsavel: boolean; permissoes: Permissao[] };
 
@@ -55,9 +65,14 @@ export type Execucao = {
   dificuldade: number | null;
   observacao: string | null;
   vistoPeloProfissional: boolean;
+  /** Hora local `HH:MM`, quando conhecida: só as de hoje a têm, para o trilho ao vivo. */
+  hora?: string;
 };
 
 export type Solicitacao = { id: string; clinicaId: string; nome: string; tipo: 'PACIENTE' | 'PROFISSIONAL'; em: Dia };
+
+/** Um pedido de vínculo que uma pessoa da demo fez a outra clínica (CLI-09). */
+export type PedidoEnviado = { id: string; clinicaId: string; pessoaId: string; em: Dia };
 
 export type Evento = { id: string; clinicaId: string; dia: Dia; hora: string; quem: string; descricao: string };
 
@@ -71,6 +86,7 @@ export type Mundo = {
   prescricoes: Prescricao[];
   execucoes: Execucao[];
   solicitacoes: Solicitacao[];
+  pedidosEnviados: PedidoEnviado[];
   historico: Evento[];
   recordes: Record<string, number>;
   modoSeguro: Record<string, boolean>;
@@ -111,12 +127,20 @@ export function criarMundo(hoje: Dia): Mundo {
     { id: 'otavio', nome: 'Otávio Pinto', email: 'otavio@exemplo.com', telefone: '(19) 99654-3322', nascimento: '1950-10-30' },
     { id: 'lucia', nome: 'Lúcia Fernandes', email: 'lucia@exemplo.com', telefone: '(11) 99410-2277', nascimento: '1968-03-22' },
     { id: 'pedro', nome: 'Pedro Nunes', email: 'pedro@exemplo.com', telefone: '(11) 98230-6644', nascimento: '1997-08-17' },
+    { id: 'eduardo', nome: 'Eduardo Farias', email: 'eduardo@exemplo.com', telefone: '(11) 98112-3409', nascimento: '1983-01-25' },
+    { id: 'gabriela', nome: 'Gabriela Nunes', email: 'gabriela@exemplo.com', telefone: '(11) 99087-1123', nascimento: '1971-09-08' },
+    { id: 'carla', nome: 'Carla Mendes', email: 'carla@exemplo.com', telefone: '(11) 98761-5520', nascimento: '1987-04-02' },
   ];
 
   const clinicas: Clinica[] = [
-    { id: 'movimento', nome: 'Clínica Movimento', especialidade: 'Ortopedia', cidade: 'São Paulo', uf: 'SP' },
-    { id: 'respira', nome: 'Instituto Respira', especialidade: 'Fisioterapia respiratória', cidade: 'Campinas', uf: 'SP' },
-    { id: 'equilibrio', nome: 'Clínica Equilíbrio', especialidade: 'Neurofuncional', cidade: 'São Paulo', uf: 'SP' },
+    { id: 'movimento', nome: 'Clínica Movimento', especialidade: 'Ortopedia', cidade: 'São Paulo', uf: 'SP', cnpj: '12.345.678/0001-90', tag: 'movimento', publica: true },
+    { id: 'respira', nome: 'Instituto Respira', especialidade: 'Fisioterapia respiratória', cidade: 'Campinas', uf: 'SP', cnpj: '23.456.789/0001-01', tag: 'respira', publica: true },
+    { id: 'equilibrio', nome: 'Clínica Equilíbrio', especialidade: 'Neurofuncional', cidade: 'São Paulo', uf: 'SP', cnpj: '34.567.890/0001-12', tag: 'equilibrio', publica: false },
+    // Clínicas em que ninguém da demo atua: o que a busca encontra (a privada não aparece).
+    { id: 'vitalis', nome: 'Fisio Vitalis', especialidade: 'Ortopedia', cidade: 'Campinas', uf: 'SP', cnpj: '45.678.901/0001-23', tag: 'vitalis', publica: true },
+    { id: 'aquarela', nome: 'Centro Aquarela', especialidade: 'Fisioterapia pediátrica', cidade: 'Santos', uf: 'SP', cnpj: '56.789.012/0001-34', tag: 'aquarela', publica: true },
+    { id: 'reabilita', nome: 'Reabilita Sul', especialidade: 'Fisioterapia esportiva', cidade: 'Porto Alegre', uf: 'RS', cnpj: '67.890.123/0001-45', tag: 'reabilitasul', publica: true },
+    { id: 'serena', nome: 'Espaço Serena', especialidade: 'Uroginecologia', cidade: 'São Paulo', uf: 'SP', cnpj: '78.901.234/0001-56', tag: 'serena', publica: false },
   ];
 
   const vinculos: VinculoProfissional[] = [
@@ -147,7 +171,7 @@ export function criarMundo(hoje: Dia): Mundo {
   const agachamento = add(ex('movimento', 'Agachamento na parede', 'BOLHA', 'Costas apoiadas na parede, desça na ida e suba na volta.'));
   const pendulo = add(ex('movimento', 'Pêndulo de ombro', 'DASH', 'Inclinado à frente, deixe o braço balançar de um lado ao outro.'));
   const rotacao = add(ex('movimento', 'Rotação externa com elástico', 'BOLHA', 'Cotovelo junto ao corpo, gire o braço para fora na ida.'));
-  add(ex('movimento', 'Prancha apoiada', 'BOLHA', 'Apoie antebraços e joelhos, mantenha o tronco reto.'));
+  const prancha = add(ex('movimento', 'Prancha apoiada', 'BOLHA', 'Apoie antebraços e joelhos, mantenha o tronco reto.'));
   // Instituto Respira
   const diafragma = add(ex('respira', 'Respiração diafragmática', 'BOLHA', 'Mão na barriga: puxe o ar na ida, enchendo a barriga, e solte na volta.'));
   const costal = add(ex('respira', 'Expansão costal', 'BOLHA', 'Mãos nas costelas: abra o peito na ida e solte o ar devagar na volta.'));
@@ -315,7 +339,8 @@ export function criarMundo(hoje: Dia): Mundo {
     ultimaConsulta: d(-12),
     proximaConsulta: { dia: d(1), hora: '08:30' },
   });
-  simular(presc(dpoc.id, caminhada, { series: 3, repeticoes: 12, ida: 2, volta: 2, descanso: 40 }, 1, d(-40)), -1, 0.92, 31);
+  const pCaminhadaOtavio = presc(dpoc.id, caminhada, { series: 3, repeticoes: 12, ida: 2, volta: 2, descanso: 40 }, 1, d(-40));
+  simular(pCaminhadaOtavio, -1, 0.92, 31);
   simular(presc(dpoc.id, costal, { series: 2, repeticoes: 6, ida: 3, volta: 3, descanso: 20 }, 1, d(-40)), -1, 0.9, 32);
 
   const vestibular = acomp({
@@ -328,7 +353,8 @@ export function criarMundo(hoje: Dia): Mundo {
     ultimaConsulta: null,
     proximaConsulta: { dia: d(8), hora: '14:00' },
   });
-  simular(presc(vestibular.id, olhar, { series: 2, repeticoes: 6, ida: 3, volta: 3, descanso: 15 }, 1, d(-6)), -1, 0.85, 41, -1);
+  const pOlharLucia = presc(vestibular.id, olhar, { series: 2, repeticoes: 6, ida: 3, volta: 3, descanso: 15 }, 1, d(-6));
+  simular(pOlharLucia, -1, 0.85, 41, -1);
   simular(presc(vestibular.id, unipodal, { series: 2, repeticoes: 4, ida: 3, volta: 3, descanso: 10 }, 1, d(-6)), -1, 0.8, 42, -1);
 
   acomp({
@@ -341,6 +367,52 @@ export function criarMundo(hoje: Dia): Mundo {
     ultimaConsulta: d(-10),
     proximaConsulta: null,
   });
+
+  const cervical = acomp({
+    clinicaId: 'movimento',
+    pacienteId: 'eduardo',
+    profissionalId: 'rafael',
+    titulo: 'Dor cervical e postura',
+    situacao: 'ATIVO',
+    inicio: d(-20),
+    ultimaConsulta: d(-6),
+    proximaConsulta: { dia: d(2), hora: '17:00' },
+  });
+  simular(presc(cervical.id, prancha, { series: 3, repeticoes: 5, ida: 4, volta: 2, descanso: 20 }, 1, d(-20)), -1, 0.82, 51, -3);
+  simular(presc(cervical.id, rotacao, { series: 2, repeticoes: 10, ida: 2, volta: 2, descanso: 20 }, 2, d(-20)), -1, 0.8, 52, -3);
+
+  const quadril = acomp({
+    clinicaId: 'movimento',
+    pacienteId: 'gabriela',
+    profissionalId: 'rafael',
+    titulo: 'Artrose de quadril',
+    situacao: 'ATIVO',
+    inicio: d(-35),
+    ultimaConsulta: d(-14),
+    proximaConsulta: { dia: d(0), hora: '10:30' },
+  });
+  simular(presc(quadril.id, agachamento, { series: 2, repeticoes: 6, ida: 4, volta: 3, descanso: 25 }, 2, d(-35)), -1, 0.78, 61);
+  simular(presc(quadril.id, ponte, { series: 3, repeticoes: 8, ida: 3, volta: 2, descanso: 20 }, 1, d(-35)), -1, 0.74, 62);
+
+  const lombar = acomp({
+    clinicaId: 'movimento',
+    pacienteId: 'carla',
+    profissionalId: 'rafael',
+    titulo: 'Lombalgia aguda',
+    situacao: 'ATIVO',
+    inicio: d(-12),
+    ultimaConsulta: null,
+    proximaConsulta: { dia: d(9), hora: '09:00' },
+  });
+  simular(presc(lombar.id, prancha, { series: 2, repeticoes: 4, ida: 3, volta: 2, descanso: 20 }, 1, d(-12)), -1, 0.3, 71);
+  simular(presc(lombar.id, ponte, { series: 2, repeticoes: 6, ida: 3, volta: 2, descanso: 15 }, 1, d(-12)), -1, 0.28, 72);
+
+  /* O começo do dia no trilho ao vivo: duas execuções de hoje, com hora. A do
+     Otávio já tem feedback; a da Lúcia ainda espera o "conte como foi". */
+  execucoes.push(
+    { id: id('exe'), prescricaoId: pCaminhadaOtavio.id, dia: hoje, hora: '07:42', dificuldade: 2, observacao: 'Subi a escada sem parar.', vistoPeloProfissional: false },
+    { id: id('exe'), prescricaoId: pOlharLucia.id, dia: hoje, hora: '08:15', dificuldade: null, observacao: null, vistoPeloProfissional: false },
+  );
 
   const solicitacoes: Solicitacao[] = [
     { id: id('sol'), clinicaId: 'movimento', nome: 'Renata Costa', tipo: 'PACIENTE', em: d(-1) },
@@ -368,6 +440,7 @@ export function criarMundo(hoje: Dia): Mundo {
     prescricoes,
     execucoes,
     solicitacoes,
+    pedidosEnviados: [],
     historico,
     recordes: { marina: 30 },
     modoSeguro: { rafael: false },

@@ -23,9 +23,11 @@ export function AppLayout() {
         {/* 36, o mesmo da landing: a mesma marca em dois tamanhos lê como dois produtos. */}
         <LogoHorizontal height={36} />
       </CabecalhoApp>
-      <div id="conteudo-app" className={styles.conteudo}>
+      {/* O marco principal é da casca, e não de cada tela: assim a mesma tela (o
+          acompanhamento) cabe aqui e dentro do painel do profissional, que tem o seu. */}
+      <main id="conteudo-app" className={styles.conteudo}>
         <Outlet />
-      </div>
+      </main>
     </div>
   );
 }

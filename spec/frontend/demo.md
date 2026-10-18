@@ -98,10 +98,17 @@ Do lado do paciente:
 
 Do lado do profissional:
 
-4. **Início:** as clínicas dele com o cargo em cada uma e o que pede atenção.
-5. **Clínica:** os acompanhamentos dele ali e as seções que o cargo libera.
+4. **Painel da clínica** (F12, [painel-profissional.md](painel-profissional.md)):
+   abre na última clínica, em Pacientes, com quem pede atenção no topo. Ler o
+   feedback, marcar a consulta, aprovar ou recusar um pedido e trocar de clínica
+   funcionam ali mesmo, na memória da aba.
+5. **Ao vivo:** de tempos em tempos, um paciente fictício do profissional faz um
+   exercício liberado e responde o feedback, de preferência na clínica aberta; o
+   evento aparece no trilho com "agora" e a linha do paciente sobe para "Pedem sua
+   atenção". São no máximo oito por sessão.
 6. **Acompanhamento:** prescrições, adesão por semana, dificuldade por semana e a
-   lista de execuções com a marca do que ele ainda não viu.
+   lista de execuções com a marca do que ele ainda não viu, dentro do painel.
+7. **Nova clínica:** criar a própria ou procurar uma pública e pedir para entrar.
 
 ## O minijogo
 
@@ -118,7 +125,9 @@ houver backend; a API de demonstração responde `GET /api/minijogos`.
 - **Meta:** as telas da demo serem as do produto, reaproveitadas sem reescrita
   quando o backend chegar.
 - **Não é meta:** gestão completa na demo (editar clínica, convidar, prescrever,
-  agenda editável, pagamentos). As seções aparecem conforme o cargo, só leitura.
+  permissões, pagamentos). As seções de gestão (exercícios, equipe, histórico,
+  dados da clínica) aparecem conforme o cargo, só leitura. As ações do dia a dia
+  (feedback, consulta, pedido de vínculo, criar e procurar clínica) funcionam.
 - **Seria fracasso:** um número que pareça resultado real do produto; uma tela que
   só existe na demo; a demo pesar na landing de quem não a abre; o jogo acelerar
   ou pular descanso.

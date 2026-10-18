@@ -1,0 +1,55 @@
+.feedbacks {
+  display: grid;
+  justify-items: start;
+  gap: var(--cp-space-4);
+}
+
+.lista {
+  display: grid;
+  gap: var(--cp-space-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feedback {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--cp-space-3);
+}
+
+/* A dificuldade como número num poço pequeno: é dado que se lê de relance. */
+.nota {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--cp-radius-sm);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.texto {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.exercicio {
+  color: var(--cp-ink);
+  font-weight: 700;
+}
+
+.dia {
+  color: var(--cp-text-soft);
+  font-weight: 400;
+}
+
+.observacao {
+  color: var(--cp-text);
+}

@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { rotuloDoCargo, secoesDoCargo } from './cargo.ts';
+import { iconeDoCargo, itensDoMenu, rotuloDoCargo } from './cargo.ts';
 
 describe('cargo na clínica', () => {
   it('responsável é o dono', () => {
     assert.equal(rotuloDoCargo({ responsavel: true, permissoes: [] }), 'Responsável');
+    assert.equal(iconeDoCargo({ responsavel: true, permissoes: [] }), 'workspace_premium');
   });
 
   it('sem permissões é profissional', () => {
     assert.equal(rotuloDoCargo({ responsavel: false, permissoes: [] }), 'Profissional');
+    assert.equal(iconeDoCargo({ responsavel: false, permissoes: [] }), 'person');
   });
 
   it('com permissões, os nomes delas em lista natural', () => {
@@ -16,11 +18,11 @@ describe('cargo na clínica', () => {
     assert.equal(rotuloDoCargo({ responsavel: false, permissoes: ['EXERCICIOS', 'PACIENTES', 'AGENDA'] }), 'Exercícios, pacientes e agenda');
   });
 
-  it('as seções seguem o que o painel trouxe, na ordem do trabalho', () => {
-    assert.deepEqual(secoesDoCargo({ meusAcompanhamentos: [] }), ['acompanhamentos']);
+  it('o menu traz pacientes e agenda sempre, e o resto só quando o painel trouxe a seção', () => {
+    assert.deepEqual(itensDoMenu({ meusAcompanhamentos: [] }), ['pacientes', 'agenda']);
     assert.deepEqual(
-      secoesDoCargo({ meusAcompanhamentos: [], historico: [], solicitacoes: [], agendaDaEquipe: [] }),
-      ['acompanhamentos', 'solicitacoes', 'agenda', 'historico'],
+      itensDoMenu({ meusAcompanhamentos: [], historico: [], agendaDaEquipe: [], dados: { cnpj: '', tag: '', publica: true } }),
+      ['pacientes', 'agenda', 'historico', 'clinica'],
     );
   });
 });
