@@ -325,7 +325,7 @@ export function CadastroForm({
 
         <div className={styles.acoes}>
           {ehFisio && etapaAtual === 2 && (
-            <Button type="button" variant="neu" compact onClick={voltar} disabled={enviando}>
+            <Button type="button" variant="link" compact onClick={voltar} disabled={enviando}>
               Voltar
             </Button>
           )}

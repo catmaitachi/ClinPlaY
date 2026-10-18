@@ -84,7 +84,7 @@ export function FormularioConselho({ admin }: FormularioConselhoProps) {
         </Button>
         <Button
           type="button"
-          variant="ghost"
+          variant="link"
           compact
           inline
           onClick={admin.fechar}

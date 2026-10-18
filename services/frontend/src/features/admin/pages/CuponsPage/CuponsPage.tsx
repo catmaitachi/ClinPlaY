@@ -29,7 +29,7 @@ export function CuponsPage() {
   return <div className={styles.pilha}>
     <form className={styles.barra} onSubmit={buscar} role="search" aria-label="Buscar cupons">
       <div className={styles.busca}><TextField label="Buscar por código ou descrição" type="search" name="busca" maxLength={100} /></div>
-      <Button inline variant="secondary" type="submit">Buscar</Button>
+      <Button inline variant="link" type="submit">Buscar</Button>
       <Button inline disabled={acao.enviando} onClick={() => { setAberto(aberto === 'novo' ? null : 'novo'); setConfirmando(null); acao.limpar(); }}>Novo cupom</Button>
     </form>
     {acao.erro && <Callout tom="erro" role="alert">{acao.erro}</Callout>}

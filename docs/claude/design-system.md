@@ -184,8 +184,13 @@ espessura: numa linha centrada é isso que alinha o texto dele ao centro da FACE
 da tecla, e não ao do conjunto face mais espessura. Medido: os dois centros caem
 no mesmo pixel.
 
-Aplicado na landing (cabeçalho, hero, chamada final). O resto do app ainda usa
-`neu` e `ghost` ao lado da tecla em alguns lugares; a troca é a próxima etapa.
+Aplicado no site inteiro (17/10/2026): o "Voltar" do cadastro, o "Sair" da
+conta desabilitada, o "Cancelar" dos formulários do perfil, dos conselhos e do
+recorte de avatar, o "Buscar" de usuários e cupons (vizinho de "Nova conta" e
+"Novo cupom") e a entrada da 404. Continuam caixa as ações que NÃO dividem linha
+com uma tecla: um botão de apoio sozinho (o "Reenviar link" da recuperação, o
+"Sair" da conta em análise) e os grupos só de apoio do painel de usuário e das
+linhas de conselho. A regra é de vizinhança, não de variante proibida.
 
 ### Raio: a escala tem regra de uso
 

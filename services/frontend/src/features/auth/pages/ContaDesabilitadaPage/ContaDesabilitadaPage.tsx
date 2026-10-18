@@ -78,7 +78,7 @@ export function ContaDesabilitadaPage() {
           {enviando ? 'Reativando…' : 'Reativar minha conta'}
         </Button>
 
-        <Button type="button" variant="secondary" compact onClick={() => void sair()}>
+        <Button type="button" variant="link" compact onClick={() => void sair()}>
           Sair
         </Button>
       </div>

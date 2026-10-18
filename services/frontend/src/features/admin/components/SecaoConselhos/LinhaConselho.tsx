@@ -107,7 +107,7 @@ export function LinhaConselho({ conselho, admin }: LinhaConselhoProps) {
             </Button>
             <Button
               type="button"
-              variant="ghost"
+              variant="link"
               size="sm"
               inline
               onClick={admin.fechar}

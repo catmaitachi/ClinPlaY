@@ -22,7 +22,7 @@ export function UsuariosPage() {
           <SelectField label="Papel" name="papel" options={[{ value: '', label: 'Todos os papéis' }, ...OPCOES_PAPEL]} />
           <SelectField label="Situação" name="situacao" options={OPCOES_SITUACAO} />
         </div>
-        <Button type="submit" inline variant="secondary">Buscar</Button>
+        <Button type="submit" inline variant="link">Buscar</Button>
         <Button inline disabled={acao.enviando || !consulta.dados?.credenciaisConfiguradas} onClick={() => abrir('novo')}>Nova conta</Button>
       </form>
       {consulta.dados && !consulta.dados.credenciaisConfiguradas && <Callout tom="aviso">Criação de contas e recuperação de senha estão indisponíveis. Contate o responsável pelo sistema.</Callout>}

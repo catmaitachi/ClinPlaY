@@ -123,7 +123,7 @@ export function Formulario({ dados, edicao }: FormularioProps) {
         </Button>
         <Button
           type="button"
-          variant="ghost"
+          variant="link"
           compact
           inline
           onClick={edicao.cancelar}

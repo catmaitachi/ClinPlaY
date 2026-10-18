@@ -128,7 +128,7 @@ export function DadosPessoais({ usuario, edicao }: DadosPessoaisProps) {
             </Button>
             <Button
               type="button"
-              variant="ghost"
+              variant="link"
               compact
               inline
               onClick={edicao.cancelar}
