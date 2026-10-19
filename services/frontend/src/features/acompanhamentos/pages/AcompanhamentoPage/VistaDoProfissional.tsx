@@ -21,8 +21,8 @@ type Props = { a: AcompanhamentoDto; hoje: string; aoMudar: () => void };
 const semana = (iso: string) => dataCurta(iso).split(', ')[1];
 
 /**
- * O acompanhamento visto pelo profissional (ACO-08, ACO-13): a barra até a consulta
- * e, embaixo dela, a adesão por semana; os exercícios num carrossel, um por vez
+ * O acompanhamento visto pelo profissional (ACO-08, ACO-13): num quadro só, a
+ * barra até a consulta e, ao lado, a adesão por semana em linha baixa; os exercícios num carrossel, um por vez
  * na largura toda (o vídeo, o que foi prescrito, como está, a dificuldade em
  * linha e, recolhidas, as execuções), com o que ainda não foi visto marcado no
  * nome de cada um. Quem pode mudar o acompanhamento ajusta e
@@ -60,20 +60,23 @@ export function VistaDoProfissional({ a, hoje, aoMudar }: Props) {
 
   return (
     <>
+      {/* Um quadro só: a barra até a consulta e, ao lado, a adesão em linha baixa. */}
       <section className={styles.visao} aria-label="Visão geral">
-        <div className={styles.quadro}>
-          <h2 className={styles.rotulo}>Até a consulta</h2>
-          <BarraAteAConsulta barra={a.barra} tamanho="grande" />
+        <div className={styles.linha}>
+          <div className={styles.metade}>
+            <h2 className={styles.rotulo}>Até a consulta</h2>
+            <BarraAteAConsulta barra={a.barra} tamanho="grande" />
+          </div>
+          <figure className={styles.metade}>
+            <figcaption className={styles.rotulo}>Adesão por semana</figcaption>
+            {graficos.erro && <Callout tom="erro">{graficos.erro}</Callout>}
+            {adesao ? (
+              <LineChart compacto preencher rotulo="Adesão por semana, em porcentagem" pontos={adesao} maximo={100} marcas={[0, 100]} formatar={(v) => `${v}%`} vazio="Sem semana para medir ainda." />
+            ) : (
+              !graficos.erro && <div className={styles.esperando} aria-busy="true" aria-label="Carregando a adesão" />
+            )}
+          </figure>
         </div>
-        <figure className={styles.quadro}>
-          <figcaption className={styles.rotulo}>Adesão por semana</figcaption>
-          {graficos.erro && <Callout tom="erro">{graficos.erro}</Callout>}
-          {adesao ? (
-            <LineChart rotulo="Adesão por semana, em porcentagem" pontos={adesao} maximo={100} marcas={[0, 50, 100]} formatar={(v) => `${v}%`} vazio="Sem semana para medir ainda." />
-          ) : (
-            !graficos.erro && <div className={styles.esperando} aria-busy="true" aria-label="Carregando a adesão" />
-          )}
-        </figure>
       </section>
 
       {acao.erro && <Callout tom="erro">{acao.erro}</Callout>}

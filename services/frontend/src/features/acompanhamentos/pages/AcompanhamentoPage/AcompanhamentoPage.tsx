@@ -72,10 +72,13 @@ export function AcompanhamentoPage() {
             aoMudar={mudou}
             quem={
               <p className={styles.quem}>
-                <span>
-                  <Simbolo nome="domain" tamanho={1.05} />
-                  {a.clinica.nome}
-                </span>
+                {/* No painel, a clínica é a que está aberta: dizer de novo só pesa. */}
+                {ehPaciente && (
+                  <span>
+                    <Simbolo nome="domain" tamanho={1.05} />
+                    {a.clinica.nome}
+                  </span>
+                )}
                 <span>
                   <Simbolo nome="person" tamanho={1.05} />
                   {ehPaciente ? a.profissional.nome : a.paciente.nome}

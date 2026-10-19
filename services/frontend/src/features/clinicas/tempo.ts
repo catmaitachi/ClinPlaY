@@ -19,6 +19,12 @@ export function quandoFoi(quando: string, agora: Date): string {
   return `${dia}/${mes}`;
 }
 
+/** O grupo do dia, para listas agrupadas: "Hoje", "Ontem" ou "15/10". */
+export function grupoDoDia(quando: string, agora: Date): string {
+  const rotulo = quandoFoi(quando.slice(0, 10), agora);
+  return rotulo === 'hoje' ? 'Hoje' : rotulo === 'ontem' ? 'Ontem' : rotulo;
+}
+
 const DATA_COMPLETA = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** "17 de outubro de 2025", para datas de ficha (paciente desde, vínculo desde). */

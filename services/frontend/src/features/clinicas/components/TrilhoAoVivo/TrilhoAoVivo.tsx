@@ -5,7 +5,7 @@ import { Dificuldade } from '../../../acompanhamentos/components/ListaDeExecucoe
 import { useAcao } from '../../../../hooks/useAcao';
 import { mensagemDeErro, responderSolicitacao } from '../../api';
 import { useClinicaAberta } from '../../contexto';
-import { quandoFoi } from '../../tempo';
+import { grupoDoDia, quandoFoi } from '../../tempo';
 import type { EventoAoVivo, SolicitacaoDeVinculo } from '../../types';
 import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import styles from './TrilhoAoVivo.module.css';
@@ -99,37 +99,62 @@ function Pedido({ s }: { s: SolicitacaoDeVinculo }) {
   );
 }
 
-function Evento({ e }: { e: EventoAoVivo }) {
+/**
+ * Uma linha por acompanhamento no dia: quem, quantas vezes (com mais de uma) e
+ * a nota em pontos (a média, com mais de uma). Os exercícios vão na dica e no
+ * leitor de tela; o dia é o grupo.
+ */
+function Evento({ eventos }: { eventos: EventoAoVivo[] }) {
   const { clinicaId, novos } = useClinicaAberta();
+  const e = eventos[0];
+  const notas = eventos.filter((x) => x.tipo === 'FEEDBACK' && x.dificuldade !== null).map((x) => x.dificuldade as number);
+  const media = notas.length ? Math.round(notas.reduce((t, n) => t + n, 0) / notas.length) : null;
+  const exercicios = eventos.map((x) => x.exercicio).join(', ');
   return (
-    <li data-novo={novos.has(e.id) || undefined}>
-      <Link to={`/clinicas/${clinicaId}/tratamentos/${e.acompanhamentoId}`} className={styles.evento}>
-        <span className={styles.nome}>{e.paciente}</span>
-        <span className={styles.quando}>{quandoFoi(e.quando, new Date())}</span>
-        <span className={styles.exercicio}>
-          {e.exercicio}
-          {e.tipo !== 'FEEDBACK' && <span className="sr-only">, ainda sem feedback</span>}
+    <li data-novo={eventos.some((x) => novos.has(x.id)) || undefined}>
+      <Link to={`/clinicas/${clinicaId}/tratamentos/${e.acompanhamentoId}`} className={styles.evento} title={exercicios}>
+        <span className={styles.nome}>
+          {e.paciente}
+          {eventos.length > 1 && <span className={styles.vezes}> · {eventos.length}</span>}
         </span>
-        {e.tipo === 'FEEDBACK' && (
-          <span className={styles.nota}>
-            <Dificuldade valor={e.dificuldade} />
-          </span>
-        )}
+        <span className="sr-only">
+          , {exercicios}, {quandoFoi(e.quando, new Date())}
+          {media === null ? ', ainda sem feedback' : eventos.length > 1 ? ', dificuldade média' : ''}
+        </span>
+        {media !== null && <Dificuldade valor={media} semNumero />}
       </Link>
     </li>
   );
+}
+
+/** Os eventos agrupados pelo dia e, dentro dele, os seguidos do mesmo acompanhamento numa linha só. */
+function porDia(eventos: readonly EventoAoVivo[]) {
+  const agora = new Date();
+  const grupos: Array<{ dia: string; linhas: EventoAoVivo[][] }> = [];
+  for (const e of eventos) {
+    const dia = grupoDoDia(e.quando, agora);
+    let grupo = grupos.at(-1);
+    if (grupo?.dia !== dia) {
+      grupo = { dia, linhas: [] };
+      grupos.push(grupo);
+    }
+    const linha = grupo.linhas.at(-1);
+    if (linha?.[0].acompanhamentoId === e.acompanhamentoId) linha.push(e);
+    else grupo.linhas.push([e]);
+  }
+  return grupos;
 }
 
 /**
  * O trilho ao vivo (decisão F12): pedidos para entrar (aprovar e recusar com um
  * toque), consultas de hoje e "Feito em casa", o que os pacientes acabaram de
  * fazer. Cada seção recolhe. É discreto de propósito: texto pequeno, sem cartões,
- * duas linhas por evento (quem e quando; o exercício e a nota em pontos, à
- * direita, embaixo da hora); o que chega novo acende por um instante.
+ * os eventos agrupados pelo dia, uma linha por acompanhamento (quem, quantas
+ * vezes e a nota em pontos; os exercícios na dica); o que chega novo acende por um instante.
  */
 export function TrilhoAoVivo() {
   const realceHoje = useRealceDeslizante<HTMLUListElement>(`.${styles.consulta}`);
-  const realceCasa = useRealceDeslizante<HTMLUListElement>(`.${styles.evento}`);
+  const realceCasa = useRealceDeslizante<HTMLDivElement>(`.${styles.evento}`);
   const { aoVivo, clinicaId, novos } = useClinicaAberta();
   const [fechadas, setFechadas] = useState(lerFechadas);
 
@@ -182,11 +207,18 @@ export function TrilhoAoVivo() {
         {aoVivo.eventos.length === 0 ? (
           <p className={styles.vazio}>Quando um paciente fizer um exercício em casa, aparece aqui na hora.</p>
         ) : (
-          <ul ref={realceCasa.ref} className={`${styles.lista} ${realceCasa.classe}`}>
-            {aoVivo.eventos.map((e) => (
-              <Evento key={e.id} e={e} />
+          <div ref={realceCasa.ref} className={`${styles.dias} ${realceCasa.classe}`}>
+            {porDia(aoVivo.eventos).map((g) => (
+              <section key={g.dia} aria-label={g.dia}>
+                <h3 className={styles.dia}>{g.dia}</h3>
+                <ul className={styles.lista}>
+                  {g.linhas.map((linha) => (
+                    <Evento key={linha[0].id} eventos={linha} />
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </div>
         )}
       </SecaoDoTrilho>
 

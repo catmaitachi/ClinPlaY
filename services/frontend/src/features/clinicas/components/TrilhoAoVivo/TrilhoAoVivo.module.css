@@ -124,6 +124,22 @@
   list-style: none;
 }
 
+/* O dia como rótulo do grupo: dito uma vez, em vez de em cada linha. */
+.dias {
+  display: grid;
+  gap: var(--cp-space-3);
+}
+
+.dia {
+  margin: 0 0 var(--cp-space-1);
+  font: inherit;
+  font-size: var(--cp-step--2);
+  font-weight: 800;
+  letter-spacing: var(--cp-tracking-caps);
+  text-transform: uppercase;
+  color: var(--cp-text-muted);
+}
+
 .vazio {
   margin: 0;
   color: var(--cp-text-soft);
@@ -140,6 +156,11 @@
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.vezes {
+  font-weight: 400;
+  color: var(--cp-text-soft);
 }
 
 .detalhe {
@@ -161,9 +182,10 @@
   transition: background var(--cp-dur-fast) var(--cp-ease-out);
 }
 
-/* Duas linhas: quem e quando; o exercício e a nota embaixo. */
+/* Uma linha: quem e, à direita, a nota em pontos. */
 .evento {
   grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
 }
 
 .consulta {
@@ -183,33 +205,12 @@
 
 /* O hover é o realce que desliza de linha em linha (`useRealceDeslizante`). */
 
-.exercicio {
-  overflow: hidden;
-  color: var(--cp-text-soft);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* A dificuldade nos mesmos cinco pontos das execuções, à direita, embaixo da hora. */
-.nota {
-  justify-self: end;
-}
-
-.quando,
-.hora {
-  font-variant-numeric: tabular-nums;
-  color: var(--cp-text-soft);
-  white-space: nowrap;
-}
-
-.quando {
-  justify-self: end;
-}
-
 .hora {
   min-width: 2.75rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--cp-ink);
+  white-space: nowrap;
 }
 
 /* O que acabou de chegar acende e esfria. Sem animação, fica só o fundo. */
@@ -324,7 +325,3 @@
   color: var(--cp-danger-text);
 }
 
-/* Sem nota, o exercício usa a linha inteira. */
-.exercicio:last-child {
-  grid-column: 1 / -1;
-}

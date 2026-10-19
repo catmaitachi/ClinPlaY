@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { dataAbreviada, dataCompleta, quandoFoi } from './tempo.ts';
+import { dataAbreviada, dataCompleta, grupoDoDia, quandoFoi } from './tempo.ts';
 
 const agora = new Date(2026, 9, 18, 10, 30);
 
@@ -28,5 +28,13 @@ describe('data completa', () => {
     assert.equal(dataCompleta('2026-10-18T09:30:00'), '18 de outubro de 2026');
     assert.equal(dataAbreviada('2025-03-07'), '7 mar 2025');
     assert.equal(dataAbreviada('2026-12-31T23:00:00'), '31 dez 2026');
+  });
+});
+
+describe('grupo do dia', () => {
+  it('hoje, ontem ou a data curta, sem a hora', () => {
+    assert.equal(grupoDoDia('2026-10-18T10:29:00', agora), 'Hoje');
+    assert.equal(grupoDoDia('2026-10-17T22:00:00', agora), 'Ontem');
+    assert.equal(grupoDoDia('2026-10-15T08:00:00', agora), '15/10');
   });
 });

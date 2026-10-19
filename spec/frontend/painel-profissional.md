@@ -53,9 +53,9 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   sem caixa, separado do conteúdo por um fio; seções com
   respiro e um fio entre elas): cada seção recolhe e expande, e a
   escolha fica lembrada. Pedidos para entrar (aprovar e recusar em botões só de
-  ícone, para quem tem a permissão), consultas de hoje e "Feito em casa", em duas
-  linhas por evento (quem e quando; o exercício e a nota em pontos, à direita,
-  embaixo da hora), com o que chega novo aceso
+  ícone, para quem tem a permissão), consultas de hoje e "Feito em casa",
+  agrupado pelo dia, uma linha por acompanhamento (quem, quantas vezes e a nota
+  em pontos; o exercício na dica), com o que chega novo aceso
   por um instante e anunciado ao leitor de tela.
 - **Toda aba começa pelo painel de controle**, na mesma ordem: o nome da aba
   (título, com as letras subindo no gesto do título da landing), a busca, o botão

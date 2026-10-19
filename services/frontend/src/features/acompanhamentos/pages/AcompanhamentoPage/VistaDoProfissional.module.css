@@ -1,18 +1,36 @@
-/* A visão geral: a barra até a consulta de ponta a ponta e a adesão embaixo, em coluna. */
+/* A visão geral num quadro de leitura só (fio fino, sem relevo): a barra até a
+   consulta e a adesão lado a lado quando cabem, separadas por um fio; estreito,
+   uma embaixo da outra. */
 .visao {
-  display: grid;
-  gap: var(--cp-space-4);
+  container: visao / inline-size;
+  padding: var(--cp-space-5);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-2xl);
 }
 
-/* Quadro de leitura: fio fino, sem relevo; o que está dentro é o assunto. */
-.quadro {
+.linha {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+@container visao (min-width: 40rem) {
+  .linha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cp-space-6);
+  }
+
+  .metade + .metade {
+    padding-left: var(--cp-space-6);
+    border-left: 1px solid var(--cp-border-faint);
+  }
+}
+
+.metade {
   display: grid;
   align-content: start;
   gap: var(--cp-space-3);
   margin: 0;
-  padding: var(--cp-space-5);
-  border: 1px solid var(--cp-border-soft);
-  border-radius: var(--cp-radius-2xl);
+  min-width: 0;
 }
 
 .rotulo {

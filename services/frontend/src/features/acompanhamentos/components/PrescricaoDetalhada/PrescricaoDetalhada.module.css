@@ -144,13 +144,8 @@
   transform: translateY(0.15em);
 }
 
-/* A receita: duas linhas corridas, cada dado separado por um ponto. */
+/* A receita: uma linha corrida, cada dado separado por um ponto. */
 .receita {
-  display: grid;
-  gap: var(--cp-space-1);
-}
-
-.receita p {
   display: flex;
   align-items: baseline;
   gap: var(--cp-space-3);
@@ -159,7 +154,7 @@
   color: var(--cp-text);
 }
 
-.receita p > :first-child {
+.receita > :first-child {
   flex: none;
   color: var(--cp-text-soft);
   transform: translateY(0.15em);

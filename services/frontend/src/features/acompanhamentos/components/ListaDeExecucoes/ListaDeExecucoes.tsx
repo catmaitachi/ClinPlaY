@@ -16,15 +16,15 @@ type Props = {
   semMarcaDeNovo?: boolean;
 };
 
-/** A dificuldade em cinco pontos e o número: o desenho e o dado, para quem lê de relance. */
-export function Dificuldade({ valor }: { valor: number | null }) {
+/** A dificuldade em cinco pontos e o número: o desenho e o dado, para quem lê de relance. Onde o espaço é pouco, só os pontos. */
+export function Dificuldade({ valor, semNumero = false }: { valor: number | null; semNumero?: boolean }) {
   if (valor === null) return <span className={styles.semFeedback}>sem feedback</span>;
   return (
     <span className={styles.dificuldade} aria-label={`Dificuldade ${valor} de 5`}>
       {Array.from({ length: 5 }, (_, i) => (
         <span key={i} className={styles.pontoDificuldade} data-cheio={i < valor || undefined} aria-hidden="true" />
       ))}
-      <span aria-hidden="true">{valor}</span>
+      {!semNumero && <span aria-hidden="true">{valor}</span>}
     </span>
   );
 }

@@ -300,6 +300,15 @@ depois na quinta rodada):
 - **Vínculo como pílula**: `GestaoDoVinculo` virou a pílula "Desativar" (perigo)
   na cabeça, com a janela que diz a consequência e confirma com a tecla
   vermelha; "Reativar vínculo" segue direto.
+- **Menos densidade** (o Lucas achou o acompanhamento e o "Feito em casa"
+  densos demais): o "Feito em casa" agrupa pelo dia (`grupoDoDia`, o rótulo
+  dito uma vez) e põe numa linha só os eventos seguidos do mesmo acompanhamento:
+  o nome, "· 3" com mais de um e os pontos da nota (a média arredondada, sem o
+  número; `Dificuldade semNumero`). Os exercícios vão na dica e no leitor de
+  tela. No acompanhamento, a barra até a consulta e a adesão (linha baixa,
+  `compacto`) dividem um quadro só, a receita do exercício ficou numa linha
+  (séries × repetições, frequência e duração; o resto está no Ajustar e na
+  Prévia) e a clínica saiu da linha de dados no painel (é a que está aberta).
 - `detalhe.module.css` ficou só com o que o molde não cobre (página, texto, a
   ficha em grade dos tempos, a lista de acompanhamentos e o esqueleto).
 

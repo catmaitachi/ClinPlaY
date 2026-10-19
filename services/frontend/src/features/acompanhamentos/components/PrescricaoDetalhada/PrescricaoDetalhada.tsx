@@ -4,7 +4,6 @@ import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Pilula } from '../../../../components/ui/Pilula/Pilula';
 import { LineChart, type PontoDaLinha } from '../../../../components/ui/LineChart/LineChart';
 import { Simbolo, type NomeSimbolo } from '../../../../components/ui/Simbolo/Simbolo';
-import { metadadosDe } from '../../../minijogo/catalogo';
 import { dataCurta, duracaoAproximada, intervaloPorExtenso, quandoLibera } from '../../formato';
 import { resumoDaPrescricao, type Tendencia } from '../../resumo';
 import type { AcompanhamentoDto, ExecucaoDto, PrescricaoDto, SituacaoDoAcompanhamento } from '../../types';
@@ -153,30 +152,17 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
             </p>
           )}
 
-          {/* A receita em duas linhas de leitura corrida, no lugar de uma ficha de seis caixas. */}
-          <div className={styles.receita}>
-            <p>
-              <Simbolo nome="sports_esports" tamanho={1.05} />
-              <span className={styles.itens}>
-                <span>{metadadosDe(p.minijogo)?.nome}</span>
-                <span>
-                  {p.config.series} × {p.config.repeticoes}
-                </span>
-                <span>
-                  {p.acoes.ida} {p.config.ida} s, {p.acoes.volta.toLowerCase()} {p.config.volta} s
-                </span>
-                <span>descanso {p.config.descanso} s</span>
+          {/* A receita no essencial, numa linha; ida, volta e descanso estão no Ajustar e na Prévia. */}
+          <p className={styles.receita}>
+            <Simbolo nome="repeat" tamanho={1.05} />
+            <span className={styles.itens}>
+              <span>
+                {p.config.series} × {p.config.repeticoes}
               </span>
-            </p>
-            <p>
-              <Simbolo nome="repeat" tamanho={1.05} />
-              <span className={styles.itens}>
-                <span>{intervaloPorExtenso(p.intervaloDias)}</span>
-                <span>{duracaoAproximada(p.config)} por vez</span>
-                <span>desde {dataCurta(p.desde)}</span>
-              </span>
-            </p>
-          </div>
+              <span>{intervaloPorExtenso(p.intervaloDias)}</span>
+              <span>{duracaoAproximada(p.config)} por vez</span>
+            </span>
+          </p>
 
           <dl className={styles.numeros}>
             <div>
