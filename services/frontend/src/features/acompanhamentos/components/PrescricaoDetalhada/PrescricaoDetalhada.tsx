@@ -10,6 +10,7 @@ import type { AcompanhamentoDto, ExecucaoDto, PrescricaoDto, SituacaoDoAcompanha
 import { FormularioDePrescricao } from '../FormularioDePrescricao/FormularioDePrescricao';
 import { CelularDaPrevia, MoldeDoExercicio, OrientacaoDoExercicio, TabelaDeTempos } from '../../../clinicas/components/MoldeDoExercicio/MoldeDoExercicio';
 import { PreviaDoExercicio } from '../../../clinicas/components/PreviaDoExercicio/PreviaDoExercicio';
+import { VideoDoExercicio } from '../../../clinicas/components/VideoDoExercicio/VideoDoExercicio';
 import { ListaDeExecucoes } from '../ListaDeExecucoes/ListaDeExecucoes';
 import styles from './PrescricaoDetalhada.module.css';
 
@@ -58,9 +59,9 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
  * depois de um fio, numa tabela de linhas simples, a receita (com o objetivo) e
  * o que aconteceu em casa (com o estado de hoje). Embaixo de tudo, a um toque, as execuções DESTE exercício (com a
  * marca do que é novo, visível mesmo recolhido). As janelas de "Prévia" e
- * "Ajustar" seguem o molde da tela do exercício (`MoldeDoExercicio`): o celular
- * sozinho à esquerda e, à direita, o vídeo, as instruções, os cuidados e os
- * ajustes, lidos na Prévia e editados no Ajustar.
+ * "Ajustar" seguem o molde da tela do exercício (`MoldeDoExercicio`): o celular e
+ * o vídeo lado a lado e, embaixo, os ajustes (lidos na Prévia, editados no
+ * Ajustar) e as instruções e os cuidados.
  */
 export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje, podeEditar, aoMudar, aoVer, vendo = false }: Props) {
   const [janela, setJanela] = useState<'ajustar' | 'previa' | null>(null);
@@ -91,12 +92,12 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
       <Dialogo aberto={janela === 'previa'} titulo={`${p.exercicio.nome}, como o paciente vê`} largura="largo" aoFechar={fechar}>
         <MoldeDoExercicio
           nivel={3}
-          previa={
+          celular={
             <CelularDaPrevia>
               <PreviaDoExercicio minijogo={p.minijogo} tempos={p.config} acoes={p.acoes} formato="celular" jaRodando />
             </CelularDaPrevia>
           }
-          orientacao={<OrientacaoDoExercicio nivel={3} nome={p.exercicio.nome} video={p.exercicio.video} instrucoes={p.exercicio.instrucoes} cuidados={p.exercicio.cuidados} />}
+          video={<VideoDoExercicio preencher nome={p.exercicio.nome} video={p.exercicio.video} />}
           acaoDosAjustes={
             podeEditar && (
               <Pilula icone="tune" onClick={() => setJanela('ajustar')}>
@@ -105,6 +106,7 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
             )
           }
           ajustes={<TabelaDeTempos grupo="Para este paciente" tempos={p.config} acoes={p.acoes} intervaloDias={p.intervaloDias} objetivo={p.objetivo} />}
+          orientacao={<OrientacaoDoExercicio nivel={3} instrucoes={p.exercicio.instrucoes} cuidados={p.exercicio.cuidados} />}
         />
       </Dialogo>
 

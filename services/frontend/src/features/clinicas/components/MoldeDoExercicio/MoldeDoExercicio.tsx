@@ -3,65 +3,68 @@ import { Celular } from '../../../../components/ui/Celular/Celular';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import type { AcoesDoExercicio, ConfiguracaoDeTempos } from '../../../../lib/minijogos/roteiro';
 import { duracaoAproximada, intervaloPorExtenso } from '../../../acompanhamentos/formato';
-import { VideoDoExercicio } from '../VideoDoExercicio/VideoDoExercicio';
 import styles from './MoldeDoExercicio.module.css';
 
 type Nivel = 2 | 3;
 
 type Props = {
-  /** O celular com o minijogo, sozinho à esquerda. */
-  previa: ReactNode;
-  /** O que o paciente lê (o vídeo, as instruções e os cuidados), à direita, antes dos ajustes. */
-  orientacao?: ReactNode;
+  /** O celular com o minijogo (`CelularDaPrevia`). */
+  celular: ReactNode;
+  /** O vídeo de apoio (`VideoDoExercicio` com `preencher`), ao lado do celular e da altura dele. */
+  video?: ReactNode;
   /** Os tempos: lidos na tela do exercício e na prévia, editados nos formulários. */
   ajustes: ReactNode;
   /** Uma ação ao lado do título dos ajustes (o "Ajustar" da prévia). */
   acaoDosAjustes?: ReactNode;
-  /** O que vale para as duas colunas e vem antes delas (nome, minijogo, exercício). */
+  /** O que o paciente lê (`OrientacaoDoExercicio`, ou os campos dela), embaixo do vídeo. */
+  orientacao?: ReactNode;
+  /** O que vale para o molde todo e vem antes dele (nome, minijogo, exercício). */
   topo?: ReactNode;
-  /** Embaixo das duas colunas: o erro e os botões do formulário. */
+  /** Embaixo de tudo: o erro e os botões do formulário. */
   rodape?: ReactNode;
   /** Na página, o quadro de fio fino da visão geral; na janela, a própria janela é o quadro. */
   quadro?: boolean;
-  /** O nível do título das colunas: 2 na página, 3 dentro de uma janela. */
+  /** O nível dos títulos: 2 na página, 3 dentro de uma janela. */
   nivel?: Nivel;
 };
 
 /**
- * O molde de um exercício, o MESMO na tela da biblioteca e nas janelas do
- * tratamento (Prévia e Ajustar) e nos formulários de exercício: duas colunas
- * separadas por um fio, a "Prévia" (só o celular com o minijogo, que gruda ao
- * rolar) à esquerda e, à direita, o que o paciente lê (o vídeo, as instruções e
- * os cuidados) e, embaixo, os "Ajustes" (os tempos). Estreito, tudo em coluna,
- * com o celular primeiro.
+ * O molde de um exercício, o MESMO na tela da biblioteca, nas janelas do
+ * tratamento (Prévia e Ajustar) e nos formulários de exercício. Uma grade 2 × 2
+ * com fios em cruz: em cima, o que o paciente vê, o celular e o vídeo lado a
+ * lado e da mesma altura; embaixo, cada um com o que é dele: sob o celular, os
+ * ajustes (os tempos que fazem o minijogo rodar); sob o vídeo, o que o paciente
+ * lê (as instruções e os cuidados). Sem vídeo nem orientação (adicionar, antes
+ * de escolher), os ajustes sobem para o lado do celular. Estreito, tudo em
+ * coluna, na mesma ordem.
  */
-export function MoldeDoExercicio({ previa, orientacao, ajustes, acaoDosAjustes, topo, rodape, quadro = false, nivel = 2 }: Props) {
+export function MoldeDoExercicio({ celular, video, ajustes, acaoDosAjustes, orientacao, topo, rodape, quadro = false, nivel = 2 }: Props) {
   const id = useId();
   const Titulo = nivel === 2 ? 'h2' : 'h3';
+  const completo = Boolean(video || orientacao);
   return (
     <div className={styles.molde} data-quadro={quadro || undefined}>
       {topo && <div className={styles.topo}>{topo}</div>}
-      <div className={styles.metades}>
-        <section className={styles.metade} aria-labelledby={`${id}-previa`}>
-          <Titulo id={`${id}-previa`} className={styles.titulo}>
-            <Simbolo nome="sports_esports" tamanho={1.15} className={styles.icone} />
-            Prévia
-          </Titulo>
-          {previa}
+      <div className={styles.grade} data-completo={completo || undefined}>
+        <section className={styles.celular} aria-label="Prévia no celular">
+          {celular}
         </section>
-        <div className={styles.metade}>
-          {orientacao && <div className={styles.lido}>{orientacao}</div>}
-          <section className={styles.ajustes} aria-labelledby={`${id}-ajustes`}>
-            <div className={styles.cabeca}>
-              <Titulo id={`${id}-ajustes`} className={styles.titulo}>
-                <Simbolo nome="tune" tamanho={1.15} className={styles.icone} />
-                Ajustes
-              </Titulo>
-              {acaoDosAjustes}
-            </div>
-            {ajustes}
+        {completo && (
+          <section className={styles.video} aria-label="Vídeo de apoio">
+            {video}
           </section>
-        </div>
+        )}
+        <section className={styles.ajustes} aria-labelledby={`${id}-ajustes`}>
+          <div className={styles.cabeca}>
+            <Titulo id={`${id}-ajustes`} className={styles.titulo}>
+              <Simbolo nome="tune" tamanho={1.15} className={styles.icone} />
+              Ajustes
+            </Titulo>
+            {acaoDosAjustes}
+          </div>
+          {ajustes}
+        </section>
+        {completo && <div className={styles.orientacao}>{orientacao}</div>}
       </div>
       {rodape}
     </div>
@@ -71,7 +74,7 @@ export function MoldeDoExercicio({ previa, orientacao, ajustes, acaoDosAjustes, 
 /** O celular da prévia; sem o que rodar, a tela diz por quê. */
 export function CelularDaPrevia({ children, semPrevia }: { children: ReactNode | null; semPrevia?: string }) {
   return (
-    <div className={styles.celular}>
+    <div className={styles.aparelho}>
       <Celular>
         {children ?? (
           <p className={styles.semPrevia}>
@@ -85,35 +88,32 @@ export function CelularDaPrevia({ children, semPrevia }: { children: ReactNode |
 }
 
 type OrientacaoProps = {
-  nome: string;
-  video: string | null;
   instrucoes: string;
   cuidados: string | null;
-  /** Sem vídeo, quem edita vê o convite para adicionar um. */
-  aoAdicionarVideo?: () => void;
   nivel?: Nivel;
 };
 
-/** O que o paciente lê, ao lado do celular: o vídeo, as instruções e os cuidados. */
-export function OrientacaoDoExercicio({ nome, video, instrucoes, cuidados, aoAdicionarVideo, nivel = 2 }: OrientacaoProps) {
+/** O que o paciente lê, embaixo do vídeo: as instruções e os cuidados, cada um com o seu título. */
+export function OrientacaoDoExercicio({ instrucoes, cuidados, nivel = 2 }: OrientacaoProps) {
   const id = useId();
-  const Rotulo = nivel === 2 ? 'h3' : 'h4';
+  const Titulo = nivel === 2 ? 'h2' : 'h3';
   return (
-    <div className={styles.orientacao}>
-      <VideoDoExercicio nome={nome} video={video} aoAdicionar={aoAdicionarVideo} />
-      <section aria-labelledby={`${id}-instrucoes`}>
-        <Rotulo id={`${id}-instrucoes`} className={styles.rotulo}>
+    <>
+      <section className={styles.leitura} aria-labelledby={`${id}-instrucoes`}>
+        <Titulo id={`${id}-instrucoes`} className={styles.titulo}>
+          <Simbolo nome="format_list_numbered" tamanho={1.15} className={styles.icone} />
           Instruções
-        </Rotulo>
+        </Titulo>
         <p className={styles.texto}>{instrucoes}</p>
       </section>
-      <section aria-labelledby={`${id}-cuidados`}>
-        <Rotulo id={`${id}-cuidados`} className={styles.rotulo}>
+      <section className={styles.leitura} aria-labelledby={`${id}-cuidados`}>
+        <Titulo id={`${id}-cuidados`} className={styles.titulo}>
+          <Simbolo nome="flag" tamanho={1.15} className={`${styles.icone} ${styles.aviso}`} />
           Cuidados
-        </Rotulo>
+        </Titulo>
         <p className={cuidados ? styles.cuidados : styles.suave}>{cuidados ?? 'Nenhum cuidado registrado.'}</p>
       </section>
-    </div>
+    </>
   );
 }
 
@@ -126,14 +126,16 @@ type TabelaProps = {
   objetivo?: string | null;
 };
 
-/** Os tempos lidos, numa tabela só de fios entre as linhas: o rótulo à esquerda, o valor à direita. */
+/**
+ * Os tempos lidos, numa tabela só de fios entre as linhas: o rótulo à esquerda, o
+ * valor à direita. Séries com repetições e ida com volta dividem a linha, como na
+ * receita do acompanhamento: a tabela fica da altura do que se lê ao lado.
+ */
 export function TabelaDeTempos({ grupo, tempos, acoes, intervaloDias, objetivo }: TabelaProps) {
   const linhas: Array<[string, ReactNode]> = [
     ...(objetivo ? ([['Objetivo', objetivo]] as Array<[string, ReactNode]>) : []),
-    ['Séries', tempos.series],
-    ['Repetições', tempos.repeticoes],
-    ['Ida', `${acoes.ida} · ${tempos.ida} s`],
-    ['Volta', `${acoes.volta} · ${tempos.volta} s`],
+    ['Séries', `${tempos.series} × ${tempos.repeticoes}`],
+    ['Ida e volta', `${acoes.ida} ${tempos.ida} s · ${acoes.volta} ${tempos.volta} s`],
     ['Descanso', `${tempos.descanso} s`],
     ['Intervalo', intervaloPorExtenso(intervaloDias)],
     ['Por vez', duracaoAproximada(tempos)],

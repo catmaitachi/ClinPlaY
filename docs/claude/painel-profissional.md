@@ -224,20 +224,29 @@ Sétima rodada (18/10/2026):
   linha começa no x do nome (`.dentro > *` recua o padding, a foto e o vão).
   "Marcar todos como vistos" é `Pilula` com `done_all`.
 - **`MoldeDoExercicio`** (19/10/2026, substituiu o `FormularioComCelular`): o
-  molde de todo exercício no painel, em duas colunas com um fio no meio. À
-  esquerda, na largura do aparelho, só a "Prévia" (`sports_esports`,
-  `CelularDaPrevia`), que gruda ao rolar; à direita, `orientacao` (o
-  `OrientacaoDoExercicio` com o vídeo, as instruções e os cuidados, ou os campos
-  deles) e, depois de um fio, os "Ajustes" (`tune`: a `TabelaDeTempos` lida ou
-  os campos). O Lucas pediu o celular sozinho à esquerda depois de ver a
-  primeira versão, em que a prévia levava também o vídeo e os textos. Seis lugares: a tela do
-  exercício (`quadro`, o fio fino da visão geral), as janelas de Prévia (com
-  "Ajustar" ao lado do título, que troca de janela) e Ajustar do tratamento,
-  adicionar ao acompanhamento e criar e editar exercício (`topo` com nome e
-  minijogo, ou o exercício escolhido; `rodape` com o erro e os botões). Quem
-  decide as colunas é a largura do molde (contêiner `molde`, 40rem), não a da
-  tela; estreito, tudo em coluna, com o celular primeiro. O minijogo se escolhe
-  num `SelectField`, não num `Segmentado`: serão N minijogos.
+  molde de todo exercício no painel, uma grade 2 × 2 com fios em cruz (cada
+  célula encosta na outra e leva o próprio fio até a borda, por isso o cruzamento
+  não falha). Em cima, o que o paciente vê: `celular` (`CelularDaPrevia`) e
+  `video` (`VideoDoExercicio preencher`, que perde o 16:9 e estica até a altura
+  do celular, com o player 16:9 centrado dentro). Embaixo, cada coluna com o que
+  é dela: sob o celular, os "Ajustes" (`tune`, a `TabelaDeTempos` lida ou os
+  campos), que fazem o minijogo rodar; sob o vídeo, `orientacao` (o
+  `OrientacaoDoExercicio`, "Instruções" e "Cuidados" com título e ícone iguais
+  aos dos ajustes, ou os campos deles). Os três títulos de baixo têm a altura da
+  pílula (44px), então começam na mesma linha com ou sem "Ajustar". A tabela
+  junta séries com repetições ("3 × 8") e ida com volta numa linha, para ficar
+  da altura do que se lê ao lado. Seis lugares: a tela do exercício (`quadro`),
+  as janelas de Prévia (com "Ajustar" ao lado do título, que troca de janela) e
+  Ajustar do tratamento, adicionar ao acompanhamento (sem vídeo nem orientação:
+  uma linha só, o celular e os ajustes) e criar e editar exercício (`topo` com
+  nome e minijogo; o campo do link fica embaixo do vídeo, e o vídeo só carrega
+  com um link que vira player). Quem decide as colunas é a largura do molde
+  (contêiner `molde`, 40rem); estreito, tudo em coluna na mesma ordem, o vídeo
+  de volta ao 16:9. O minijogo se escolhe num `SelectField`, não num
+  `Segmentado`: serão N minijogos. Histórico: a primeira versão tinha a prévia
+  (celular, vídeo e textos) e os ajustes lado a lado; depois o celular sozinho
+  à esquerda; o Lucas pediu celular e vídeo lado a lado, do mesmo tamanho, e o
+  resto numa linha embaixo.
 - **Exercício** (`ExercicioPage`): a cabeça dos detalhes e o molde num quadro.
   "Editar" e "Excluir" são pílulas; excluir
   confirma com a tecla `perigo` e volta à biblioteca. "Novo" (`NovoExercicio`) na

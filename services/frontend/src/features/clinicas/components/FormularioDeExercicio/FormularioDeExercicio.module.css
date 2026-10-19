@@ -33,3 +33,11 @@
   font-size: var(--cp-step--1);
   color: var(--cp-danger-text);
 }
+
+/* O vídeo e o campo do link, na célula ao lado do celular: o palco fica com a
+   altura que sobra. */
+.video {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--cp-space-4);
+}

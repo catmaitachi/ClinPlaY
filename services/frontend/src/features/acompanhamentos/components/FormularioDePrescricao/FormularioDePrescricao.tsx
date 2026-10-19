@@ -11,6 +11,7 @@ import { ACOES_PADRAO, type CampoDeTempo, type ConfiguracaoDeTempos } from '../.
 import { CelularDaPrevia, MoldeDoExercicio, OrientacaoDoExercicio } from '../../../clinicas/components/MoldeDoExercicio/MoldeDoExercicio';
 import { CamposDasAcoes } from '../../../clinicas/components/CamposDasAcoes/CamposDasAcoes';
 import { PreviaDoExercicio } from '../../../clinicas/components/PreviaDoExercicio/PreviaDoExercicio';
+import { VideoDoExercicio } from '../../../clinicas/components/VideoDoExercicio/VideoDoExercicio';
 import type { ExercicioDaBiblioteca } from '../../../clinicas/types';
 import { metadadosDe } from '../../../minijogo/catalogo';
 import { adicionarPrescricao, alterarPrescricao, mensagemDeErro } from '../../api';
@@ -38,8 +39,8 @@ type Props = { aoSalvar: (a: AcompanhamentoDto) => void; aoCancelar: () => void 
  * o profissional ajusta para o paciente. Os limites são os dos minijogos; o
  * servidor confere de novo e o erro volta no campo. Mudar a prescrição vale dali
  * em diante (ACO-Q8), e o formulário diz isso. O molde é o `MoldeDoExercicio`, o
- * mesmo da tela do exercício na biblioteca: à esquerda, o celular rodando com o
- * formulário; à direita, o que o paciente lê e, nos ajustes, os campos.
+ * mesmo da tela do exercício na biblioteca: o celular rodando com o formulário ao
+ * lado do vídeo e, embaixo, os campos (nos ajustes) e o que o paciente lê.
  */
 export function FormularioDePrescricao(props: Props) {
   const inicial: EdicaoDePrescricao & { exercicioId: string } =
@@ -107,22 +108,13 @@ export function FormularioDePrescricao(props: Props) {
           )
         }
         // A prévia roda com o formulário: mudou um tempo ou um nome, ela volta ao início com o novo.
-        previa={
+        celular={
           <CelularDaPrevia semPrevia={minijogo ? 'Confira os tempos para ver a prévia.' : 'Escolha o exercício para ver a prévia.'}>
             {minijogo && temposValidos ? <PreviaDoExercicio key={JSON.stringify([dados.config, acoes])} minijogo={minijogo} tempos={dados.config} acoes={acoes} formato="celular" /> : null}
           </CelularDaPrevia>
         }
-        orientacao={
-          props.modo === 'ajustar' && (
-            <OrientacaoDoExercicio
-              nivel={3}
-              nome={props.prescricao.exercicio.nome}
-              video={props.prescricao.exercicio.video}
-              instrucoes={props.prescricao.exercicio.instrucoes}
-              cuidados={props.prescricao.exercicio.cuidados}
-            />
-          )
-        }
+        video={props.modo === 'ajustar' && <VideoDoExercicio preencher nome={props.prescricao.exercicio.nome} video={props.prescricao.exercicio.video} />}
+        orientacao={props.modo === 'ajustar' && <OrientacaoDoExercicio nivel={3} instrucoes={props.prescricao.exercicio.instrucoes} cuidados={props.prescricao.exercicio.cuidados} />}
         ajustes={
           <>
             <div className={styles.largo}>

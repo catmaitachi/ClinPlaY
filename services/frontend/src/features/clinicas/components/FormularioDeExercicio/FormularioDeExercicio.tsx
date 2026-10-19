@@ -8,6 +8,7 @@ import { TextField } from '../../../../components/ui/TextField/TextField';
 import { useAcao } from '../../../../hooks/useAcao';
 import { ApiError } from '../../../../lib/api';
 import { validar } from '../../../../lib/minijogos/limites';
+import { enderecoDoPlayer } from '../../../../lib/video/video';
 import { ACOES_PADRAO, type CampoDeTempo } from '../../../../lib/minijogos/roteiro';
 import { duracaoAproximada } from '../../../acompanhamentos/formato';
 import { MINIJOGOS, type MinijogoId } from '../../../minijogo/catalogo';
@@ -16,6 +17,7 @@ import type { DetalheDoExercicio, EdicaoDeExercicio } from '../../types';
 import { CamposDasAcoes } from '../CamposDasAcoes/CamposDasAcoes';
 import { CelularDaPrevia, MoldeDoExercicio } from '../MoldeDoExercicio/MoldeDoExercicio';
 import { PreviaDoExercicio } from '../PreviaDoExercicio/PreviaDoExercicio';
+import { VideoDoExercicio } from '../VideoDoExercicio/VideoDoExercicio';
 import styles from './FormularioDeExercicio.module.css';
 
 const TEMPOS: Array<{ campo: CampoDeTempo; rotulo: string; dica?: string }> = [
@@ -46,9 +48,10 @@ type Props = { clinicaId: string; aoSalvar: (e: DetalheDoExercicio) => void; aoC
 /**
  * Criar ou editar um exercício da biblioteca (EXE-03), na janela larga e no
  * molde de exercício (`MoldeDoExercicio`, o mesmo da tela do exercício e das
- * janelas do tratamento): em cima, o nome e o minijogo; à esquerda, o celular
- * rodando com o formulário; à direita, o que o paciente lê (vídeo, instruções,
- * cuidados) e, nos ajustes, os nomes da ida e da volta e os tempos recomendados. Os limites são os dos
+ * janelas do tratamento): em cima, o nome e o minijogo; depois, o celular rodando
+ * com o formulário ao lado do vídeo, com o campo do link embaixo dele; depois,
+ * os ajustes (os nomes da ida e da volta e os tempos recomendados) e o que o
+ * paciente lê (as instruções e os cuidados). Os limites são os dos
  * minijogos (MIN-A02), conferidos pelo servidor, e o erro volta no campo.
  * Lembrete da spec (EXE-Q4): editar não muda os tempos do que já foi prescrito;
  * nome, instruções, cuidados e vídeo aparecem para todos.
@@ -79,6 +82,8 @@ export function FormularioDeExercicio(props: Props) {
   const numero = (valor: string) => (valor === '' ? Number.NaN : Number(valor));
   const temposValidos = Object.keys(validar(dados.tempos)).length === 0;
   // Nome vazio vale o padrão, como no servidor: a prévia mostra o que o paciente vai ler.
+  // O palco mostra o vídeo só com um link que vira player: nada de iframe a cada tecla de um link pela metade.
+  const videoValido = dados.video && enderecoDoPlayer(dados.video) ? dados.video : null;
   const acoes = { ida: dados.acoes.ida.trim() || ACOES_PADRAO.ida, volta: dados.acoes.volta.trim() || ACOES_PADRAO.volta };
 
   return (
@@ -103,13 +108,15 @@ export function FormularioDeExercicio(props: Props) {
             </div>
           </>
         }
-        previa={
+        celular={
           <CelularDaPrevia semPrevia="Confira os tempos para ver a prévia.">
             {temposValidos ? <PreviaDoExercicio key={JSON.stringify([dados.minijogo, dados.tempos, acoes])} minijogo={dados.minijogo} tempos={dados.tempos} acoes={acoes} formato="celular" /> : null}
           </CelularDaPrevia>
         }
-        orientacao={
-          <>
+        // O link fica com o vídeo dele: o palco em cima, o campo embaixo.
+        video={
+          <div className={styles.video}>
+            <VideoDoExercicio preencher nome={dados.nome || 'Exercício novo'} video={videoValido} />
             <div className={styles.largo}>
               <TextField
                 label="Vídeo"
@@ -121,7 +128,10 @@ export function FormularioDeExercicio(props: Props) {
               />
               {erro('video')}
             </div>
-
+          </div>
+        }
+        orientacao={
+          <>
             <div className={styles.largo}>
               <TextAreaField label="Instruções" rows={3} value={dados.instrucoes} onChange={(ev) => setDados((d) => ({ ...d, instrucoes: ev.target.value }))} required />
               {erro('instrucoes')}
