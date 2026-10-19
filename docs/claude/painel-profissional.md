@@ -240,7 +240,7 @@ Sétima rodada (18/10/2026):
   acompanhamento (sem vídeo nem orientação: a lateral se abre, o celular e os
   ajustes lado a lado) e criar e editar exercício. Duas variações:
   `ajustesAEsquerda` (os formulários: os campos descem para baixo do que se lê,
-  a lateral fica só com o celular, `sticky`, e o fio do meio passa para a
+  a lateral fica só com o celular, `sticky` a `--cp-space-6` do alto da janela (com `top: 0` ele encostava no teto ao rolar), e o fio do meio passa para a
   coluna da esquerda, `data-fio-a-esquerda`, para ir até o fim; os botões
   seguem no rodapé, à direita) e `leituraNaLateral` (a tela do exercício: as
   instruções e os cuidados sobem para a lateral, embaixo dos ajustes, e o vídeo

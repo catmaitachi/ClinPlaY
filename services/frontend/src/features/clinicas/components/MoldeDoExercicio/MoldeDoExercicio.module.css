@@ -91,11 +91,12 @@
     border-left: 1px solid var(--cp-border-soft);
   }
 
-  /* Só com o celular (os ajustes à esquerda), a lateral acompanha quem rola, e
-     o fio do meio passa para a coluna da esquerda, que vai até o fim. */
+  /* Só com o celular (os ajustes à esquerda), a lateral acompanha quem rola,
+     parada a um respiro do alto da janela (o mesmo da margem dela), sem
+     encostar; e o fio do meio passa para a coluna da esquerda, que vai até o fim. */
   .lado[data-so-celular] {
     position: sticky;
-    top: 0;
+    top: var(--cp-space-6);
     align-self: start;
   }
 
