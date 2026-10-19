@@ -112,6 +112,19 @@ export const routes: RouteObject[] = [
         }),
       },
       {
+        /* Link de convite. A rota-mãe fica FORA do `ProtectedRoute` para anotar o código
+           antes de o funil levar a pessoa ao login ou ao cadastro (ver `LembrarConvite`);
+           a tela em si fica dentro dele, como toda rota logada. */
+        path: '/convite/:codigo',
+        lazy: async () => ({ Component: (await import('../features/clinica/components/LembrarConvite/LembrarConvite')).LembrarConvite }),
+        children: [
+          {
+            element: <ProtectedRoute />,
+            children: [{ lazy: async () => ({ Component: (await import('../features/clinica/components/AreaClinicaLayout/AreaClinicaLayout')).AreaClinicaLayout }), children: [{ index: true, lazy: async () => ({ Component: (await import('../features/clinica/pages/ConvitePage/ConvitePage')).ConvitePage }) }] }],
+          },
+        ],
+      },
+      {
         element: <ProtectedRoute />,
         children: [
           {
@@ -136,6 +149,37 @@ export const routes: RouteObject[] = [
               { path: 'usuarios', lazy: async () => ({ Component: (await import('../features/admin/pages/UsuariosPage/UsuariosPage')).UsuariosPage }) },
               { path: 'cupons', lazy: async () => ({ Component: (await import('../features/admin/pages/CuponsPage/CuponsPage')).CuponsPage }) },
               { path: 'estatisticas', lazy: async () => ({ Component: (await import('../features/admin/pages/EstatisticasPage/EstatisticasPage')).EstatisticasPage }) },
+            ],
+          },
+          {
+            /* Área clínica (`docs/claude/clinica-exercicios-tratamentos.md`). A moldura é
+               uma só para a lista de clínicas e para a clínica aberta; o `ClinicaLayout`
+               lê as clínicas da pessoa uma vez e entrega a aberta às páginas filhas. */
+            path: '/clinicas',
+            lazy: async () => ({ Component: (await import('../features/clinica/components/AreaClinicaLayout/AreaClinicaLayout')).AreaClinicaLayout }),
+            children: [
+              { index: true, lazy: async () => ({ Component: (await import('../features/clinica/pages/ClinicasPage/ClinicasPage')).ClinicasPage }) },
+              {
+                path: ':clinicaId',
+                lazy: async () => ({ Component: (await import('../features/clinica/components/ClinicaLayout/ClinicaLayout')).ClinicaLayout }),
+                children: [
+                  { index: true, lazy: async () => ({ Component: (await import('../features/clinica/pages/PainelClinicaPage/PainelClinicaPage')).PainelClinicaPage }) },
+                  { path: 'pacientes', lazy: async () => ({ Component: (await import('../features/clinica/pages/PacientesPage/PacientesPage')).PacientesPage }) },
+                  { path: 'equipe', lazy: async () => ({ Component: (await import('../features/clinica/pages/EquipePage/EquipePage')).EquipePage }) },
+                  { path: 'exercicios', lazy: async () => ({ Component: (await import('../features/clinica/pages/ExerciciosPage/ExerciciosPage')).ExerciciosPage }) },
+                  { path: 'exercicios/novo', lazy: async () => ({ Component: (await import('../features/clinica/pages/ExercicioPage/ExercicioPage')).ExercicioPage }) },
+                  { path: 'exercicios/:exercicioId', lazy: async () => ({ Component: (await import('../features/clinica/pages/ExercicioPage/ExercicioPage')).ExercicioPage }) },
+                  { path: 'tratamentos', lazy: async () => ({ Component: (await import('../features/clinica/pages/TratamentosPage/TratamentosPage')).TratamentosPage }) },
+                  { path: 'tratamentos/novo', lazy: async () => ({ Component: (await import('../features/clinica/pages/TratamentoPage/TratamentoPage')).TratamentoPage }) },
+                  { path: 'tratamentos/:tratamentoId', lazy: async () => ({ Component: (await import('../features/clinica/pages/TratamentoPage/TratamentoPage')).TratamentoPage }) },
+                  /* Gestão do gerente (`docs/claude/folha-de-pagamento.md`): o mapa do que a pessoa
+                     administra, e a folha de pagamento com contratos, benefícios e adicionais
+                     (RF24) e descontos (RF25), e as rescisões (RF27). */
+                  { path: 'gestao', lazy: async () => ({ Component: (await import('../features/clinica/gestao/pages/GestaoPage/GestaoPage')).GestaoPage }) },
+                  { path: 'gestao/folha', lazy: async () => ({ Component: (await import('../features/clinica/gestao/pages/FolhaPage/FolhaPage')).FolhaPage }) },
+                  { path: 'gestao/rescisoes', lazy: async () => ({ Component: (await import('../features/clinica/gestao/pages/RescisoesPage/RescisoesPage')).RescisoesPage }) },
+                ],
+              },
             ],
           },
           {

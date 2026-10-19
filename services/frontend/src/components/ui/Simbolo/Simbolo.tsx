@@ -11,6 +11,7 @@ export type NomeSimbolo =
   | 'admin_panel_settings'
   | 'badge'
   | 'bolt'
+  | 'calculate'
   | 'calendar_month'
   | 'call'
   | 'clinical_notes'
@@ -20,15 +21,20 @@ export type NomeSimbolo =
   | 'groups'
   | 'history'
   | 'how_to_reg'
+  | 'leaderboard'
   | 'link'
   | 'local_fire_department'
   | 'lock'
   | 'mail'
+  | 'money_off'
   | 'monitoring'
   | 'notifications'
+  | 'payments'
   | 'person'
   | 'physical_therapy'
+  | 'picture_as_pdf'
   | 'privacy_tip'
+  | 'redeem'
   | 'reviews'
   | 'share'
   | 'sports_esports'
@@ -36,7 +42,8 @@ export type NomeSimbolo =
   | 'support_agent'
   | 'trending_up'
   | 'videocam'
-  | 'visibility_off';
+  | 'visibility_off'
+  | 'work_off';
 
 type SimboloProps = {
   nome: NomeSimbolo;

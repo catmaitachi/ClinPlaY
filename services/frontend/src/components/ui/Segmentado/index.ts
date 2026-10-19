@@ -1,0 +1,1 @@
+export { Segmentado } from './Segmentado';

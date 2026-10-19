@@ -1,0 +1,4 @@
+/* A mesma página e a mesma coluna da administração: duas áreas logadas com larguras
+   diferentes leem como dois produtos. */
+.pagina { composes: pagina from '../../../admin/components/AdminLayout/AdminLayout.module.css'; }
+.conteudo { composes: conteudo from '../../../admin/components/AdminLayout/AdminLayout.module.css'; }

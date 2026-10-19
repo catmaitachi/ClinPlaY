@@ -1,0 +1,1 @@
+export { PainelClinicaPage } from './PainelClinicaPage';

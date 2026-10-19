@@ -1,7 +1,9 @@
 import { Navigate } from 'react-router-dom';
 import { CabecalhoApp } from '../../../../components/layout/CabecalhoApp/CabecalhoApp';
+import { ButtonLink } from '../../../../components/ui/Button/Button';
 import { LogoHorizontal } from '../../../../components/ui/Logo/LogoHorizontal';
 import { useAuth } from '../../../auth/useAuth';
+import { conviteLembrado } from '../../../clinica/convitePendente';
 /* Os rótulos de papel nasceram aqui e hoje têm dois donos, com o perfil. Fonte
    única, senão as duas telas passam a chamar a mesma coisa de nomes diferentes. */
 import { ROTULO_PAPEL } from '../../../profile/constants';
@@ -19,6 +21,14 @@ export function DashboardPage() {
      poder ser montado na landing, e ensiná-lo a decidir destino por papel
      obrigaria a puxar o perfil antes de navegar. */
   if (usuario.papel === 'ADMINISTRADOR') return <Navigate to="/admin" replace />;
+
+  /* Todo login, cadastro e confirmação de e-mail termina aqui, e não no link de convite
+     que a pessoa abriu antes de entrar. O código ficou anotado na aba
+     (`features/clinica/convitePendente`), e quem o apaga é a tela do convite, ao abrir.
+     A leitura é só leitura: apagar durante o render quebraria no render duplo do
+     StrictMode, que veria a anotação já apagada e não redirecionaria. */
+  const convite = conviteLembrado();
+  if (convite) return <Navigate to={`/convite/${encodeURIComponent(convite)}`} replace />;
 
   return (
     <div className={styles.page}>
@@ -40,8 +50,11 @@ export function DashboardPage() {
       <main className={styles.conteudo}>
         <h1 className={styles.titulo}>Olá, {usuario.nome.split(' ')[0]}!</h1>
         <p className={styles.subtitulo}>
-          Sua conta está ativa. A área de treinos entra aqui nas próximas entregas.
+          {usuario.papel === 'FISIOTERAPEUTA'
+            ? 'Suas clínicas, seus pacientes, a biblioteca de exercícios e os tratamentos ficam na área clínica.'
+            : 'As clínicas em que você é atendido ficam na área clínica.'}
         </p>
+        <ButtonLink inline to="/clinicas">Minhas clínicas</ButtonLink>
 
         {usuario.dadosProfissionais && !usuario.dadosProfissionais.verificado && (
           <p className={styles.aviso}>

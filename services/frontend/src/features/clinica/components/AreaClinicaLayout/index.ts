@@ -1,0 +1,1 @@
+export { AreaClinicaLayout } from './AreaClinicaLayout';

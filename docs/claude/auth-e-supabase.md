@@ -169,10 +169,25 @@ begin
 end $$;
 ```
 
-O Spring não é afetado: ele conecta como `postgres`, que tem `BYPASSRLS`. E **tabela nova
-criada pelo Hibernate nasce fora dessa proteção** — o bloco `do $$` acima é o jeito de
-reaplicar; rode-o depois de cada mudança de modelo que crie tabela, até a migração para o
-Flyway (onde isso vira migration).
+O Spring não é afetado: ele conecta como `postgres`, que tem `BYPASSRLS` (o que vale até
+contra a RLS forçada).
+
+**Tabela nova é protegida sozinha, na subida** (`shared/database/NegacaoPorPadrao`, desde
+11/10/2026). No Postgres a RLS é uma chave por tabela, desligada em toda tabela nova, e
+não há como dizer "todo `CREATE TABLE` deste schema já nasce com RLS"; o Hibernate cria
+tabela comum, então cada entidade nova nascia aberta até alguém lembrar do bloco acima.
+Agora um `ApplicationRunner` roda depois de o Hibernate criar as tabelas, procura no
+schema as que estão sem RLS, sem RLS forçada ou com privilégio para `anon`/`authenticated`,
+e fecha SÓ essas. A subida normal faz uma consulta e nenhum `ALTER`, de propósito: `ALTER
+TABLE ... ENABLE ROW LEVEL SECURITY` pega lock exclusivo mesmo quando a RLS já está
+ligada, e uma segunda instância subindo travaria as tabelas da primeira por nada. Ele
+substituiu o `ProtegerCupons`, que fazia o mesmo para duas tabelas fixas a cada subida.
+Testado contra o banco real (`NegacaoPorPadraoIT`: uma tabela criada aberta, até com
+`grant` para `anon`, sai fechada). Na migração para o Flyway, vira um callback
+`afterMigrate`.
+
+O bloco acima continua sendo o caminho para um banco recriado do zero ANTES da primeira
+subida, e é o que documenta o que o componente faz.
 
 O que fica de fora dessa regra, de propósito, é o **Storage**: o bucket `Avatares` é
 público e escrito pelo próprio usuário autenticado, e quem o segura são as policies da
@@ -366,14 +381,17 @@ reaproveita a foto do Google, sem passar pelo nosso bucket.
   do cliente em 09/09/2026 (ver "O avatar é RECORTADO"). Enquanto as duas listas
   estiverem desalinhadas nada quebra — o cliente é o mais restritivo dos dois —, mas
   o bucket segue aceitando por uma porta que a interface não abre mais.
-- *SQL Editor*: rodar o bloco de **negação por padrão do schema `clinplay`** (revoke +
-  RLS forçada). Enquanto ele não rodar, o que separa a chave publicável, que vai no
-  bundle, da tabela de usuários é só a caixa *Exposed schemas* do painel.
-  **CONFIRMADO PENDENTE em 05/09/2026**, medido no projeto `bokklkmvkttclmbzzsme`:
-  `select relrowsecurity from pg_class where oid = 'clinplay.usuarios'::regclass`
-  devolve `false`. É a pendência mais urgente desta lista, porque a única barreira
-  hoje é uma caixa marcada num painel, e desmarcá-la por engano ou para depurar
-  abre `clinplay.usuarios` inteira em `GET /rest/v1/usuarios`.
+- *SQL Editor*: o bloco de **negação por padrão do schema `clinplay`** foi **APLICADO em
+  11/10/2026**, no projeto `bokklkmvkttclmbzzsme`, numa transação única. Conferido logo
+  depois: as 17 tabelas do schema com RLS ligada e forçada; `anon` e `authenticated` sem
+  `USAGE` no schema e sem `SELECT` em `clinplay.usuarios`; o Spring segue lendo tudo,
+  porque conecta como `postgres`, que tem `BYPASSRLS` (o que vale até contra a RLS
+  forçada). `AdministracaoIT` e `AreaClinicaIT` passaram com a RLS no lugar. Tabelas
+  novas são fechadas sozinhas na subida (`NegacaoPorPadrao`, seção "O schema `clinplay`
+  precisa negar por padrão"). Para conferir sem alterar nada:
+  `select relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where
+  n.nspname = 'clinplay' and c.relkind = 'r' and not c.relrowsecurity;` precisa voltar
+  vazio.
 - **SMTP**: o servidor de e-mail embutido do Supabase só entrega para membros da
   organização e tem rate limit baixo — cadastrar qualquer outro endereço falha com
   `Error sending confirmation email`. Para o cadastro funcionar de verdade, configurar

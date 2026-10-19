@@ -23,6 +23,13 @@ commit. Módulo novo: leia o plano dele antes de escrever código.
 | Tokens, tipografia, hover, raio, material, `Bezel`, skills de design | `docs/claude/design-system.md` |
 | React Compiler, `npm run doctor`, linha de base de achados | `docs/claude/react-compiler-e-doctor.md` |
 | Spring, Supabase, e-mail, FKs, RLS, Storage, sessões e dispositivos, pendências do painel | `docs/claude/auth-e-supabase.md` |
+| Clínica, vínculos, convites, exercícios, tratamentos, permissões | `docs/claude/clinica-exercicios-tratamentos.md` |
+| Gestão da clínica (`/clinicas/:id/gestao`), folha de pagamento, contratos, descontos | `docs/claude/folha-de-pagamento.md` |
+
+**O modelo segue o DIAGRAMA de classes e o modelo de dados** (`Artefatos/Modelagens/` no
+repositório da PUC), não os protótipos de tela, que são de baixa e média fidelidade
+(decisão do grupo, 12/10/2026). Campo que só aparece num protótipo não entra sem passar
+pelo diagrama primeiro; divergência deliberada fica registrada no arquivo da área.
 
 ---
 
@@ -155,7 +162,8 @@ src/
   components/
     background/   LavaLamp (metaballs em raymarching, WebGL), DotMesh
     layout/       AuthLayout, AuthBanner
-    ui/           Button/ButtonLink, Surface, Bezel, Tag, Callout, campos, Logo, icons,
+    ui/           Button/ButtonLink, Surface, Bezel, Tag, Callout, campos (TextField,
+                  TextAreaField, SelectField), Segmentado, Logo, icons,
                   Simbolo (ícones Material 3: a lista de nomes espelha o index.html)
   features/
     auth/         sessão, cadastro, recuperação
@@ -163,7 +171,9 @@ src/
     profile/      perfil do próprio usuário (/perfil)
     institucional/ privacidade, termos e rota não encontrada
     dashboard/
-  hooks/          usePrefersReducedMotion, useRevelarAoEntrar, useAvatarPreview
+    clinica/      clínicas, vínculos, convites, exercícios e tratamentos (/clinicas)
+  hooks/          usePrefersReducedMotion, useRevelarAoEntrar, useAvatarPreview,
+                  useConsulta, useAcao
   lib/            supabase, api, storage
   routes/         árvore de rotas + AuthShell + ProtectedRoute
   styles/         theme.css (tokens), global.css, transitions.css

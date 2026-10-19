@@ -1,0 +1,253 @@
+# Clínica, exercícios e tratamentos
+
+Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão.
+Cobre RF06 (vínculo), RF13 (tratamentos), RF14 (exercícios), RF15/RF16 (pacientes e
+equipe), RF17 (manter a clínica) e o registro do RF18 (histórico).
+
+**Entrega em andamento**: o que está feito e o que falta mora em
+`docs/claude/clinica-progresso.md`. Leia antes de continuar.
+
+### O modelo segue o DIAGRAMA, não os protótipos (12/10/2026)
+
+**Regra do grupo: o diagrama de classes e o modelo de dados mandam; os protótipos de tela
+são de baixa e média fidelidade.** A primeira versão desta área seguiu os protótipos
+(região, equipamento, passos, dias da semana, status) e foi refeita em 12/10/2026. Campo
+que só aparece num protótipo não entra sem passar pelo diagrama primeiro.
+
+Diferenças que ficaram, todas deliberadas:
+
+| Diagrama | Aqui | Por quê |
+|---|---|---|
+| `Profissional` | `Fisioterapeuta` | é o nome que o código já usava |
+| tabelas no singular (`clinica`) | no plural (`clinicas`) | convenção das tabelas que já existiam (`usuarios`, `cupons`); as COLUNAS seguem o modelo |
+| (não existe) | `Convite` | decisão do grupo: a segunda porta de entrada, ao lado do pedido pela tag |
+| `Exercicio` | + `situacao` | decisão do grupo: proposta de edição com a versão guardada |
+| `SolicitacaoExercicio(exercicio)` | + quem propôs, na coluna `profissional_id` que a tabela já tem | sem isso a pessoa não acompanha a própria proposta |
+| `EventoHistorico` com autor | autor anulável | evento de paciente não tem vínculo de equipe; e o autor que sai não apaga o histórico |
+| `Tratamento.subirProgressao()` e afins, `Prescricao.darFeedback()` | ausentes | são da execução e do feedback do paciente (RF09, RF10) |
+| `Clinica.especialidade: AreasFisio` | texto | o enum não está definido em lugar nenhum, e `Fisioterapeuta.especialidade` já é texto |
+
+O `ExercicioConfig` (combinado com o grupo): `vezes` = séries; `repeticoes` por série;
+`tempoAcao` e `tempoSub` = segundos de duas ações configuráveis do exercício (ex.:
+contrair e relaxar); `tempoDescanso` entre repetições; `tempoIntervalo` entre séries.
+Ele aparece como `padrao_*` no exercício e `custom_*` na prescrição, como no modelo.
+
+Módulos: `clinics` (clínica, vínculos, solicitações, convites, histórico, acesso),
+`exercises` e `treatments`. A dependência anda numa direção só, `treatments → exercises
+→ clinics`; as voltas necessárias são interfaces implementadas pelo módulo de cima
+(`ResponsavelPorSolicitacao`, `ContadorDeUso`, `TratamentosDoVinculo`).
+
+### Gerente de clínica é um VÍNCULO, não um papel
+
+Não existe `Role.GERENTE`. Quem cria a clínica é um fisioterapeuta e nasce com
+`Permissoes.dono`, que implica todas as outras. A mesma pessoa gerencia a própria
+clínica e atende sem permissão nenhuma em outra. Paciente não cria clínica.
+
+Três travas contra escalada em `MembrosService.atualizarPermissoes`, cada uma com teste:
+quem não é dono não mexe num dono, não concede nem retira posse, e o último dono não
+sai, não é removido e não perde a posse (`ULTIMO_DONO`).
+
+### O acesso é conferido num lugar só (`AcessoClinica`)
+
+Toda rota com `{clinicaId}` pergunta ao `AcessoClinica` se quem chama é da equipe
+(`profissional`), tem a permissão (`exigir`) ou é membro de qualquer lado
+(`exigirMembro`). A resposta vem do banco a cada requisição, como o papel no
+`UsuarioJwtConverter`. **Quem não é da clínica recebe 404, não 403**: 403 confirmaria
+a um estranho que o id existe. O `SecurityConfig` não mudou: o `anyRequest` já exige
+conta ativa, e o resto é regra de domínio.
+
+### As duas portas: solicitação pela tag e link de convite
+
+- **Solicitação** (RF06): a pessoa informa a tag (`@clinica-sul`), e quem tem
+  `adminPacientes` ou `adminProfissionais` aprova ou recusa. O TIPO do pedido sai do
+  papel da conta, nunca do corpo.
+- **Convite**, no modelo do Discord: código aleatório de 10 caracteres (sem 0/O/1/l/I),
+  para um TIPO de vínculo, com prazo e limite de usos opcionais, revogável. Quem abre o
+  link e aceita entra. O aceite trava a linha (`PESSIMISTIC_WRITE`) para dois aceites
+  simultâneos não estourarem o limite.
+
+As duas pedem consentimento dos dois lados por caminhos diferentes, e as duas passam
+pelo `Vinculador`, a única porta que põe alguém numa clínica. Entrar por convite com um
+pedido aberto encerra o pedido como aprovado.
+
+**Não existe e-mail de convite enviado pelo servidor.** O Spring só envia os e-mails do
+próprio Supabase Auth (convite de conta nova e recuperação); e-mail próprio exigiria
+SMTP. O "Enviar por e-mail" da tela abre o cliente de e-mail de quem convida (`mailto:`)
+com o link no texto.
+
+### Exercícios: biblioteca e propostas na mesma tabela
+
+Qualquer pessoa da equipe consulta a biblioteca. Escrever depende de `adminExercicios`:
+com ela, direto; sem ela, a escrita vira **proposta** (`Exercicio.situacao = PROPOSTO`
+mais uma `SolicitacaoExercicio` na fila, com quem propôs). Proposta de edição tem
+`origem` apontando para o original, que não muda até a aprovação. **O mesmo endpoint faz
+as duas coisas, e quem decide é o servidor**, que responde 201/200 quando escreveu e 202
+quando propôs.
+
+Aprovar uma criação publica a própria proposta; aprovar uma edição copia o conteúdo para
+o original. Nos dois casos, e na recusa, a proposta termina `ARQUIVADO`, **nunca
+apagada**: a FK da solicitação para o exercício é cascata, e apagar a proposta levaria
+junto o registro do pedido. Quem aprova abre a PROPOSTA pelo `propostaId` da fila (numa
+edição, o `alvoId` é o original).
+
+**`origem` serve a dois usos, e quem os separa é a situação.** O `reutilizar()` do
+diagrama ("reutiliza" no modelo de dados) cria uma cópia PUBLICADA com `origem` no
+original, para montar uma variação; a proposta de edição também usa `origem`, mas nunca
+está publicada. Por isso a FK de `origem` é `set null`, e não cascata: excluir um
+exercício não leva as cópias que outras pessoas fizeram dele. As PROPOSTAS de edição
+dele são apagadas pelo serviço (`excluirPropostasDe`), que sabe distingui-las.
+
+Vídeo é **link externo** (decisão do time; o upload pediria bucket e o plano gratuito do
+Supabase limita arquivo a 50 MB). Excluir um exercício tira-o do plano de todo
+tratamento (cascata em `prescricoes.exercicio_id`), e por isso o detalhe traz
+`tratamentosAtivos` (em andamento) para a zona de exclusão avisar antes.
+
+### O tratamento é do VÍNCULO, e por isso sair da clínica espera
+
+Como no diagrama, o tratamento é a classe de associação entre `ClinProfissional`
+("conduz") e `ClinPaciente` ("recebe"); a clínica vem pelo vínculo, e a tabela não tem
+`clinica_id`. A regra "só se atende paciente da mesma clínica" está no próprio modelo:
+não há como apontar para um paciente sem o vínculo dele com a clínica.
+
+A consequência, decidida com o grupo em 12/10/2026: **desfazer um vínculo com tratamento
+é bloqueado** (`PACIENTE_COM_TRATAMENTOS`, `PROFISSIONAL_COM_TRATAMENTOS`). O paciente
+só sai, ou é desvinculado, sem tratamento nenhum ali, finalizado ou não, porque o
+finalizado também aponta para o vínculo. O profissional passa os dele a outra pessoa
+antes (trocar o responsável exige `adminTratamentos`). Se o grupo quiser guardar o
+tratamento de quem saiu, o caminho é um campo "ativo" no vínculo, que não está no
+diagrama. Excluir a CLÍNICA, só pelo dono, leva tudo junto.
+
+As FKs dos vínculos para o tratamento são cascata no banco mesmo assim: a exclusão da
+CONTA pelo painel do Supabase desce em cascata e não pode travar num tratamento. A trava
+é do serviço, não do banco.
+
+**Finalizar é levar a progressão a 100%** (o diagrama não tem status nem término). O
+finalizado continua guardado e legível. `progressao`, `sequencia` e `ultimaAcao` são da
+execução pelo paciente e nascem zerados.
+
+Cada profissional cuida dos seus. Ver, editar, finalizar ou excluir o tratamento de
+outro exige `adminTratamentos`; sem ela, o tratamento alheio responde 404.
+
+O PUT substitui o plano **preservando a identidade** das prescrições que continuam nele
+(o item traz o `id`), para o feedback do RF10 continuar apontando para a mesma
+prescrição. A customização é COPIADA do padrão do exercício ao prescrever: mudar a
+biblioteca não mexe no plano de quem já está em tratamento. O par (tratamento,
+exercício) é único, como no modelo; sem ordem no diagrama, a resposta sai pelo nome do
+exercício. O `Lembrete` é a entidade 1:1 do diagrama (avisar da sequência, lembrar dos
+exercícios); o envio espera o sistema de notificações.
+
+### Cascatas: toda FK nova tem `@OnDelete`
+
+A conta some por dois caminhos que não passam pelo Spring: a exclusão pelo painel do
+Supabase (cascata desde `auth.users`) e a troca de papel pelo administrador (que apaga a
+linha de `pacientes` ou `fisioterapeutas`). Uma FK sem cascata para essas tabelas faria
+as duas falharem. Por isso:
+
+- **cascade**: tudo que pertence à clínica, os vínculos, os pedidos de quem pediu, o
+  tratamento quando o vínculo sai (a trava de saída é do serviço), o lembrete e a
+  prescrição quando o tratamento sai, e a prescrição quando o exercício sai;
+- **set null**: o autor do histórico, quem criou o convite e a `origem` do exercício,
+  que são registro e não posse.
+
+O `@OnDelete` faz o Hibernate escrever a cláusula no DDL, que é o único lugar onde ela
+vale para quem apaga por fora. **Conferido em 12/10/2026** gerando o DDL offline a partir
+das entidades (19 entidades) e, no banco real, pelo `AreaClinicaIT`.
+
+### Histórico
+
+O `EventoHistorico` do diagrama: tipo, entidade (texto), descrição e quando, com o autor
+como `ClinProfissional`. `HistoricoService.registrar` roda na transação de quem chama: o
+evento e a mudança são gravados juntos ou não são. O autor é nulo em evento de paciente
+(pedir vínculo, aceitar convite, sair) e vira nulo quando o profissional sai da equipe;
+por isso a descrição já carrega os nomes. A tela do RF18 exige `adminClinica`. Não há
+linha do tempo por item: o evento do diagrama não aponta para o exercício nem para o
+tratamento.
+
+### Frontend (`features/clinica`)
+
+Rotas `lazy` dentro do `ProtectedRoute`: `/clinicas` (minhas clínicas, criar, pedir
+vínculo pela tag) e `/clinicas/:clinicaId/…` (painel, pacientes, equipe, exercícios,
+tratamentos). As duas usam o mesmo `AreaClinicaLayout` (o `CabecalhoApp` de sempre);
+administrador é mandado para `/admin`.
+
+**A clínica aberta vem da URL e é lida UMA vez.** O `ClinicaLayout` lê `/api/clinicas`,
+acha a do `:clinicaId` e entrega `{ minha, pode, recarregar }` às páginas pelo contexto
+do `Outlet` (`useClinicaAtual`). `pode` espelha `Permissoes.permite` (dono alcança tudo)
+e só decide o que a TELA mostra; quem recusa é o servidor. Id que não está entre as
+clínicas da pessoa vira uma mensagem, não quatro 404 em sequência.
+
+**Formulário de edição monta com os dados na mão e com `key` por item.** Exercício e
+tratamento carregam primeiro e só então montam o formulário, com o estado inicial vindo
+dos dados. Não há efeito que "acerte" o formulário depois da resposta (que piscaria o
+vazio e poderia apagar o que a pessoa já digitou).
+
+**Seletores dentro do formulário não são formulários.** Paciente e "adicionar da
+biblioteca" vivem dentro do `<form>` do tratamento, e formulário aninhado é HTML
+inválido: a busca dispara por botão e pelo Enter interceptado, nunca por `submit`.
+
+**Convite que sobrevive ao login.** Todo login, cadastro e confirmação de e-mail termina
+no `/dashboard`, não no link aberto antes. A rota-mãe `LembrarConvite` fica FORA do
+`ProtectedRoute` e anota o código na ABA (`sessionStorage`, não `localStorage`: num
+computador compartilhado o convite não segue a próxima pessoa). Ela só anota quando o
+funil VAI desviar, porque os efeitos do filho rodam antes dos do pai: anotar sempre
+regravaria o código logo depois de a `ConvitePage` apagá-lo. O dashboard só LÊ a
+anotação (apagar no render quebra no render duplo do StrictMode).
+
+**Vídeo é miniatura, não `<iframe>`.** O player do YouTube pesa centenas de kB e traz
+rastreadores para cada cartão da biblioteca; a miniatura (`i.ytimg.com`) tem 16:9
+reservado, e quem quer assistir abre o link.
+
+**Seleção marcada é tecla afundada com o texto da marca** (filtros em pílula): o mesmo
+`.selecionado` da navegação do admin. Verde cheio com texto branco
+ficaria perto de 3:1 nesse tamanho, abaixo do AA. O `Segmentado` mantém o verde cheio
+das abas de papel do cadastro, que é o padrão existente para trilho.
+
+**Grade de formulário com no máximo duas colunas** (`.campos` de `clinica.module.css`),
+pela regra "Formulário é sequência" de `landing.md`. O admin ainda usa `auto-fit` sem
+teto, e os padrões de lista ainda vêm de `admin.module.css` por `composes`: quando uma
+terceira área precisar deles, o lugar é o design system.
+
+Peças novas fora da feature: `TextAreaField` e `Segmentado` no design system;
+`ButtonLink` aceita `state` (o paciente escolhido vai da lista de pacientes para o
+tratamento novo sem endpoint de busca por id); `hooks/useConsulta` e `hooks/useAcao`,
+versões genéricas dos hooks do admin com a tradução de erro como parâmetro.
+`useAcao.executar` devolve `{ ok, valor }`, porque uma exclusão bem-sucedida também
+devolve `undefined`.
+
+**Custo medido** (`vite build`, 11/10/2026): entrada JS 82,23 → 83,26 kB gzip, entrada CSS
+igual (11,16 kB); 83,23 kB depois do alinhamento ao diagrama (17/10). O aumento é a tabela de rotas (27 referências novas a pedaços
+preguiçosos); nenhum texto nem código da área clínica entra na entrada, conferido por
+busca no pedaço de entrada. Maiores pedaços: `TratamentoPage` 8,2 kB, `PainelClinicaPage`
+6,0 kB, `ExercicioPage` 5,9 kB gzip.
+
+**Modo seguro ainda não existe NESTE repositório** (ele está no repositório da PUC,
+`DadoSensivel`, e a regra de lá é embrulhar todo dado de paciente). Ao levar esta área
+para lá, os pontos são: o componente `Pessoa` (nome e e-mail do paciente em pacientes,
+solicitações, tratamentos e seletor), e no tratamento a descrição (que costuma ser o
+diagnóstico). Concentrar o nome do paciente no `Pessoa` foi
+de propósito, para o embrulho ser em um lugar só.
+
+### Pendências manuais
+
+- ~~Rodar o bloco de negação por padrão~~: aplicado em 11/10/2026, e desde então tabela
+  nova é fechada sozinha na subida (`NegacaoPorPadrao`, ver `auth-e-supabase.md`).
+- **Testado contra o Supabase** (`AreaClinicaIT`, 6 fluxos pela API com o banco real,
+  cada um numa transação desfeita no fim): entrada por convite e por pedido, fronteira da
+  clínica, posse e escalada, propostas e `reutilizar()`, tratamentos com finalizar e a
+  saída bloqueada, e cascatas. Última rodada em 17/10/2026, no modelo do diagrama: 84
+  testes, nenhuma falha. O teste usa perfis que já existem como identidade e não grava
+  nada; ele é pulado se o banco não tiver dois fisioterapeutas e um paciente. **O
+  frontend ainda não foi exercitado no navegador.**
+- **O teste real achou um bug que o de unidade não podia achar**: aprovar uma proposta de
+  EDIÇÃO lia os campos da proposta direto (`proposta.nome`), e ela chega pela associação
+  LAZY como proxy do Hibernate, cujos campos são nulos. Regra que fica: **método de
+  entidade que lê OUTRA instância usa getter, nunca campo.**
+- **Migração de 12/10/2026 no banco do time**: o `ddl-auto=update` nunca apaga coluna, e o
+  modelo do diagrama tirou colunas obrigatórias. As tabelas vazias foram recriadas; em
+  `clinicas`, `clin_profissionais` e `eventos_historico` as colunas saíram por `alter
+  table`, preservando a clínica de teste (ClinTeste), o vínculo e o evento dela. Banco
+  criado do zero não precisa disso.
+- Não é desta área, mas aparece em toda subida: o `ddl-auto=update` tenta reescrever o
+  tipo de `usuarios.pref_tamanho_fonte` e `pref_tema` e falha na sintaxe ("syntax error
+  at or near not"), por causa do `columnDefinition` com `not null default` em
+  `Preferencias`. É inofensivo (as colunas existem), mas polui o log.

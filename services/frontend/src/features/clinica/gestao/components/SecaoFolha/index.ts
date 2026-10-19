@@ -1,0 +1,1 @@
+export { SecaoFolha } from './SecaoFolha';

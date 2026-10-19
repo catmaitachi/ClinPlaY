@@ -11,3 +11,5 @@ export { PasswordField } from './PasswordField';
 export { SelectField } from './SelectField';
 export { GoogleButton } from './GoogleButton';
 export { Divider } from './Divider';
+export { TextAreaField } from './TextAreaField';
+export { Segmentado } from './Segmentado';

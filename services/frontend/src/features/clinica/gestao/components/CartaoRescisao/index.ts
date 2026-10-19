@@ -1,0 +1,1 @@
+export { CartaoRescisao } from './CartaoRescisao';

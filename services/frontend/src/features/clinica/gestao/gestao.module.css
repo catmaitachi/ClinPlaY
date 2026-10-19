@@ -1,0 +1,122 @@
+/*
+ * A gestão da clínica usa os padrões da área clínica (que por sua vez vêm da
+ * administração) por `composes`: uma terceira cópia de "tabela" ou "confirmação"
+ * divergiria das outras duas na primeira mudança.
+ */
+.pilha { composes: pilha from '../clinica.module.css'; }
+.topo { composes: topo from '../clinica.module.css'; }
+.trilha { composes: trilha from '../clinica.module.css'; }
+.secao { composes: secao from '../clinica.module.css'; }
+.secaoCabecalho { composes: secaoCabecalho from '../clinica.module.css'; }
+.nota { composes: nota from '../clinica.module.css'; }
+.acoes { composes: acoes from '../clinica.module.css'; }
+/* Ações numa célula de tabela: lado a lado quando a tabela é tabela. A célula de ações
+   tem `width: 1%` (ver `admin.module.css`), e com o `flex-wrap` herdado o segundo botão
+   descia para baixo do primeiro; `max-content` é a lição "grupo flex dentro de célula de
+   tabela" de `docs/claude/admin-e-listas.md`. Abaixo de 42rem a tabela vira grade com a
+   coluna de ações em 8rem, e ali empilhar é o certo: a consulta é a mesma do `.rolagem`. */
+.acoesDaLinha { composes: acoes; }
+@container (min-width: 42rem) {
+  .acoesDaLinha { flex-wrap: nowrap; width: max-content; }
+}
+.perigo { composes: perigo from '../clinica.module.css'; }
+.confirmacao { composes: confirmacao from '../clinica.module.css'; }
+.painel { composes: painel from '../clinica.module.css'; }
+.campos { composes: campos from '../clinica.module.css'; }
+.rolagem { composes: rolagem from '../clinica.module.css'; }
+.tabela { composes: tabela from '../clinica.module.css'; }
+.colunaExtra { composes: colunaExtra from '../clinica.module.css'; }
+.mobileResumo { composes: mobileResumo from '../clinica.module.css'; }
+.vazio { composes: vazio from '../clinica.module.css'; }
+.titulo { composes: titulo from '../clinica.module.css'; }
+.checkbox { composes: checkbox from '../clinica.module.css'; }
+
+/* Título de seção com o ícone que diz do que ela trata antes da leitura (direção visual
+   de 17/10/2026: "ícones para indicar"). */
+.tituloComIcone {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  margin: 0;
+  color: var(--cp-ink);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+}
+.tituloComIcone > span:first-child { color: var(--cp-primary); }
+
+/* Os grupos do mapa: respiro entre eles maior que entre os cartões, para o olho ler
+   três assuntos e não uma grade só de doze peças. */
+.grupos { display: grid; gap: var(--cp-space-8); }
+.grupo { display: grid; gap: var(--cp-space-4); }
+
+/* Os quatro números do contracheque. O líquido é o que se procura primeiro, e por isso
+   é o único em peso de título. */
+.totais {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--cp-space-4);
+  margin: 0;
+  padding-block: var(--cp-space-4);
+  border-block: 1px solid var(--cp-border-faint);
+}
+.totais div { display: grid; gap: var(--cp-space-1); }
+.totais dt { color: var(--cp-text-soft); font-size: var(--cp-step--1); }
+.totais dd {
+  margin: 0;
+  color: var(--cp-ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.liquido dd { color: var(--cp-primary-text); font-size: var(--cp-step-1); }
+
+/* Um cartão por funcionário. Flat sobre o fundo da página: só agrupa, quem se manipula são
+   os botões dentro dele. */
+.contracheques { display: grid; gap: var(--cp-space-5); margin: 0; padding: 0; list-style: none; }
+.contracheque {
+  display: grid;
+  gap: var(--cp-space-4);
+  padding: var(--cp-space-5);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  min-width: 0;
+}
+
+/* Lançamentos: lista, e não tabela, porque a edição acontece no lugar da linha e um
+   `<form>` não pode ser filho de `<tr>`. Texto à esquerda, total à direita, ações
+   embaixo quando falta largura. */
+.lancamentos { display: grid; gap: var(--cp-space-3); margin: 0; padding: 0; list-style: none; }
+.lancamento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-4);
+  padding-block: var(--cp-space-3);
+  border-bottom: 1px solid var(--cp-border-faint);
+}
+.lancamentoTexto { flex: 1 1 14rem; display: grid; gap: var(--cp-space-1); min-width: 0; }
+.lancamentoTexto strong { color: var(--cp-ink); overflow-wrap: anywhere; }
+.calculo { color: var(--cp-text-soft); font-size: var(--cp-step--1); }
+.total { color: var(--cp-ink); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lancamento .acoes button { margin-bottom: 0; }
+
+.subtitulo {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  color: var(--cp-text);
+  font-size: var(--cp-step-0);
+  font-weight: 800;
+}
+
+/* O formulário do lançamento: no máximo duas colunas, pela regra "Formulário é
+   sequência". O Segmentado ocupa a linha inteira. */
+.formulario { display: grid; gap: var(--cp-space-4); padding: var(--cp-space-4); border-radius: var(--cp-radius-xl); background: var(--cp-bg); }
+.inteira { grid-column: 1 / -1; }
+
+/* Competência: o seletor e o "abrir" dividem a linha quando há largura. */
+.competencia { display: flex; flex-wrap: wrap; align-items: end; gap: var(--cp-space-4); }
+.competencia > * { flex: 1 1 14rem; min-width: 0; }
+.competencia > button { flex: 0 0 auto; }
