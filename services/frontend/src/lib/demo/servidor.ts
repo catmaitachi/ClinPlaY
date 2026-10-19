@@ -686,7 +686,21 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       cuidados: e.cuidados,
       video: e.video,
       podeEditar: true,
+      dificuldadePorSemana: dificuldadeDoExercicio(clinicaId, exercicioId),
     };
+  }
+
+  /** As últimas 8 semanas do exercício na clínica, com as notas de todos os pacientes juntas. */
+  function dificuldadeDoExercicio(clinicaId: string, exercicioId: string) {
+    const daClinica = (p: Mundo['prescricoes'][number]) => mundo.acompanhamentos.find((a) => a.id === p.acompanhamentoId)?.clinicaId === clinicaId;
+    const execucoes = mundo.prescricoes.filter((p) => p.exercicioId === exercicioId && daClinica(p)).flatMap(execucoesDe);
+    const semanas: Dia[] = [];
+    for (let s = hoje - 7 * 8 + 1; s <= hoje; s += 7) semanas.push(s);
+    return semanas.map((s) => {
+      const notas = execucoes.filter((x) => x.dia >= s && x.dia < s + 7 && x.dificuldade !== null).map((x) => x.dificuldade as number);
+      const media = notas.length ? Math.round((10 * notas.reduce((a, b) => a + b, 0)) / notas.length) / 10 : null;
+      return { semana: paraISO(s), media };
+    });
   }
 
   /** Só YouTube e Vimeo (EXE-Q1). */

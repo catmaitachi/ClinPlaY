@@ -239,12 +239,11 @@ Sétima rodada (18/10/2026):
   título, que troca de janela) e Ajustar do tratamento, adicionar ao
   acompanhamento (sem vídeo nem orientação: a lateral se abre, o celular e os
   ajustes lado a lado) e criar e editar exercício. Duas variações:
-  `ajustesAEsquerda` (os formulários: os campos descem para baixo do que se lê,
-  a lateral fica só com o celular, `sticky` a `--cp-space-6` do alto da janela (com `top: 0` ele encostava no teto ao rolar), e o fio do meio passa para a
-  coluna da esquerda, `data-fio-a-esquerda`, para ir até o fim; os botões
-  seguem no rodapé, à direita) e `leituraNaLateral` (a tela do exercício: as
-  instruções e os cuidados sobem para a lateral, embaixo dos ajustes, e o vídeo
-  fica sozinho). Nos formulários de exercício, `topo` leva o nome e o
+  `metades` (os formulários: colunas do mesmo tamanho, porque os campos pedem
+  largura, e sem `celular`: o celular vai para fora do painel pelo
+  `NoLadoDoDialogo`, ver `Dialogo` com `comLado`) e `leituraNaLateral` (a tela
+  do exercício: as instruções e os cuidados sobem para a lateral, antes dos
+  ajustes, e embaixo do vídeo fica `sobVideo`, o `DificuldadeDoExercicio`). Nos formulários de exercício, `topo` leva o nome e o
   minijogo, o campo do link fica embaixo do vídeo, e o vídeo só carrega com um
   link que vira player. Quem decide as colunas é a largura do molde (contêiner
   `molde`, 40rem); estreito, tudo em coluna: o vídeo, a lateral e o que se lê.
@@ -252,9 +251,24 @@ Sétima rodada (18/10/2026):
   O minijogo se escolhe num `SelectField`, não num `Segmentado`: serão N
   minijogos. Histórico do desenho: prévia e ajustes lado a lado; o celular
   sozinho à esquerda; celular e vídeo lado a lado com o resto embaixo; e este.
+- **`Dialogo` com `comLado`** (19/10/2026, pedido do Lucas para o formulário
+  aproveitar o painel todo): largo (72rem ou mais), a janela vira só o arranjo,
+  sem fundo, com a altura da tela; o painel (`.miolo`) ganha a superfície e rola
+  sozinho, no alto; o lado fica à direita, no meio da altura, com `zoom: 1.2`
+  (escala junto o que está dentro). O conteúdo chega lá por portal
+  (`NoLadoDoDialogo`, contexto com o nó do lado), então o celular continua
+  dentro do formulário no código e roda com o estado dele. Estreito, o lado
+  desce para depois dos botões, dentro da janela. O `display: grid` só vale com
+  `[open]`, ou a janela fechada apareceria. Usado em editar e novo exercício,
+  ajustar e adicionar ao acompanhamento.
+- **Dificuldade do exercício** (`DificuldadeDoExercicio`, embaixo do vídeo na
+  tela do exercício): a linha de 0 a 5 do `LineChart`, como a do
+  acompanhamento, com "média dos pacientes, por semana" ao lado do título. Os
+  dados vêm de `dificuldadePorSemana` no detalhe do exercício (8 semanas, todas
+  as prescrições do exercício na clínica; a demo calcula das execuções).
 - **Exercício** (`ExercicioPage`): a cabeça dos detalhes e o molde num quadro,
   sem `celular` (o Lucas pediu o telefone escondido nessa tela): o vídeo fica
-  grande, e o celular abre pela pílula "Prévia", para todos, numa janela
+  grande, com a dificuldade embaixo, e o celular abre pela pílula "Prévia", para todos, numa janela
   estreita chamada só "Prévia" (como a do tratamento), já rodando.
   "Editar" e "Excluir" são pílulas; excluir
   confirma com a tecla `perigo` e volta à biblioteca. "Novo" (`NovoExercicio`) na

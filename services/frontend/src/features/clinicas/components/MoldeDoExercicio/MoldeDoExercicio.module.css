@@ -54,8 +54,7 @@
 /* Um fio antes de cada parte que vem depois de outra. */
 .grade[data-completo] .lado,
 .orientacao,
-.lado > * + *,
-.orientacao > .ajustes {
+.lado > * + * {
   padding-top: var(--cp-space-6);
   border-top: 1px solid var(--cp-border-soft);
 }
@@ -91,22 +90,9 @@
     border-left: 1px solid var(--cp-border-soft);
   }
 
-  /* Só com o celular (os ajustes à esquerda), a lateral acompanha quem rola,
-     parada a um respiro do alto da janela (o mesmo da margem dela), sem
-     encostar; e o fio do meio passa para a coluna da esquerda, que vai até o fim. */
-  .lado[data-so-celular] {
-    position: sticky;
-    top: var(--cp-space-6);
-    align-self: start;
-  }
-
-  .grade[data-fio-a-esquerda] .lado {
-    border-left: none;
-  }
-
-  .grade[data-fio-a-esquerda] .video,
-  .grade[data-fio-a-esquerda] .orientacao {
-    border-right: 1px solid var(--cp-border-soft);
+  /* Nos formulários, as duas colunas do mesmo tamanho: os campos pedem largura. */
+  .grade[data-completo][data-metades] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   /* Sem vídeo nem orientação, a lateral se abre: o celular e os ajustes lado a
@@ -151,6 +137,12 @@
   /* A altura da pílula ao lado dos ajustes: os três títulos de baixo começam
      na mesma linha, com ou sem ação. */
   min-height: var(--cp-touch-target);
+}
+
+/* O que o título não diz, ao lado dele, pequeno. */
+.nota {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
 }
 
 .icone {

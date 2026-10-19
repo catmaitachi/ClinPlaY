@@ -19,7 +19,7 @@ export function NovoExercicio({ clinicaId, aoCriar }: Props) {
       <Pilula icone="add" onClick={() => setAberto(true)} aria-label="Novo exercício" title="Novo exercício">
         Novo
       </Pilula>
-      <Dialogo aberto={aberto} titulo="Novo exercício" largura="largo" aoFechar={() => setAberto(false)}>
+      <Dialogo aberto={aberto} titulo="Novo exercício" largura="largo" comLado aoFechar={() => setAberto(false)}>
         <FormularioDeExercicio
           modo="criar"
           clinicaId={clinicaId}

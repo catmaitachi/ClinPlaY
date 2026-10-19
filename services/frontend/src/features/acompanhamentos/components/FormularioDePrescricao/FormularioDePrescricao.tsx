@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
-import { AcoesDoDialogo } from '../../../../components/ui/Dialogo/Dialogo';
+import { AcoesDoDialogo, NoLadoDoDialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { SelectField } from '../../../../components/ui/SelectField/SelectField';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { useAcao } from '../../../../hooks/useAcao';
@@ -89,9 +89,18 @@ export function FormularioDePrescricao(props: Props) {
 
   return (
     <form onSubmit={(ev) => void enviar(ev)} noValidate>
+      {/* O celular fica fora do painel, ao lado da janela, e roda com o formulário:
+          mudou um tempo ou um nome, ele volta ao início com o novo. */}
+      <NoLadoDoDialogo>
+        <section aria-label="Prévia no celular">
+          <CelularDaPrevia semPrevia={minijogo ? 'Confira os tempos para ver a prévia.' : 'Escolha o exercício para ver a prévia.'}>
+            {minijogo && temposValidos ? <PreviaDoExercicio key={JSON.stringify([dados.config, acoes])} minijogo={minijogo} tempos={dados.config} acoes={acoes} formato="celular" /> : null}
+          </CelularDaPrevia>
+        </section>
+      </NoLadoDoDialogo>
       <MoldeDoExercicio
         nivel={3}
-        ajustesAEsquerda
+        metades
         topo={
           props.modo === 'adicionar' && (
             <div className={styles.largo}>
@@ -107,12 +116,6 @@ export function FormularioDePrescricao(props: Props) {
               {escolhido && <p className={styles.dica}>Os ajustes vêm com os recomendados para {escolhido.nome}. Mude para este paciente.</p>}
             </div>
           )
-        }
-        // A prévia roda com o formulário: mudou um tempo ou um nome, ela volta ao início com o novo.
-        celular={
-          <CelularDaPrevia semPrevia={minijogo ? 'Confira os tempos para ver a prévia.' : 'Escolha o exercício para ver a prévia.'}>
-            {minijogo && temposValidos ? <PreviaDoExercicio key={JSON.stringify([dados.config, acoes])} minijogo={minijogo} tempos={dados.config} acoes={acoes} formato="celular" /> : null}
-          </CelularDaPrevia>
         }
         video={props.modo === 'ajustar' && <VideoDoExercicio nome={props.prescricao.exercicio.nome} video={props.prescricao.exercicio.video} />}
         orientacao={props.modo === 'ajustar' && <OrientacaoDoExercicio nivel={3} instrucoes={props.prescricao.exercicio.instrucoes} cuidados={props.prescricao.exercicio.cuidados} />}

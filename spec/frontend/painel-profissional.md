@@ -93,15 +93,18 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   de profissionais; a de profissionais só o responsável; nunca as do responsável
   nem as próprias) e o vínculo. Exercício:
   num quadro, o molde de todo exercício no painel, no desenho de uma página de
-  vídeo: o vídeo de apoio grande, com o player dentro da tela (EXE-Q1); numa
-  lateral à direita, os ajustes (os tempos recomendados, com os nomes da ida e
-  da volta) e, embaixo deles, as instruções e os cuidados. O celular, com o
+  vídeo: o vídeo de apoio grande, com o player dentro da tela (EXE-Q1), e,
+  embaixo dele, a dificuldade média por semana nas últimas 8 semanas, juntando
+  todos os pacientes da clínica (só a média, sem quem); numa lateral à direita,
+  as instruções e os cuidados e, embaixo deles, os ajustes (os tempos
+  recomendados, com os nomes da ida e da volta). O celular, com o
   minijogo nos tempos recomendados, abre pela pílula "Prévia" na cabeça, já
   rodando, numa janela chamada só "Prévia". Quem tem a
   permissão edita e exclui por pílulas na cabeça, em janelas; editar segue o
   mesmo molde (nome e minijogo em cima, o minijogo numa lista, porque serão
-  muitos; os ajustes à esquerda, embaixo do que se lê, e o celular sozinho na
-  lateral, acompanhando a rolagem; os botões embaixo, à direita). Excluir arquiva o que já foi prescrito (EXE-Q3). "Novo" na barra de
+  muitos; o vídeo e o que se lê de um lado, os ajustes do outro, e o celular
+  fora do painel, à direita dele, maior e no meio da altura da tela; os botões
+  embaixo, à direita). Excluir arquiva o que já foi prescrito (EXE-Q3). "Novo" na barra de
   Exercícios cria um, na mesma janela de editar.
 - **Agenda:** só o calendário do mês (hoje marcado; o dia escolhido mostra a
   lista dele). No painel de controle, depois do nome: o mês, "Minhas" ou "Da
@@ -180,7 +183,9 @@ e `GET /api/me/solicitacoes`; e, para detalhe e gestão,
 `GET /api/clinicas/{id}/pacientes/{vinculoId}`, `.../profissionais/{vinculoId}`,
 `PUT .../profissionais/{vinculoId}/permissoes`,
 `POST .../pacientes|profissionais/{vinculoId}/desativar|reativar`,
-`GET|PUT /api/clinicas/{id}/exercicios/{exercicioId}` e `PUT /api/clinicas/{id}`.
+`GET|PUT /api/clinicas/{id}/exercicios/{exercicioId}` (o detalhe traz
+`dificuldadePorSemana`, as últimas 8 semanas com a média de todos os pacientes
+da clínica, `null` na semana sem feedback) e `PUT /api/clinicas/{id}`.
 Para mudar o tratamento (plano 08): `PUT /api/acompanhamentos/{id}` (nome),
 `POST /api/acompanhamentos/{id}/prescricoes`, `PUT /api/prescricoes/{id}`,
 `POST /api/acompanhamentos/{id}/finalizar`, `PUT /api/acompanhamentos/{id}/consulta`, `GET /api/clinicas/{id}/pacientes-para-acompanhar`,

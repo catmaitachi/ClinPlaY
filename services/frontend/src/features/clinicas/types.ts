@@ -150,6 +150,11 @@ export type DetalheDoExercicio = ExercicioDaBiblioteca & {
   /** Link do YouTube ou do Vimeo. */
   video: string | null;
   podeEditar: boolean;
+  /**
+   * A dificuldade média por semana, nas últimas 8, juntando todos os pacientes da
+   * clínica com o exercício prescrito (só a média, sem quem): `null` é semana sem feedback.
+   */
+  dificuldadePorSemana: Array<{ semana: string; media: number | null }>;
 };
 
 export type EdicaoDeExercicio = Pick<DetalheDoExercicio, 'nome' | 'instrucoes' | 'cuidados' | 'video' | 'minijogo' | 'tempos' | 'acoes' | 'intervaloDias'>;

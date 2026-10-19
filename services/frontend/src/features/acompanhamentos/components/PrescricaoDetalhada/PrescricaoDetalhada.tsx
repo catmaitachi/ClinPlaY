@@ -75,7 +75,7 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
 
   return (
     <article className={styles.cartao} aria-labelledby={titulo}>
-      <Dialogo aberto={janela === 'ajustar'} titulo={`Ajustar ${p.exercicio.nome}`} largura="largo" aoFechar={fechar}>
+      <Dialogo aberto={janela === 'ajustar'} titulo={`Ajustar ${p.exercicio.nome}`} largura="largo" comLado aoFechar={fechar}>
         <FormularioDePrescricao
           modo="ajustar"
           prescricao={p}

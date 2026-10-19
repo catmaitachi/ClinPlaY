@@ -12,7 +12,7 @@ import { metadadosDe } from '../../../minijogo/catalogo';
 import { caminhoDoExercicio, excluirExercicio, mensagemDeErro } from '../../api';
 import { FormularioDeExercicio } from '../../components/FormularioDeExercicio/FormularioDeExercicio';
 import { CabecaDoDetalhe, Chip, Voltar } from '../../components/MoldeDoDetalhe/MoldeDoDetalhe';
-import { CelularDaPrevia, MoldeDoExercicio, OrientacaoDoExercicio, TabelaDeTempos } from '../../components/MoldeDoExercicio/MoldeDoExercicio';
+import { CelularDaPrevia, DificuldadeDoExercicio, MoldeDoExercicio, OrientacaoDoExercicio, TabelaDeTempos } from '../../components/MoldeDoExercicio/MoldeDoExercicio';
 import { PreviaDoExercicio } from '../../components/PreviaDoExercicio/PreviaDoExercicio';
 import { VideoDoExercicio } from '../../components/VideoDoExercicio/VideoDoExercicio';
 import { useClinicaAberta } from '../../contexto';
@@ -25,8 +25,9 @@ type Janela = 'previa' | 'editar' | 'excluir' | null;
 /**
  * Um exercício da biblioteca: a cabeça dos detalhes (`MoldeDoDetalhe`) e, num
  * quadro, o molde de exercício (`MoldeDoExercicio`, o mesmo das janelas de
- * Prévia e Ajustar do tratamento), sem o celular: o vídeo de apoio grande e, na
- * lateral, os tempos recomendados e, embaixo deles, as instruções e os cuidados.
+ * Prévia e Ajustar do tratamento), sem o celular: o vídeo de apoio grande e, embaixo
+ * dele, a dificuldade média por semana dos pacientes; na lateral, as instruções
+ * e os cuidados e, embaixo deles, os tempos recomendados.
  * O celular, com o minijogo nos tempos recomendados, abre pela pílula "Prévia",
  * já rodando. Quem tem a permissão de exercícios edita e
  * exclui por janelas que descem do topo.
@@ -80,6 +81,7 @@ export function ExercicioPage() {
           <MoldeDoExercicio
             quadro
             leituraNaLateral
+            sobVideo={<DificuldadeDoExercicio nome={e.nome} pontos={e.dificuldadePorSemana} />}
             video={<VideoDoExercicio nome={e.nome} video={e.video} aoAdicionar={e.podeEditar ? () => setJanela('editar') : undefined} />}
             ajustes={<TabelaDeTempos grupo="Tempos recomendados" tempos={e.tempos} acoes={e.acoes} intervaloDias={e.intervaloDias} />}
             orientacao={<OrientacaoDoExercicio instrucoes={e.instrucoes} cuidados={e.cuidados} />}
@@ -92,7 +94,7 @@ export function ExercicioPage() {
             </CelularDaPrevia>
           </Dialogo>
 
-          <Dialogo aberto={janela === 'editar'} titulo="Editar o exercício" largura="largo" aoFechar={fechar}>
+          <Dialogo aberto={janela === 'editar'} titulo="Editar o exercício" largura="largo" comLado aoFechar={fechar}>
             <FormularioDeExercicio
               modo="editar"
               clinicaId={aberta.clinicaId}

@@ -93,7 +93,7 @@ export function VistaDoProfissional({ a, hoje, aoMudar }: Props) {
           )}
         </div>
 
-        <Dialogo aberto={adicionando} titulo="Adicionar exercício" largura="largo" aoFechar={() => setAdicionando(false)}>
+        <Dialogo aberto={adicionando} titulo="Adicionar exercício" largura="largo" comLado aoFechar={() => setAdicionando(false)}>
           {biblioteca.erro && <Callout tom="erro">{biblioteca.erro}</Callout>}
           {biblioteca.dados ? (
             <FormularioDePrescricao

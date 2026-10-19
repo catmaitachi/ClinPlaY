@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
-import { AcoesDoDialogo } from '../../../../components/ui/Dialogo/Dialogo';
+import { AcoesDoDialogo, NoLadoDoDialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { SelectField } from '../../../../components/ui/SelectField/SelectField';
 import { TextAreaField } from '../../../../components/ui/TextAreaField/TextAreaField';
 import { TextField } from '../../../../components/ui/TextField/TextField';
@@ -88,9 +88,17 @@ export function FormularioDeExercicio(props: Props) {
 
   return (
     <form onSubmit={(ev) => void enviar(ev)} noValidate>
+      {/* O celular, rodando com o formulário, fica fora do painel, ao lado da janela. */}
+      <NoLadoDoDialogo>
+        <section aria-label="Prévia no celular">
+          <CelularDaPrevia semPrevia="Confira os tempos para ver a prévia.">
+            {temposValidos ? <PreviaDoExercicio key={JSON.stringify([dados.minijogo, dados.tempos, acoes])} minijogo={dados.minijogo} tempos={dados.tempos} acoes={acoes} formato="celular" /> : null}
+          </CelularDaPrevia>
+        </section>
+      </NoLadoDoDialogo>
       <MoldeDoExercicio
         nivel={3}
-        ajustesAEsquerda
+        metades
         topo={
           <>
             <div className={styles.largo}>
@@ -108,11 +116,6 @@ export function FormularioDeExercicio(props: Props) {
               {erro('minijogo')}
             </div>
           </>
-        }
-        celular={
-          <CelularDaPrevia semPrevia="Confira os tempos para ver a prévia.">
-            {temposValidos ? <PreviaDoExercicio key={JSON.stringify([dados.minijogo, dados.tempos, acoes])} minijogo={dados.minijogo} tempos={dados.tempos} acoes={acoes} formato="celular" /> : null}
-          </CelularDaPrevia>
         }
         // O link fica com o vídeo dele: o palco em cima, o campo embaixo.
         video={

@@ -1,8 +1,9 @@
 import { useId, type ReactNode } from 'react';
+import { LineChart, type PontoDaLinha } from '../../../../components/ui/LineChart/LineChart';
 import { Celular } from '../../../../components/ui/Celular/Celular';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import type { AcoesDoExercicio, ConfiguracaoDeTempos } from '../../../../lib/minijogos/roteiro';
-import { duracaoAproximada, intervaloPorExtenso } from '../../../acompanhamentos/formato';
+import { dataCurta, duracaoAproximada, intervaloPorExtenso } from '../../../acompanhamentos/formato';
 import styles from './MoldeDoExercicio.module.css';
 
 type Nivel = 2 | 3;
@@ -26,10 +27,12 @@ type Props = {
   quadro?: boolean;
   /** O nível dos títulos: 2 na página, 3 dentro de uma janela. */
   nivel?: Nivel;
-  /** Nos formulários, os ajustes descem para baixo do que se lê, à esquerda, e a lateral fica só com o celular, que gruda ao rolar. */
-  ajustesAEsquerda?: boolean;
-  /** Na tela do exercício, o que se lê vai para a lateral, embaixo dos ajustes, e o vídeo fica sozinho à esquerda. */
+  /** Nos formulários (o celular fica fora do painel, ao lado da janela): as duas colunas do mesmo tamanho, porque os campos dos ajustes pedem largura. */
+  metades?: boolean;
+  /** Na tela do exercício, o que se lê vai para a lateral, antes dos ajustes, e embaixo do vídeo fica `sobVideo`. */
   leituraNaLateral?: boolean;
+  /** Com a leitura na lateral, o que fica embaixo do vídeo (a dificuldade por semana). */
+  sobVideo?: ReactNode;
 };
 
 /**
@@ -39,17 +42,17 @@ type Props = {
  * paciente lê (as instruções e os cuidados); à direita, numa lateral separada
  * por um fio, o celular (quando há) e os ajustes. Sem vídeo nem orientação
  * (adicionar, antes de escolher), a lateral se abre: o celular e os ajustes lado
- * a lado. Nos formulários (`ajustesAEsquerda`), os ajustes descem para baixo do
- * que se lê e a lateral fica só com o celular; na tela do exercício
- * (`leituraNaLateral`), o que se lê sobe para a lateral, embaixo dos ajustes, e
- * o vídeo fica sozinho. Estreito, tudo em coluna: o vídeo, a lateral e o que se lê.
+ * a lado. Nos formulários (`metades`), o celular sai do molde e vai para fora do
+ * painel, ao lado da janela (`NoLadoDoDialogo`), e as duas colunas ficam do
+ * mesmo tamanho; na tela do exercício
+ * (`leituraNaLateral`), o que se lê sobe para a lateral, antes dos ajustes, e
+ * embaixo do vídeo fica a dificuldade por semana (`sobVideo`). Estreito, tudo em coluna: o vídeo, a lateral e o que se lê.
  */
-export function MoldeDoExercicio({ celular, video, ajustes, acaoDosAjustes, orientacao, topo, rodape, quadro = false, nivel = 2, ajustesAEsquerda = false, leituraNaLateral = false }: Props) {
+export function MoldeDoExercicio({ celular, video, ajustes, acaoDosAjustes, orientacao, topo, rodape, quadro = false, nivel = 2, metades = false, leituraNaLateral = false, sobVideo }: Props) {
   const id = useId();
   const Titulo = nivel === 2 ? 'h2' : 'h3';
   const completo = Boolean(video || orientacao);
-  // Sem vídeo nem orientação não há esquerda: os ajustes ficam na lateral.
-  const aEsquerda = ajustesAEsquerda && completo;
+  const embaixoDoVideo = leituraNaLateral ? sobVideo : orientacao;
   const secaoDosAjustes = (
     <section className={styles.ajustes} aria-labelledby={`${id}-ajustes`}>
       <div className={styles.cabeca}>
@@ -65,27 +68,22 @@ export function MoldeDoExercicio({ celular, video, ajustes, acaoDosAjustes, orie
   return (
     <div className={styles.molde} data-quadro={quadro || undefined}>
       {topo && <div className={styles.topo}>{topo}</div>}
-      <div className={styles.grade} data-completo={completo || undefined} data-fio-a-esquerda={aEsquerda || undefined}>
+      <div className={styles.grade} data-completo={completo || undefined} data-metades={metades || undefined}>
         {completo && (
           <section className={styles.video} aria-label="Vídeo de apoio">
             {video}
           </section>
         )}
-        <div className={styles.lado} data-so-celular={aEsquerda || undefined}>
+        <div className={styles.lado}>
           {celular && (
             <section className={styles.celular} aria-label="Prévia no celular">
               {celular}
             </section>
           )}
-          {!aEsquerda && secaoDosAjustes}
           {leituraNaLateral && orientacao && <div className={styles.lido}>{orientacao}</div>}
+          {secaoDosAjustes}
         </div>
-        {completo && !leituraNaLateral && (
-          <div className={styles.orientacao}>
-            {orientacao}
-            {aEsquerda && secaoDosAjustes}
-          </div>
-        )}
+        {completo && embaixoDoVideo && <div className={styles.orientacao}>{embaixoDoVideo}</div>}
       </div>
       {rodape}
     </div>
@@ -174,5 +172,39 @@ export function TabelaDeTempos({ grupo, tempos, acoes, intervaloDias, objetivo }
         ))}
       </tbody>
     </table>
+  );
+}
+
+type DificuldadeProps = {
+  nome: string;
+  pontos: ReadonlyArray<{ semana: string; media: number | null }>;
+  nivel?: Nivel;
+};
+
+/** A dificuldade média do exercício por semana, de todos os pacientes juntos, em linha, de 0 a 5. */
+export function DificuldadeDoExercicio({ nome, pontos, nivel = 2 }: DificuldadeProps) {
+  const id = useId();
+  const Titulo = nivel === 2 ? 'h2' : 'h3';
+  const linha: PontoDaLinha[] = pontos.map((p) => ({ id: p.semana, rotulo: dataCurta(p.semana).split(', ')[1], valor: p.media, descricao: `Semana de ${dataCurta(p.semana)}` }));
+  return (
+    <section className={styles.leitura} aria-labelledby={`${id}-dificuldade`}>
+      <div className={styles.cabeca}>
+        <Titulo id={`${id}-dificuldade`} className={styles.titulo}>
+          <Simbolo nome="monitoring" tamanho={1.15} className={styles.icone} />
+          Dificuldade
+        </Titulo>
+        <span className={styles.nota}>média dos pacientes, por semana</span>
+      </div>
+      <LineChart
+        compacto
+        preencher
+        rotulo={`Dificuldade média por semana em ${nome}, de 0 a 5, juntando os pacientes da clínica`}
+        pontos={linha}
+        maximo={5}
+        marcas={[0, 5]}
+        formatar={(v) => String(v).replace('.', ',')}
+        vazio="Sem feedback ainda."
+      />
+    </section>
   );
 }
