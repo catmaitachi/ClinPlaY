@@ -208,4 +208,17 @@ class ContratoServiceTest {
         assertThat(contrato.getSalarioBase()).isEqualByComparingTo("3000.00");
     }
 
+    @Test
+    @DisplayName("contrato encerrado não é excluído, mesmo sem contracheque: a rescisão é registro")
+    void excluirEncerrado() {
+        ContratoTrabalho contrato = contrato(clinica, "Ana", "3000.00");
+        contrato.setDemissao(LocalDate.of(2026, 10, 18));
+        when(profissionais.findById(contrato.getClinProfissional().getId())).thenReturn(Optional.of(contrato.getClinProfissional()));
+        when(contratos.findByClinProfissionalId(contrato.getClinProfissional().getId())).thenReturn(Optional.of(contrato));
+
+        assertThatThrownBy(() -> servico.excluir(clinica.getId(), usuario, contrato.getClinProfissional().getId()))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("CONTRATO_ENCERRADO"));
+        verify(contratos, never()).delete(any());
+    }
+
 }

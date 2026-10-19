@@ -85,7 +85,7 @@ export function SecaoContratos({ clinicaId, aoMudar }: SecaoContratosProps) {
                 {!encerrado && <Button inline size="sm" variant="secondary" aria-expanded={editando === f.vinculoId} disabled={acao.enviando}
                   aria-label={`${c ? 'Editar' : 'Cadastrar'} o contrato de ${f.nome}`}
                   onClick={() => abrir(editando === f.vinculoId ? null : f.vinculoId, null)}>{c ? 'Editar' : 'Cadastrar'}</Button>}
-                {c && <Button inline size="sm" variant="ghost" className={styles.perigo} disabled={acao.enviando}
+                {c && !encerrado && <Button inline size="sm" variant="ghost" className={styles.perigo} disabled={acao.enviando}
                   aria-label={`Excluir o contrato de ${f.nome}`} onClick={() => abrir(null, f.vinculoId)}>Excluir</Button>}
               </div></td>
             </tr>

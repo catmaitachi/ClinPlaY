@@ -62,7 +62,10 @@ export function SecaoFolha({ clinicaId, folha }: { clinicaId: string; folha: Fol
       {folha.detalhe.erro && <Callout tom="erro" role="alert">{folha.detalhe.erro}</Callout>}
       {folha.detalhe.carregando && <p role="status">Carregando folha…</p>}
       {fechada && <Callout tom="info">Esta folha foi fechada e não aceita mais alterações.</Callout>}
-      {folha.detalhe.dados && (
+      {folha.detalhe.dados && folha.contracheques.length === 0 && (
+        <p className={styles.vazio}>Nenhum contracheque nesta folha.</p>
+      )}
+      {folha.detalhe.dados && folha.contracheques.length > 0 && (
         <ul className={styles.contracheques} aria-label={`Contracheques de ${nomeDaCompetencia(folha.detalhe.dados.competencia)}`}>
           {folha.contracheques.map((c) => (
             <CartaoContracheque key={c.id} clinicaId={clinicaId} contracheque={c} fechada={fechada}

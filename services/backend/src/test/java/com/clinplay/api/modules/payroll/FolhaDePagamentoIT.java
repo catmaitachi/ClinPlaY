@@ -296,6 +296,8 @@ class FolhaDePagamentoIT {
         String encerrado = chamar(json(put(base + "/contratos/" + vinculo),
                 "{\"cargo\":\"Fisioterapeuta\",\"salarioBase\":9000.00,\"admissao\":\"2024-03-01\"}"), dono, 409);
         assertThat((String) ler(encerrado, "$.codigo")).isEqualTo("CONTRATO_ENCERRADO");
+        String semExcluir = chamar(delete(base + "/contratos/" + vinculo), dono, 409);
+        assertThat((String) ler(semExcluir, "$.codigo")).as("a rescisão é registro").isEqualTo("CONTRATO_ENCERRADO");
 
         chamar(delete(base + "/rescisoes/" + vinculo), dono, 204);
         chamar(delete(base + "/rescisoes/" + vinculo), dono, 404);

@@ -181,8 +181,10 @@ apaga a conta, para nunca se registrar um valor que não se viu.
 
 **Registrar encerra o contrato.** Três consequências, todas testadas contra o banco:
 
-1. o contrato ganha a demissão e deixa de aceitar edição (`CONTRATO_ENCERRADO`): o salário
-   dele é a base da conta já feita;
+1. o contrato ganha a demissão e deixa de aceitar edição e exclusão (`CONTRATO_ENCERRADO`):
+   o salário dele é a base da conta já feita, e excluí-lo levaria a rescisão junto pela
+   cascata. A trava de exclusão foi achada no teste de ponta a ponta: a rescisão tira o
+   contracheque do mês, e sem ela o contrato encerrado ficava livre para sair;
 2. **o mês do desligamento sai da folha**: o saldo de salário dele é pago na rescisão, e um
    contracheque normal pagaria os mesmos dias de novo. O contracheque desse mês (ou de mês
    posterior) em folha ABERTA sai junto, se estiver vazio; com lançamento, a rescisão é

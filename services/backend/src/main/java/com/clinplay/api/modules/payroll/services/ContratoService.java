@@ -103,13 +103,21 @@ public class ContratoService {
         return FuncionarioResponse.de(vinculo, contrato);
     }
 
-    /** Só sai o contrato que nunca entrou numa folha: contracheque é registro do que foi pago. */
+    /**
+     * Só sai o contrato que nunca entrou numa folha e que não foi encerrado: contracheque e
+     * rescisão são registro do que foi pago. Sem a segunda trava, a rescisão (que tira o
+     * contracheque do mês do desligamento) deixaria o contrato livre, e excluí-lo levaria a
+     * rescisão junto pela cascata.
+     */
     @Transactional
     public void excluir(UUID clinicaId, UUID usuarioId, UUID vinculoId) {
         ClinProfissional quem = acesso.exigir(clinicaId, usuarioId, Permissao.FOLHA);
         ClinProfissional vinculo = daClinica(clinicaId, vinculoId);
         ContratoTrabalho contrato = contratos.findByClinProfissionalId(vinculoId)
                 .orElseThrow(FolhaErros::contratoNaoEncontrado);
+        if (contrato.getDemissao() != null) {
+            throw FolhaErros.contratoEncerrado();
+        }
         if (contracheques.existsByContratoId(contrato.getId())) {
             throw FolhaErros.contratoEmUso();
         }
