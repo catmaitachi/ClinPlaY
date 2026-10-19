@@ -357,6 +357,13 @@ Retorno da décima rodada (18/10/2026):
   acompanhamento; a demo já manda.
 - **"Feito em casa"**: `space-3` a mais entre o título da seção e o primeiro dia.
 
+- **Exercício num quadro** (o Lucas ainda não gostava da tabela emoldurada): o
+  gráfico e a tabela ficam num quadro só, o mesmo da consulta com a adesão (fio
+  fino, raio 2xl, um fio no meio quando largo). A tabela perdeu moldura e faixas:
+  só um fio `--cp-border-soft` entre as linhas e o nome de cada parte em rótulo.
+  O fio do meio dos dois quadros passou de `--cp-border-faint` (invisível sobre o
+  fundo) para `--cp-border-soft`.
+
 ### Rotas
 
 `/dashboard` do profissional é uma porta (`InicioProfissionalPage`): vai à última

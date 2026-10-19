@@ -21,7 +21,7 @@
 
   .metade + .metade {
     padding-left: var(--cp-space-6);
-    border-left: 1px solid var(--cp-border-faint);
+    border-left: 1px solid var(--cp-border-soft);
   }
 }
 

@@ -109,7 +109,8 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   "Trocar" ao lado para o profissional do tratamento) com a barra até ela e, ao
   lado, a adesão por semana, em linha. Cada exercício traz na cabeça só o nome e
   as ações; à esquerda, a linha de dificuldade por semana, com a tendência
-  ("Ficando mais fácil") na legenda; à direita, uma tabela de linhas visíveis com
+  ("Ficando mais fácil") na legenda; à direita, no mesmo quadro da visão geral
+  (fio fino, cantos redondos, um fio no meio), uma tabela de linhas simples com
   a receita (objetivo, séries, intervalo, duração) e o que aconteceu em casa (o
   estado de hoje, quantas vezes, a última, a dificuldade média); embaixo de tudo, na largura
   toda, a um toque, as execuções DESTE exercício (quantas são novas aparece mesmo

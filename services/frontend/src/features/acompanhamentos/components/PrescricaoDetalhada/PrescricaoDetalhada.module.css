@@ -52,19 +52,32 @@
   color: var(--cp-warn-text);
 }
 
-/* Estreito, uma coluna: o gráfico e a ficha. */
+/* O quadro do exercício, o mesmo da visão geral (fio fino, sem relevo, raio
+   2xl): estreito, o gráfico em cima e a tabela embaixo. */
 .corpo {
   display: grid;
   gap: var(--cp-space-6);
+  padding: var(--cp-space-5);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-2xl);
 }
 
-/* Largo: o gráfico à esquerda e a ficha à direita, da mesma altura. */
+.dados {
+  min-width: 0;
+}
+
+/* Largo: o gráfico à esquerda e a tabela à direita, separados por um fio, como
+   a barra e a adesão no quadro de cima. */
 @container prescricao (min-width: 44rem) {
   .corpo {
     /* A tabela nunca fica mais estreita que o conteúdo dela (rótulos numa linha). */
     grid-template-columns: minmax(0, 1.2fr) minmax(min-content, 1fr);
     align-items: stretch;
-    column-gap: var(--cp-space-8);
+  }
+
+  .dados {
+    padding-left: var(--cp-space-6);
+    border-left: 1px solid var(--cp-border-soft);
   }
 }
 
@@ -114,41 +127,34 @@
   color: var(--cp-text-soft);
 }
 
-/* A tabela ao lado do gráfico: linhas visíveis (fio `--cp-border-soft`) numa
-   moldura fina, cada parte aberta por uma faixa em poço com o nome dela; rótulo
-   à esquerda, valor à direita. Flat: só se lê. */
+/* A tabela ao lado do gráfico: sem moldura nem faixa, só um fio entre as
+   linhas; cada parte abre com o nome dela em rótulo, como "Até a consulta".
+   Rótulo à esquerda, valor à direita. */
 .tabela {
   width: 100%;
-  border: 1px solid var(--cp-border-soft);
-  border-radius: var(--cp-radius-lg);
   border-spacing: 0;
-  border-collapse: separate;
-  overflow: hidden;
+  border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
 .tabela th,
 .tabela td {
-  padding: var(--cp-space-3) var(--cp-space-4);
+  padding: var(--cp-space-3) 0;
   border-top: 1px solid var(--cp-border-soft);
   text-align: left;
   vertical-align: middle;
 }
 
-.tabela tbody:first-of-type tr:first-child > * {
-  border-top: none;
-}
-
 /* O rótulo na largura dele, numa linha; o valor fica com o resto. */
 .tabela th[scope='row'] {
   width: 1%;
+  padding-right: var(--cp-space-6);
   white-space: nowrap;
   font-weight: 400;
   color: var(--cp-text-soft);
 }
 
 .tabela td {
-  padding-left: var(--cp-space-5);
   font-weight: 700;
   color: var(--cp-ink);
 }
@@ -158,20 +164,23 @@
 }
 
 .grupo th {
-  padding-block: var(--cp-space-2);
-  background: var(--cp-bg-sunken);
+  padding: 0 0 var(--cp-space-2);
+  border-top: none;
   font-size: var(--cp-step--1);
   font-weight: 700;
   color: var(--cp-text-soft);
 }
 
-/* Embaixo de tudo, na largura toda, o que fica a um toque: as execuções deste
-   exercício, separadas do resto por um fio. */
+/* A segunda parte respira da primeira. */
+.tabela tbody + tbody .grupo th {
+  padding-top: var(--cp-space-6);
+}
+
+/* Embaixo do quadro, na largura toda, o que fica a um toque: as execuções deste
+   exercício. */
 .execucoes {
   display: grid;
   gap: var(--cp-space-3);
-  padding-top: var(--cp-space-5);
-  border-top: 1px solid var(--cp-border-faint);
 }
 
 .rodape {
