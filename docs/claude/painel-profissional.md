@@ -234,11 +234,11 @@ Sétima rodada (18/10/2026):
   lateral (264px), por isso ele vai lá nas janelas do tratamento, onde ele é o
   assunto. Os títulos têm a altura da pílula (44px), com ou sem "Ajustar". A
   tabela junta séries com repetições ("3 × 8"); ida e volta ficam uma em cada
-  linha, para não quebrar na lateral. Seis lugares: a tela do exercício
-  (`quadro`, sem celular), as janelas de Prévia (com "Ajustar" ao lado do
-  título, que troca de janela) e Ajustar do tratamento, adicionar ao
-  acompanhamento (sem vídeo nem orientação: a lateral se abre, o celular e os
-  ajustes lado a lado) e criar e editar exercício. Duas variações:
+  linha, para não quebrar na lateral. Cinco lugares: a tela do exercício
+  (`quadro`, sem celular), a janela de Ajustar do tratamento, adicionar ao
+  acompanhamento (sem vídeo nem orientação: só os ajustes) e criar e editar
+  exercício. As duas prévias (a da tela do exercício e a do acompanhamento) não
+  usam o molde: são só o celular, solto (`Dialogo` com `semPainel`). Duas variações:
   `metades` (os formulários: colunas do mesmo tamanho, porque os campos pedem
   largura, e sem `celular`: o celular vai para fora do painel pelo
   `NoLadoDoDialogo`, ver `Dialogo` com `comLado`) e `leituraNaLateral` (a tela
@@ -273,7 +273,8 @@ Sétima rodada (18/10/2026):
   sem `celular` (o Lucas pediu o telefone escondido nessa tela): o vídeo fica
   grande, com a dificuldade embaixo, e o celular abre pela pílula "Prévia", para todos, já rodando,
   numa janela sem painel (`Dialogo` com `semPainel`): o celular solto no meio
-  da tela, maior, e a cabeça ("Prévia" e o fechar) numa pílula em cima dele.
+  da tela, maior, e a cabeça ("Prévia" e o fechar) numa pílula da largura dele,
+  em cima (a janela é `fit-content`; com `width: auto` ela tomava a tela toda).
   "Editar" e "Excluir" são pílulas; excluir
   confirma com a tecla `perigo` e volta à biblioteca. "Novo" (`NovoExercicio`) na
   barra de Exercícios abre o mesmo formulário e, criado, a tela dele.

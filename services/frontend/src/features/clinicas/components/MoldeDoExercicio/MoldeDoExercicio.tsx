@@ -15,8 +15,6 @@ type Props = {
   video?: ReactNode;
   /** Os tempos: lidos na tela do exercício e na prévia, editados nos formulários. */
   ajustes: ReactNode;
-  /** Uma ação ao lado do título dos ajustes (o "Ajustar" da prévia). */
-  acaoDosAjustes?: ReactNode;
   /** O que o paciente lê (`OrientacaoDoExercicio`, ou os campos dela), embaixo do vídeo. */
   orientacao?: ReactNode;
   /** O que vale para o molde todo e vem antes dele (nome, minijogo, exercício). */
@@ -48,7 +46,7 @@ type Props = {
  * (`leituraNaLateral`), o que se lê sobe para a lateral, antes dos ajustes, e
  * embaixo do vídeo fica a dificuldade por semana (`sobVideo`). Estreito, tudo em coluna: o vídeo, a lateral e o que se lê.
  */
-export function MoldeDoExercicio({ celular, video, ajustes, acaoDosAjustes, orientacao, topo, rodape, quadro = false, nivel = 2, metades = false, leituraNaLateral = false, sobVideo }: Props) {
+export function MoldeDoExercicio({ celular, video, ajustes, orientacao, topo, rodape, quadro = false, nivel = 2, metades = false, leituraNaLateral = false, sobVideo }: Props) {
   const id = useId();
   const Titulo = nivel === 2 ? 'h2' : 'h3';
   const completo = Boolean(video || orientacao);
@@ -60,7 +58,6 @@ export function MoldeDoExercicio({ celular, video, ajustes, acaoDosAjustes, orie
           <Simbolo nome="tune" tamanho={1.15} className={styles.icone} />
           Ajustes
         </Titulo>
-        {acaoDosAjustes}
       </div>
       {ajustes}
     </section>
@@ -142,7 +139,6 @@ type TabelaProps = {
   tempos: ConfiguracaoDeTempos;
   acoes: AcoesDoExercicio;
   intervaloDias: number;
-  objetivo?: string | null;
 };
 
 /**
@@ -150,9 +146,8 @@ type TabelaProps = {
  * valor à direita. Séries com repetições dividem a linha, como na receita do
  * acompanhamento; ida e volta têm uma cada, para caber na lateral sem quebrar.
  */
-export function TabelaDeTempos({ grupo, tempos, acoes, intervaloDias, objetivo }: TabelaProps) {
+export function TabelaDeTempos({ grupo, tempos, acoes, intervaloDias }: TabelaProps) {
   const linhas: Array<[string, ReactNode]> = [
-    ...(objetivo ? ([['Objetivo', objetivo]] as Array<[string, ReactNode]>) : []),
     ['Séries', `${tempos.series} × ${tempos.repeticoes}`],
     ['Ida', `${acoes.ida} · ${tempos.ida} s`],
     ['Volta', `${acoes.volta} · ${tempos.volta} s`],
@@ -167,7 +162,7 @@ export function TabelaDeTempos({ grupo, tempos, acoes, intervaloDias, objetivo }
         {linhas.map(([rotulo, valor]) => (
           <tr key={rotulo}>
             <th scope="row">{rotulo}</th>
-            <td data-texto={rotulo === 'Objetivo' || undefined}>{valor}</td>
+            <td>{valor}</td>
           </tr>
         ))}
       </tbody>

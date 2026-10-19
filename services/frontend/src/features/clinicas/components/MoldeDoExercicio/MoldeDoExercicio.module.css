@@ -135,8 +135,7 @@
   line-height: var(--cp-leading-1);
   font-weight: 800;
   color: var(--cp-ink);
-  /* A altura da pílula ao lado dos ajustes: os três títulos de baixo começam
-     na mesma linha, com ou sem ação. */
+  /* A altura de uma pílula: os títulos lado a lado começam na mesma linha. */
   min-height: var(--cp-touch-target);
 }
 
@@ -232,8 +231,4 @@
 .tabela td {
   font-weight: 700;
   color: var(--cp-ink);
-}
-
-.tabela td[data-texto] {
-  font-weight: 600;
 }

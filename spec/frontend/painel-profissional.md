@@ -99,7 +99,8 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   as instruções e os cuidados e, embaixo deles, os ajustes (os tempos
   recomendados, com os nomes da ida e da volta). O celular, com o
   minijogo nos tempos recomendados, abre pela pílula "Prévia" na cabeça, já
-  rodando, solto no meio da tela, com "Prévia" e o fechar numa pílula em cima dele. Quem tem a
+  rodando, solto no meio da tela, com "Prévia" e o fechar numa pílula da
+  largura dele, em cima. Quem tem a
   permissão edita e exclui por pílulas na cabeça, em janelas; editar segue o
   mesmo molde (nome e minijogo em cima, o minijogo numa lista, porque serão
   muitos; o vídeo e o que se lê de um lado, os ajustes do outro, e o celular
@@ -131,11 +132,11 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   trocar a consulta fica junto da barra até ela; cada ação abre numa janela que
   desce do topo. Os exercícios ficam num carrossel, um por vez na
   largura toda, com o foco no que importa a quem acompanha: a dificuldade por
-  semana ao lado da receita e dos números. "Prévia", "Ajustar" e adicionar
-  abrem no molde da tela do exercício: o vídeo com as instruções e os
-  cuidados embaixo e, na lateral, o exercício rodando no celular e os ajustes deste paciente,
-  lidos na Prévia (com "Ajustar" ao lado) e editados no Ajustar, onde o
-  celular roda com o formulário. Os nomes de todos ficam em cima, com o que há
+  semana ao lado da receita e dos números. "Prévia" é só o celular com o
+  exercício já rodando, solto no meio da tela, com "Prévia" e o fechar numa
+  pílula da largura dele, em cima. "Ajustar" e adicionar abrem no molde da tela
+  do exercício: o vídeo com as instruções e os cuidados e os ajustes deste
+  paciente, editáveis, com o celular rodando com o formulário fora do painel. Os nomes de todos ficam em cima, com o que há
   de novo em cada um. Tudo entra no histórico.
 - **Clínica:** as contagens de hoje, cada uma levando à sua aba (Tratamentos
   conta os ativos da clínica e leva a Tratamentos), e a ficha (tag, CNPJ opcional,

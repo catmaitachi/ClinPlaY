@@ -8,9 +8,8 @@ import { dataCurta, duracaoAproximada, intervaloPorExtenso, quandoLibera } from 
 import { resumoDaPrescricao, type Tendencia } from '../../resumo';
 import type { AcompanhamentoDto, ExecucaoDto, PrescricaoDto, SituacaoDoAcompanhamento } from '../../types';
 import { FormularioDePrescricao } from '../FormularioDePrescricao/FormularioDePrescricao';
-import { CelularDaPrevia, MoldeDoExercicio, OrientacaoDoExercicio, TabelaDeTempos } from '../../../clinicas/components/MoldeDoExercicio/MoldeDoExercicio';
+import { CelularDaPrevia } from '../../../clinicas/components/MoldeDoExercicio/MoldeDoExercicio';
 import { PreviaDoExercicio } from '../../../clinicas/components/PreviaDoExercicio/PreviaDoExercicio';
-import { VideoDoExercicio } from '../../../clinicas/components/VideoDoExercicio/VideoDoExercicio';
 import { ListaDeExecucoes } from '../ListaDeExecucoes/ListaDeExecucoes';
 import styles from './PrescricaoDetalhada.module.css';
 
@@ -58,10 +57,9 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
  * semana, em linha, com a tendência na legenda; à direita, no mesmo quadro e
  * depois de um fio, numa tabela de linhas simples, a receita (com o objetivo) e
  * o que aconteceu em casa (com o estado de hoje). Embaixo de tudo, a um toque, as execuções DESTE exercício (com a
- * marca do que é novo, visível mesmo recolhido). As janelas de "Prévia" e
- * "Ajustar" seguem o molde da tela do exercício (`MoldeDoExercicio`): o vídeo e,
- * embaixo, as instruções e os cuidados; na lateral, o celular e os ajustes
- * (lidos na Prévia, editados no Ajustar).
+ * marca do que é novo, visível mesmo recolhido). A "Prévia" é só o celular,
+ * solto, como na tela do exercício; o "Ajustar" segue o molde de exercício
+ * (`MoldeDoExercicio`), com o celular ao lado da janela.
  */
 export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje, podeEditar, aoMudar, aoVer, vendo = false }: Props) {
   const [janela, setJanela] = useState<'ajustar' | 'previa' | null>(null);
@@ -87,27 +85,12 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
         />
       </Dialogo>
 
-      {/* O molde da tela do exercício, com os ajustes deste paciente e o celular já
-          rodando na lateral (o toque que abriu foi o pedido). */}
-      <Dialogo aberto={janela === 'previa'} titulo="Prévia" largura="largo" aoFechar={fechar}>
-        <MoldeDoExercicio
-          nivel={3}
-          celular={
-            <CelularDaPrevia>
-              <PreviaDoExercicio minijogo={p.minijogo} tempos={p.config} acoes={p.acoes} formato="celular" jaRodando />
-            </CelularDaPrevia>
-          }
-          video={<VideoDoExercicio nome={p.exercicio.nome} video={p.exercicio.video} />}
-          acaoDosAjustes={
-            podeEditar && (
-              <Pilula icone="tune" onClick={() => setJanela('ajustar')}>
-                Ajustar
-              </Pilula>
-            )
-          }
-          ajustes={<TabelaDeTempos grupo="Para este paciente" tempos={p.config} acoes={p.acoes} intervaloDias={p.intervaloDias} objetivo={p.objetivo} />}
-          orientacao={<OrientacaoDoExercicio nivel={3} instrucoes={p.exercicio.instrucoes} cuidados={p.exercicio.cuidados} />}
-        />
+      {/* A prévia é só o celular, já rodando (o toque que abriu foi o pedido),
+          solto no meio da tela, como na tela do exercício. */}
+      <Dialogo aberto={janela === 'previa'} titulo="Prévia" semPainel aoFechar={fechar}>
+        <CelularDaPrevia>
+          <PreviaDoExercicio minijogo={p.minijogo} tempos={p.config} acoes={p.acoes} formato="celular" jaRodando />
+        </CelularDaPrevia>
       </Dialogo>
 
       {/* O quadro do exercício, o mesmo da visão geral: a cabeça (nome, Prévia e

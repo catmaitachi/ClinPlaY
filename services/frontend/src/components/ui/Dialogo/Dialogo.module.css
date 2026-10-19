@@ -66,7 +66,7 @@
    numa pílula em cima dele, com o título e o fechar. O clique em volta cai no
    <dialog> e fecha, como no fundo. */
 .dialogo[data-sem-painel] {
-  width: auto;
+  width: fit-content;
   max-width: calc(100% - 2 * var(--cp-space-4));
   margin: auto;
   overflow: visible;
@@ -76,8 +76,9 @@
   box-shadow: none;
 }
 
+/* A pílula da cabeça tem a largura do conteúdo (o celular): a janela se ajusta
+   a ele e a coluna estica a pílula. */
 .dialogo[data-sem-painel] .miolo {
-  justify-items: center;
   padding: 0;
 }
 
