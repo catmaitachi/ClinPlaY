@@ -96,8 +96,9 @@
   }
 
   /* Sem vídeo nem orientação, a lateral se abre: o celular e os ajustes lado a
-     lado, com o fio no meio. */
-  .grade:not([data-completo]) .lado {
+     lado, com o fio no meio. Sem celular (ele foi para o lado da janela), os
+     ajustes ficam com a largura toda. */
+  .grade:not([data-completo]) .lado[data-com-celular] {
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0;
   }

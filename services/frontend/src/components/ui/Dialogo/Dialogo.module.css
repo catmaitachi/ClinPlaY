@@ -28,18 +28,17 @@
 }
 
 /* Largo, com lado: a janela vira só o arranjo (sem fundo, sem rolar) do painel,
-   que ganha a superfície e rola sozinho, e do lado, parado à direita dele. A
-   janela ocupa a altura da tela: o painel fica no alto, onde a janela sempre
-   desce, e o lado no meio da altura, maior (`zoom`, que escala junto o que está
-   dentro, como uma vitrine). O clique no vão em volta cai no <dialog> e fecha,
+   que ganha a superfície e rola sozinho, e do lado, parado à direita dele, no
+   meio da altura do painel, maior (`zoom`, que escala junto o que está dentro,
+   como uma vitrine). O clique no vão em volta cai no <dialog> e fecha,
    como no fundo. O `[open]` importa: `display` sem ele mostraria a janela fechada. */
 @media (min-width: 72rem) {
   .dialogo[data-com-lado][open] {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--cp-space-7);
+    align-items: center;
     width: min(84rem, calc(100% - 2 * var(--cp-space-4)));
-    height: calc(100dvh - 2 * var(--cp-space-6));
     overflow: visible;
     border: none;
     border-radius: 0;
@@ -48,7 +47,6 @@
   }
 
   .dialogo[data-com-lado] .miolo {
-    align-self: start;
     max-height: calc(100dvh - 2 * var(--cp-space-6));
     overflow: auto;
     border: 1px solid var(--cp-border-soft);
@@ -59,7 +57,6 @@
   }
 
   .dialogo[data-com-lado] .lado {
-    align-self: center;
     padding: 0;
     zoom: 1.2;
   }

@@ -103,7 +103,7 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   permissão edita e exclui por pílulas na cabeça, em janelas; editar segue o
   mesmo molde (nome e minijogo em cima, o minijogo numa lista, porque serão
   muitos; o vídeo e o que se lê de um lado, os ajustes do outro, e o celular
-  fora do painel, à direita dele, maior e no meio da altura da tela; os botões
+  fora do painel, à direita dele, maior e no meio da altura do painel; os botões
   embaixo, à direita). Excluir arquiva o que já foi prescrito (EXE-Q3). "Novo" na barra de
   Exercícios cria um, na mesma janela de editar.
 - **Agenda:** só o calendário do mês (hoje marcado; o dia escolhido mostra a

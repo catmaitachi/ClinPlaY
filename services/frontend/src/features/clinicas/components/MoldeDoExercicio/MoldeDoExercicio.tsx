@@ -74,7 +74,7 @@ export function MoldeDoExercicio({ celular, video, ajustes, acaoDosAjustes, orie
             {video}
           </section>
         )}
-        <div className={styles.lado}>
+        <div className={styles.lado} data-com-celular={Boolean(celular) || undefined}>
           {celular && (
             <section className={styles.celular} aria-label="Prévia no celular">
               {celular}

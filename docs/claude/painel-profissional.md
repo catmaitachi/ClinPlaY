@@ -253,14 +253,17 @@ Sétima rodada (18/10/2026):
   sozinho à esquerda; celular e vídeo lado a lado com o resto embaixo; e este.
 - **`Dialogo` com `comLado`** (19/10/2026, pedido do Lucas para o formulário
   aproveitar o painel todo): largo (72rem ou mais), a janela vira só o arranjo,
-  sem fundo, com a altura da tela; o painel (`.miolo`) ganha a superfície e rola
-  sozinho, no alto; o lado fica à direita, no meio da altura, com `zoom: 1.2`
+  sem fundo; o painel (`.miolo`) ganha a superfície e rola sozinho; o lado fica
+  à direita, no meio da altura do painel (`align-items: center`; o Lucas pediu
+  o centro do painel, não o da tela), com `zoom: 1.2`
   (escala junto o que está dentro). O conteúdo chega lá por portal
   (`NoLadoDoDialogo`, contexto com o nó do lado), então o celular continua
   dentro do formulário no código e roda com o estado dele. Estreito, o lado
   desce para depois dos botões, dentro da janela. O `display: grid` só vale com
   `[open]`, ou a janela fechada apareceria. Usado em editar e novo exercício,
-  ajustar e adicionar ao acompanhamento.
+  ajustar e adicionar ao acompanhamento. No molde, a lateral só se divide em
+  celular e ajustes quando há celular (`data-com-celular`): sem ele, os ajustes
+  do adicionar ficavam espremidos numa coluna `auto`.
 - **Dificuldade do exercício** (`DificuldadeDoExercicio`, embaixo do vídeo na
   tela do exercício): a linha de 0 a 5 do `LineChart`, como a do
   acompanhamento, com "média dos pacientes, por semana" ao lado do título. Os
