@@ -38,8 +38,8 @@ type Props = { aoSalvar: (a: AcompanhamentoDto) => void; aoCancelar: () => void 
  * o profissional ajusta para o paciente. Os limites são os dos minijogos; o
  * servidor confere de novo e o erro volta no campo. Mudar a prescrição vale dali
  * em diante (ACO-Q8), e o formulário diz isso. O molde é o `MoldeDoExercicio`, o
- * mesmo da tela do exercício na biblioteca: na prévia, o celular rodando com o
- * formulário e o que o paciente lê; nos ajustes, os campos.
+ * mesmo da tela do exercício na biblioteca: à esquerda, o celular rodando com o
+ * formulário; à direita, o que o paciente lê e, nos ajustes, os campos.
  */
 export function FormularioDePrescricao(props: Props) {
   const inicial: EdicaoDePrescricao & { exercicioId: string } =
@@ -106,22 +106,22 @@ export function FormularioDePrescricao(props: Props) {
             </div>
           )
         }
+        // A prévia roda com o formulário: mudou um tempo ou um nome, ela volta ao início com o novo.
         previa={
-          <>
-            {/* A prévia roda com o formulário: mudou um tempo ou um nome, ela volta ao início com o novo. */}
-            <CelularDaPrevia semPrevia={minijogo ? 'Confira os tempos para ver a prévia.' : 'Escolha o exercício para ver a prévia.'}>
-              {minijogo && temposValidos ? <PreviaDoExercicio key={JSON.stringify([dados.config, acoes])} minijogo={minijogo} tempos={dados.config} acoes={acoes} formato="celular" /> : null}
-            </CelularDaPrevia>
-            {props.modo === 'ajustar' && (
-              <OrientacaoDoExercicio
-                nivel={3}
-                nome={props.prescricao.exercicio.nome}
-                video={props.prescricao.exercicio.video}
-                instrucoes={props.prescricao.exercicio.instrucoes}
-                cuidados={props.prescricao.exercicio.cuidados}
-              />
-            )}
-          </>
+          <CelularDaPrevia semPrevia={minijogo ? 'Confira os tempos para ver a prévia.' : 'Escolha o exercício para ver a prévia.'}>
+            {minijogo && temposValidos ? <PreviaDoExercicio key={JSON.stringify([dados.config, acoes])} minijogo={minijogo} tempos={dados.config} acoes={acoes} formato="celular" /> : null}
+          </CelularDaPrevia>
+        }
+        orientacao={
+          props.modo === 'ajustar' && (
+            <OrientacaoDoExercicio
+              nivel={3}
+              nome={props.prescricao.exercicio.nome}
+              video={props.prescricao.exercicio.video}
+              instrucoes={props.prescricao.exercicio.instrucoes}
+              cuidados={props.prescricao.exercicio.cuidados}
+            />
+          )
         }
         ajustes={
           <>

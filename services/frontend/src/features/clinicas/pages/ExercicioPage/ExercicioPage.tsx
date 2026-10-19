@@ -24,9 +24,9 @@ type Janela = 'editar' | 'excluir' | null;
 /**
  * Um exercício da biblioteca: a cabeça dos detalhes (`MoldeDoDetalhe`) e, num
  * quadro, o molde de exercício (`MoldeDoExercicio`, o mesmo das janelas de
- * Prévia e Ajustar do tratamento): a prévia à esquerda (o minijogo no celular,
- * nos tempos recomendados, o vídeo, as instruções e os cuidados) e os ajustes à
- * direita (os tempos recomendados). Quem tem a permissão de exercícios edita e
+ * Prévia e Ajustar do tratamento): à esquerda, só o minijogo no celular, nos
+ * tempos recomendados; à direita, o vídeo, as instruções, os cuidados e os
+ * ajustes (os tempos recomendados). Quem tem a permissão de exercícios edita e
  * exclui por janelas que descem do topo.
  */
 export function ExercicioPage() {
@@ -73,18 +73,18 @@ export function ExercicioPage() {
           <MoldeDoExercicio
             quadro
             previa={
-              <>
-                <CelularDaPrevia>
-                  <PreviaDoExercicio key={`${e.minijogo}-${JSON.stringify([e.tempos, e.acoes])}`} minijogo={e.minijogo} tempos={e.tempos} acoes={e.acoes} formato="celular" />
-                </CelularDaPrevia>
-                <OrientacaoDoExercicio
-                  nome={e.nome}
-                  video={e.video}
-                  instrucoes={e.instrucoes}
-                  cuidados={e.cuidados}
-                  aoAdicionarVideo={e.podeEditar ? () => setJanela('editar') : undefined}
-                />
-              </>
+              <CelularDaPrevia>
+                <PreviaDoExercicio key={`${e.minijogo}-${JSON.stringify([e.tempos, e.acoes])}`} minijogo={e.minijogo} tempos={e.tempos} acoes={e.acoes} formato="celular" />
+              </CelularDaPrevia>
+            }
+            orientacao={
+              <OrientacaoDoExercicio
+                nome={e.nome}
+                video={e.video}
+                instrucoes={e.instrucoes}
+                cuidados={e.cuidados}
+                aoAdicionarVideo={e.podeEditar ? () => setJanela('editar') : undefined}
+              />
             }
             ajustes={<TabelaDeTempos grupo="Tempos recomendados" tempos={e.tempos} acoes={e.acoes} intervaloDias={e.intervaloDias} />}
           />

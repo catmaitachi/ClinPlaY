@@ -224,17 +224,19 @@ Sétima rodada (18/10/2026):
   linha começa no x do nome (`.dentro > *` recua o padding, a foto e o vão).
   "Marcar todos como vistos" é `Pilula` com `done_all`.
 - **`MoldeDoExercicio`** (19/10/2026, substituiu o `FormularioComCelular`): o
-  molde de todo exercício no painel, em duas colunas com um fio no meio, cada
-  uma com título e ícone: "Prévia" (`sports_esports`: `CelularDaPrevia` e
-  `OrientacaoDoExercicio`, o vídeo, as instruções e os cuidados) e "Ajustes"
-  (`tune`: a `TabelaDeTempos` lida ou os campos). Seis lugares: a tela do
+  molde de todo exercício no painel, em duas colunas com um fio no meio. À
+  esquerda, na largura do aparelho, só a "Prévia" (`sports_esports`,
+  `CelularDaPrevia`), que gruda ao rolar; à direita, `orientacao` (o
+  `OrientacaoDoExercicio` com o vídeo, as instruções e os cuidados, ou os campos
+  deles) e, depois de um fio, os "Ajustes" (`tune`: a `TabelaDeTempos` lida ou
+  os campos). O Lucas pediu o celular sozinho à esquerda depois de ver a
+  primeira versão, em que a prévia levava também o vídeo e os textos. Seis lugares: a tela do
   exercício (`quadro`, o fio fino da visão geral), as janelas de Prévia (com
   "Ajustar" ao lado do título, que troca de janela) e Ajustar do tratamento,
   adicionar ao acompanhamento e criar e editar exercício (`topo` com nome e
   minijogo, ou o exercício escolhido; `rodape` com o erro e os botões). Quem
   decide as colunas é a largura do molde (contêiner `molde`, 40rem), não a da
-  tela; estreito, os ajustes descem com o fio em cima. Largo, os ajustes
-  grudam (`sticky`) enquanto a prévia, mais longa, rola. O minijogo se escolhe
+  tela; estreito, tudo em coluna, com o celular primeiro. O minijogo se escolhe
   num `SelectField`, não num `Segmentado`: serão N minijogos.
 - **Exercício** (`ExercicioPage`): a cabeça dos detalhes e o molde num quadro.
   "Editar" e "Excluir" são pílulas; excluir

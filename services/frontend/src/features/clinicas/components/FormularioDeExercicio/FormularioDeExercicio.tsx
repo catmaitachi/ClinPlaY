@@ -46,9 +46,9 @@ type Props = { clinicaId: string; aoSalvar: (e: DetalheDoExercicio) => void; aoC
 /**
  * Criar ou editar um exercício da biblioteca (EXE-03), na janela larga e no
  * molde de exercício (`MoldeDoExercicio`, o mesmo da tela do exercício e das
- * janelas do tratamento): em cima, o nome e o minijogo; na prévia, o celular
- * rodando com o formulário e o que o paciente lê (vídeo, instruções, cuidados);
- * nos ajustes, os nomes da ida e da volta e os tempos recomendados. Os limites são os dos
+ * janelas do tratamento): em cima, o nome e o minijogo; à esquerda, o celular
+ * rodando com o formulário; à direita, o que o paciente lê (vídeo, instruções,
+ * cuidados) e, nos ajustes, os nomes da ida e da volta e os tempos recomendados. Os limites são os dos
  * minijogos (MIN-A02), conferidos pelo servidor, e o erro volta no campo.
  * Lembrete da spec (EXE-Q4): editar não muda os tempos do que já foi prescrito;
  * nome, instruções, cuidados e vídeo aparecem para todos.
@@ -104,11 +104,12 @@ export function FormularioDeExercicio(props: Props) {
           </>
         }
         previa={
+          <CelularDaPrevia semPrevia="Confira os tempos para ver a prévia.">
+            {temposValidos ? <PreviaDoExercicio key={JSON.stringify([dados.minijogo, dados.tempos, acoes])} minijogo={dados.minijogo} tempos={dados.tempos} acoes={acoes} formato="celular" /> : null}
+          </CelularDaPrevia>
+        }
+        orientacao={
           <>
-            <CelularDaPrevia semPrevia="Confira os tempos para ver a prévia.">
-              {temposValidos ? <PreviaDoExercicio key={JSON.stringify([dados.minijogo, dados.tempos, acoes])} minijogo={dados.minijogo} tempos={dados.tempos} acoes={acoes} formato="celular" /> : null}
-            </CelularDaPrevia>
-
             <div className={styles.largo}>
               <TextField
                 label="Vídeo"

@@ -9,8 +9,10 @@ import styles from './MoldeDoExercicio.module.css';
 type Nivel = 2 | 3;
 
 type Props = {
-  /** O que o paciente vê: o celular, o vídeo, as instruções e os cuidados. */
+  /** O celular com o minijogo, sozinho à esquerda. */
   previa: ReactNode;
+  /** O que o paciente lê (o vídeo, as instruções e os cuidados), à direita, antes dos ajustes. */
+  orientacao?: ReactNode;
   /** Os tempos: lidos na tela do exercício e na prévia, editados nos formulários. */
   ajustes: ReactNode;
   /** Uma ação ao lado do título dos ajustes (o "Ajustar" da prévia). */
@@ -28,11 +30,12 @@ type Props = {
 /**
  * O molde de um exercício, o MESMO na tela da biblioteca e nas janelas do
  * tratamento (Prévia e Ajustar) e nos formulários de exercício: duas colunas
- * separadas por um fio, a "Prévia" (o celular com o minijogo, o vídeo, as
- * instruções e os cuidados) à esquerda e os "Ajustes" (os tempos) à direita.
- * Estreito, os ajustes descem para depois da prévia.
+ * separadas por um fio, a "Prévia" (só o celular com o minijogo, que gruda ao
+ * rolar) à esquerda e, à direita, o que o paciente lê (o vídeo, as instruções e
+ * os cuidados) e, embaixo, os "Ajustes" (os tempos). Estreito, tudo em coluna,
+ * com o celular primeiro.
  */
-export function MoldeDoExercicio({ previa, ajustes, acaoDosAjustes, topo, rodape, quadro = false, nivel = 2 }: Props) {
+export function MoldeDoExercicio({ previa, orientacao, ajustes, acaoDosAjustes, topo, rodape, quadro = false, nivel = 2 }: Props) {
   const id = useId();
   const Titulo = nivel === 2 ? 'h2' : 'h3';
   return (
@@ -46,16 +49,19 @@ export function MoldeDoExercicio({ previa, ajustes, acaoDosAjustes, topo, rodape
           </Titulo>
           {previa}
         </section>
-        <section className={styles.metade} aria-labelledby={`${id}-ajustes`}>
-          <div className={styles.cabeca}>
-            <Titulo id={`${id}-ajustes`} className={styles.titulo}>
-              <Simbolo nome="tune" tamanho={1.15} className={styles.icone} />
-              Ajustes
-            </Titulo>
-            {acaoDosAjustes}
-          </div>
-          {ajustes}
-        </section>
+        <div className={styles.metade}>
+          {orientacao && <div className={styles.lido}>{orientacao}</div>}
+          <section className={styles.ajustes} aria-labelledby={`${id}-ajustes`}>
+            <div className={styles.cabeca}>
+              <Titulo id={`${id}-ajustes`} className={styles.titulo}>
+                <Simbolo nome="tune" tamanho={1.15} className={styles.icone} />
+                Ajustes
+              </Titulo>
+              {acaoDosAjustes}
+            </div>
+            {ajustes}
+          </section>
+        </div>
       </div>
       {rodape}
     </div>
@@ -88,7 +94,7 @@ type OrientacaoProps = {
   nivel?: Nivel;
 };
 
-/** O que o paciente lê, embaixo do celular: o vídeo, as instruções e os cuidados. */
+/** O que o paciente lê, ao lado do celular: o vídeo, as instruções e os cuidados. */
 export function OrientacaoDoExercicio({ nome, video, instrucoes, cuidados, aoAdicionarVideo, nivel = 2 }: OrientacaoProps) {
   const id = useId();
   const Rotulo = nivel === 2 ? 'h3' : 'h4';

@@ -1,5 +1,6 @@
 /* Duas colunas separadas por um fio, como as metades do quadro da visão geral:
-   a prévia à esquerda, os ajustes à direita. Quem decide é a largura do molde
+   o celular à esquerda, na largura dele; à direita, o que o paciente lê e os
+   ajustes. Quem decide é a largura do molde
    (contêiner), e não a da tela: o mesmo molde vive na página e na janela larga. */
 .molde {
   container: molde / inline-size;
@@ -19,7 +20,7 @@
   gap: var(--cp-space-4);
 }
 
-/* Estreito, os ajustes descem para depois da prévia, com o fio em cima. */
+/* Estreito, a coluna da direita desce para depois do celular, com o fio em cima. */
 .metades {
   display: grid;
   gap: var(--cp-space-6);
@@ -39,7 +40,7 @@
 
 @container molde (min-width: 40rem) {
   .metades {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 0;
   }
 
@@ -54,12 +55,30 @@
     border-left: 1px solid var(--cp-border-soft);
   }
 
-  /* Os ajustes acompanham quem rola a prévia, mais longa. */
-  .metade:last-child {
+  /* O celular acompanha quem rola a coluna da direita, mais longa. */
+  .metade:first-child {
     position: sticky;
     top: var(--cp-space-5);
     align-self: start;
   }
+}
+
+/* Os ajustes, depois do que o paciente lê, com um fio em cima. */
+.lido {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.lido + .ajustes {
+  padding-top: var(--cp-space-5);
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+.ajustes {
+  display: grid;
+  align-content: start;
+  gap: var(--cp-space-5);
+  min-width: 0;
 }
 
 .cabeca {

@@ -58,9 +58,9 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
  * depois de um fio, numa tabela de linhas simples, a receita (com o objetivo) e
  * o que aconteceu em casa (com o estado de hoje). Embaixo de tudo, a um toque, as execuções DESTE exercício (com a
  * marca do que é novo, visível mesmo recolhido). As janelas de "Prévia" e
- * "Ajustar" seguem o molde da tela do exercício (`MoldeDoExercicio`): a prévia
- * (o celular, o vídeo, as instruções e os cuidados) à esquerda e os ajustes à
- * direita, lidos na Prévia e editados no Ajustar.
+ * "Ajustar" seguem o molde da tela do exercício (`MoldeDoExercicio`): o celular
+ * sozinho à esquerda e, à direita, o vídeo, as instruções, os cuidados e os
+ * ajustes, lidos na Prévia e editados no Ajustar.
  */
 export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje, podeEditar, aoMudar, aoVer, vendo = false }: Props) {
   const [janela, setJanela] = useState<'ajustar' | 'previa' | null>(null);
@@ -92,13 +92,11 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
         <MoldeDoExercicio
           nivel={3}
           previa={
-            <>
-              <CelularDaPrevia>
-                <PreviaDoExercicio minijogo={p.minijogo} tempos={p.config} acoes={p.acoes} formato="celular" jaRodando />
-              </CelularDaPrevia>
-              <OrientacaoDoExercicio nivel={3} nome={p.exercicio.nome} video={p.exercicio.video} instrucoes={p.exercicio.instrucoes} cuidados={p.exercicio.cuidados} />
-            </>
+            <CelularDaPrevia>
+              <PreviaDoExercicio minijogo={p.minijogo} tempos={p.config} acoes={p.acoes} formato="celular" jaRodando />
+            </CelularDaPrevia>
           }
+          orientacao={<OrientacaoDoExercicio nivel={3} nome={p.exercicio.nome} video={p.exercicio.video} instrucoes={p.exercicio.instrucoes} cuidados={p.exercicio.cuidados} />}
           acaoDosAjustes={
             podeEditar && (
               <Pilula icone="tune" onClick={() => setJanela('ajustar')}>
