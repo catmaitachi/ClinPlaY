@@ -22,7 +22,7 @@ commit. Módulo novo: leia o plano dele antes de escrever código.
 | `/admin`, `CabecalhoApp`, tabelas, paginação, cache, gráfico | `docs/claude/admin-e-listas.md` |
 | Tokens, tipografia, hover, raio, material, `Bezel`, skills de design | `docs/claude/design-system.md` |
 | React Compiler, `npm run doctor`, linha de base de achados | `docs/claude/react-compiler-e-doctor.md` |
-| Spring, Supabase, e-mail, FKs, RLS, Storage, pendências do painel | `docs/claude/auth-e-supabase.md` |
+| Spring, Supabase, e-mail, FKs, RLS, Storage, sessões e dispositivos, pendências do painel | `docs/claude/auth-e-supabase.md` |
 
 ---
 

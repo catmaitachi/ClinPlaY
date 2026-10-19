@@ -240,6 +240,93 @@ Sem as políticas de escrita, o upload falha com *"new row violates row-level se
 policy"* — e, por decisão de projeto, isso **não** quebra o cadastro: o perfil é criado
 mesmo assim, só fica sem foto.
 
+### Gerenciar dispositivos: a sessão é do GoTrue, e continua sendo (17/09/2026)
+
+RF05, a parte de sessões. Módulo `modules/sessions`, com `GET /api/me/sessoes`,
+`DELETE /api/me/sessoes/{id}` e `POST /api/me/sessoes/encerrar-outras`.
+
+**Não existe tabela `clinplay.sessoes`, e essa é a primeira decisão.** Quem guarda a
+sessão é o GoTrue, em `auth.sessions` — é ele que emite o token e é ele que aceita ou
+recusa o refresh. Uma cópia nossa seria mais um espelho a reconciliar, como o do e-mail,
+e espelho de sessão mente nos dois sentidos: mostraria conectado um aparelho que já saiu,
+e ESCONDERIA quem abriu sessão sem nunca chamar esta API — justamente o que a tela de
+dispositivos existe para revelar. `Sessao` é um record de leitura daquela linha, montado
+por `SessaoRepository`, o único ponto do backend que toca o schema `auth`.
+
+**Encerrar é apagar a linha**, que é o mesmo que o GoTrue faz no `POST /logout`: os
+refresh tokens caem por `on delete cascade` (medido na v2.197.0: `refresh_tokens` e
+`mfa_amr_claims`), e o aparelho precisa logar de novo. Isso não contradiz "o Spring não
+emite nem renova token" — apagar sessão não é emitir.
+
+**Mas apagar a sessão NÃO derruba o access token, e é por isso que existe o
+`SessaoAtivaValidator`.** O JWT é autocontido e vale até uma hora depois de revogado;
+numa conta invadida é exatamente essa hora que importa. O validador recusa o token cuja
+sessão não existe mais, e o aparelho derrubado recebe 401 na requisição seguinte, igual a
+um token vencido.
+
+**Ele entra na cadeia sem uma linha no `SecurityConfig`**: o Spring Boot aplica todo bean
+`OAuth2TokenValidator<Jwt>` ao `JwtDecoder` que monta das propriedades, SOMADO aos
+validadores de expiração, emissor e audiência (`JwtDecoderConfiguration`, Boot 4.1). A
+regra vale para toda requisição com `Bearer`, inclusive nas rotas públicas, e nenhum
+endpoint novo nasce fora dela. Custa uma busca por chave primária por requisição — a
+mesma troca que o `UsuarioJwtConverter` já faz.
+
+Duas decisões que moram nele:
+
+- **Token sem `session_id` é recusado.** Aceitá-lo criaria um token que revogação
+  nenhuma alcança.
+- **Banco fora do ar sobe como erro de servidor, não 401.** Um 401 deslogaria todo mundo
+  num soluço do banco; o 500 falha só aquela requisição.
+
+**A dependência do schema do GoTrue é medida, e a divisão é proposital:** a validação e o
+encerramento usam só `id` e `user_id`; a listagem usa também `ip`, `user_agent`,
+`created_at`, `updated_at` e `refreshed_at`. Se o GoTrue mudar uma dessas cinco, quebra a
+TELA, não a proteção. Quem confere as sete contra o banco é o `SessaoRepositoryIT`.
+
+**`refreshed_at` é `timestamp` SEM fuso**, enquanto `created_at` e `updated_at` são
+`timestamptz`. Lido pelo JDBC, o sem fuso seria interpretado no fuso da JVM e o "último
+acesso" sairia três horas deslocado num servidor em Brasília. Por isso as datas saem do
+banco como `extract(epoch ...)`, que vale igual para os dois tipos.
+
+**O `User-Agent` cru nunca volta na resposta.** Ele é escrito por quem abriu a sessão —
+inclusive por quem invadiu a conta — e o dono o leria na própria tela. O que viaja é
+`Dispositivo`, cujos campos saem de uma lista fechada de nomes. O `ip` vem de `inet::text`
+sem a máscara `/32`.
+
+Três regras da API que não são óbvias:
+
+- **Encerrar a PRÓPRIA sessão é 409 `SESSAO_ATUAL`.** Sair deste aparelho é o logout, que
+  o cliente faz direto no Supabase e que também limpa o que ficou no navegador. Apagar só
+  a linha deixaria o cliente com um refresh token morto sem saber.
+- **Sessão de outra conta responde o mesmo 404 de uma inexistente** (o `delete` filtra por
+  `user_id`), para a API não virar oráculo de ids válidos.
+- **Id malformado é 404, tratado no próprio controller.** O `ApiExceptionHandler` global
+  transformaria a falha de conversão em 500 com stack trace no log.
+
+**Contrato com o cliente:** 401 da nossa API significa sessão encerrada ou token vencido —
+o cliente deve fazer `signOut({ scope: 'local' })` e mandar para o login. Fica de fora,
+por natureza, o que não passa por nós: o access token revogado ainda alcança o Storage do
+Supabase até expirar. Encurtar a validade do token no painel é o que estreita essa janela.
+
+**Do diagrama de classes, duas coisas não foram implementadas, de propósito:**
+`refreshTokenHash` — o refresh token vive entre o cliente e o GoTrue e não passar por aqui
+é propriedade de segurança, não lacuna — e `revogar()`, que virou `SessaoService.encerrar`
+porque encerrar é apagar linha em banco, não mudar estado em memória.
+
+**Pendências desta task:**
+
+- Rodar `./mvnw test -Dtest=SessaoRepositoryIT` contra o Supabase do projeto. O que só ele
+  responde é se o role `postgres` de lá tem `DELETE` em `auth.sessions` — pelas migrations
+  da imagem do Supabase tem (`alter default privileges for role supabase_auth_admin in
+  schema auth grant all on tables to postgres`), e a checagem barata é
+  `select has_table_privilege('postgres', 'auth.sessions', 'delete')`.
+- `SessaoErros` nasceu em `modules/sessions/errors` para não editar arquivo existente; o
+  lugar dele é junto das outras fábricas de `ApiException`. Mesma coisa para
+  `SessaoAutenticada`, que cabe em `UsuarioAutenticado`.
+- **Desabilitar a conta NÃO encerra as outras sessões**, e isso é uma brecha do módulo de
+  perfis: quem invadiu a conta continua alcançando `POST /api/me/reativar` de outro
+  aparelho. `PerfilService.desabilitar` deveria encerrar as sessões junto.
+
 ### Pendências manuais (no painel do Supabase)
 
 - *URL Configuration*: Site URL `http://localhost:5173`; redirects `/auth/callback` e
