@@ -1,65 +1,10 @@
-.gestao {
+.janela {
   display: grid;
-  gap: var(--cp-space-3);
-  justify-items: start;
-}
-
-.confirmar,
-.inativo {
-  display: grid;
-  gap: var(--cp-space-3);
+  gap: var(--cp-space-5);
 }
 
 .aviso {
   margin: 0;
-  max-width: 60ch;
+  max-width: none;
   color: var(--cp-text);
-}
-
-.botoes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cp-space-4);
-}
-
-/* Desativar é ação de risco: tinta de perigo, sem caixa até a confirmação. */
-.desativar,
-.perigo {
-  min-height: var(--cp-touch-target);
-  padding: 0 var(--cp-space-4);
-  border-radius: var(--cp-radius-pill);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.desativar {
-  padding-inline: 0;
-  border: none;
-  background: none;
-  color: var(--cp-danger-text);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.perigo {
-  border: 1px solid var(--cp-danger-border);
-  background: var(--cp-danger-bg);
-  color: var(--cp-danger-text);
-}
-
-.perigo:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-.desativar:focus-visible,
-.perigo:focus-visible {
-  outline: none;
-  box-shadow: var(--cp-ring-focus);
-}
-
-.reativar {
-  min-height: var(--cp-touch-target);
 }

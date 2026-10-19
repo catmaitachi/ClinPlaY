@@ -351,6 +351,7 @@ Tátil e físico; a tecla é a assinatura do produto. Importe `components/ui/But
 - **`Celular`:** a moldura de aparelho da landing, agora no design system: a prévia do exercício no painel roda dentro dela, com os degraus grandes de tipografia descidos ao tamanho de celular. Todo formulário de exercício (prescrição e biblioteca) e a página do exercício usam o mesmo molde: a informação à esquerda e o celular à direita (`FormularioComCelular`).
 - **`Carrossel`:** um item por vez na largura toda, para o que pede respiro (os exercícios do acompanhamento). Setas redondas em relevo nas pontas, os nomes no meio como abas (o escolhido afunda no poço, como no menu, e encurta com reticências no celular), a posição "2/4"; o item entra deslizando do lado de onde veio (`--cp-dur-slow`). Semântica e teclado de abas.
 - **Laterais do painel:** abrem e recolhem deslizando (a grade interpola as colunas, `--cp-dur-slow`); o conteúdo é cortado, não espremido. Paradas com menos movimento.
+- **Molde do detalhe:** toda tela de detalhe (e a aba Clínica) tem a cabeça com retrato, título, etiquetas e pílulas à direita; embaixo, o conteúdo em blocos separados por fio e, à direita, a coluna lateral que gruda ao rolar: a ficha flat (rótulo pequeno em cima, valor embaixo) ou o celular com a prévia. Estreito, a lateral desce.
 - **Palco de vídeo:** poço 16:9 (`--cp-bg-sunken`, `--cp-neu-inset`, `--cp-radius-xl`) com o player dentro; o espaço fica reservado antes de carregar. Vazio, ícone e uma frase no centro.
 
 ### Navigation

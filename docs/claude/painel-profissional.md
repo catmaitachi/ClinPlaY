@@ -286,6 +286,23 @@ Nona rodada (18/10/2026):
   direita (`PreviaDoExercicio jaRodando`), no molde dos formulários de exercício.
   O toggle "Instruções e cuidados" saiu.
 
+Telas de detalhe padronizadas (18/10/2026, o redesenho que o Lucas deixou para
+depois na quinta rodada):
+
+- **`MoldeDoDetalhe`**: `Voltar`, `CabecaDoDetalhe` (retrato, título, etiquetas e
+  as ações em pílulas à direita), `DuasColunas` (o conteúdo à esquerda e a
+  coluna lateral à direita, que gruda ao rolar; contêiner `detalhe`, de 42rem
+  para cima), `Bloco` (título e fio entre blocos) e `Ficha` (a ficha lateral,
+  rótulo em cima e valor embaixo). Paciente (acompanhamentos; ficha de contato),
+  profissional (acompanhamentos e permissões; ficha), exercício (vídeo,
+  instruções, cuidados e tempos; o celular com a prévia) e a clínica (os números
+  de hoje; a ficha, abaixo da barra da aba) usam o mesmo molde.
+- **Vínculo como pílula**: `GestaoDoVinculo` virou a pílula "Desativar" (perigo)
+  na cabeça, com a janela que diz a consequência e confirma com a tecla
+  vermelha; "Reativar vínculo" segue direto.
+- `detalhe.module.css` ficou só com o que o molde não cobre (página, texto, a
+  ficha em grade dos tempos, a lista de acompanhamentos e o esqueleto).
+
 ### Rotas
 
 `/dashboard` do profissional é uma porta (`InicioProfissionalPage`): vai à última

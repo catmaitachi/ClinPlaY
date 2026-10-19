@@ -1,59 +1,9 @@
-/* As páginas de detalhe (paciente, profissional, exercício): voltar, cabeça com a
-   identidade, ficha de dados e blocos separados por fio. */
+/* O que sobra às páginas de detalhe além do `MoldeDoDetalhe` (que tem a cabeça,
+   as duas colunas, os blocos e a ficha lateral): a página, o texto corrido, a
+   ficha em grade dos tempos, a lista de acompanhamentos e o esqueleto. */
 .pagina {
   display: grid;
   gap: var(--cp-space-6);
-}
-
-.voltar {
-  justify-self: start;
-}
-
-.cabeca {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cp-space-3) var(--cp-space-4);
-}
-
-.avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
-  background: var(--cp-tag-bg);
-  color: var(--cp-tag-text);
-  font-weight: 800;
-}
-
-.avatar[data-inativo] {
-  background: var(--cp-bg-sunken);
-  color: var(--cp-text-soft);
-}
-
-.identidade {
-  display: grid;
-  gap: var(--cp-space-1);
-  flex: 1;
-  min-width: 12rem;
-}
-
-.titulo {
-  margin: 0;
-  font-family: var(--cp-font-display);
-  font-size: var(--cp-step-4);
-  line-height: var(--cp-leading-4);
-  letter-spacing: var(--cp-tracking-4);
-  font-weight: 800;
-  color: var(--cp-ink);
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cp-space-2);
 }
 
 .chip {
@@ -77,27 +27,6 @@
 .chip[data-tom='ok'] {
   background: var(--cp-tag-bg);
   color: var(--cp-tag-text);
-}
-
-.acoesDaCabeca {
-  display: flex;
-  gap: var(--cp-space-4);
-}
-
-.bloco {
-  display: grid;
-  gap: var(--cp-space-3);
-  padding-top: var(--cp-space-5);
-  border-top: 1px solid var(--cp-border-faint);
-}
-
-.subtitulo {
-  margin: 0;
-  font-family: var(--cp-font-display);
-  font-size: var(--cp-step-1);
-  line-height: var(--cp-leading-1);
-  font-weight: 800;
-  color: var(--cp-ink);
 }
 
 .texto {
@@ -193,16 +122,3 @@ a.item:focus-visible {
   background: var(--cp-bg-sunken);
 }
 
-.link {
-  justify-self: start;
-  overflow-wrap: anywhere;
-  color: var(--cp-primary-text);
-  font-weight: 600;
-  text-underline-offset: 0.2em;
-}
-
-.link:focus-visible {
-  outline: none;
-  border-radius: var(--cp-radius-sm);
-  box-shadow: var(--cp-ring-focus);
-}

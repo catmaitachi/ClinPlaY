@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
+import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Celular } from '../../../../components/ui/Celular/Celular';
 import { AcoesDoDialogo, Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
-import { ArrowLeftIcon } from '../../../../components/ui/icons';
 import { Pilula } from '../../../../components/ui/Pilula/Pilula';
+import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useAcao } from '../../../../hooks/useAcao';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { useUltimoValor } from '../../../../hooks/useUltimoValor';
@@ -13,6 +13,7 @@ import { intervaloPorExtenso } from '../../../acompanhamentos/formato';
 import { metadadosDe } from '../../../minijogo/catalogo';
 import { caminhoDoExercicio, excluirExercicio, mensagemDeErro } from '../../api';
 import { FormularioDeExercicio } from '../../components/FormularioDeExercicio/FormularioDeExercicio';
+import { Bloco, CabecaDoDetalhe, Chip, DuasColunas, Voltar } from '../../components/MoldeDoDetalhe/MoldeDoDetalhe';
 import { PreviaDoExercicio } from '../../components/PreviaDoExercicio/PreviaDoExercicio';
 import { VideoDoExercicio } from '../../components/VideoDoExercicio/VideoDoExercicio';
 import { useClinicaAberta } from '../../contexto';
@@ -23,9 +24,10 @@ import local from './ExercicioPage.module.css';
 type Janela = 'editar' | 'excluir' | null;
 
 /**
- * Um exercício da biblioteca, no mesmo molde dos formulários de exercício: à
- * esquerda o vídeo de apoio em destaque, as instruções, os cuidados e os tempos;
- * à direita, num celular, a prévia do minijogo nos tempos recomendados. Quem tem
+ * Um exercício da biblioteca, no molde dos detalhes (`MoldeDoDetalhe`, o mesmo
+ * dos formulários de exercício): à esquerda o vídeo de apoio em destaque, as
+ * instruções, os cuidados e os tempos; à direita, num celular, a prévia do
+ * minijogo nos tempos recomendados. Quem tem
  * a permissão de exercícios edita e exclui por janelas que descem do topo.
  */
 export function ExercicioPage() {
@@ -39,97 +41,82 @@ export function ExercicioPage() {
 
   return (
     <div className={styles.pagina}>
-      <ButtonLink to={`/clinicas/${aberta.clinicaId}/exercicios`} variant="link" inline className={styles.voltar}>
-        <ArrowLeftIcon size={16} aria-hidden="true" />
-        Exercícios
-      </ButtonLink>
+      <Voltar para={`/clinicas/${aberta.clinicaId}/exercicios`}>Exercícios</Voltar>
 
       {consulta.carregando && !e && <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando o exercício" />}
       {consulta.erro && <Callout tom="erro">{consulta.erro}</Callout>}
 
       {e && (
         <>
-          <header className={styles.cabeca}>
-            <div className={styles.identidade}>
-              <h1 className={styles.titulo}>{e.nome}</h1>
-              <div className={styles.chips}>
-                <span className={styles.chip}>{metadadosDe(e.minijogo)?.nome}</span>
-                <span className={styles.chip}>
-                  {e.prescricoesAtivas === 0 ? 'Nenhuma prescrição ativa' : e.prescricoesAtivas === 1 ? '1 prescrição ativa' : `${e.prescricoesAtivas} prescrições ativas`}
-                </span>
-              </div>
-            </div>
-            {e.podeEditar && (
-              <div className={local.acoes}>
-                <Pilula icone="edit" onClick={() => setJanela('editar')}>
-                  Editar
-                </Pilula>
-                <Pilula icone="delete" tom="perigo" onClick={() => setJanela('excluir')}>
-                  Excluir
-                </Pilula>
-              </div>
-            )}
-          </header>
+          <CabecaDoDetalhe
+            retrato={<Simbolo nome="sports_esports" tamanho={1.5} />}
+            titulo={e.nome}
+            chips={
+              <>
+                <Chip>{metadadosDe(e.minijogo)?.nome}</Chip>
+                <Chip>{e.prescricoesAtivas === 0 ? 'Nenhuma prescrição ativa' : e.prescricoesAtivas === 1 ? '1 prescrição ativa' : `${e.prescricoesAtivas} prescrições ativas`}</Chip>
+              </>
+            }
+            acoes={
+              e.podeEditar && (
+                <>
+                  <Pilula icone="edit" onClick={() => setJanela('editar')}>
+                    Editar
+                  </Pilula>
+                  <Pilula icone="delete" tom="perigo" onClick={() => setJanela('excluir')}>
+                    Excluir
+                  </Pilula>
+                </>
+              )
+            }
+          />
 
-          <div className={local.corpo}>
-            <div className={local.grade}>
-              <div className={local.info}>
-                <VideoDoExercicio nome={e.nome} video={e.video} aoAdicionar={e.podeEditar ? () => setJanela('editar') : undefined} />
+          <DuasColunas
+            lado={
+              <Celular>
+                <PreviaDoExercicio key={`${e.minijogo}-${JSON.stringify([e.tempos, e.acoes])}`} minijogo={e.minijogo} tempos={e.tempos} acoes={e.acoes} formato="celular" />
+              </Celular>
+            }
+          >
+            <VideoDoExercicio nome={e.nome} video={e.video} aoAdicionar={e.podeEditar ? () => setJanela('editar') : undefined} />
 
-                <section className={styles.bloco} aria-labelledby="instrucoes">
-                  <h2 id="instrucoes" className={styles.subtitulo}>
-                    Instruções
-                  </h2>
-                  <p className={styles.texto}>{e.instrucoes}</p>
-                </section>
+            <Bloco id="instrucoes" titulo="Instruções">
+              <p className={styles.texto}>{e.instrucoes}</p>
+            </Bloco>
 
-                <section className={styles.bloco} aria-labelledby="cuidados">
-                  <h2 id="cuidados" className={styles.subtitulo}>
-                    Cuidados
-                  </h2>
-                  <p className={e.cuidados ? styles.texto : styles.suave}>{e.cuidados ?? 'Nenhum cuidado registrado.'}</p>
-                </section>
+            <Bloco id="cuidados" titulo="Cuidados">
+              <p className={e.cuidados ? styles.texto : styles.suave}>{e.cuidados ?? 'Nenhum cuidado registrado.'}</p>
+            </Bloco>
 
-                <section className={styles.bloco} aria-labelledby="tempos">
-                  <h2 id="tempos" className={styles.subtitulo}>
-                    Tempos recomendados
-                  </h2>
-                  <dl className={`${styles.ficha} ${local.ficha}`}>
-                    <div>
-                      <dt>Séries</dt>
-                      <dd>{e.tempos.series}</dd>
-                    </div>
-                    <div>
-                      <dt>Repetições</dt>
-                      <dd>{e.tempos.repeticoes}</dd>
-                    </div>
-                    <div>
-                      <dt>
-                        {e.acoes.ida} e {e.acoes.volta.toLowerCase()}
-                      </dt>
-                      <dd>
-                        {e.tempos.ida} s e {e.tempos.volta} s
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Descanso</dt>
-                      <dd>{e.tempos.descanso} s</dd>
-                    </div>
-                    <div>
-                      <dt>Intervalo</dt>
-                      <dd>{intervaloPorExtenso(e.intervaloDias)}</dd>
-                    </div>
-                  </dl>
-                </section>
-              </div>
-
-              <div className={local.previa}>
-                <Celular>
-                  <PreviaDoExercicio key={`${e.minijogo}-${JSON.stringify([e.tempos, e.acoes])}`} minijogo={e.minijogo} tempos={e.tempos} acoes={e.acoes} formato="celular" />
-                </Celular>
-              </div>
-            </div>
-          </div>
+            <Bloco id="tempos" titulo="Tempos recomendados">
+              <dl className={`${styles.ficha} ${local.ficha}`}>
+                <div>
+                  <dt>Séries</dt>
+                  <dd>{e.tempos.series}</dd>
+                </div>
+                <div>
+                  <dt>Repetições</dt>
+                  <dd>{e.tempos.repeticoes}</dd>
+                </div>
+                <div>
+                  <dt>
+                    {e.acoes.ida} e {e.acoes.volta.toLowerCase()}
+                  </dt>
+                  <dd>
+                    {e.tempos.ida} s e {e.tempos.volta} s
+                  </dd>
+                </div>
+                <div>
+                  <dt>Descanso</dt>
+                  <dd>{e.tempos.descanso} s</dd>
+                </div>
+                <div>
+                  <dt>Intervalo</dt>
+                  <dd>{intervaloPorExtenso(e.intervaloDias)}</dd>
+                </div>
+              </dl>
+            </Bloco>
+          </DuasColunas>
 
           <Dialogo aberto={janela === 'editar'} titulo="Editar o exercício" largura="largo" aoFechar={fechar}>
             <FormularioDeExercicio

@@ -7,6 +7,7 @@ import { Simbolo, type NomeSimbolo } from '../../../../components/ui/Simbolo/Sim
 import { editarClinica } from '../../api';
 import { FormularioDaClinica } from '../../components/FormularioDaClinica/FormularioDaClinica';
 import { BarraDaAba } from '../../components/BarraDaAba/BarraDaAba';
+import { Bloco, DuasColunas, Ficha } from '../../components/MoldeDoDetalhe/MoldeDoDetalhe';
 import { useClinicaAberta } from '../../contexto';
 import styles from '../detalhe.module.css';
 import proprio from './DadosDaClinicaPage.module.css';
@@ -15,8 +16,9 @@ import proprio from './DadosDaClinicaPage.module.css';
 const FUSOS: Record<string, string> = { 'America/Sao_Paulo': 'Horário de Brasília' };
 
 /**
- * A clínica (CLI-04, CLI-05, CLI-06): o tamanho dela hoje (contagens reais, não
- * metas, cada uma levando à aba dela) e a ficha, com a visibilidade na busca e o
+ * A clínica (CLI-04, CLI-05, CLI-06), no molde dos detalhes: no conteúdo, o
+ * tamanho dela hoje (contagens reais, não metas, cada uma levando à aba dela); ao
+ * lado, a ficha, com a visibilidade na busca e o
  * responsável. Quem tem a permissão de clínica edita numa janela que desce do topo. Plano e conta de recebimento são do
  * responsável e chegam com os módulos de assinatura e pagamento.
  */
@@ -70,70 +72,48 @@ export function DadosDaClinicaPage() {
         />
       </Dialogo>
 
-      <ul className={proprio.numeros}>
-        {numeros.map((n) => {
-          const conteudo = (
-            <>
-              <Simbolo nome={n.icone} tamanho={1.2} className={proprio.icone} />
-              <span className={proprio.valor}>{n.valor}</span>
-              <span className={proprio.rotulo}>{n.rotulo}</span>
-            </>
-          );
-          return (
-            <li key={n.rotulo}>
-              {n.para ? (
-                <Link to={`/clinicas/${clinicaId}/${n.para}`} className={proprio.numero} data-clicavel>
-                  {conteudo}
-                </Link>
-              ) : (
-                <span className={proprio.numero}>{conteudo}</span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-
-      <section className={styles.bloco} aria-labelledby="dados-da-clinica">
-        <h2 id="dados-da-clinica" className={styles.subtitulo}>
-          Dados
-        </h2>
-        <dl className={styles.ficha}>
-          <div>
-            <dt>Nome</dt>
-            <dd>{clinica.nome}</dd>
-          </div>
-          <div>
-            <dt>Tag</dt>
-            <dd>@{dados.tag}</dd>
-          </div>
-          <div>
-            <dt>CNPJ</dt>
-            <dd>{dados.cnpj ?? 'Sem CNPJ'}</dd>
-          </div>
-          <div>
-            <dt>Especialidade</dt>
-            <dd>{clinica.especialidade}</dd>
-          </div>
-          <div>
-            <dt>Cidade</dt>
-            <dd>
-              {clinica.cidade}, {clinica.uf}
-            </dd>
-          </div>
-          <div>
-            <dt>Fuso horário</dt>
-            <dd>{FUSOS[dados.fuso] ?? dados.fuso}</dd>
-          </div>
-          <div>
-            <dt>Na busca de clínicas</dt>
-            <dd>{dados.publica ? 'Aparece' : 'Não aparece'}</dd>
-          </div>
-          <div>
-            <dt>Responsável</dt>
-            <dd>{dados.responsavel}</dd>
-          </div>
-        </dl>
-      </section>
+      <DuasColunas
+        lado={
+          <Ficha
+            titulo="Dados"
+            itens={[
+              { rotulo: 'Nome', valor: clinica.nome },
+              { rotulo: 'Tag', valor: `@${dados.tag}` },
+              { rotulo: 'CNPJ', valor: dados.cnpj ?? 'Sem CNPJ' },
+              { rotulo: 'Especialidade', valor: clinica.especialidade },
+              { rotulo: 'Cidade', valor: `${clinica.cidade}, ${clinica.uf}` },
+              { rotulo: 'Fuso horário', valor: FUSOS[dados.fuso] ?? dados.fuso },
+              { rotulo: 'Na busca de clínicas', valor: dados.publica ? 'Aparece' : 'Não aparece' },
+              { rotulo: 'Responsável', valor: dados.responsavel },
+            ]}
+          />
+        }
+      >
+        <Bloco id="clinica-hoje" titulo="Hoje">
+            <ul className={proprio.numeros}>
+              {numeros.map((n) => {
+                const conteudo = (
+                  <>
+                    <Simbolo nome={n.icone} tamanho={1.2} className={proprio.icone} />
+                    <span className={proprio.valor}>{n.valor}</span>
+                    <span className={proprio.rotulo}>{n.rotulo}</span>
+                  </>
+                );
+                return (
+                  <li key={n.rotulo}>
+                    {n.para ? (
+                      <Link to={`/clinicas/${clinicaId}/${n.para}`} className={proprio.numero} data-clicavel>
+                        {conteudo}
+                      </Link>
+                    ) : (
+                      <span className={proprio.numero}>{conteudo}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+        </Bloco>
+      </DuasColunas>
     </div>
   );
 }

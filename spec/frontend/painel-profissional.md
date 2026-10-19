@@ -81,7 +81,10 @@ onde o trabalho clínico acontece, e adaptado ao celular.
 - **Entrada da aba:** os blocos sobem de leve e assentam, um depois do outro, no
   gesto das seções da landing; parados com menos movimento.
 - **Pacientes, Profissionais e Exercícios:** listas em que cada item abre a página
-  de detalhe. Paciente: contato (escondido no modo seguro), tratamentos na clínica
+  de detalhe. Os detalhes (e a aba Clínica) seguem um molde só: a cabeça com a
+  identidade e as ações em pílulas, o conteúdo à esquerda e, à direita, a ficha
+  de dados (ou o celular com a prévia, no exercício). Desativar um vínculo é
+  pílula na cabeça e confirma numa janela. Paciente: contato (escondido no modo seguro), tratamentos na clínica
   e o vínculo (desativar pede confirmação e diz a consequência). Profissional:
   dados, os tratamentos que conduz na clínica, permissões em lista, cada uma com o ícone do item do menu que ela abre e
   um interruptor que vale no toque, como o do modo seguro (CLI-11: só quem tem a
