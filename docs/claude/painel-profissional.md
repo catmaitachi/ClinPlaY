@@ -336,13 +336,25 @@ Telas de detalhe padronizadas (18/10/2026, o redesenho que o Lucas deixou para
 depois na quinta rodada):
 
 - **`MoldeDoDetalhe`**: `Voltar`, `CabecaDoDetalhe` (retrato, título, etiquetas e
-  as ações em pílulas à direita), `DuasColunas` (o conteúdo à esquerda e a
-  coluna lateral à direita, que gruda ao rolar; contêiner `detalhe`, de 42rem
-  para cima), `Bloco` (título e fio entre blocos) e `Ficha` (a ficha lateral,
-  rótulo em cima e valor embaixo). Paciente (acompanhamentos; ficha de contato),
-  profissional (acompanhamentos e permissões; ficha), exercício (vídeo,
-  instruções, cuidados e tempos; o celular com a prévia) e a clínica (os números
-  de hoje; a ficha, abaixo da barra da aba) usam o mesmo molde.
+  as ações em pílulas à direita), `DuasColunas` (o quadro de fio fino do
+  acompanhamento e do exercício: o conteúdo à esquerda e, depois de um fio, a
+  ficha à direita, `1.6fr` contra `minmax(16rem, 1fr)`; contêiner `detalhe`, de
+  42rem para cima; estreito, a ficha desce com um fio em cima), `Bloco` (título
+  com ícone e uma palavra, `icone` obrigatório, e fio entre blocos) e `Ficha`
+  (com o mesmo título; uma linha por dado, rótulo pequeno em cima e valor
+  embaixo, fio só entre as linhas). Padronizado em 19/10/2026 (pedido do Lucas
+  de "padronização e estilo melhor"): paciente ("Acompanhamentos"; ficha
+  "Contato", com "Escondido" e o ícone do modo seguro no que ele esconde),
+  profissional ("Acompanhamentos" e "Permissões"; ficha "Dados") e a clínica,
+  que trocou a barra da aba pela mesma cabeça (nome, `@tag` e se aparece na
+  busca; "Editar" em pílula), com "Hoje" (as quatro contagens em linhas: o
+  ícone da aba num círculo, o nome e o número grande, com o realce deslizante
+  das listas) e a ficha "Dados" (sem nome e tag, que já estão na cabeça). Toda
+  lista do detalhe (acompanhamentos, permissões, contagens) e a ficha usam o fio
+  `--cp-border-soft`, no item da lista e não no link (o link recua no realce e
+  levaria o fio, mais largo que o da ficha). Lado a lado, rótulo e valor não
+  cabem na ficha: o e-mail quebrava letra a letra. O exercício usa a cabeça e o
+  `MoldeDoExercicio`.
 - **Vínculo como pílula**: `GestaoDoVinculo` virou a pílula "Desativar" (perigo)
   na cabeça, com a janela que diz a consequência e confirma com a tecla
   vermelha; "Reativar vínculo" segue direto.
@@ -421,6 +433,6 @@ sem clínica, mostra criar ou entrar. As seções: `tratamentos`, `agenda`,
 `pacientes`, `profissionais`, `exercicios`, `historico`, `clinica`, `ao-vivo`, com
 `/:id` nas quatro primeiras listas que têm detalhe. `/clinicas/nova` e
 `/clinicas/procurar` levam a `/dashboard` (criar e entrar viraram janelas).
-- **Aba Clínica**: as contagens levam às abas (Tratamentos sempre, porque todo
+- **Aba Clínica** (até 19/10/2026, quando ganhou a cabeça de detalhe): as contagens levam às abas (Tratamentos sempre, porque todo
   profissional a vê); visibilidade na busca e responsável (só o nome) entraram na
   ficha, e as duas seções de texto saíram.

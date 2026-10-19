@@ -83,9 +83,11 @@ onde o trabalho clínico acontece, e adaptado ao celular.
 - **Entrada da aba:** os blocos sobem de leve e assentam, um depois do outro, no
   gesto das seções da landing; parados com menos movimento.
 - **Pacientes, Profissionais e Exercícios:** listas em que cada item abre a página
-  de detalhe. Os detalhes (e a aba Clínica) seguem um molde só: a cabeça com a
-  identidade e as ações em pílulas, o conteúdo à esquerda e, à direita, a ficha
-  de dados (ou o celular com a prévia, no exercício). Desativar um vínculo é
+  de detalhe. Os detalhes (e a aba Clínica) seguem um molde só, a língua do quadro do
+  acompanhamento: a cabeça com a identidade e as ações em pílulas e, num quadro
+  de fio fino, o conteúdo à esquerda e, depois de um fio, a ficha de dados; cada
+  parte abre com um ícone e uma palavra, e listas e ficha são linhas separadas
+  por fio (o exercício tem o molde próprio dele). Desativar um vínculo é
   pílula na cabeça e confirma numa janela. Paciente: contato (escondido no modo seguro), tratamentos na clínica
   e o vínculo (desativar pede confirmação e diz a consequência). Profissional:
   dados, os tratamentos que conduz na clínica, permissões em lista, cada uma com o ícone do item do menu que ela abre e
@@ -138,11 +140,11 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   do exercício: o vídeo com as instruções e os cuidados e os ajustes deste
   paciente, editáveis, com o celular rodando com o formulário fora do painel. Os nomes de todos ficam em cima, com o que há
   de novo em cada um. Tudo entra no histórico.
-- **Clínica:** as contagens de hoje, cada uma levando à sua aba (Tratamentos
-  conta os ativos da clínica e leva a Tratamentos), e a ficha (tag, CNPJ opcional,
-  cidade, fuso, se aparece na busca e o responsável, só o nome); quem tem a
-  permissão de clínica edita, pela pílula "Editar" do painel de controle, numa
-  janela.
+- **Clínica:** a mesma cabeça dos detalhes (o nome, a tag e se aparece na
+  busca); no quadro, as contagens de hoje, uma por linha, cada uma levando à sua
+  aba (Tratamentos conta os ativos da clínica e leva a Tratamentos), e a ficha
+  (especialidade, cidade, CNPJ opcional, fuso e o responsável, só o nome); quem
+  tem a permissão de clínica edita, pela pílula "Editar" da cabeça, numa janela.
 - **Modo seguro:** além de nome, contato e observação, a foto do paciente não
   vem do servidor (IDE-18); onde haveria foto, ficam as iniciais.
 - **Celular:** abas embaixo (Tratamentos, Agenda, Ao vivo, Mais). "Ao vivo" é o

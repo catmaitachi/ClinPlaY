@@ -1,54 +1,20 @@
-/* Quatro números da clínica hoje: contagens reais, flat quando só se leem, com
-   relevo quando levam à lista. A coluna mínima cabe "Acompanhamentos" e faz a
-   grade fechar em 2 × 2 em vez de três e um sobrando. */
-.numeros {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: var(--cp-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
+/* Os números da clínica hoje, um por linha, nas linhas com fio das listas do
+   detalhe: o ícone da aba num círculo (o das permissões), o nome e, à direita,
+   o número grande. Os que levam a uma lista ganham o realce deslizante delas. */
 .numero {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 0 var(--cp-space-3);
-  height: 100%;
-  padding: var(--cp-space-4);
-  border: 1px solid var(--cp-border-faint);
-  border-radius: var(--cp-radius-lg);
-  color: inherit;
-  text-decoration: none;
-}
-
-.numero[data-clicavel] {
-  border-color: var(--cp-border-soft);
-  background: var(--cp-bg);
-  box-shadow: var(--cp-neu-xs);
-  transition: transform var(--cp-dur-fast) var(--cp-ease-out), box-shadow var(--cp-dur-fast) var(--cp-ease-out);
-}
-
-.numero[data-clicavel]:active {
-  box-shadow: var(--cp-neu-pressed);
-}
-
-.numero[data-clicavel]:focus-visible {
-  outline: none;
-  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .numero[data-clicavel]:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--cp-neu-sm);
-  }
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--cp-space-4);
+  min-height: 4rem;
 }
 
 .icone {
-  grid-row: span 2;
-  color: var(--cp-primary-text);
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
 }
 
 .valor {
@@ -58,9 +24,4 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--cp-ink);
-}
-
-.rotulo {
-  font-size: var(--cp-step--1);
-  color: var(--cp-text-soft);
 }

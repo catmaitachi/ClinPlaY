@@ -41,6 +41,15 @@
   color: var(--cp-text-soft);
 }
 
+/* Na ficha, o que o modo seguro esconde: em tom de apoio, com o ícone do modo. */
+.escondido {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  color: var(--cp-text-soft);
+  font-weight: 400;
+}
+
 /* Ficha: rótulo e valor em colunas que se resolvem sozinhas. */
 .ficha {
   display: grid;
@@ -87,9 +96,12 @@
   text-decoration: none;
 }
 
+/* O mesmo fio da ficha e do quadro (o `faint` some sobre o fundo), no item da
+   lista e não no link: o link recua para fora no realce e levaria o fio junto,
+   mais largo que o da ficha. */
 .item + .item,
-li + li > .item {
-  border-top: 1px solid var(--cp-border-faint);
+.lista > li + li {
+  border-top: 1px solid var(--cp-border-soft);
 }
 
 a.item:active {

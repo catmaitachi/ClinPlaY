@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { useUltimoValor } from '../../../../hooks/useUltimoValor';
 import { caminhoDoPaciente, mensagemDeErro } from '../../api';
@@ -12,11 +13,18 @@ import { dataCompleta } from '../../tempo';
 import type { DetalheDoPaciente } from '../../types';
 import styles from '../detalhe.module.css';
 
-const ESCONDIDO = 'Escondido no modo seguro';
+/** O dado que o modo seguro esconde: dito, em tom de apoio, com o ícone dele. */
+const escondido = (
+  <span className={styles.escondido}>
+    <Simbolo nome="visibility_off" tamanho={1} />
+    Escondido
+  </span>
+);
 
 /**
  * O paciente na clínica, no molde dos detalhes: os acompanhamentos dele aqui no
- * conteúdo e, ao lado, a ficha de contato (escondida no modo seguro). Desativar
+ * conteúdo e, na ficha ao lado, o contato (o que o modo seguro esconde diz
+ * "Escondido", com o ícone do modo). Desativar
  * o vínculo é pílula na cabeça, com confirmação. Para quem tem a permissão de
  * pacientes (CLI-12).
  */
@@ -60,16 +68,17 @@ export function PacientePage() {
             lado={
               <Ficha
                 titulo="Contato"
+                icone="call"
                 itens={[
-                  { rotulo: 'E-mail', valor: p.email ?? ESCONDIDO },
-                  { rotulo: 'Telefone', valor: p.telefone ?? ESCONDIDO },
-                  { rotulo: 'Nascimento', valor: p.nascimento ? dataCompleta(p.nascimento) : ESCONDIDO },
+                  { rotulo: 'E-mail', valor: p.email ?? escondido },
+                  { rotulo: 'Telefone', valor: p.telefone ?? escondido },
+                  { rotulo: 'Nascimento', valor: p.nascimento ? dataCompleta(p.nascimento) : escondido },
                   { rotulo: 'Paciente desde', valor: dataCompleta(p.desde) },
                 ]}
               />
             }
           >
-            <Bloco id="acompanhamentos-do-paciente" titulo="Acompanhamentos nesta clínica">
+            <Bloco id="acompanhamentos-do-paciente" icone="clinical_notes" titulo="Acompanhamentos">
               <AcompanhamentosVinculados clinicaId={aberta.clinicaId} acompanhamentos={p.tratamentos.map((t) => ({ ...t, com: t.profissional }))} />
             </Bloco>
           </DuasColunas>

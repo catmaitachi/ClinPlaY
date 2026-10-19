@@ -3,17 +3,16 @@
   gap: var(--cp-space-3);
 }
 
-/* Uma permissão por linha, separadas por fio; a lista ocupa até uma medida legível. */
+/* Uma permissão por linha, separadas pelo fio das outras listas do detalhe. */
 .lista {
   display: grid;
-  max-width: 40rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .lista > li + li {
-  border-top: 1px solid var(--cp-border-faint);
+  border-top: 1px solid var(--cp-border-soft);
 }
 
 .permissao {

@@ -85,23 +85,21 @@
   color: var(--cp-warn-text);
 }
 
-/* ---- Duas colunas: respondem à largura do meio (contêiner `.corpo`; quem muda
-   é a `.grade`, porque a consulta não estiliza o próprio contêiner) ---- */
+/* ---- O quadro: o fio fino e o raio do quadro do acompanhamento e do
+   exercício. As colunas respondem à largura do meio (contêiner `.corpo`; quem
+   muda é a `.grade`, porque a consulta não estiliza o próprio contêiner) ---- */
 
 .corpo {
   container: detalhe / inline-size;
+  padding: var(--cp-space-5);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-2xl);
 }
 
+/* Estreito, a ficha desce para depois do conteúdo, com um fio em cima. */
 .grade {
   display: grid;
   gap: var(--cp-space-6);
-}
-
-@container detalhe (min-width: 42rem) {
-  .grade {
-    grid-template-columns: minmax(0, 1fr) minmax(15rem, auto);
-    column-gap: var(--cp-space-7);
-  }
 }
 
 .principal {
@@ -112,23 +110,47 @@
 }
 
 .lado {
-  align-self: start;
-  position: sticky;
-  top: calc(4.5rem + var(--cp-space-5));
   min-width: 0;
+  padding-top: var(--cp-space-6);
+  border-top: 1px solid var(--cp-border-soft);
 }
 
+@container detalhe (min-width: 42rem) {
+  .grade {
+    grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+    gap: 0;
+  }
+
+  .principal {
+    padding-right: var(--cp-space-6);
+  }
+
+  .lado {
+    padding-top: 0;
+    padding-left: var(--cp-space-6);
+    border-top: none;
+    border-left: 1px solid var(--cp-border-soft);
+  }
+}
+
+/* Uma parte: o título e, logo embaixo, o que é dela; a seguinte abre com um fio. */
 .bloco {
   display: grid;
-  gap: var(--cp-space-3);
+  gap: var(--cp-space-4);
 }
 
 .bloco + .bloco {
-  padding-top: var(--cp-space-5);
-  border-top: 1px solid var(--cp-border-faint);
+  padding-top: var(--cp-space-6);
+  border-top: 1px solid var(--cp-border-soft);
 }
 
+/* O título de toda parte: o ícone na cor da marca e uma palavra, como os do
+   exercício ("Ajustes", "Instruções"). */
 .subtitulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  min-height: var(--cp-touch-target);
   margin: 0;
   font-family: var(--cp-font-display);
   font-size: var(--cp-step-1);
@@ -137,18 +159,17 @@
   color: var(--cp-ink);
 }
 
-/* ---- Ficha lateral: flat, só se lê ---- */
+.iconeDoTitulo {
+  color: var(--cp-tag-text);
+}
+
+/* ---- A ficha: uma linha por dado, separadas por fio, o rótulo pequeno em
+   cima e o valor embaixo. Lado a lado não cabe: na lateral estreita, o rótulo
+   longo ("Acompanhamentos ativos") empurrava o e-mail a uma letra por linha ---- */
 
 .ficha {
   display: grid;
-  gap: var(--cp-space-2);
-}
-
-.rotuloDaFicha {
-  margin: 0;
-  font-size: var(--cp-step--1);
-  font-weight: 800;
-  color: var(--cp-text-soft);
+  gap: var(--cp-space-4);
 }
 
 .ficha dl {
@@ -160,11 +181,12 @@
   display: grid;
   gap: 0.15rem;
   padding: var(--cp-space-3) 0;
-  border-bottom: 1px solid var(--cp-border-faint);
 }
 
-.ficha dl div:last-child {
-  border-bottom: none;
+/* Fio só entre as linhas, como nas listas: em cima da primeira, ele dobraria
+   com o fio da lateral no celular. */
+.ficha dl div + div {
+  border-top: 1px solid var(--cp-border-soft);
 }
 
 .ficha dt {
@@ -176,6 +198,6 @@
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--cp-ink);
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

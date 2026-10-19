@@ -66,6 +66,7 @@ export function ProfissionalPage() {
             lado={
               <Ficha
                 titulo="Dados"
+                icone="badge"
                 itens={[
                   { rotulo: 'E-mail', valor: p.email },
                   { rotulo: 'Na clínica desde', valor: dataCompleta(p.desde) },
@@ -74,10 +75,10 @@ export function ProfissionalPage() {
               />
             }
           >
-            <Bloco id="acompanhamentos-do-profissional" titulo="Acompanhamentos nesta clínica">
+            <Bloco id="acompanhamentos-do-profissional" icone="clinical_notes" titulo="Acompanhamentos">
               <AcompanhamentosVinculados clinicaId={aberta.clinicaId} acompanhamentos={p.tratamentos.map((t) => ({ ...t, com: t.paciente }))} />
             </Bloco>
-            <Bloco id="permissoes-do-profissional" titulo="Permissões">
+            <Bloco id="permissoes-do-profissional" icone="key" titulo="Permissões">
               {/* A chave remonta o editor depois de salvar, para ele partir do que o servidor guardou. */}
               <EditorDePermissoes key={p.cargo.permissoes.join()} clinicaId={aberta.clinicaId} profissional={p} aoSalvar={recarregar} />
             </Bloco>
