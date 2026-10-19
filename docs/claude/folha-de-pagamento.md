@@ -258,6 +258,16 @@ branches que mexem nos dois lados não colidirem no mesmo arquivo).
 **Custo medido** (`vite build`, 18/10/2026): `FolhaPage` 9,49 kB gzip de JS, `GestaoPage`
 1,70 kB; nada da folha entra no pacote de entrada.
 
+**Testado no navegador de ponta a ponta** (19/10/2026), com login real num GoTrue local:
+mapa da gestão, contrato, abrir a folha, lançar, editar e remover desconto e provento, a recusa
+de desconto acima do líquido, e calcular, registrar e desfazer a rescisão. O teste achou três
+coisas, corrigidas: os botões da tabela de contratos empilhavam na célula, o contrato
+encerrado ainda podia ser excluído, e a folha sem contracheque não dizia nada.
+
+**React Doctor** (19/10/2026, com tudo integrado): nenhum achado nos arquivos da gestão. O único
+que apareceu, o inicializador de estado do mês em `SecaoFolha`, foi corrigido. Os outros
+achados do relatório são de código anterior a esta área.
+
 ### Pendências
 
 - **Tabelas novas** (`contratos_trabalho`, `folhas_pagamento`, `contracheques`,
