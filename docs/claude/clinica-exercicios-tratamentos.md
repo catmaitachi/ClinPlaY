@@ -252,6 +252,9 @@ exercícios e fisioterapeuta responsável". Rotas `/clinicas/:id/meus-tratamento
   sobem com a execução (RF09, outra entrega). Zero na tela é dado, não enfeite. A barra é um
   `<progress>` de verdade (`BarraProgresso`), anunciado pelo leitor de tela sem ARIA.
 - Executar o exercício com o minijogo não está aqui: a tela é só leitura.
+- **Testado no navegador** (19/10/2026), com login real num GoTrue local: a navegação do
+  paciente, a lista e o detalhe com a configuração do tratamento (diferente da padrão do
+  exercício). O React Doctor não acusou nada nos arquivos novos.
 
 ### Pendências manuais
 
