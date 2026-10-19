@@ -10,6 +10,15 @@
 .secaoCabecalho { composes: secaoCabecalho from '../clinica.module.css'; }
 .nota { composes: nota from '../clinica.module.css'; }
 .acoes { composes: acoes from '../clinica.module.css'; }
+/* Ações numa célula de tabela: lado a lado quando a tabela é tabela. A célula de ações
+   tem `width: 1%` (ver `admin.module.css`), e com o `flex-wrap` herdado o segundo botão
+   descia para baixo do primeiro; `max-content` é a lição "grupo flex dentro de célula de
+   tabela" de `docs/claude/admin-e-listas.md`. Abaixo de 42rem a tabela vira grade com a
+   coluna de ações em 8rem, e ali empilhar é o certo: a consulta é a mesma do `.rolagem`. */
+.acoesDaLinha { composes: acoes; }
+@container (min-width: 42rem) {
+  .acoesDaLinha { flex-wrap: nowrap; width: max-content; }
+}
 .perigo { composes: perigo from '../clinica.module.css'; }
 .confirmacao { composes: confirmacao from '../clinica.module.css'; }
 .painel { composes: painel from '../clinica.module.css'; }
