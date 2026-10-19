@@ -20,14 +20,14 @@ import type { DetalheDoExercicio } from '../../types';
 import styles from '../detalhe.module.css';
 import local from './ExercicioPage.module.css';
 
-type Janela = 'editar' | 'excluir' | null;
+type Janela = 'previa' | 'editar' | 'excluir' | null;
 
 /**
  * Um exercício da biblioteca: a cabeça dos detalhes (`MoldeDoDetalhe`) e, num
  * quadro, o molde de exercício (`MoldeDoExercicio`, o mesmo das janelas de
- * Prévia e Ajustar do tratamento): em cima, o minijogo no celular, nos tempos
- * recomendados, ao lado do vídeo de apoio; embaixo, os tempos recomendados sob o
- * celular e as instruções e os cuidados sob o vídeo. Quem tem a permissão de exercícios edita e
+ * Prévia e Ajustar do tratamento), sem o celular: o vídeo de apoio na largura toda
+ * e, embaixo, os tempos recomendados e as instruções e os cuidados. O celular,
+ * com o minijogo nos tempos recomendados, abre pela pílula "Prévia", já rodando. Quem tem a permissão de exercícios edita e
  * exclui por janelas que descem do topo.
  */
 export function ExercicioPage() {
@@ -58,30 +58,37 @@ export function ExercicioPage() {
               </>
             }
             acoes={
-              e.podeEditar && (
-                <>
-                  <Pilula icone="edit" onClick={() => setJanela('editar')}>
-                    Editar
-                  </Pilula>
-                  <Pilula icone="delete" tom="perigo" onClick={() => setJanela('excluir')}>
-                    Excluir
-                  </Pilula>
-                </>
-              )
+              <>
+                <Pilula icone="sports_esports" onClick={() => setJanela('previa')}>
+                  Prévia
+                </Pilula>
+                {e.podeEditar && (
+                  <>
+                    <Pilula icone="edit" onClick={() => setJanela('editar')}>
+                      Editar
+                    </Pilula>
+                    <Pilula icone="delete" tom="perigo" onClick={() => setJanela('excluir')}>
+                      Excluir
+                    </Pilula>
+                  </>
+                )}
+              </>
             }
           />
 
           <MoldeDoExercicio
             quadro
-            celular={
-              <CelularDaPrevia>
-                <PreviaDoExercicio key={`${e.minijogo}-${JSON.stringify([e.tempos, e.acoes])}`} minijogo={e.minijogo} tempos={e.tempos} acoes={e.acoes} formato="celular" />
-              </CelularDaPrevia>
-            }
-            video={<VideoDoExercicio preencher nome={e.nome} video={e.video} aoAdicionar={e.podeEditar ? () => setJanela('editar') : undefined} />}
+            video={<VideoDoExercicio nome={e.nome} video={e.video} aoAdicionar={e.podeEditar ? () => setJanela('editar') : undefined} />}
             ajustes={<TabelaDeTempos grupo="Tempos recomendados" tempos={e.tempos} acoes={e.acoes} intervaloDias={e.intervaloDias} />}
             orientacao={<OrientacaoDoExercicio instrucoes={e.instrucoes} cuidados={e.cuidados} />}
           />
+
+          {/* O celular só aparece pedido, e já rodando: o toque que abriu foi o pedido. */}
+          <Dialogo aberto={janela === 'previa'} titulo={`${e.nome}, como o paciente vê`} aoFechar={fechar}>
+            <CelularDaPrevia>
+              <PreviaDoExercicio minijogo={e.minijogo} tempos={e.tempos} acoes={e.acoes} formato="celular" jaRodando />
+            </CelularDaPrevia>
+          </Dialogo>
 
           <Dialogo aberto={janela === 'editar'} titulo="Editar o exercício" largura="largo" aoFechar={fechar}>
             <FormularioDeExercicio

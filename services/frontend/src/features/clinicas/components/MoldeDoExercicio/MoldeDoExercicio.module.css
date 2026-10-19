@@ -36,10 +36,16 @@
   min-width: 0;
 }
 
-/* O vídeo enche a célula: no estreito, um 16:9; no largo, a altura do celular. */
+/* O vídeo enche a célula: no estreito, um 16:9; no largo, a altura do celular.
+   Sem celular, é o vídeo comum, com o 16:9 e o link dele. */
 .video {
   align-content: stretch;
   aspect-ratio: 16 / 9;
+}
+
+.grade[data-sem-celular] .video {
+  align-content: start;
+  aspect-ratio: auto;
 }
 
 .ajustes,
@@ -81,6 +87,13 @@
   /* O vídeo estica até a altura do celular: os dois do mesmo tamanho. */
   .video {
     aspect-ratio: auto;
+  }
+
+  /* Sem celular, o vídeo ocupa a linha toda, no 16:9 dele, sem o fio do lado. */
+  .grade[data-sem-celular] .video {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    border-left: none;
   }
 
   /* Sem vídeo nem orientação, uma linha só: o celular e os ajustes. */

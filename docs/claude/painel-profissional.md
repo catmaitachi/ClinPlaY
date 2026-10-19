@@ -247,7 +247,10 @@ Sétima rodada (18/10/2026):
   (celular, vídeo e textos) e os ajustes lado a lado; depois o celular sozinho
   à esquerda; o Lucas pediu celular e vídeo lado a lado, do mesmo tamanho, e o
   resto numa linha embaixo.
-- **Exercício** (`ExercicioPage`): a cabeça dos detalhes e o molde num quadro.
+- **Exercício** (`ExercicioPage`): a cabeça dos detalhes e o molde num quadro,
+  sem `celular` (o Lucas pediu o telefone escondido nessa tela): o vídeo ocupa
+  a linha de cima no 16:9 dele (`data-sem-celular`) e o celular abre pela
+  pílula "Prévia", para todos, numa janela estreita, já rodando.
   "Editar" e "Excluir" são pílulas; excluir
   confirma com a tecla `perigo` e volta à biblioteca. "Novo" (`NovoExercicio`) na
   barra de Exercícios abre o mesmo formulário e, criado, a tela dele.

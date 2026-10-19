@@ -8,8 +8,8 @@ import styles from './MoldeDoExercicio.module.css';
 type Nivel = 2 | 3;
 
 type Props = {
-  /** O celular com o minijogo (`CelularDaPrevia`). */
-  celular: ReactNode;
+  /** O celular com o minijogo (`CelularDaPrevia`); sem ele (a tela do exercício, que o abre pela "Prévia"), o vídeo ocupa a linha toda. */
+  celular?: ReactNode;
   /** O vídeo de apoio (`VideoDoExercicio` com `preencher`), ao lado do celular e da altura dele. */
   video?: ReactNode;
   /** Os tempos: lidos na tela do exercício e na prévia, editados nos formulários. */
@@ -45,10 +45,12 @@ export function MoldeDoExercicio({ celular, video, ajustes, acaoDosAjustes, orie
   return (
     <div className={styles.molde} data-quadro={quadro || undefined}>
       {topo && <div className={styles.topo}>{topo}</div>}
-      <div className={styles.grade} data-completo={completo || undefined}>
-        <section className={styles.celular} aria-label="Prévia no celular">
-          {celular}
-        </section>
+      <div className={styles.grade} data-completo={completo || undefined} data-sem-celular={!celular || undefined}>
+        {celular && (
+          <section className={styles.celular} aria-label="Prévia no celular">
+            {celular}
+          </section>
+        )}
         {completo && (
           <section className={styles.video} aria-label="Vídeo de apoio">
             {video}

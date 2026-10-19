@@ -92,11 +92,11 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   um interruptor que vale no toque, como o do modo seguro (CLI-11: só quem tem a
   de profissionais; a de profissionais só o responsável; nunca as do responsável
   nem as próprias) e o vínculo. Exercício:
-  num quadro, o molde de todo exercício no painel, em duas linhas: em cima, o
-  celular com o minijogo nos tempos recomendados e, ao lado e da mesma altura,
-  o vídeo de apoio com o player dentro da tela (EXE-Q1); embaixo, os ajustes
-  (os tempos recomendados, com os nomes da ida e da volta) sob o celular e as
-  instruções e os cuidados sob o vídeo. Quem tem a
+  num quadro, o molde de todo exercício no painel, sem o celular: em cima, o
+  vídeo de apoio na largura toda, com o player dentro da tela (EXE-Q1);
+  embaixo, os ajustes (os tempos recomendados, com os nomes da ida e da volta)
+  e as instruções e os cuidados. O celular, com o minijogo nos tempos
+  recomendados, abre pela pílula "Prévia" na cabeça, já rodando. Quem tem a
   permissão edita e exclui por pílulas na cabeça, em janelas; editar segue o
   mesmo molde (nome e minijogo em cima, o minijogo numa lista, porque serão
   muitos). Excluir arquiva o que já foi prescrito (EXE-Q3). "Novo" na barra de
