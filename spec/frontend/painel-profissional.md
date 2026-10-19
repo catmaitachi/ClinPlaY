@@ -92,12 +92,14 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   um interruptor que vale no toque, como o do modo seguro (CLI-11: só quem tem a
   de profissionais; a de profissionais só o responsável; nunca as do responsável
   nem as próprias) e o vínculo. Exercício:
-  no molde dos formulários de exercício, a informação à esquerda (o vídeo de
-  apoio em destaque, num palco 16:9 com o player dentro da tela, EXE-Q1; as
-  instruções, os cuidados e os tempos) e, à direita, um celular com a prévia do
-  minijogo nos tempos recomendados. Quem tem a permissão edita e exclui por
-  pílulas na cabeça, em janelas; excluir arquiva o que já foi prescrito
-  (EXE-Q3). "Novo" na barra de Exercícios cria um, na mesma janela de editar.
+  num quadro, duas colunas, o molde de todo exercício no painel: a prévia (o
+  celular com o minijogo nos tempos recomendados, o vídeo de apoio num palco
+  16:9 com o player dentro da tela, EXE-Q1, as instruções e os cuidados) e os
+  ajustes (os tempos recomendados, com os nomes da ida e da volta). Quem tem a
+  permissão edita e exclui por pílulas na cabeça, em janelas; editar segue o
+  mesmo molde (nome e minijogo em cima, o minijogo numa lista, porque serão
+  muitos). Excluir arquiva o que já foi prescrito (EXE-Q3). "Novo" na barra de
+  Exercícios cria um, na mesma janela de editar.
 - **Agenda:** só o calendário do mês (hoje marcado; o dia escolhido mostra a
   lista dele). No painel de controle, depois do nome: o mês, "Minhas" ou "Da
   equipe" (com a permissão de agenda), na altura do "Hoje", e o "Hoje".
@@ -123,13 +125,12 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   trocar a consulta fica junto da barra até ela; cada ação abre numa janela que
   desce do topo. Os exercícios ficam num carrossel, um por vez na
   largura toda, com o foco no que importa a quem acompanha: a dificuldade por
-  semana ao lado da receita e dos números. "Prévia" abre, juntos, o que o
-  paciente vê: o vídeo de apoio, as instruções, os cuidados e o exercício
-  rodando no celular. Os nomes de todos ficam em cima, com o
-  que há de novo em cada um. Ajustar e adicionar também: o formulário à esquerda
-  e, à direita, um celular com a prévia da execução como o paciente vai ver
-  (o mesmo molde de criar e editar um exercício da biblioteca). Tudo
-  entra no histórico.
+  semana ao lado da receita e dos números. "Prévia", "Ajustar" e adicionar
+  abrem no molde da tela do exercício: a prévia (o exercício rodando no
+  celular, o vídeo, as instruções e os cuidados) e os ajustes deste paciente,
+  lidos na Prévia (com "Ajustar" ao lado) e editados no Ajustar, onde o
+  celular roda com o formulário. Os nomes de todos ficam em cima, com o que há
+  de novo em cada um. Tudo entra no histórico.
 - **Clínica:** as contagens de hoje, cada uma levando à sua aba (Tratamentos
   conta os ativos da clínica e leva a Tratamentos), e a ficha (tag, CNPJ opcional,
   cidade, fuso, se aparece na busca e o responsável, só o nome); quem tem a

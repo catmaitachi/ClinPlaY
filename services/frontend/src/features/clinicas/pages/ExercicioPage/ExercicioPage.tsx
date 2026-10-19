@@ -2,20 +2,18 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
-import { Celular } from '../../../../components/ui/Celular/Celular';
 import { AcoesDoDialogo, Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Pilula } from '../../../../components/ui/Pilula/Pilula';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useAcao } from '../../../../hooks/useAcao';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { useUltimoValor } from '../../../../hooks/useUltimoValor';
-import { intervaloPorExtenso } from '../../../acompanhamentos/formato';
 import { metadadosDe } from '../../../minijogo/catalogo';
 import { caminhoDoExercicio, excluirExercicio, mensagemDeErro } from '../../api';
 import { FormularioDeExercicio } from '../../components/FormularioDeExercicio/FormularioDeExercicio';
-import { Bloco, CabecaDoDetalhe, Chip, DuasColunas, Voltar } from '../../components/MoldeDoDetalhe/MoldeDoDetalhe';
+import { CabecaDoDetalhe, Chip, Voltar } from '../../components/MoldeDoDetalhe/MoldeDoDetalhe';
+import { CelularDaPrevia, MoldeDoExercicio, OrientacaoDoExercicio, TabelaDeTempos } from '../../components/MoldeDoExercicio/MoldeDoExercicio';
 import { PreviaDoExercicio } from '../../components/PreviaDoExercicio/PreviaDoExercicio';
-import { VideoDoExercicio } from '../../components/VideoDoExercicio/VideoDoExercicio';
 import { useClinicaAberta } from '../../contexto';
 import type { DetalheDoExercicio } from '../../types';
 import styles from '../detalhe.module.css';
@@ -24,11 +22,12 @@ import local from './ExercicioPage.module.css';
 type Janela = 'editar' | 'excluir' | null;
 
 /**
- * Um exercício da biblioteca, no molde dos detalhes (`MoldeDoDetalhe`, o mesmo
- * dos formulários de exercício): à esquerda o vídeo de apoio em destaque, as
- * instruções, os cuidados e os tempos; à direita, num celular, a prévia do
- * minijogo nos tempos recomendados. Quem tem
- * a permissão de exercícios edita e exclui por janelas que descem do topo.
+ * Um exercício da biblioteca: a cabeça dos detalhes (`MoldeDoDetalhe`) e, num
+ * quadro, o molde de exercício (`MoldeDoExercicio`, o mesmo das janelas de
+ * Prévia e Ajustar do tratamento): a prévia à esquerda (o minijogo no celular,
+ * nos tempos recomendados, o vídeo, as instruções e os cuidados) e os ajustes à
+ * direita (os tempos recomendados). Quem tem a permissão de exercícios edita e
+ * exclui por janelas que descem do topo.
  */
 export function ExercicioPage() {
   const { exercicioId = '' } = useParams();
@@ -71,52 +70,24 @@ export function ExercicioPage() {
             }
           />
 
-          <DuasColunas
-            lado={
-              <Celular>
-                <PreviaDoExercicio key={`${e.minijogo}-${JSON.stringify([e.tempos, e.acoes])}`} minijogo={e.minijogo} tempos={e.tempos} acoes={e.acoes} formato="celular" />
-              </Celular>
+          <MoldeDoExercicio
+            quadro
+            previa={
+              <>
+                <CelularDaPrevia>
+                  <PreviaDoExercicio key={`${e.minijogo}-${JSON.stringify([e.tempos, e.acoes])}`} minijogo={e.minijogo} tempos={e.tempos} acoes={e.acoes} formato="celular" />
+                </CelularDaPrevia>
+                <OrientacaoDoExercicio
+                  nome={e.nome}
+                  video={e.video}
+                  instrucoes={e.instrucoes}
+                  cuidados={e.cuidados}
+                  aoAdicionarVideo={e.podeEditar ? () => setJanela('editar') : undefined}
+                />
+              </>
             }
-          >
-            <VideoDoExercicio nome={e.nome} video={e.video} aoAdicionar={e.podeEditar ? () => setJanela('editar') : undefined} />
-
-            <Bloco id="instrucoes" titulo="Instruções">
-              <p className={styles.texto}>{e.instrucoes}</p>
-            </Bloco>
-
-            <Bloco id="cuidados" titulo="Cuidados">
-              <p className={e.cuidados ? styles.texto : styles.suave}>{e.cuidados ?? 'Nenhum cuidado registrado.'}</p>
-            </Bloco>
-
-            <Bloco id="tempos" titulo="Tempos recomendados">
-              <dl className={`${styles.ficha} ${local.ficha}`}>
-                <div>
-                  <dt>Séries</dt>
-                  <dd>{e.tempos.series}</dd>
-                </div>
-                <div>
-                  <dt>Repetições</dt>
-                  <dd>{e.tempos.repeticoes}</dd>
-                </div>
-                <div>
-                  <dt>
-                    {e.acoes.ida} e {e.acoes.volta.toLowerCase()}
-                  </dt>
-                  <dd>
-                    {e.tempos.ida} s e {e.tempos.volta} s
-                  </dd>
-                </div>
-                <div>
-                  <dt>Descanso</dt>
-                  <dd>{e.tempos.descanso} s</dd>
-                </div>
-                <div>
-                  <dt>Intervalo</dt>
-                  <dd>{intervaloPorExtenso(e.intervaloDias)}</dd>
-                </div>
-              </dl>
-            </Bloco>
-          </DuasColunas>
+            ajustes={<TabelaDeTempos grupo="Tempos recomendados" tempos={e.tempos} acoes={e.acoes} intervaloDias={e.intervaloDias} />}
+          />
 
           <Dialogo aberto={janela === 'editar'} titulo="Editar o exercício" largura="largo" aoFechar={fechar}>
             <FormularioDeExercicio

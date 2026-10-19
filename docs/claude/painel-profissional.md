@@ -223,13 +223,21 @@ Sétima rodada (18/10/2026):
   nota; estreito, o dia, a nota e o visto em cima e o resto embaixo. O painel da
   linha começa no x do nome (`.dentro > *` recua o padding, a foto e o vão).
   "Marcar todos como vistos" é `Pilula` com `done_all`.
-- **`FormularioComCelular`**: o molde dos quatro formulários de exercício
-  (adicionar e ajustar prescrição, criar e editar exercício). Campos à esquerda,
-  celular com a prévia à direita, rodapé embaixo; a faixa é a da tela porque ele
-  vive na janela larga.
-- **Exercício** (`ExercicioPage`): o mesmo desenho, fora da janela. A grade
-  responde ao contêiner `.corpo` (consulta de contêiner não estiliza o próprio
-  contêiner, por isso a `.grade` dentro). "Editar" e "Excluir" são pílulas; excluir
+- **`MoldeDoExercicio`** (19/10/2026, substituiu o `FormularioComCelular`): o
+  molde de todo exercício no painel, em duas colunas com um fio no meio, cada
+  uma com título e ícone: "Prévia" (`sports_esports`: `CelularDaPrevia` e
+  `OrientacaoDoExercicio`, o vídeo, as instruções e os cuidados) e "Ajustes"
+  (`tune`: a `TabelaDeTempos` lida ou os campos). Seis lugares: a tela do
+  exercício (`quadro`, o fio fino da visão geral), as janelas de Prévia (com
+  "Ajustar" ao lado do título, que troca de janela) e Ajustar do tratamento,
+  adicionar ao acompanhamento e criar e editar exercício (`topo` com nome e
+  minijogo, ou o exercício escolhido; `rodape` com o erro e os botões). Quem
+  decide as colunas é a largura do molde (contêiner `molde`, 40rem), não a da
+  tela; estreito, os ajustes descem com o fio em cima. Largo, os ajustes
+  grudam (`sticky`) enquanto a prévia, mais longa, rola. O minijogo se escolhe
+  num `SelectField`, não num `Segmentado`: serão N minijogos.
+- **Exercício** (`ExercicioPage`): a cabeça dos detalhes e o molde num quadro.
+  "Editar" e "Excluir" são pílulas; excluir
   confirma com a tecla `perigo` e volta à biblioteca. "Novo" (`NovoExercicio`) na
   barra de Exercícios abre o mesmo formulário e, criado, a tela dele.
 - **Vídeo em destaque** (`VideoDoExercicio`): palco 16:9 em poço no topo da

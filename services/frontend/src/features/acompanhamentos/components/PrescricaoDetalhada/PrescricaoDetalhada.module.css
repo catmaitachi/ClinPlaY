@@ -52,6 +52,12 @@
   color: var(--cp-warn-text);
 }
 
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-3);
+}
+
 /* O quadro do exercício, o mesmo da visão geral (fio fino, sem relevo, raio
    2xl): a cabeça e, embaixo, o gráfico e a tabela. */
 .quadro {
@@ -85,52 +91,6 @@
     padding-left: var(--cp-space-6);
     border-left: 1px solid var(--cp-border-soft);
   }
-}
-
-/* A janela da prévia, no molde dos formulários de exercício: o que o paciente lê
-   à esquerda e o celular com o exercício rodando à direita. A faixa é a da tela
-   porque a janela larga acompanha a largura da tela. */
-.paciente {
-  display: grid;
-  gap: var(--cp-space-5);
-}
-
-@media (min-width: 52rem) {
-  .paciente {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    column-gap: var(--cp-space-7);
-  }
-}
-
-.celular {
-  position: sticky;
-  top: 0;
-}
-
-.acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cp-space-3);
-}
-
-/* O que o paciente lê: o vídeo, as instruções e os cuidados. */
-.orientacao {
-  display: grid;
-  align-content: start;
-  gap: var(--cp-space-4);
-}
-
-.orientacao section {
-  display: grid;
-  gap: var(--cp-space-1);
-}
-
-.rotulo {
-  margin: 0;
-  font-size: var(--cp-step--1);
-  font-weight: 700;
-  color: var(--cp-text-soft);
 }
 
 /* A tabela ao lado do gráfico: sem moldura nem faixa, só um fio entre as
@@ -266,17 +226,6 @@
 
 .abrir[aria-expanded='true'] .seta {
   transform: rotate(180deg);
-}
-
-.texto,
-.cuidados {
-  margin: 0;
-  max-width: 65ch;
-  color: var(--cp-text);
-}
-
-.cuidados {
-  color: var(--cp-warn-text);
 }
 
 /* O gráfico enche a altura que recebe. */

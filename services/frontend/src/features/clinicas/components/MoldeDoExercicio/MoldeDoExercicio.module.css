@@ -1,0 +1,188 @@
+/* Duas colunas separadas por um fio, como as metades do quadro da visão geral:
+   a prévia à esquerda, os ajustes à direita. Quem decide é a largura do molde
+   (contêiner), e não a da tela: o mesmo molde vive na página e na janela larga. */
+.molde {
+  container: molde / inline-size;
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+.molde[data-quadro] {
+  padding: var(--cp-space-5);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-2xl);
+}
+
+.topo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--cp-space-4);
+}
+
+/* Estreito, os ajustes descem para depois da prévia, com o fio em cima. */
+.metades {
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+.metade {
+  display: grid;
+  align-content: start;
+  gap: var(--cp-space-5);
+  min-width: 0;
+}
+
+.metade + .metade {
+  padding-top: var(--cp-space-6);
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+@container molde (min-width: 40rem) {
+  .metades {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .metade:first-child {
+    padding-right: var(--cp-space-6);
+  }
+
+  .metade + .metade {
+    padding-top: 0;
+    padding-left: var(--cp-space-6);
+    border-top: none;
+    border-left: 1px solid var(--cp-border-soft);
+  }
+
+  /* Os ajustes acompanham quem rola a prévia, mais longa. */
+  .metade:last-child {
+    position: sticky;
+    top: var(--cp-space-5);
+    align-self: start;
+  }
+}
+
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-2) var(--cp-space-4);
+  min-height: var(--cp-touch-target);
+}
+
+/* O título da coluna: o ícone na cor da marca e uma palavra. */
+.titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.metade:first-child .titulo {
+  min-height: var(--cp-touch-target);
+}
+
+.icone {
+  color: var(--cp-tag-text);
+}
+
+.celular {
+  display: grid;
+}
+
+/* A tela vazia do celular, antes de haver o que prever. */
+.semPrevia {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: var(--cp-space-3);
+  margin: 0;
+  padding: var(--cp-space-5);
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  text-align: center;
+}
+
+/* O que o paciente lê, embaixo do celular. */
+.orientacao {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.orientacao section {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.rotulo {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.texto,
+.cuidados,
+.suave {
+  margin: 0;
+  max-width: 65ch;
+  color: var(--cp-text);
+  white-space: pre-line;
+}
+
+.cuidados {
+  color: var(--cp-warn-text);
+}
+
+.suave {
+  color: var(--cp-text-soft);
+}
+
+/* Os tempos lidos: sem moldura nem faixa, só um fio entre as linhas (a mesma
+   tabela do exercício no acompanhamento). */
+.tabela {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.grupo {
+  padding: 0 0 var(--cp-space-2);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  text-align: left;
+}
+
+.tabela th,
+.tabela td {
+  padding: var(--cp-space-3) 0;
+  border-top: 1px solid var(--cp-border-soft);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabela th {
+  width: 1%;
+  padding-right: var(--cp-space-6);
+  white-space: nowrap;
+  font-weight: 400;
+  color: var(--cp-text-soft);
+}
+
+.tabela td {
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.tabela td[data-texto] {
+  font-weight: 600;
+}
