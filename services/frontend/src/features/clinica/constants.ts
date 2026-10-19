@@ -8,6 +8,12 @@ export const SITUACOES_TRATAMENTO: readonly { value: SituacaoTratamento; label: 
   { value: 'EM_ANDAMENTO', label: 'Em andamento' }, { value: 'FINALIZADO', label: 'Finalizados' },
 ];
 
+/** As áreas da clínica para o PACIENTE: o painel e os tratamentos dele ali (RF07). */
+export const AREAS_PACIENTE = [
+  { sub: '', rotulo: 'Painel' },
+  { sub: '/meus-tratamentos', rotulo: 'Meus tratamentos' },
+] as const;
+
 /**
  * Os seis campos do `ExercicioConfig`, na ordem em que a tela os pede. Os tempos estão em
  * segundos; zero quando a ação não se aplica ao exercício.

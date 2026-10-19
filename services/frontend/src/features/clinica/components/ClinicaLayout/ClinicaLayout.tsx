@@ -5,12 +5,13 @@ import { SelectField } from '../../../../components/ui/SelectField/SelectField';
 import { temGestao } from '../../gestao/constants';
 import { podeCom, useClinicaConsulta, type ClinicaAtual } from '../../hooks/useClinica';
 import type { MinhaClinica } from '../../types';
+import { AREAS_PACIENTE } from '../../constants';
 import styles from './ClinicaLayout.module.css';
 
 /**
- * As áreas da clínica, para quem é da equipe. O paciente vê só a primeira. "Gestão" só
- * aparece para quem administra alguma coisa ali (`temGestao`): para quem só atende, ela
- * seria uma porta para uma página que diria "nada aqui é seu".
+ * As áreas da clínica, para quem é da equipe. O paciente tem as dele (`AREAS_PACIENTE`).
+ * "Gestão" só aparece para quem administra alguma coisa ali (`temGestao`): para quem só
+ * atende, ela seria uma porta para uma página que diria "nada aqui é seu".
  */
 const AREAS = [
   { sub: '', rotulo: 'Painel' },
@@ -74,6 +75,16 @@ export function ClinicaLayout() {
       {equipe && (
         <nav className={styles.navegacao} aria-label="Áreas da clínica">
           {(temGestao(minha) ? [...AREAS, GESTAO] : AREAS).map((a) => (
+            <NavLink key={a.sub} to={`${base}${a.sub}`} end={a.sub === ''}
+              className={({ isActive }) => `${styles.link} ${isActive ? styles.selecionado : ''}`}>
+              {a.rotulo}
+            </NavLink>
+          ))}
+        </nav>
+      )}
+      {!equipe && (
+        <nav className={styles.navegacao} aria-label="Áreas da clínica">
+          {AREAS_PACIENTE.map((a) => (
             <NavLink key={a.sub} to={`${base}${a.sub}`} end={a.sub === ''}
               className={({ isActive }) => `${styles.link} ${isActive ? styles.selecionado : ''}`}>
               {a.rotulo}
