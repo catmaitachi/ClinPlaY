@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { MenuUsuario } from '../../../../components/layout/CabecalhoApp/MenuUsuario';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { LogoHorizontal } from '../../../../components/ui/Logo/LogoHorizontal';
+import { SeloDaDemo } from '../../../auth/components/SessaoDeDemonstracao/SeloDaDemo';
 import { useAuth } from '../../../auth/useAuth';
 import { ROTULO_PAPEL } from '../../../profile/constants';
 import type { MinhaClinica } from '../../types';
@@ -26,9 +27,12 @@ export function CabecaDoPainel({ atual, clinicas, trilho }: Props) {
   if (!usuario) return null;
   return (
     <>
-      <Link to="/dashboard" className={styles.marca} aria-label="ClinPlaY, início">
-        <LogoHorizontal height={32} />
-      </Link>
+      <div className={styles.inicio}>
+        <Link to="/dashboard" className={styles.marca} aria-label="ClinPlaY, início">
+          <LogoHorizontal height={32} />
+        </Link>
+        <SeloDaDemo />
+      </div>
       <div className={styles.acoes}>
         {/* Recolhido, o ponto acende quando chega algo novo: o trilho não some calado. */}
         <button

@@ -36,8 +36,9 @@ fictícios. O que muda é de onde vêm os dados:
   O "Criar conta" continua no cabeçalho e no cadastro do fim da página. `[D:F10]`
 - **Escolha:** `/demo` pergunta quem a pessoa quer ser, paciente ou profissional,
   com uma frase sobre cada um. A escolha abre o início daquele perfil.
-- **Dentro da demo:** um selo fixo diz "Demonstração com dados fictícios" e
-  oferece trocar de perfil, criar conta e sair. Sair volta para a landing.
+- **Dentro da demo:** um selo ao lado da marca, no cabeçalho ("Demo"), diz que
+  os dados são fictícios; tocado, oferece trocar de perfil, criar conta e sair.
+  Sair volta para a landing.
 - A demo não usa conta, sessão nem o Supabase. Ela substitui o `?mock=` de
   desenvolvimento, que vira um caso dela (os perfis de estado da conta continuam
   disponíveis só no `vite dev`).

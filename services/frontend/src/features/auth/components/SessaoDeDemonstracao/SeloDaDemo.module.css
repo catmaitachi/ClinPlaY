@@ -1,0 +1,134 @@
+/* O selo da demonstração, ao lado da marca: navy (a cor que não é de tela
+   nenhuma do produto, a mesma do selo que antes flutuava no canto), curto e
+   baixo, para não disputar com a marca. O alvo de toque passa dos 44px por um
+   recorte invisível em volta, sem engordar a pílula. */
+/* Sem posição própria: o painel se ancora em quem segura a marca e o selo
+   (`position: relative` lá), e começa na margem, alinhado à marca. Ancorado na
+   pílula, no meio do cabeçalho do celular, ele vazava pela direita da tela. */
+.area {
+  flex: none;
+}
+
+/* Nas telas de conta, centradas: o painel se apoia na pílula, centrado nela. */
+.area[data-ancora='selo'] {
+  position: relative;
+}
+
+.area[data-ancora='selo'] .painel {
+  left: 50%;
+  margin-left: calc(min(18rem, calc(100vw - 2 * var(--cp-space-4))) / -2);
+  text-align: left;
+}
+
+.selo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  min-height: 1.75rem;
+  padding: 0 var(--cp-space-3);
+  border: none;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-ink);
+  color: var(--cp-text-on-dark);
+  font: inherit;
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.selo::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--cp-touch-target) - 1.75rem) / -2) calc(-1 * var(--cp-space-1));
+}
+
+.marca {
+  flex: none;
+  color: var(--cp-accent);
+}
+
+.selo:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+/* O painel desce embaixo da marca e do selo, alinhado à esquerda da marca. */
+.painel {
+  position: absolute;
+  top: calc(100% + var(--cp-space-3));
+  left: 0;
+  z-index: var(--cp-z-overlay);
+  display: grid;
+  gap: var(--cp-space-2);
+  width: min(18rem, calc(100vw - 2 * var(--cp-space-4)));
+  padding: var(--cp-space-2);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+}
+
+.painel[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .painel {
+    transform-origin: top left;
+    animation: abrir var(--cp-dur-base) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-6px);
+  }
+}
+
+.aviso {
+  margin: 0;
+  padding: var(--cp-space-2) var(--cp-space-3) var(--cp-space-1);
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acao {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-3);
+  border-radius: var(--cp-radius-md);
+  color: var(--cp-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.icone {
+  color: var(--cp-text-soft);
+}
+
+.acao:active {
+  background: var(--cp-bg-sunken);
+}
+
+.acao:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .acao:hover {
+    background: var(--cp-bg-sunken);
+  }
+}

@@ -1,3 +1,12 @@
+/* A marca e, na demonstração, o selo dela ao lado. */
+.inicio {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cp-space-3);
+}
+
 .marca {
   display: inline-flex;
   flex: none;

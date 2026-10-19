@@ -25,9 +25,18 @@ módulo registra o endpoint.
 - Só no `vite dev`: `?demo=admin`, `?demo=em-analise` e `?demo=desabilitada`, os
   perfis de estado da conta, para ver essas telas sem pedir login a ninguém
   (era o `?mock=`, que virou este mecanismo).
-- O selo fixo no canto diz "Demonstração com dados fictícios" e oferece trocar de
-  perfil, criar conta e sair. Trocar e sair recarregam a página: o cliente do
-  Supabase decide na carga se lê a sessão real.
+- O selo da demo é uma pílula navy curta ao lado da marca, no cabeçalho
+  ("Demo" com o play da marca; "Teste" nos perfis de teste), desde 19/10/2026:
+  antes era uma faixa fixa no canto de baixo, que cobria o fim das telas e
+  disputava com as abas do celular. Tocado, abre um painel com "Demonstração com
+  dados fictícios" e as ações de trocar de perfil, criar conta e sair. Trocar e
+  sair recarregam a página: o cliente do Supabase decide na carga se lê a
+  sessão real. A `SessaoDeDemonstracao` entrega o `DemoContexto` (arquivo
+  próprio, `contexto.ts`, para o cabeçalho não carregar a sessão) e o
+  `SeloDaDemo` lê dele; fora da demo, não aparece. Está no `AppLayout`, na
+  `CabecaDoPainel`, no `AdminLayout` (num `.inicio` com `position: relative`,
+  onde o painel se ancora, alinhado à marca) e nas telas de conta em análise e
+  desabilitada (`ancora="selo"`, centrado na pílula).
 
 ### O que mora onde
 
@@ -39,6 +48,7 @@ módulo registra o endpoint.
 | Os endpoints | `lib/demo/servidor.ts` (`criarServidor(mundo, pessoaId)`) |
 | A ponte com o navegador | `lib/demo/cliente.ts`, carregado por `import()` dentro do `lib/api` |
 | A sessão sem Supabase | `features/auth/components/SessaoDeDemonstracao` (perfis em `perfis.ts`) |
+| O selo ao lado da marca | `SessaoDeDemonstracao/SeloDaDemo.tsx`, lendo o `DemoContexto` de `contexto.ts` |
 | A porta | `features/demo/pages/EscolhaDaDemoPage` (rota `/demo`) |
 
 - **As datas são relativas a hoje.** O mundo nasce com `hoje + deslocamento`, então

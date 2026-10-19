@@ -12,6 +12,14 @@
   padding: var(--cp-space-5) var(--cp-gutter) var(--cp-space-10);
 }
 
+/* A marca e, na demonstração, o selo dela ao lado. */
+.inicio {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+}
+
 .marca {
   display: inline-flex;
   border-radius: var(--cp-radius-sm);

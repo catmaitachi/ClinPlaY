@@ -1,6 +1,7 @@
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { CabecalhoApp } from '../../../../components/layout/CabecalhoApp/CabecalhoApp';
 import { LogoHorizontal } from '../../../../components/ui/Logo/LogoHorizontal';
+import { SeloDaDemo } from '../../../auth/components/SessaoDeDemonstracao/SeloDaDemo';
 import { useAuth } from '../../../auth/useAuth';
 import { NAVEGACAO_ADMIN } from '../../constants';
 import styles from './AdminLayout.module.css';
@@ -15,7 +16,10 @@ export function AdminLayout() {
     <div className={styles.pagina}>
       <a href="#conteudo-admin" className="skip-link">Pular para o conteúdo</a>
       <CabecalhoApp nome={usuario.nome} papel="Administrador" avatar={usuario.avatar} onSair={() => void sair()}>
-        <LogoHorizontal height={36} />
+        <div className={styles.inicio}>
+          <LogoHorizontal height={36} />
+          <SeloDaDemo />
+        </div>
       </CabecalhoApp>
       <main id="conteudo-admin" className={styles.conteudo}>
         <nav className={styles.navegacao} aria-label="Administração">

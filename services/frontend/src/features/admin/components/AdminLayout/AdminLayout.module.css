@@ -7,3 +7,11 @@
 .intro { display: grid; gap: var(--cp-space-2); }
 .intro h1 { margin: 0; font-size: var(--cp-step-4); line-height: var(--cp-leading-4); color: var(--cp-ink); letter-spacing: var(--cp-tracking-4); }
 .intro p { margin: 0; color: var(--cp-text-soft); max-width: 70ch; }
+
+/* A marca e, na demonstração (perfil de teste), o selo dela ao lado. */
+.inicio {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+}

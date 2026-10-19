@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
 import { useCallback, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { PlayMark } from '../../../../components/ui/icons';
 import { api } from '../../../../lib/api';
-import { entradaDaDemo, PERFIS_PUBLICOS, SAIDA_DA_DEMO } from '../../../../lib/demo/sessao';
+import { PERFIS_PUBLICOS, SAIDA_DA_DEMO } from '../../../../lib/demo/sessao';
 import { AuthContext, type AuthContextValue } from '../../context';
 import type { Perfil, Preferencias } from '../../types';
 import { PERFIS_DA_DEMO } from './perfis';
-import styles from './SessaoDeDemonstracao.module.css';
+import { DemoContexto, type Demonstracao } from './contexto';
 
 type SessaoDeDemonstracaoProps = {
   /** O perfil pedido em `?demo=`. Pode não existir: aí ninguém está logado. */
@@ -25,15 +24,15 @@ const indisponivel = async () => {
  * as do sistema; os dados vêm da API de demonstração, que o `lib/api` chama no
  * lugar da rede.
  *
- * O selo fixo no canto diz que os dados são fictícios e oferece trocar de
- * perfil, criar conta e sair. Sair e trocar recarregam a página: o cliente do
- * Supabase decide na carga se lê a sessão real.
+ * Entrega também o `DemoContexto`, que o `SeloDaDemo` lê ao lado da marca no
+ * cabeçalho: ele diz que os dados são fictícios e oferece trocar de perfil,
+ * criar conta e sair.
  */
 export function SessaoDeDemonstracao({ nome, children }: SessaoDeDemonstracaoProps) {
   const perfil = PERFIS_DA_DEMO[nome] ?? null;
   const [usuario, setUsuario] = useState(perfil);
   const publico = (PERFIS_PUBLICOS as readonly string[]).includes(nome);
-  const outro = nome === 'paciente' ? 'profissional' : 'paciente';
+  const demo = useMemo<Demonstracao>(() => ({ nome, publico, conhecido: Boolean(perfil) }), [nome, publico, perfil]);
 
   /* O objeto mínimo que as telas leem da sessão. */
   const session = useMemo(
@@ -80,39 +79,7 @@ export function SessaoDeDemonstracao({ nome, children }: SessaoDeDemonstracaoPro
 
   return (
     <AuthContext value={valor}>
-      {children}
-      <aside className={styles.selo} aria-label="Demonstração">
-        {publico ? (
-          <>
-            <p className={styles.texto}>
-              <PlayMark size={14} aria-hidden="true" className={styles.marca} />
-              Demonstração com dados fictícios
-            </p>
-            <nav className={styles.acoes} aria-label="Demonstração">
-              <a href={entradaDaDemo(outro)} className={styles.link}>
-                Ver como {outro}
-              </a>
-              <a href={`${SAIDA_DA_DEMO}#comecar`} className={styles.link}>
-                Criar conta
-              </a>
-              <a href={SAIDA_DA_DEMO} className={styles.link}>
-                Sair
-              </a>
-            </nav>
-          </>
-        ) : (
-          <>
-            <p className={styles.texto}>
-              {perfil ? <>Perfil de teste: <strong>{nome}</strong></> : <>Perfil desconhecido: {nome}</>}
-            </p>
-            <nav className={styles.acoes} aria-label="Perfil de teste">
-              <a href={SAIDA_DA_DEMO} className={styles.link}>
-                Sair do teste
-              </a>
-            </nav>
-          </>
-        )}
-      </aside>
+      <DemoContexto value={demo}>{children}</DemoContexto>
     </AuthContext>
   );
 }
