@@ -335,7 +335,9 @@ mês do desligamento estiver vazio, e o seu já tem os lançamentos do roteiro a
 
    Para ver a recusa, tente calcular e registrar a rescisão do seu próprio contrato, que
    tem lançamentos no mês. Calcular funciona; registrar dá `CONTRACHEQUE_COM_LANCAMENTOS`.
-5. Desfaça e confira que o contrato volta a vigorar.
+5. Desfaça e confira que o contrato volta a vigorar. O contracheque apagado não volta
+   sozinho: abra a folha do mês de novo e ele reaparece. É de propósito, e está em
+   `docs/claude/folha-de-pagamento.md`.
 
 ### Lado do paciente (RF07)
 
@@ -386,6 +388,13 @@ Os comandos, em `services/backend`:
 `npm run build`. Os três passam, e o pacote de entrada fica em 82,93 kB gzip.
 
 O React Doctor não acusa nada nos arquivos novos.
+
+**Fumaça na branch montada:** a branch rodou no site local com login real. Passaram:
+
+- as telas da gestão;
+- listar sessões e encerrar uma (401 na requisição seguinte do aparelho derrubado);
+- a folha e as rescisões;
+- os tratamentos do paciente, e a folha fechada para ele.
 
 ---
 
