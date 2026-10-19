@@ -28,7 +28,7 @@ function mesesAbriveis() {
  * mexe no que já estava: é o mesmo gesto, sem um segundo botão para a mesma ideia.
  */
 export function SecaoFolha({ clinicaId, folha }: { clinicaId: string; folha: FolhaAtual }) {
-  const [novo, setNovo] = useState(competenciaAtual());
+  const [novo, setNovo] = useState(competenciaAtual);
   const lista = folha.folhas.dados;
   const atual = lista?.find((f) => f.id === folha.folhaId);
   const fechada = !!atual?.fechada;
