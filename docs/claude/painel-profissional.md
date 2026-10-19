@@ -278,11 +278,13 @@ Nona rodada (18/10/2026):
   lados. O menu quase nunca rola: não reserva, e fica com o mesmo padding nos dois
   lados. Só o trilho (que rola sempre que uma seção abre) reserva.
 - **Botão do trilho à esquerda do seletor de clínica**, a pedido do Lucas.
-- **Slide do exercício**: objetivo, instruções e cuidados ao lado do vídeo (o
-  toggle "Instruções e cuidados" saiu); embaixo, a receita e os números nas
-  mesmas colunas do vídeo e da orientação. "Prévia" (pílula ao lado de Ajustar)
-  abre a janela estreita com o celular e o exercício já rodando
-  (`PreviaDoExercicio jaRodando`).
+- **Slide do exercício, para o profissional** (revisto na mesma rodada, a pedido
+  do Lucas): o objetivo, a receita e os números à esquerda e a dificuldade por
+  semana à direita, lado a lado e da mesma altura. O que o paciente vê fica junto
+  na janela larga da "Prévia" (pílula ao lado de Ajustar): o vídeo, as
+  instruções e os cuidados à esquerda e o celular com o exercício já rodando à
+  direita (`PreviaDoExercicio jaRodando`), no molde dos formulários de exercício.
+  O toggle "Instruções e cuidados" saiu.
 
 ### Rotas
 

@@ -56,10 +56,11 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
 /**
  * Um exercício do acompanhamento visto pelo profissional, um por vez no carrossel
  * da tela: embaixo do nome, o estado de hoje e a tendência, em etiquetas; à
- * esquerda, o vídeo de apoio em destaque e, ao lado dele, o objetivo, as
- * instruções e os cuidados; embaixo, o que foi prescrito e quantas vezes foi
- * feito e, na largura toda, a dificuldade semana a semana, em linha. "Prévia"
- * abre o celular com o exercício rodando. Depois, a um toque, as execuções DESTE
+ * esquerda, o objetivo, o que foi prescrito e quantas vezes foi feito; à
+ * direita, lado a lado, a dificuldade semana a semana, em linha: o que importa a
+ * quem acompanha é o foco. O que o paciente vê (vídeo, instruções, cuidados e o
+ * exercício rodando no celular) fica junto, na janela da "Prévia". Depois, a um
+ * toque, as execuções DESTE
  * exercício (com a marca do que é novo, visível mesmo recolhido). Quem pode mudar
  * o acompanhamento ajusta numa janela que desce do topo.
  */
@@ -114,41 +115,43 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
         />
       </Dialogo>
 
-      {/* A prévia como o paciente vê, no celular, já rodando: o toque que abriu foi o pedido. */}
-      <Dialogo aberto={janela === 'previa'} titulo={`Prévia de ${p.exercicio.nome}`} aoFechar={fechar}>
-        <Celular>
-          <PreviaDoExercicio minijogo={p.minijogo} tempos={p.config} acoes={p.acoes} formato="celular" jaRodando />
-        </Celular>
+      {/* Tudo o que o paciente vê junto: o vídeo, as instruções e os cuidados ao lado do
+          celular com o exercício já rodando (o toque que abriu foi o pedido). */}
+      <Dialogo aberto={janela === 'previa'} titulo={`${p.exercicio.nome}, como o paciente vê`} largura="largo" aoFechar={fechar}>
+        <div className={styles.paciente}>
+          <div className={styles.orientacao}>
+            <VideoDoExercicio nome={p.exercicio.nome} video={p.exercicio.video} />
+            <section aria-labelledby={`${titulo}-instrucoes`}>
+              <h4 id={`${titulo}-instrucoes`} className={styles.rotulo}>
+                Instruções
+              </h4>
+              <p className={styles.texto}>{p.exercicio.instrucoes}</p>
+            </section>
+            {p.exercicio.cuidados && (
+              <section aria-labelledby={`${titulo}-cuidados`}>
+                <h4 id={`${titulo}-cuidados`} className={styles.rotulo}>
+                  Cuidados
+                </h4>
+                <p className={styles.cuidados}>{p.exercicio.cuidados}</p>
+              </section>
+            )}
+          </div>
+          <div className={styles.celular}>
+            <Celular>
+              <PreviaDoExercicio minijogo={p.minijogo} tempos={p.config} acoes={p.acoes} formato="celular" jaRodando />
+            </Celular>
+          </div>
+        </div>
       </Dialogo>
 
       <div className={styles.corpo}>
-        <VideoDoExercicio nome={p.exercicio.nome} video={p.exercicio.video} />
-
-        <div className={styles.orientacao}>
+        <div className={styles.dados}>
           {p.objetivo && (
             <p className={styles.objetivo}>
               <Simbolo nome="flag" tamanho={1.05} />
               {p.objetivo}
             </p>
           )}
-          <section aria-labelledby={`${titulo}-instrucoes`}>
-            <h4 id={`${titulo}-instrucoes`} className={styles.rotulo}>
-              Instruções
-            </h4>
-            <p className={styles.texto}>{p.exercicio.instrucoes}</p>
-          </section>
-          {p.exercicio.cuidados && (
-            <section aria-labelledby={`${titulo}-cuidados`}>
-              <h4 id={`${titulo}-cuidados`} className={styles.rotulo}>
-                Cuidados
-              </h4>
-              <p className={styles.cuidados}>{p.exercicio.cuidados}</p>
-            </section>
-          )}
-        </div>
-      </div>
-
-      <div className={styles.dados}>
 
           {/* A receita em duas linhas de leitura corrida, no lugar de uma ficha de seis caixas. */}
           <div className={styles.receita}>
@@ -189,25 +192,26 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
               <dt>dificuldade média</dt>
             </div>
           </dl>
-      </div>
+        </div>
 
-      <figure className={styles.grafico}>
-        <figcaption className={styles.legenda}>Dificuldade por semana</figcaption>
-        {dificuldade ? (
-          <LineChart
-            compacto
-            preencher
-            rotulo={`Dificuldade média por semana em ${p.exercicio.nome}, de 0 a 5`}
-            pontos={dificuldade}
-            maximo={5}
-            marcas={[0, 5]}
-            formatar={(v) => String(v).replace('.', ',')}
-            vazio="Sem feedback ainda."
-          />
-        ) : (
-          <div className={styles.esperando} aria-hidden="true" />
-        )}
-      </figure>
+        <figure className={styles.grafico}>
+          <figcaption className={styles.legenda}>Dificuldade por semana</figcaption>
+          {dificuldade ? (
+            <LineChart
+              compacto
+              preencher
+              rotulo={`Dificuldade média por semana em ${p.exercicio.nome}, de 0 a 5`}
+              pontos={dificuldade}
+              maximo={5}
+              marcas={[0, 5]}
+              formatar={(v) => String(v).replace('.', ',')}
+              vazio="Sem feedback ainda."
+            />
+          ) : (
+            <div className={styles.esperando} aria-hidden="true" />
+          )}
+        </figure>
+      </div>
 
       <div className={styles.rodape}>
         <button type="button" className={styles.abrir} aria-expanded={execucoesAbertas} aria-controls={`${titulo}-execucoes`} onClick={() => setExecucoesAbertas((v) => !v)}>

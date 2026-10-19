@@ -114,9 +114,10 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   com confirmação. Renomear, marcar ou trocar a consulta (só o profissional do
   tratamento) e finalizar são pílulas iguais na cabeça, e cada ação abre numa
   janela que desce do topo. Os exercícios ficam num carrossel, um por vez na
-  largura toda, com o vídeo de apoio em destaque e, ao lado dele, as instruções e
-  os cuidados; embaixo, a receita e os números. "Prévia" abre o celular com o
-  exercício rodando, como o paciente vê. Os nomes de todos ficam em cima, com o
+  largura toda, com o foco no que importa a quem acompanha: a receita e os
+  números ao lado da dificuldade por semana. "Prévia" abre, juntos, o que o
+  paciente vê: o vídeo de apoio, as instruções, os cuidados e o exercício
+  rodando no celular. Os nomes de todos ficam em cima, com o
   que há de novo em cada um. Ajustar e adicionar também: o formulário à esquerda
   e, à direita, um celular com a prévia da execução como o paciente vai ver
   (o mesmo molde de criar e editar um exercício da biblioteca). Tudo

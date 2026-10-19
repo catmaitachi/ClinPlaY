@@ -68,13 +68,34 @@
   gap: var(--cp-space-5);
 }
 
-/* Largo: o vídeo um pouco maior que a ficha, alinhados pelo topo. */
+/* Largo: os dados e a dificuldade por semana lado a lado, da mesma altura. */
 @container prescricao (min-width: 44rem) {
   .corpo {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    column-gap: var(--cp-space-7);
+  }
+}
+
+/* A janela da prévia, no molde dos formulários de exercício: o que o paciente lê
+   à esquerda e o celular com o exercício rodando à direita. A faixa é a da tela
+   porque a janela larga acompanha a largura da tela. */
+.paciente {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+@media (min-width: 52rem) {
+  .paciente {
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
     column-gap: var(--cp-space-7);
   }
+}
+
+.celular {
+  position: sticky;
+  top: 0;
 }
 
 .acoes {
@@ -83,7 +104,7 @@
   gap: var(--cp-space-3);
 }
 
-/* Ao lado do vídeo, o que o paciente lê: objetivo, instruções e cuidados. */
+/* O que o paciente lê: o vídeo, as instruções e os cuidados. */
 .orientacao {
   display: grid;
   align-content: start;
@@ -102,25 +123,10 @@
   color: var(--cp-text-soft);
 }
 
-/* Embaixo: a receita e os três números; largo, nas mesmas colunas do vídeo e
-   da orientação, para tudo alinhar. */
 .dados {
   display: grid;
   align-content: start;
   gap: var(--cp-space-4);
-}
-
-@container prescricao (min-width: 44rem) {
-  .dados {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: center;
-    column-gap: var(--cp-space-7);
-  }
-
-  .dados .numeros {
-    padding-top: 0;
-    border-top: none;
-  }
 }
 
 .objetivo {
