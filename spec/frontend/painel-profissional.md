@@ -107,8 +107,8 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   paciente, do exercício ou ao tratamento quando o cargo abre essa tela.
 - **Tratamento:** num quadro só, a consulta (o dia em destaque, com "Marcar" ou
   "Trocar" ao lado para o profissional do tratamento) com a barra até ela e, ao
-  lado, a adesão por semana, em linha. Cada exercício traz na cabeça só o nome e
-  as ações; à esquerda, a linha de dificuldade por semana, com a tendência
+  lado, a adesão por semana, em linha. Cada exercício é um quadro como esse: em
+  cima, o nome e as ações; à esquerda, a linha de dificuldade por semana, com a tendência
   ("Ficando mais fácil") na legenda; à direita, no mesmo quadro da visão geral
   (fio fino, cantos redondos, um fio no meio), uma tabela de linhas simples com
   a receita (objetivo, séries, intervalo, duração) e o que aconteceu em casa (o

@@ -54,7 +54,7 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
 
 /**
  * Um exercício do acompanhamento visto pelo profissional, um por vez no carrossel
- * da tela: na cabeça, só o nome e as ações; à esquerda, a dificuldade semana a
+ * da tela, num quadro só: em cima, o nome e as ações; à esquerda, a dificuldade semana a
  * semana, em linha, com a tendência na legenda; à direita, no mesmo quadro e
  * depois de um fio, numa tabela de linhas simples, a receita (com o objetivo) e
  * o que aconteceu em casa (com o estado de hoje). Embaixo de tudo, a um toque, as execuções DESTE exercício (com a
@@ -74,22 +74,6 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
 
   return (
     <article className={styles.cartao} aria-labelledby={titulo}>
-      <header className={styles.topo}>
-        <h3 id={titulo} className={styles.nome}>
-          {p.exercicio.nome}
-        </h3>
-        <div className={styles.acoes}>
-          <Pilula icone="sports_esports" onClick={() => setJanela('previa')}>
-            Prévia
-          </Pilula>
-          {podeEditar && (
-            <Pilula icone="tune" onClick={() => setJanela('ajustar')}>
-              Ajustar
-            </Pilula>
-          )}
-        </div>
-      </header>
-
       <Dialogo aberto={janela === 'ajustar'} titulo={`Ajustar ${p.exercicio.nome}`} largura="largo" aoFechar={fechar}>
         <FormularioDePrescricao
           modo="ajustar"
@@ -131,96 +115,115 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
         </div>
       </Dialogo>
 
-      {/* Num quadro só, como o da consulta com a adesão: largo, a dificuldade por
-          semana à esquerda (com a tendência na legenda) e, depois de um fio, a
-          tabela com tudo o mais: a receita (e o objetivo) e o que aconteceu em
-          casa (e o estado de hoje). */}
-      <div className={styles.corpo}>
-        <figure className={styles.grafico}>
-          <figcaption className={styles.legenda}>
-            Dificuldade por semana
-            {tendencia && (
-              <span className={styles.chip} data-tom={tendencia.tom}>
-                <Simbolo nome={tendencia.icone} tamanho={0.95} />
-                {tendencia.texto}
-              </span>
+      {/* O quadro do exercício, o mesmo da visão geral: a cabeça (nome, Prévia e
+          Ajustar) e, embaixo, o gráfico e a tabela. */}
+      <div className={styles.quadro}>
+        <header className={styles.topo}>
+          <h3 id={titulo} className={styles.nome}>
+            {p.exercicio.nome}
+          </h3>
+          <div className={styles.acoes}>
+            <Pilula icone="sports_esports" onClick={() => setJanela('previa')}>
+              Prévia
+            </Pilula>
+            {podeEditar && (
+              <Pilula icone="tune" onClick={() => setJanela('ajustar')}>
+                Ajustar
+              </Pilula>
             )}
-          </figcaption>
-          {dificuldade ? (
-            <LineChart
-              compacto
-              preencher
-              rotulo={`Dificuldade média por semana em ${p.exercicio.nome}, de 0 a 5`}
-              pontos={dificuldade}
-              maximo={5}
-              marcas={[0, 5]}
-              formatar={(v) => String(v).replace('.', ',')}
-              vazio="Sem feedback ainda."
-            />
-          ) : (
-            <div className={styles.esperando} aria-hidden="true" />
-          )}
-        </figure>
+          </div>
+        </header>
 
-        {/* Só o essencial da receita; ida, volta e descanso estão no Ajustar e na Prévia. */}
-        <div className={styles.dados}>
-          <table className={styles.tabela}>
-            <caption className="sr-only">{p.exercicio.nome}: receita e o que aconteceu em casa</caption>
-            <tbody>
-              <tr className={styles.grupo}>
-                <th colSpan={2} scope="colgroup">
-                  Receita
-                </th>
-              </tr>
-              {p.objetivo && (
-                <tr>
-                  <th scope="row">Objetivo</th>
-                  <td className={styles.texto}>{p.objetivo}</td>
-                </tr>
+        {/* Largo, a dificuldade por semana à esquerda (com a tendência na legenda)
+            e, depois de um fio, a tabela com tudo o mais: a receita (e o objetivo)
+            e o que aconteceu em casa (e o estado de hoje). */}
+        <div className={styles.corpo}>
+          <figure className={styles.grafico}>
+            <figcaption className={styles.legenda}>
+              Dificuldade por semana
+              {tendencia && (
+                <span className={styles.chip} data-tom={tendencia.tom}>
+                  <Simbolo nome={tendencia.icone} tamanho={0.95} />
+                  {tendencia.texto}
+                </span>
               )}
-              <tr>
-                <th scope="row">Séries</th>
-                <td>
-                  {p.config.series} × {p.config.repeticoes}
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Intervalo</th>
-                <td>{intervaloPorExtenso(p.intervaloDias)}</td>
-              </tr>
-              <tr>
-                <th scope="row">Por vez</th>
-                <td>{duracaoAproximada(p.config)}</td>
-              </tr>
-            </tbody>
-            <tbody>
-              <tr className={styles.grupo}>
-                <th colSpan={2} scope="colgroup">
-                  Em casa
-                </th>
-              </tr>
-              {situacao === 'ATIVO' && (
+            </figcaption>
+            {dificuldade ? (
+              <LineChart
+                compacto
+                preencher
+                rotulo={`Dificuldade média por semana em ${p.exercicio.nome}, de 0 a 5`}
+                pontos={dificuldade}
+                maximo={5}
+                marcas={[0, 5]}
+                formatar={(v) => String(v).replace('.', ',')}
+                vazio="Sem feedback ainda."
+              />
+            ) : (
+              <div className={styles.esperando} aria-hidden="true" />
+            )}
+          </figure>
+
+          {/* Só o essencial da receita; ida, volta e descanso estão no Ajustar e na Prévia. */}
+          <div className={styles.dados}>
+            <table className={styles.tabela}>
+              <caption className="sr-only">{p.exercicio.nome}: receita e o que aconteceu em casa</caption>
+              <tbody>
+                <tr className={styles.grupo}>
+                  <th colSpan={2} scope="colgroup">
+                    Receita
+                  </th>
+                </tr>
+                {p.objetivo && (
+                  <tr>
+                    <th scope="row">Objetivo</th>
+                    <td className={styles.texto}>{p.objetivo}</td>
+                  </tr>
+                )}
                 <tr>
-                  <th scope="row">Hoje</th>
+                  <th scope="row">Séries</th>
                   <td>
-                    <Estado p={p} hoje={hoje} />
+                    {p.config.series} × {p.config.repeticoes}
                   </td>
                 </tr>
-              )}
-              <tr>
-                <th scope="row">Feito</th>
-                <td>{r.feitas === 1 ? '1 vez' : `${r.feitas} vezes`}</td>
-              </tr>
-              <tr>
-                <th scope="row">Última vez</th>
-                <td>{p.ultimaExecucao ? dataCurta(p.ultimaExecucao).split(', ')[1] : 'nunca'}</td>
-              </tr>
-              <tr>
-                <th scope="row">Dificuldade média</th>
-                <td>{r.media === null ? '-' : String(r.media).replace('.', ',')}</td>
-              </tr>
-            </tbody>
-          </table>
+                <tr>
+                  <th scope="row">Intervalo</th>
+                  <td>{intervaloPorExtenso(p.intervaloDias)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Por vez</th>
+                  <td>{duracaoAproximada(p.config)}</td>
+                </tr>
+              </tbody>
+              <tbody>
+                <tr className={styles.grupo}>
+                  <th colSpan={2} scope="colgroup">
+                    Em casa
+                  </th>
+                </tr>
+                {situacao === 'ATIVO' && (
+                  <tr>
+                    <th scope="row">Hoje</th>
+                    <td>
+                      <Estado p={p} hoje={hoje} />
+                    </td>
+                  </tr>
+                )}
+                <tr>
+                  <th scope="row">Feito</th>
+                  <td>{r.feitas === 1 ? '1 vez' : `${r.feitas} vezes`}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Última vez</th>
+                  <td>{p.ultimaExecucao ? dataCurta(p.ultimaExecucao).split(', ')[1] : 'nunca'}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Dificuldade média</th>
+                  <td>{r.media === null ? '-' : String(r.media).replace('.', ',')}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 

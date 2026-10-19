@@ -363,6 +363,9 @@ Retorno da décima rodada (18/10/2026):
   só um fio `--cp-border-soft` entre as linhas e o nome de cada parte em rótulo.
   O fio do meio dos dois quadros passou de `--cp-border-faint` (invisível sobre o
   fundo) para `--cp-border-soft`.
+- **A cabeça dentro do quadro**: o nome do exercício e as pílulas Prévia e
+  Ajustar entraram no quadro (`.quadro`), em cima do gráfico e da tabela; fora
+  dele ficam só o carrossel, em cima, e as execuções, embaixo.
 
 ### Rotas
 
