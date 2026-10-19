@@ -37,6 +37,29 @@ Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão.
 - `ddl-auto=update` nunca remove nem altera coluna. Quando o modelo estabilizar, migrar
   para Flyway.
 
+**Rodar os testes de integração (`*IT`) contra o Supabase** (19/10/2026, os 38 passaram):
+
+```bash
+./mvnw test -Dtest='*IT,ApiApplicationTests' "-DargLine=-Djdk.net.unixdomain.tmpdir=C:/Windows/Temp -Dspring.datasource.hikari.maximum-pool-size=2"
+```
+
+As duas opções resolvem dois tropeços, e nenhum é defeito do código:
+
+- **"Unable to establish loopback connection"** ao subir o contexto (`CredenciaisAdminService`,
+  e o `SessaoControllerSegurancaTest`): no Windows, o `HttpClient` do Java abre um socket
+  local (AF_UNIX) na pasta temporária, e em alguns ambientes essa pasta recusa o socket.
+  `jdk.net.unixdomain.tmpdir` aponta outra pasta. Achado num terminal aberto pelo Claude
+  Code; um terminal comum pode não precisar.
+- **"(EMAXCONNSESSION) max clients reached in session mode"**: cada classe de teste com
+  configuração diferente sobe o próprio contexto, e o Spring os guarda abertos, com até 5
+  conexões cada. Três contextos mais um backend rodando passam das 15 do Session Pooler, e o
+  contexto que fica sem conexão falha como "Unable to determine Dialect". Pool de 2 nos
+  testes resolve; parar o backend local também.
+
+Os avisos "syntax error at or near "not"" do Hibernate ao subir são do `ddl-auto=update`
+tentando alterar `pref_tema` e `pref_tamanho_fonte` em `usuarios`: o Postgres recusa a
+sintaxe, a coluna fica como está, e nada quebra. Some quando o schema for para o Flyway.
+
 ### Frontend (`services/frontend`)
 
 Estrutura modular (`features/`, `components/ui`, `components/layout`, CSS Modules, um

@@ -588,10 +588,15 @@ dividido pelas duas que o usam. O pacote de entrada não tem nada da folha.
   privacidade do grupo.
 - O comprovante não tem CPF: o do fisioterapeuta é nulo até a validação pelo .GOV, e o
   documento não deveria depender dele.
-- **`FolhaDePagamentoIT` não rodou nesta entrega** (sem Postgres na máquina). Ele fecha a
-  folha pela API, confere a foto do salário no banco, o reajuste sem efeito no mês fechado,
-  o PDF (tipo, nome e assinatura `%PDF-`) e a recusa da rescisão em mês fechado. Rode-o antes
-  de integrar.
+- **`FolhaDePagamentoIT` rodou contra o Supabase do grupo em 19/10/2026** e passou (6/6),
+  junto com os outros sete `*IT` (38 testes ao todo). Ele fecha a folha pela API, confere a
+  foto do salário no banco, o reajuste sem efeito no mês fechado, o PDF (tipo, nome e
+  assinatura `%PDF-`), a recusa da rescisão em mês fechado e o FGTS estimado sem o extrato
+  (com `saldo_fgts_estimado` gravado). O comando, e os dois tropeços de ambiente, estão em
+  `auth-e-supabase.md`. A primeira rodada achou um teste que ainda esperava a recusa
+  antiga (`FGTS_OBRIGATORIO`), corrigido.
+- **Atrasos antigos no banco do grupo**: o `update` da seção "O atraso conta MINUTOS" ainda
+  não foi rodado. Ele é manual e de uma vez só.
 - **Tabelas de 2027**: quando a portaria do INSS e a tabela do IRRF de 2027 saírem, é
   acrescentar as vigências em `TabelasLegais` (sem tirar as antigas) e um caso no
   `CalculoDoSalarioTest`. Até lá, 2027 usa as de 2026.

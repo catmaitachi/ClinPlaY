@@ -1,6 +1,7 @@
 package com.clinplay.api.modules.payroll;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -319,12 +320,20 @@ class FolhaDePagamentoIT {
         assertThat(numero(simulada, "$.multaRescisoria")).isEqualTo(2400.0);
         assertThat((List<?>) ler(chamar(get(base + "/rescisoes"), dono, 200), "$")).as("simular não grava").isEmpty();
 
-        chamar(json(put(base + "/rescisoes/" + vinculo), "{\"desligamentoEm\":\"" + hoje
-                + "\",\"motivo\":\"SEM_JUSTA_CAUSA\",\"avisoIndenizado\":true}"), dono, 400);
+        /* Sem o saldo do extrato, o FGTS é estimado pelo contrato, e não recusado. O valor exato
+           depende de hoje; a conta mês a mês está no CalculoDaRescisaoTest. */
+        String estimada = chamar(json(post(base + "/rescisoes/" + vinculo + "/simulacao"), "{\"desligamentoEm\":\"" + hoje
+                + "\",\"motivo\":\"SEM_JUSTA_CAUSA\",\"avisoIndenizado\":true}"), dono, 200);
+        assertThat((Boolean) ler(estimada, "$.saldoFgtsEstimado")).isTrue();
+        assertThat(numero(estimada, "$.saldoFgts")).isPositive();
+        assertThat(numero(estimada, "$.multaRescisoria")).isCloseTo(numero(estimada, "$.saldoFgts") * 0.4, within(0.01));
 
         String registrada = chamar(json(put(base + "/rescisoes/" + vinculo), corpo), dono, 200);
         assertThat((Object) ler(registrada, "$.id")).isNotNull();
         assertThat((String) ler(registrada, "$.desligamentoEm")).isEqualTo(hoje);
+        assertThat((Boolean) ler(registrada, "$.saldoFgtsEstimado")).as("o saldo do extrato é guardado como tal").isFalse();
+        assertThat(jdbc.queryForObject("select saldo_fgts_estimado from clinplay.rescisoes where id = ?::uuid",
+                Boolean.class, (String) ler(registrada, "$.id"))).isFalse();
 
         String contratos = chamar(get(base + "/contratos"), dono, 200);
         List<String> demissoes = ler(contratos, "$[?(@.vinculoId == '" + vinculo + "')].contrato.demissao");
