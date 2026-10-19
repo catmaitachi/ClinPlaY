@@ -19,18 +19,6 @@ export function quandoFoi(quando: string, agora: Date): string {
   return `${dia}/${mes}`;
 }
 
-/**
- * Quanto falta para um horário de hoje, para a consulta do dia: "em 40 min",
- * "em 2 h", "agora" (até meia hora depois do início) e "já passou".
- */
-export function faltaPara(quando: string, agora: Date): string {
-  const [h, m] = quando.slice(11, 16).split(':').map(Number);
-  const minutos = h * 60 + m - (agora.getHours() * 60 + agora.getMinutes());
-  if (minutos > 59) return `em ${Math.floor(minutos / 60)} h`;
-  if (minutos > 0) return `em ${minutos} min`;
-  return minutos >= -30 ? 'agora' : 'já passou';
-}
-
 /** O grupo do dia, para listas agrupadas: "Hoje", "Ontem" ou "15/10". */
 export function grupoDoDia(quando: string, agora: Date): string {
   const rotulo = quandoFoi(quando.slice(0, 10), agora);

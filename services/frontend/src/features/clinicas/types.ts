@@ -154,7 +154,8 @@ export type DetalheDoExercicio = ExercicioDaBiblioteca & {
 
 export type EdicaoDeExercicio = Pick<DetalheDoExercicio, 'nome' | 'instrucoes' | 'cuidados' | 'video' | 'minijogo' | 'tempos' | 'acoes' | 'intervaloDias'>;
 
-export type ConsultaDaAgenda = { id: string; acompanhamentoId: string; quando: string; paciente: string; profissional: string };
+/** Uma consulta marcada; `tratamento` é o nome do acompanhamento dela. */
+export type ConsultaDaAgenda = { id: string; acompanhamentoId: string; tratamento: string; quando: string; paciente: string; profissional: string };
 
 /** Os dados que só quem cuida da clínica vê (permissão CLINICA ou responsável). */
 export type DadosDaClinica = {

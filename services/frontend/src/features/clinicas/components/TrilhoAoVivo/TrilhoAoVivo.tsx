@@ -5,7 +5,7 @@ import { Dificuldade } from '../../../acompanhamentos/components/ListaDeExecucoe
 import { useAcao } from '../../../../hooks/useAcao';
 import { mensagemDeErro, responderSolicitacao } from '../../api';
 import { useClinicaAberta } from '../../contexto';
-import { faltaPara, grupoDoDia, quandoFoi } from '../../tempo';
+import { grupoDoDia, quandoFoi } from '../../tempo';
 import type { EventoAoVivo, SolicitacaoDeVinculo } from '../../types';
 import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import styles from './TrilhoAoVivo.module.css';
@@ -151,7 +151,7 @@ function porDia(eventos: readonly EventoAoVivo[]) {
 
 /**
  * O trilho ao vivo (decisão F12): pedidos para entrar (aprovar e recusar com um
- * toque), consultas de hoje (quem e quanto falta, com a hora à direita) e "Feito em casa", o que os pacientes acabaram de
+ * toque), consultas de hoje (quem e o tratamento, com a hora à direita) e "Feito em casa", o que os pacientes acabaram de
  * fazer. Cada seção recolhe. É discreto de propósito: texto pequeno, sem cartões,
  * os eventos agrupados pelo dia, uma linha por acompanhamento (quem, o que fez
  * e a nota em pontos); o que chega novo acende por um instante.
@@ -200,7 +200,7 @@ export function TrilhoAoVivo() {
                 <Link to={`/clinicas/${clinicaId}/tratamentos/${c.acompanhamentoId}`} className={styles.consulta}>
                   <span className={styles.quem}>
                     <span className={styles.nome}>{c.paciente}</span>
-                    <span className={styles.detalhe}>{faltaPara(c.quando, new Date())}</span>
+                    <span className={styles.detalhe}>{c.tratamento}</span>
                   </span>
                   <span className={styles.hora}>{c.quando.slice(11, 16)}</span>
                 </Link>

@@ -53,7 +53,7 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   sem caixa, separado do conteúdo por um fio; seções com
   respiro e um fio entre elas): cada seção recolhe e expande, e a
   escolha fica lembrada. Pedidos para entrar (aprovar e recusar em botões só de
-  ícone, para quem tem a permissão), consultas de hoje (quem e quanto falta, a
+  ícone, para quem tem a permissão), consultas de hoje (quem e o tratamento, a
   hora à direita) e "Feito em casa", agrupado pelo dia, uma linha por
   acompanhamento (quem e, embaixo, o que fez; a nota em pontos à direita). As três
   seções seguem o mesmo ritmo de linha: nome em cima, detalhe embaixo, o dado ou a
@@ -107,11 +107,11 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   paciente, do exercício ou ao tratamento quando o cargo abre essa tela.
 - **Tratamento:** num quadro só, a consulta (o dia em destaque, com "Marcar" ou
   "Trocar" ao lado para o profissional do tratamento) com a barra até ela e, ao
-  lado, a adesão por semana, em linha. Cada exercício traz, embaixo do nome, o
-  estado de hoje e a tendência ("Ficando mais fácil") em etiquetas e o objetivo;
-  à esquerda, a linha de dificuldade por semana; à direita, uma ficha em linhas
-  (rótulo e valor) com a receita (séries, intervalo, duração) e o que aconteceu em
-  casa (quantas vezes, a última, a dificuldade média); embaixo de tudo, na largura
+  lado, a adesão por semana, em linha. Cada exercício traz na cabeça só o nome e
+  as ações; à esquerda, a linha de dificuldade por semana, com a tendência
+  ("Ficando mais fácil") na legenda; à direita, uma tabela de linhas visíveis com
+  a receita (objetivo, séries, intervalo, duração) e o que aconteceu em casa (o
+  estado de hoje, quantas vezes, a última, a dificuldade média); embaixo de tudo, na largura
   toda, a um toque, as execuções DESTE exercício (quantas são novas aparece mesmo
   recolhido; a nova traz "novo" e o botão de visto à esquerda da nota). O
   profissional do tratamento, ou quem tem a permissão de acompanhamentos,

@@ -331,8 +331,8 @@ Décima rodada (18/10/2026), com uma passada do impeccable no painel:
 - **Ritmo das linhas do trilho**: "Feito em casa" e "Consultas de hoje" seguem o
   dos pedidos, nome em cima e detalhe embaixo, o dado à direita. No "Feito em
   casa" o detalhe é o exercício ("Prancha apoiada", "Prancha apoiada · 2 vezes"
-  ou "3 exercícios"); nas consultas, quanto falta (`faltaPara`: "em 40 min",
-  "em 2 h", "agora" até meia hora depois, "já passou") e a hora à direita. Os
+  ou "3 exercícios"); nas consultas, primeiro quanto faltava, trocado depois
+  pelo tratamento (ver abaixo), e a hora à direita. Os
   dias do "Feito em casa" ficam a `space-5` um do outro.
 - **Pacientes**: filtro "Acompanhamento" (qualquer, com ativo, sem ativo). A
   coluna diz "Em acompanhamento", "Em N acompanhamentos" ou "Sem
@@ -342,6 +342,20 @@ Décima rodada (18/10/2026), com uma passada do impeccable no painel:
   texto cortava a dica da busca); os números da aba Clínica fecham em 2 × 2
   (coluna mínima de 12rem; "Acompanhamentos" vazava do cartão). O detector só
   apontou a curva da entrada das abas, que é a mola proposital do tema.
+
+Retorno da décima rodada (18/10/2026):
+
+- **Exercício como tabela**: a cabeça ficou só com o nome e as pílulas. A
+  tendência foi para a legenda do gráfico; o objetivo e o estado de hoje entraram
+  na tabela, que tem linhas visíveis (`--cp-border-soft`) numa moldura fina e
+  cada parte aberta por uma faixa em poço ("Receita": objetivo, séries,
+  intervalo, por vez; "Em casa": hoje, feito, última vez, dificuldade média). O
+  rótulo fica na largura dele (numa linha) e a coluna da tabela nunca fica mais
+  estreita que o conteúdo (`minmax(min-content, 1fr)`).
+- **Consultas de hoje**: o detalhe embaixo do nome é o tratamento, não quanto
+  falta (`faltaPara` saiu). `ConsultaDaAgenda` ganhou `tratamento`, o nome do
+  acompanhamento; a demo já manda.
+- **"Feito em casa"**: `space-3` a mais entre o título da seção e o primeiro dia.
 
 ### Rotas
 

@@ -9,15 +9,9 @@
 .topo {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--cp-space-2) var(--cp-space-4);
-}
-
-.identidade {
-  display: grid;
-  gap: var(--cp-space-3);
-  min-width: 0;
 }
 
 .nome {
@@ -28,12 +22,6 @@
   letter-spacing: var(--cp-tracking-2);
   font-weight: 800;
   color: var(--cp-ink);
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cp-space-2);
 }
 
 .chip {
@@ -73,7 +61,8 @@
 /* Largo: o gráfico à esquerda e a ficha à direita, da mesma altura. */
 @container prescricao (min-width: 44rem) {
   .corpo {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    /* A tabela nunca fica mais estreita que o conteúdo dela (rótulos numa linha). */
+    grid-template-columns: minmax(0, 1.2fr) minmax(min-content, 1fr);
     align-items: stretch;
     column-gap: var(--cp-space-8);
   }
@@ -125,64 +114,55 @@
   color: var(--cp-text-soft);
 }
 
-/* O objetivo, embaixo das etiquetas: a meta do exercício dita uma vez, no topo. */
-.objetivo {
-  display: flex;
-  align-items: baseline;
-  gap: var(--cp-space-2);
-  margin: var(--cp-space-1) 0 0;
-  color: var(--cp-ink);
-  font-weight: 600;
+/* A tabela ao lado do gráfico: linhas visíveis (fio `--cp-border-soft`) numa
+   moldura fina, cada parte aberta por uma faixa em poço com o nome dela; rótulo
+   à esquerda, valor à direita. Flat: só se lê. */
+.tabela {
+  width: 100%;
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-lg);
+  border-spacing: 0;
+  border-collapse: separate;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
 }
 
-.objetivo > :first-child {
-  flex: none;
-  color: var(--cp-primary-text);
-  transform: translateY(0.15em);
+.tabela th,
+.tabela td {
+  padding: var(--cp-space-3) var(--cp-space-4);
+  border-top: 1px solid var(--cp-border-soft);
+  text-align: left;
+  vertical-align: middle;
 }
 
-/* A ficha ao lado do gráfico: duas partes (receita e em casa), cada uma com
-   linhas de rótulo à esquerda e valor à direita, separadas por um fio. */
-.ficha {
-  display: grid;
-  align-content: start;
-  gap: var(--cp-space-6);
-  min-width: 0;
+.tabela tbody:first-of-type tr:first-child > * {
+  border-top: none;
 }
 
-.ficha section {
-  display: grid;
-  gap: var(--cp-space-2);
-}
-
-.linhas {
-  display: grid;
-  margin: 0;
-}
-
-.linhas div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--cp-space-4);
-  padding: var(--cp-space-3) 0;
-  border-bottom: 1px solid var(--cp-border-faint);
-}
-
-.linhas div:first-child {
-  border-top: 1px solid var(--cp-border-faint);
-}
-
-.linhas dt {
+/* O rótulo na largura dele, numa linha; o valor fica com o resto. */
+.tabela th[scope='row'] {
+  width: 1%;
+  white-space: nowrap;
+  font-weight: 400;
   color: var(--cp-text-soft);
 }
 
-.linhas dd {
-  margin: 0;
+.tabela td {
+  padding-left: var(--cp-space-5);
   font-weight: 700;
   color: var(--cp-ink);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+}
+
+.tabela td.texto {
+  font-weight: 600;
+}
+
+.grupo th {
+  padding-block: var(--cp-space-2);
+  background: var(--cp-bg-sunken);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
 }
 
 /* Embaixo de tudo, na largura toda, o que fica a um toque: as execuções deste
@@ -299,6 +279,11 @@
 }
 
 .legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-2) var(--cp-space-3);
   font-size: var(--cp-step--1);
   font-weight: 700;
   color: var(--cp-text-soft);

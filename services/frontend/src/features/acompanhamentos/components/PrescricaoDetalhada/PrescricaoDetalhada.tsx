@@ -54,10 +54,10 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
 
 /**
  * Um exercício do acompanhamento visto pelo profissional, um por vez no carrossel
- * da tela: embaixo do nome, o estado de hoje e a tendência, em etiquetas, e o
- * objetivo; à esquerda, a dificuldade semana a semana, em linha, o que importa a
- * quem acompanha; à direita, numa ficha de linhas, a receita e o que aconteceu
- * em casa. Embaixo de tudo, a um toque, as execuções DESTE exercício (com a
+ * da tela: na cabeça, só o nome e as ações; à esquerda, a dificuldade semana a
+ * semana, em linha, com a tendência na legenda; à direita, numa tabela de linhas
+ * visíveis, a receita (com o objetivo) e o que aconteceu em casa (com o estado de
+ * hoje). Embaixo de tudo, a um toque, as execuções DESTE exercício (com a
  * marca do que é novo, visível mesmo recolhido). O que o paciente vê (vídeo, instruções, cuidados e o
  * exercício rodando no celular) fica junto, na janela da "Prévia". Quem pode mudar
  * o acompanhamento ajusta numa janela que desce do topo.
@@ -75,26 +75,9 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
   return (
     <article className={styles.cartao} aria-labelledby={titulo}>
       <header className={styles.topo}>
-        <div className={styles.identidade}>
-          <h3 id={titulo} className={styles.nome}>
-            {p.exercicio.nome}
-          </h3>
-          <div className={styles.chips}>
-            {situacao === 'ATIVO' && <Estado p={p} hoje={hoje} />}
-            {tendencia && (
-              <span className={styles.chip} data-tom={tendencia.tom}>
-                <Simbolo nome={tendencia.icone} tamanho={0.95} />
-                {tendencia.texto}
-              </span>
-            )}
-          </div>
-          {p.objetivo && (
-            <p className={styles.objetivo}>
-              <Simbolo nome="flag" tamanho={1.05} />
-              {p.objetivo}
-            </p>
-          )}
-        </div>
+        <h3 id={titulo} className={styles.nome}>
+          {p.exercicio.nome}
+        </h3>
         <div className={styles.acoes}>
           <Pilula icone="sports_esports" onClick={() => setJanela('previa')}>
             Prévia
@@ -148,11 +131,20 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
         </div>
       </Dialogo>
 
-      {/* Largo: a dificuldade por semana à esquerda e, à direita, a ficha do
-          exercício em duas partes, o que foi prescrito e o que aconteceu em casa. */}
+      {/* Largo: a dificuldade por semana à esquerda (com a tendência na legenda) e,
+          à direita, uma tabela de linhas visíveis com tudo o mais: a receita (e o
+          objetivo) e o que aconteceu em casa (e o estado de hoje). */}
       <div className={styles.corpo}>
         <figure className={styles.grafico}>
-          <figcaption className={styles.legenda}>Dificuldade por semana</figcaption>
+          <figcaption className={styles.legenda}>
+            Dificuldade por semana
+            {tendencia && (
+              <span className={styles.chip} data-tom={tendencia.tom}>
+                <Simbolo nome={tendencia.icone} tamanho={0.95} />
+                {tendencia.texto}
+              </span>
+            )}
+          </figcaption>
           {dificuldade ? (
             <LineChart
               compacto
@@ -169,50 +161,64 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
           )}
         </figure>
 
-        <div className={styles.ficha}>
-          {/* Só o essencial da receita; ida, volta e descanso estão no Ajustar e na Prévia. */}
-          <section aria-labelledby={`${titulo}-receita`}>
-            <h4 id={`${titulo}-receita`} className={styles.rotulo}>
-              Receita
-            </h4>
-            <dl className={styles.linhas}>
-              <div>
-                <dt>Séries</dt>
-                <dd>
-                  {p.config.series} × {p.config.repeticoes}
-                </dd>
-              </div>
-              <div>
-                <dt>Intervalo</dt>
-                <dd>{intervaloPorExtenso(p.intervaloDias)}</dd>
-              </div>
-              <div>
-                <dt>Por vez</dt>
-                <dd>{duracaoAproximada(p.config)}</dd>
-              </div>
-            </dl>
-          </section>
-
-          <section aria-labelledby={`${titulo}-casa`}>
-            <h4 id={`${titulo}-casa`} className={styles.rotulo}>
-              Em casa
-            </h4>
-            <dl className={styles.linhas}>
-              <div>
-                <dt>Feito</dt>
-                <dd>{r.feitas === 1 ? '1 vez' : `${r.feitas} vezes`}</dd>
-              </div>
-              <div>
-                <dt>Última vez</dt>
-                <dd>{p.ultimaExecucao ? dataCurta(p.ultimaExecucao).split(', ')[1] : 'nunca'}</dd>
-              </div>
-              <div>
-                <dt>Dificuldade média</dt>
-                <dd>{r.media === null ? '-' : String(r.media).replace('.', ',')}</dd>
-              </div>
-            </dl>
-          </section>
-        </div>
+        {/* Só o essencial da receita; ida, volta e descanso estão no Ajustar e na Prévia. */}
+        <table className={styles.tabela}>
+          <caption className="sr-only">{p.exercicio.nome}: receita e o que aconteceu em casa</caption>
+          <tbody>
+            <tr className={styles.grupo}>
+              <th colSpan={2} scope="colgroup">
+                Receita
+              </th>
+            </tr>
+            {p.objetivo && (
+              <tr>
+                <th scope="row">Objetivo</th>
+                <td className={styles.texto}>{p.objetivo}</td>
+              </tr>
+            )}
+            <tr>
+              <th scope="row">Séries</th>
+              <td>
+                {p.config.series} × {p.config.repeticoes}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Intervalo</th>
+              <td>{intervaloPorExtenso(p.intervaloDias)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Por vez</th>
+              <td>{duracaoAproximada(p.config)}</td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr className={styles.grupo}>
+              <th colSpan={2} scope="colgroup">
+                Em casa
+              </th>
+            </tr>
+            {situacao === 'ATIVO' && (
+              <tr>
+                <th scope="row">Hoje</th>
+                <td>
+                  <Estado p={p} hoje={hoje} />
+                </td>
+              </tr>
+            )}
+            <tr>
+              <th scope="row">Feito</th>
+              <td>{r.feitas === 1 ? '1 vez' : `${r.feitas} vezes`}</td>
+            </tr>
+            <tr>
+              <th scope="row">Última vez</th>
+              <td>{p.ultimaExecucao ? dataCurta(p.ultimaExecucao).split(', ')[1] : 'nunca'}</td>
+            </tr>
+            <tr>
+              <th scope="row">Dificuldade média</th>
+              <td>{r.media === null ? '-' : String(r.media).replace('.', ',')}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       {/* As execuções abrem embaixo de tudo, na largura toda. */}

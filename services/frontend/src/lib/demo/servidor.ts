@@ -342,6 +342,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   const consultaDto = (a: Acompanhamento): ConsultaDaAgenda => ({
     id: `con-${a.id}`,
     acompanhamentoId: a.id,
+    tratamento: a.titulo,
     quando: consultaIso(a)!,
     paciente: nomeVisivel(a.pacienteId),
     profissional: nomeDe(a.profissionalId),
