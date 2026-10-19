@@ -53,17 +53,19 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   sem caixa, separado do conteúdo por um fio; seções com
   respiro e um fio entre elas): cada seção recolhe e expande, e a
   escolha fica lembrada. Pedidos para entrar (aprovar e recusar em botões só de
-  ícone, para quem tem a permissão), consultas de hoje e "Feito em casa",
-  agrupado pelo dia, uma linha por acompanhamento (quem, quantas vezes e a nota
-  em pontos; o exercício na dica), com o que chega novo aceso
+  ícone, para quem tem a permissão), consultas de hoje (quem e quanto falta, a
+  hora à direita) e "Feito em casa", agrupado pelo dia, uma linha por
+  acompanhamento (quem e, embaixo, o que fez; a nota em pontos à direita). As três
+  seções seguem o mesmo ritmo de linha: nome em cima, detalhe embaixo, o dado ou a
+  ação à direita. O que chega novo fica aceso
   por um instante e anunciado ao leitor de tela.
 - **Toda aba começa pelo painel de controle**, na mesma ordem: o nome da aba
   (título, com as letras subindo no gesto do título da landing), a busca, o botão
   "Filtros" (as opções só aparecem quando ele abre, e ele conta quantos filtros
-  valem), "Limpar filtros" ao lado dele quando algum vale e, à direita, as ações
+  valem), "Limpar filtros" (um × ao lado dele) quando algum vale e, à direita, as ações
   da aba. Aberto, cada filtro é uma linha: o nome à esquerda e as opções ao lado.
   Sem resumo nem contagem embaixo. Busca sem acento, por palavras, em Tratamentos, Pacientes,
-  Profissionais, Exercícios e Histórico. Filtros: situação (Pacientes), situação e
+  Profissionais, Exercícios e Histórico. Filtros: situação e acompanhamento ativo, com ou sem (Pacientes), situação e
   o que gere (Profissionais), minijogo (Exercícios, com mais de um) e categoria e
   quem fez (Histórico), engajamento (Tratamentos: em dia, quase, atrás, sem dado).
   As listas usam a largura do meio, com respiro entre os itens e os dados em
@@ -103,22 +105,24 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   e, com os filtros abertos, categoria (vínculos, permissões, tratamentos,
   exercícios, clínica) e quem fez. O nome de quem fez e o do alvo levam à gestão do profissional, do
   paciente, do exercício ou ao tratamento quando o cargo abre essa tela.
-- **Tratamento:** a barra até a consulta de ponta a ponta e, embaixo, a adesão
-  por semana, em linha. Cada exercício traz, embaixo do nome, o minijogo, o estado
-  de hoje e a tendência ("Ficando mais fácil") em etiquetas; à esquerda, tempos,
-  intervalo, objetivo e, num poço da mesma largura, quantas vezes foi feito, a
-  última vez e a dificuldade média; à direita, da mesma altura, a linha de
-  dificuldade por semana; embaixo, a um toque cada, instruções e cuidados e as
-  execuções DESTE exercício (quantas são novas aparece mesmo recolhido; a nova
-  traz "novo" e o botão de visto à esquerda da nota). O profissional do
-  tratamento, ou quem tem a permissão de acompanhamentos, renomeia, ajusta cada
-  exercício (vale dali em diante, ACO-Q8), adiciona exercício da biblioteca (com
-  os tempos e os nomes da ida e da volta recomendados já preenchidos) e finaliza
-  com confirmação. Renomear, marcar ou trocar a consulta (só o profissional do
-  tratamento) e finalizar são pílulas iguais na cabeça, e cada ação abre numa
-  janela que desce do topo. Os exercícios ficam num carrossel, um por vez na
-  largura toda, com o foco no que importa a quem acompanha: a receita e os
-  números ao lado da dificuldade por semana. "Prévia" abre, juntos, o que o
+- **Tratamento:** num quadro só, a consulta (o dia em destaque, com "Marcar" ou
+  "Trocar" ao lado para o profissional do tratamento) com a barra até ela e, ao
+  lado, a adesão por semana, em linha. Cada exercício traz, embaixo do nome, o
+  estado de hoje e a tendência ("Ficando mais fácil") em etiquetas e o objetivo;
+  à esquerda, a linha de dificuldade por semana; à direita, uma ficha em linhas
+  (rótulo e valor) com a receita (séries, intervalo, duração) e o que aconteceu em
+  casa (quantas vezes, a última, a dificuldade média); embaixo de tudo, na largura
+  toda, a um toque, as execuções DESTE exercício (quantas são novas aparece mesmo
+  recolhido; a nova traz "novo" e o botão de visto à esquerda da nota). O
+  profissional do tratamento, ou quem tem a permissão de acompanhamentos,
+  renomeia, ajusta cada exercício (vale dali em diante, ACO-Q8), adiciona
+  exercício da biblioteca (com os tempos e os nomes da ida e da volta
+  recomendados já preenchidos) e finaliza
+  com confirmação. Renomear e finalizar são pílulas iguais na cabeça; marcar ou
+  trocar a consulta fica junto da barra até ela; cada ação abre numa janela que
+  desce do topo. Os exercícios ficam num carrossel, um por vez na
+  largura toda, com o foco no que importa a quem acompanha: a dificuldade por
+  semana ao lado da receita e dos números. "Prévia" abre, juntos, o que o
   paciente vê: o vídeo de apoio, as instruções, os cuidados e o exercício
   rodando no celular. Os nomes de todos ficam em cima, com o
   que há de novo em cada um. Ajustar e adicionar também: o formulário à esquerda

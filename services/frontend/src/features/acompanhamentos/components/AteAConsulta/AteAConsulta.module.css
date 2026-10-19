@@ -1,0 +1,62 @@
+/* Com altura sobrando (ao lado do gráfico de adesão), a barra desce para a base
+   e a legenda dela alinha com o eixo do gráfico. */
+.bloco {
+  display: grid;
+  align-content: space-between;
+  gap: var(--cp-space-5);
+  height: 100%;
+  min-width: 0;
+}
+
+/* O título e o dia à esquerda, a ação de marcar ou trocar à direita. */
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--cp-space-3) var(--cp-space-4);
+}
+
+.titulos {
+  display: grid;
+  gap: var(--cp-space-1);
+  min-width: 0;
+}
+
+.rotulo {
+  margin: 0;
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  letter-spacing: normal;
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+/* O dia é o dado: em destaque, com o calendário na cor da marca. */
+.quando {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.quando > :first-child {
+  color: var(--cp-primary-text);
+}
+
+.quando[data-vazio] {
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step-0);
+  font-weight: 600;
+  color: var(--cp-text-soft);
+}
+
+.quando[data-vazio] > :first-child {
+  color: var(--cp-text-muted);
+}

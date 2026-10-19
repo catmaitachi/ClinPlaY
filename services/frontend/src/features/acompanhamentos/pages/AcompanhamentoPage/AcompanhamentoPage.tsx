@@ -7,9 +7,9 @@ import { useConsulta } from '../../../../hooks/useConsulta';
 import { useUltimoValor } from '../../../../hooks/useUltimoValor';
 import { useAuth } from '../../../auth/useAuth';
 import { useClinicaAbertaSeHouver } from '../../../clinicas/contexto';
-import { BarraAteAConsulta } from '../../../engajamento/components/BarraAteAConsulta/BarraAteAConsulta';
 import { metadadosDe } from '../../../minijogo/catalogo';
 import { caminhoDoAcompanhamento, mensagemDeErro } from '../../api';
+import { AteAConsulta } from '../../components/AteAConsulta/AteAConsulta';
 import { CabecaDoTratamento } from '../../components/CabecaDoTratamento/CabecaDoTratamento';
 import { ListaDeExecucoes } from '../../components/ListaDeExecucoes/ListaDeExecucoes';
 import { caminhoDaExecucao } from '../../rotas';
@@ -19,7 +19,6 @@ import {
   ehUltimoDia,
   hojeISO,
   intervaloPorExtenso,
-  quandoEhAConsulta,
   quandoLibera,
   resumoDaConfig,
 } from '../../formato';
@@ -68,7 +67,6 @@ export function AcompanhamentoPage() {
         <>
           <CabecaDoTratamento
             a={a}
-            hoje={hoje}
             aoMudar={mudou}
             quem={
               <p className={styles.quem}>
@@ -83,17 +81,13 @@ export function AcompanhamentoPage() {
                   <Simbolo nome="person" tamanho={1.05} />
                   {ehPaciente ? a.profissional.nome : a.paciente.nome}
                 </span>
-                <span>
-                  <Simbolo nome="calendar_month" tamanho={1.05} />
-                  {a.proximaConsulta ? `Consulta ${quandoEhAConsulta(a.proximaConsulta, hoje)}` : 'Sem consulta marcada'}
-                </span>
               </p>
             }
           />
 
           {ehPaciente && (
-            <section className={styles.bloco} aria-label="Progresso até a consulta">
-              <BarraAteAConsulta barra={a.barra} tamanho="grande" />
+            <section className={styles.bloco}>
+              <AteAConsulta a={a} hoje={hoje} />
             </section>
           )}
 

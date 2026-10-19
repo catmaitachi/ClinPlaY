@@ -7,8 +7,8 @@ import { LineChart, type PontoDaLinha } from '../../../../components/ui/LineChar
 import { useAcao } from '../../../../hooks/useAcao';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import type { ExercicioDaBiblioteca } from '../../../clinicas/types';
-import { BarraAteAConsulta } from '../../../engajamento/components/BarraAteAConsulta/BarraAteAConsulta';
 import { caminhoDaBiblioteca, caminhoDosGraficos, marcarFeedbackVisto, mensagemDeErro } from '../../api';
+import { AteAConsulta } from '../../components/AteAConsulta/AteAConsulta';
 import { FormularioDePrescricao } from '../../components/FormularioDePrescricao/FormularioDePrescricao';
 import { PrescricaoDetalhada } from '../../components/PrescricaoDetalhada/PrescricaoDetalhada';
 import { dataCurta } from '../../formato';
@@ -22,7 +22,8 @@ const semana = (iso: string) => dataCurta(iso).split(', ')[1];
 
 /**
  * O acompanhamento visto pelo profissional (ACO-08, ACO-13): num quadro só, a
- * barra até a consulta e, ao lado, a adesão por semana em linha baixa; os exercícios num carrossel, um por vez
+ * consulta com a barra até ela (e o marcar ou trocar) e, ao lado, a adesão por
+ * semana em linha baixa; os exercícios num carrossel, um por vez
  * na largura toda (o vídeo, o que foi prescrito, como está, a dificuldade em
  * linha e, recolhidas, as execuções), com o que ainda não foi visto marcado no
  * nome de cada um. Quem pode mudar o acompanhamento ajusta e
@@ -60,12 +61,11 @@ export function VistaDoProfissional({ a, hoje, aoMudar }: Props) {
 
   return (
     <>
-      {/* Um quadro só: a barra até a consulta e, ao lado, a adesão em linha baixa. */}
+      {/* Um quadro só: a consulta com a barra até ela e, ao lado, a adesão em linha baixa. */}
       <section className={styles.visao} aria-label="Visão geral">
         <div className={styles.linha}>
-          <div className={styles.metade}>
-            <h2 className={styles.rotulo}>Até a consulta</h2>
-            <BarraAteAConsulta barra={a.barra} tamanho="grande" />
+          <div className={`${styles.metade} ${styles.consulta}`}>
+            <AteAConsulta a={a} hoje={hoje} aoMudar={aoMudar} />
           </div>
           <figure className={styles.metade}>
             <figcaption className={styles.rotulo}>Adesão por semana</figcaption>

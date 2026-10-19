@@ -346,12 +346,14 @@ Tátil e físico; a tecla é a assinatura do produto. Importe `components/ui/But
 - **`Pilula`:** a ação de apoio de uma tela (Ajustar, Convidar, Novo, Renomear): pílula em relevo discreto com ícone verde, que afunda no toque. `tom="perigo"` muda só a tinta. A tecla 3D fica para a confirmação.
 - **`Button perigo`:** a tecla 3D em vermelho (`--cp-danger-solid`, espessura `--cp-key-danger`), só para confirmar o que não se desfaz.
 - **`AcoesDoDialogo`:** o rodapé de toda janela, à direita, "Cancelar" (link) antes e a confirmação (tecla) no canto.
-- **`Dialogo`:** o `<dialog>` nativo em modo modal, que desce do topo (3rem, `--cp-dur-slow`) e para a `--cp-space-6` dele; fundo escurecido a 35% do tom das sombras; fecha com Esc, no "x" e tocando fora. `estreito` (32rem) para uma pergunta ou um campo; `largo` (60rem) para formulário com prévia. O conteúdo só existe aberto. No painel, as ações do tratamento (renomear, consulta, finalizar, ajustar e adicionar exercício) abrem nele.
+- **`Dialogo`:** o `<dialog>` nativo em modo modal, que desce do topo (3rem, `--cp-dur-slow`) e para a `--cp-space-6` dele; fundo escurecido a 35% do tom das sombras; fecha com Esc, no "x" e tocando fora. `estreito` (32rem) para uma pergunta ou um campo; `largo` (60rem) para formulário com prévia. O conteúdo só existe aberto. No painel, as ações do tratamento (renomear, finalizar, marcar ou trocar a consulta, ajustar e adicionar exercício) abrem nele.
 - **`useRealceDeslizante`:** o hover de lista é UM fundo (`::before` do contêiner) que desliza de item em item (`--cp-dur-base`), em vez de apagar num e acender no outro; chegando de fora, aparece já no lugar. Só com ponteiro fino. O item não pinta fundo no hover. `--realce-fundo` e `--realce-raio` ajustam ao contexto.
 - **`Celular`:** a moldura de aparelho da landing, agora no design system: a prévia do exercício no painel roda dentro dela, com os degraus grandes de tipografia descidos ao tamanho de celular. Todo formulário de exercício (prescrição e biblioteca) e a página do exercício usam o mesmo molde: a informação à esquerda e o celular à direita (`FormularioComCelular`).
 - **`Carrossel`:** um item por vez na largura toda, para o que pede respiro (os exercícios do acompanhamento). Setas redondas em relevo nas pontas, os nomes no meio como abas (o escolhido afunda no poço, como no menu, e encurta com reticências no celular), a posição "2/4"; o item entra deslizando do lado de onde veio (`--cp-dur-slow`). Semântica e teclado de abas.
 - **Laterais do painel:** abrem e recolhem deslizando (a grade interpola as colunas, `--cp-dur-slow`); o conteúdo é cortado, não espremido. Paradas com menos movimento.
 - **Molde do detalhe:** toda tela de detalhe (e a aba Clínica) tem a cabeça com retrato, título, etiquetas e pílulas à direita; embaixo, o conteúdo em blocos separados por fio e, à direita, a coluna lateral que gruda ao rolar: a ficha flat (rótulo pequeno em cima, valor embaixo) ou o celular com a prévia. Estreito, a lateral desce.
+- **Ritmo de linha do trilho:** toda linha do trilho ao vivo tem o mesmo desenho, nome em cima (ink 600) e detalhe embaixo (`--cp-text-soft`), e à direita o dado (pontos da nota, hora) ou a ação (aprovar, recusar). Seção nova no trilho segue o mesmo ritmo.
+- **Ficha em linhas:** ao lado de um gráfico, os dados vão em linhas de rótulo (`--cp-text-soft`) à esquerda e valor (ink 700, `tabular-nums`) à direita, com fio fino entre elas, agrupados sob um rótulo pequeno ("Receita", "Em casa"). Os números grandes soltos ficam para o que é o assunto da tela.
 - **Palco de vídeo:** poço 16:9 (`--cp-bg-sunken`, `--cp-neu-inset`, `--cp-radius-xl`) com o player dentro; o espaço fica reservado antes de carregar. Vazio, ícone e uma frase no centro.
 
 ### Navigation
@@ -364,6 +366,7 @@ Faixa em poço com sete discos de 44px no máximo. **Fez:** disco verde cheio co
 
 ### Barra até a consulta (signature)
 Trilho em poço em pílula (12px; 18px na versão grande), preenchimento `--cp-primary` por `scaleX`, marca navy de 3px que atravessa o trilho no ponto esperado para hoje. Legenda com o percentual em navy 700 e "esperado hoje: N%" em `--cp-text-soft`, ambos `tabular-nums`. Sem dado, uma frase que diz que não há dado.
+Na tela do acompanhamento ela anda com a consulta (`AteAConsulta`): "Até a consulta" em rótulo, o dia em Nunito 800 com o calendário na cor da marca e, para quem pode, a pílula "Marcar"/"Trocar" ao lado.
 
 ## Do's and Don'ts
 

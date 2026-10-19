@@ -33,6 +33,11 @@
   min-width: 0;
 }
 
+/* A metade da consulta dá a altura toda ao bloco, para a barra descer à base. */
+.consulta {
+  align-content: stretch;
+}
+
 .rotulo {
   margin: 0;
   font-family: var(--cp-font-body);

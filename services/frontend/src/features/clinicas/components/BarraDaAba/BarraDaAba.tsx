@@ -52,11 +52,12 @@ export function BarraDaAba({ titulo, busca, filtros, children }: Props) {
           </button>
         )}
         {filtros && ativos > 0 && (
-          <button type="button" className={styles.limpar} onClick={filtros.aoLimpar}>
-            Limpar filtros
+          <button type="button" className={styles.limpar} onClick={filtros.aoLimpar} aria-label="Limpar filtros" title="Limpar filtros">
+            <Simbolo nome="close" tamanho={1.1} />
           </button>
         )}
-        {/* O que sobrou com os filtros, logo depois do "Limpar": a resposta ao lado da pergunta. */}
+        {/* O que sobrou com os filtros, logo depois do "Limpar" (um ×, para a busca não perder
+            espaço): a resposta ao lado da pergunta. */}
         {filtros?.resumo && (
           <span className={styles.resumo} aria-live="polite">
             {filtros.resumo}

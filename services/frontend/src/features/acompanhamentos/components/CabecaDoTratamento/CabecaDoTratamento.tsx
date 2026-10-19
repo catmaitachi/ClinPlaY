@@ -8,18 +8,16 @@ import { useAcao } from '../../../../hooks/useAcao';
 import { ApiError } from '../../../../lib/api';
 import { finalizarTratamento, mensagemDeErro, renomearTratamento } from '../../api';
 import type { AcompanhamentoDto } from '../../types';
-import { FormularioDeConsulta } from '../FormularioDeConsulta/FormularioDeConsulta';
 import styles from './CabecaDoTratamento.module.css';
 
 type Props = {
   a: AcompanhamentoDto;
   /** A linha de quem, onde e quando, que a página monta para cada lado. */
   quem: ReactNode;
-  hoje: string;
   aoMudar: (a: AcompanhamentoDto) => void;
 };
 
-type Janela = 'renomear' | 'consulta' | 'finalizar' | null;
+type Janela = 'renomear' | 'finalizar' | null;
 
 const SITUACAO: Partial<Record<AcompanhamentoDto['situacao'], string>> = {
   PROPOSTO: 'Aguardando aceite',
@@ -31,12 +29,12 @@ const SITUACAO: Partial<Record<AcompanhamentoDto['situacao'], string>> = {
 
 /**
  * O nome do acompanhamento e, para quem pode mudá-lo (ACO-13, ACO-14), as ações dele
- * lado a lado e com o mesmo desenho: renomear, marcar ou trocar a consulta (só o
- * profissional do acompanhamento) e finalizar. Cada uma abre uma janela que desce do
+ * lado a lado e com o mesmo desenho: renomear e finalizar. Marcar ou trocar a
+ * consulta fica junto da barra até ela (`AteAConsulta`). Cada uma abre uma janela que desce do
  * topo; finalizar diz a consequência antes, e o resto do acompanhamento continua na
  * tela, agora só para consulta.
  */
-export function CabecaDoTratamento({ a, quem, hoje, aoMudar }: Props) {
+export function CabecaDoTratamento({ a, quem, aoMudar }: Props) {
   const [janela, setJanela] = useState<Janela>(null);
   const ativo = a.situacao === 'ATIVO';
   const situacao = SITUACAO[a.situacao];
@@ -58,11 +56,6 @@ export function CabecaDoTratamento({ a, quem, hoje, aoMudar }: Props) {
             <Pilula icone="edit" onClick={() => setJanela('renomear')}>
               Renomear
             </Pilula>
-            {a.meu && ativo && (
-              <Pilula icone="calendar_month" onClick={() => setJanela('consulta')}>
-                {a.proximaConsulta ? 'Trocar consulta' : 'Marcar consulta'}
-              </Pilula>
-            )}
             {ativo && (
               <Pilula icone="flag" tom="perigo" onClick={() => setJanela('finalizar')}>
                 Finalizar
@@ -76,9 +69,6 @@ export function CabecaDoTratamento({ a, quem, hoje, aoMudar }: Props) {
 
       <Dialogo aberto={janela === 'renomear'} titulo="Renomear o acompanhamento" aoFechar={fechar}>
         <Renomear a={a} aoSalvar={concluir} aoCancelar={fechar} />
-      </Dialogo>
-      <Dialogo aberto={janela === 'consulta'} titulo={a.proximaConsulta ? 'Trocar a consulta' : 'Marcar a consulta'} aoFechar={fechar}>
-        <FormularioDeConsulta a={a} hoje={hoje} aoSalvar={concluir} aoCancelar={fechar} />
       </Dialogo>
       <Dialogo aberto={janela === 'finalizar'} titulo="Finalizar o acompanhamento" aoFechar={fechar}>
         <Finalizar a={a} aoSalvar={concluir} aoCancelar={fechar} />

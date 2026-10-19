@@ -127,11 +127,11 @@
 /* O dia como rótulo do grupo: dito uma vez, em vez de em cada linha. */
 .dias {
   display: grid;
-  gap: var(--cp-space-3);
+  gap: var(--cp-space-5);
 }
 
 .dia {
-  margin: 0 0 var(--cp-space-1);
+  margin: 0 0 var(--cp-space-2);
   font: inherit;
   font-size: var(--cp-step--2);
   font-weight: 800;
@@ -158,13 +158,11 @@
   white-space: nowrap;
 }
 
-.vezes {
-  font-weight: 400;
-  color: var(--cp-text-soft);
-}
-
 .detalhe {
+  overflow: hidden;
   color: var(--cp-text-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ---- Linhas que levam ao tratamento ---- */
@@ -182,14 +180,12 @@
   transition: background var(--cp-dur-fast) var(--cp-ease-out);
 }
 
-/* Uma linha: quem e, à direita, a nota em pontos. */
-.evento {
+/* No ritmo dos pedidos: quem (e o detalhe embaixo) à esquerda; à direita, a
+   nota em pontos ou a hora da consulta. */
+.evento,
+.consulta {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-}
-
-.consulta {
-  grid-template-columns: auto minmax(0, 1fr);
 }
 
 .evento:active,
@@ -206,7 +202,6 @@
 /* O hover é o realce que desliza de linha em linha (`useRealceDeslizante`). */
 
 .hora {
-  min-width: 2.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--cp-ink);

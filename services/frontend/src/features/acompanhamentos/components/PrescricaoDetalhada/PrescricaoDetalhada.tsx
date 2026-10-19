@@ -54,13 +54,12 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
 
 /**
  * Um exercício do acompanhamento visto pelo profissional, um por vez no carrossel
- * da tela: embaixo do nome, o estado de hoje e a tendência, em etiquetas; à
- * esquerda, o objetivo, o que foi prescrito e quantas vezes foi feito; à
- * direita, lado a lado, a dificuldade semana a semana, em linha: o que importa a
- * quem acompanha é o foco. O que o paciente vê (vídeo, instruções, cuidados e o
- * exercício rodando no celular) fica junto, na janela da "Prévia". Depois, a um
- * toque, as execuções DESTE
- * exercício (com a marca do que é novo, visível mesmo recolhido). Quem pode mudar
+ * da tela: embaixo do nome, o estado de hoje e a tendência, em etiquetas, e o
+ * objetivo; à esquerda, a dificuldade semana a semana, em linha, o que importa a
+ * quem acompanha; à direita, numa ficha de linhas, a receita e o que aconteceu
+ * em casa. Embaixo de tudo, a um toque, as execuções DESTE exercício (com a
+ * marca do que é novo, visível mesmo recolhido). O que o paciente vê (vídeo, instruções, cuidados e o
+ * exercício rodando no celular) fica junto, na janela da "Prévia". Quem pode mudar
  * o acompanhamento ajusta numa janela que desce do topo.
  */
 export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje, podeEditar, aoMudar, aoVer, vendo = false }: Props) {
@@ -89,6 +88,12 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
               </span>
             )}
           </div>
+          {p.objetivo && (
+            <p className={styles.objetivo}>
+              <Simbolo nome="flag" tamanho={1.05} />
+              {p.objetivo}
+            </p>
+          )}
         </div>
         <div className={styles.acoes}>
           <Pilula icone="sports_esports" onClick={() => setJanela('previa')}>
@@ -143,43 +148,9 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
         </div>
       </Dialogo>
 
+      {/* Largo: a dificuldade por semana à esquerda e, à direita, a ficha do
+          exercício em duas partes, o que foi prescrito e o que aconteceu em casa. */}
       <div className={styles.corpo}>
-        <div className={styles.dados}>
-          {p.objetivo && (
-            <p className={styles.objetivo}>
-              <Simbolo nome="flag" tamanho={1.05} />
-              {p.objetivo}
-            </p>
-          )}
-
-          {/* A receita no essencial, numa linha; ida, volta e descanso estão no Ajustar e na Prévia. */}
-          <p className={styles.receita}>
-            <Simbolo nome="repeat" tamanho={1.05} />
-            <span className={styles.itens}>
-              <span>
-                {p.config.series} × {p.config.repeticoes}
-              </span>
-              <span>{intervaloPorExtenso(p.intervaloDias)}</span>
-              <span>{duracaoAproximada(p.config)} por vez</span>
-            </span>
-          </p>
-
-          <dl className={styles.numeros}>
-            <div>
-              <dd>{r.feitas}</dd>
-              <dt>{r.feitas === 1 ? 'vez feito' : 'vezes feito'}</dt>
-            </div>
-            <div>
-              <dd>{p.ultimaExecucao ? dataCurta(p.ultimaExecucao).split(', ')[1] : 'nunca'}</dd>
-              <dt>última vez</dt>
-            </div>
-            <div>
-              <dd>{r.media === null ? '-' : String(r.media).replace('.', ',')}</dd>
-              <dt>dificuldade média</dt>
-            </div>
-          </dl>
-        </div>
-
         <figure className={styles.grafico}>
           <figcaption className={styles.legenda}>Dificuldade por semana</figcaption>
           {dificuldade ? (
@@ -197,27 +168,75 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
             <div className={styles.esperando} aria-hidden="true" />
           )}
         </figure>
+
+        <div className={styles.ficha}>
+          {/* Só o essencial da receita; ida, volta e descanso estão no Ajustar e na Prévia. */}
+          <section aria-labelledby={`${titulo}-receita`}>
+            <h4 id={`${titulo}-receita`} className={styles.rotulo}>
+              Receita
+            </h4>
+            <dl className={styles.linhas}>
+              <div>
+                <dt>Séries</dt>
+                <dd>
+                  {p.config.series} × {p.config.repeticoes}
+                </dd>
+              </div>
+              <div>
+                <dt>Intervalo</dt>
+                <dd>{intervaloPorExtenso(p.intervaloDias)}</dd>
+              </div>
+              <div>
+                <dt>Por vez</dt>
+                <dd>{duracaoAproximada(p.config)}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section aria-labelledby={`${titulo}-casa`}>
+            <h4 id={`${titulo}-casa`} className={styles.rotulo}>
+              Em casa
+            </h4>
+            <dl className={styles.linhas}>
+              <div>
+                <dt>Feito</dt>
+                <dd>{r.feitas === 1 ? '1 vez' : `${r.feitas} vezes`}</dd>
+              </div>
+              <div>
+                <dt>Última vez</dt>
+                <dd>{p.ultimaExecucao ? dataCurta(p.ultimaExecucao).split(', ')[1] : 'nunca'}</dd>
+              </div>
+              <div>
+                <dt>Dificuldade média</dt>
+                <dd>{r.media === null ? '-' : String(r.media).replace('.', ',')}</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
       </div>
 
-      <div className={styles.rodape}>
-        <button type="button" className={styles.abrir} aria-expanded={execucoesAbertas} aria-controls={`${titulo}-execucoes`} onClick={() => setExecucoesAbertas((v) => !v)}>
-          <Simbolo nome="expand_more" tamanho={1.15} className={styles.seta} />
-          Execuções <span className={styles.quantas}>{minhas.length}</span>
-          {novas.length > 0 && <span className={styles.novas}>{novas.length === 1 ? '1 nova' : `${novas.length} novas`}</span>}
-        </button>
-        {execucoesAbertas && novas.length > 1 && aoVer && (
-          <Button type="button" variant="link" inline size="sm" disabled={vendo} onClick={() => aoVer(novas.map((e) => e.id))} className={styles.todas}>
-            <Simbolo nome="check" tamanho={1.05} />
-            Marcar as {novas.length} como vistas
-          </Button>
+      {/* As execuções abrem embaixo de tudo, na largura toda. */}
+      <div className={styles.execucoes}>
+        <div className={styles.rodape}>
+          <button type="button" className={styles.abrir} aria-expanded={execucoesAbertas} aria-controls={`${titulo}-execucoes`} onClick={() => setExecucoesAbertas((v) => !v)}>
+            <Simbolo nome="expand_more" tamanho={1.15} className={styles.seta} />
+            Execuções <span className={styles.quantas}>{minhas.length}</span>
+            {novas.length > 0 && <span className={styles.novas}>{novas.length === 1 ? '1 nova' : `${novas.length} novas`}</span>}
+          </button>
+          {execucoesAbertas && novas.length > 1 && aoVer && (
+            <Button type="button" variant="link" inline size="sm" disabled={vendo} onClick={() => aoVer(novas.map((e) => e.id))} className={styles.todas}>
+              <Simbolo nome="check" tamanho={1.05} />
+              Marcar as {novas.length} como vistas
+            </Button>
+          )}
+        </div>
+
+        {execucoesAbertas && (
+          <div id={`${titulo}-execucoes`} className={styles.painel}>
+            <ListaDeExecucoes execucoes={minhas} aoVer={aoVer && ((id) => aoVer([id]))} semExercicio />
+          </div>
         )}
       </div>
-
-      {execucoesAbertas && (
-        <div id={`${titulo}-execucoes`} className={styles.painel}>
-          <ListaDeExecucoes execucoes={minhas} aoVer={aoVer && ((id) => aoVer([id]))} semExercicio />
-        </div>
-      )}
     </article>
   );
 }

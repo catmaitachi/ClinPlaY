@@ -1,8 +1,9 @@
 /* Quatro números da clínica hoje: contagens reais, flat quando só se leem, com
-   relevo quando levam à lista. */
+   relevo quando levam à lista. A coluna mínima cabe "Acompanhamentos" e faz a
+   grade fechar em 2 × 2 em vez de três e um sobrando. */
 .numeros {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
   gap: var(--cp-space-3);
   margin: 0;
   padding: 0;
@@ -11,7 +12,7 @@
 
 .numero {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 0 var(--cp-space-3);
   height: 100%;

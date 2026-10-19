@@ -312,6 +312,37 @@ depois na quinta rodada):
 - `detalhe.module.css` ficou só com o que o molde não cobre (página, texto, a
   ficha em grade dos tempos, a lista de acompanhamentos e o esqueleto).
 
+Décima rodada (18/10/2026), com uma passada do impeccable no painel:
+
+- **Exercício do acompanhamento**: o objetivo subiu para a cabeça (embaixo das
+  etiquetas, nome um passo maior). Largo, a dificuldade por semana à esquerda
+  (1,2fr) e, à direita, uma ficha em linhas (rótulo à esquerda, valor à direita,
+  fio entre elas) em duas partes, "Receita" (séries, intervalo, por vez) e "Em
+  casa" (feito, última vez, dificuldade média). As execuções abrem embaixo de
+  tudo, na largura toda, separadas por um fio. Tentativa descartada na mesma
+  rodada: as execuções na coluna da direita com o gráfico grudado; o Lucas pediu
+  embaixo.
+- **`AteAConsulta`**: a consulta e a barra até ela num bloco só (o dia em
+  destaque, "Marcar"/"Trocar" ao lado do título para o profissional do
+  tratamento, a janela do `FormularioDeConsulta`). Saiu a pílula da cabeça e o
+  "Consulta …" da linha de dados; a paciente vê o mesmo bloco, sem a ação. Ao
+  lado da adesão, a barra desce para a base e a legenda alinha com o eixo do
+  gráfico (`align-content: space-between`).
+- **Ritmo das linhas do trilho**: "Feito em casa" e "Consultas de hoje" seguem o
+  dos pedidos, nome em cima e detalhe embaixo, o dado à direita. No "Feito em
+  casa" o detalhe é o exercício ("Prancha apoiada", "Prancha apoiada · 2 vezes"
+  ou "3 exercícios"); nas consultas, quanto falta (`faltaPara`: "em 40 min",
+  "em 2 h", "agora" até meia hora depois, "já passou") e a hora à direita. Os
+  dias do "Feito em casa" ficam a `space-5` um do outro.
+- **Pacientes**: filtro "Acompanhamento" (qualquer, com ativo, sem ativo). A
+  coluna diz "Em acompanhamento", "Em N acompanhamentos" ou "Sem
+  acompanhamento", e a tabela aceita `--modelo` para dar a própria grade (a
+  coluna tem a largura do texto).
+- **Achados da passada**: "Limpar filtros" virou um × ao lado de "Filtros" (o
+  texto cortava a dica da busca); os números da aba Clínica fecham em 2 × 2
+  (coluna mínima de 12rem; "Acompanhamentos" vazava do cartão). O detector só
+  apontou a curva da entrada das abas, que é a mola proposital do tema.
+
 ### Rotas
 
 `/dashboard` do profissional é uma porta (`InicioProfissionalPage`): vai à última

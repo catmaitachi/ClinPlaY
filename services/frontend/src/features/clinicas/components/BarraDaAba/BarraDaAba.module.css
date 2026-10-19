@@ -204,22 +204,30 @@
 }
 
 .limpar {
-  min-height: var(--cp-touch-target);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--cp-touch-target);
+  height: var(--cp-touch-target);
+  margin-left: calc(-1 * var(--cp-space-2));
   padding: 0;
   border: none;
+  border-radius: 50%;
   background: none;
-  color: var(--cp-primary-text);
-  font: inherit;
-  font-size: var(--cp-step--1);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  color: var(--cp-text-soft);
   cursor: pointer;
+  transition: color var(--cp-dur-fast) var(--cp-ease-out), background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .limpar:hover {
+    background: var(--cp-bg-sunken);
+    color: var(--cp-ink);
+  }
 }
 
 .limpar:focus-visible {
   outline: none;
-  border-radius: var(--cp-radius-sm);
   box-shadow: var(--cp-ring-focus);
 }
 

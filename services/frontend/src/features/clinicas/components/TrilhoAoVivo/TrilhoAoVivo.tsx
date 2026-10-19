@@ -5,7 +5,7 @@ import { Dificuldade } from '../../../acompanhamentos/components/ListaDeExecucoe
 import { useAcao } from '../../../../hooks/useAcao';
 import { mensagemDeErro, responderSolicitacao } from '../../api';
 import { useClinicaAberta } from '../../contexto';
-import { grupoDoDia, quandoFoi } from '../../tempo';
+import { faltaPara, grupoDoDia, quandoFoi } from '../../tempo';
 import type { EventoAoVivo, SolicitacaoDeVinculo } from '../../types';
 import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import styles from './TrilhoAoVivo.module.css';
@@ -100,8 +100,9 @@ function Pedido({ s }: { s: SolicitacaoDeVinculo }) {
 }
 
 /**
- * Uma linha por acompanhamento no dia: quem, quantas vezes (com mais de uma) e
- * a nota em pontos (a média, com mais de uma). Os exercícios vão na dica e no
+ * Uma linha por acompanhamento no dia, no ritmo dos pedidos ao lado: quem e,
+ * embaixo, o que fez (o exercício, ou quantos, com mais de um); à direita, a
+ * nota em pontos (a média, com mais de uma). A lista inteira vai na dica e no
  * leitor de tela; o dia é o grupo.
  */
 function Evento({ eventos }: { eventos: EventoAoVivo[] }) {
@@ -109,16 +110,19 @@ function Evento({ eventos }: { eventos: EventoAoVivo[] }) {
   const e = eventos[0];
   const notas = eventos.filter((x) => x.tipo === 'FEEDBACK' && x.dificuldade !== null).map((x) => x.dificuldade as number);
   const media = notas.length ? Math.round(notas.reduce((t, n) => t + n, 0) / notas.length) : null;
+  const distintos = [...new Set(eventos.map((x) => x.exercicio))];
   const exercicios = eventos.map((x) => x.exercicio).join(', ');
+  const fez =
+    distintos.length > 1 ? `${distintos.length} exercícios` : eventos.length > 1 ? `${distintos[0]} · ${eventos.length} vezes` : distintos[0];
   return (
     <li data-novo={eventos.some((x) => novos.has(x.id)) || undefined}>
       <Link to={`/clinicas/${clinicaId}/tratamentos/${e.acompanhamentoId}`} className={styles.evento} title={exercicios}>
-        <span className={styles.nome}>
-          {e.paciente}
-          {eventos.length > 1 && <span className={styles.vezes}> · {eventos.length}</span>}
+        <span className={styles.quem}>
+          <span className={styles.nome}>{e.paciente}</span>
+          <span className={styles.detalhe}>{fez}</span>
         </span>
         <span className="sr-only">
-          , {exercicios}, {quandoFoi(e.quando, new Date())}
+          {distintos.length > 1 && `: ${exercicios}`}, {quandoFoi(e.quando, new Date())}
           {media === null ? ', ainda sem feedback' : eventos.length > 1 ? ', dificuldade média' : ''}
         </span>
         {media !== null && <Dificuldade valor={media} semNumero />}
@@ -147,10 +151,10 @@ function porDia(eventos: readonly EventoAoVivo[]) {
 
 /**
  * O trilho ao vivo (decisão F12): pedidos para entrar (aprovar e recusar com um
- * toque), consultas de hoje e "Feito em casa", o que os pacientes acabaram de
+ * toque), consultas de hoje (quem e quanto falta, com a hora à direita) e "Feito em casa", o que os pacientes acabaram de
  * fazer. Cada seção recolhe. É discreto de propósito: texto pequeno, sem cartões,
- * os eventos agrupados pelo dia, uma linha por acompanhamento (quem, quantas
- * vezes e a nota em pontos; os exercícios na dica); o que chega novo acende por um instante.
+ * os eventos agrupados pelo dia, uma linha por acompanhamento (quem, o que fez
+ * e a nota em pontos); o que chega novo acende por um instante.
  */
 export function TrilhoAoVivo() {
   const realceHoje = useRealceDeslizante<HTMLUListElement>(`.${styles.consulta}`);
@@ -194,8 +198,11 @@ export function TrilhoAoVivo() {
             {aoVivo.consultasDeHoje.map((c) => (
               <li key={c.id}>
                 <Link to={`/clinicas/${clinicaId}/tratamentos/${c.acompanhamentoId}`} className={styles.consulta}>
+                  <span className={styles.quem}>
+                    <span className={styles.nome}>{c.paciente}</span>
+                    <span className={styles.detalhe}>{faltaPara(c.quando, new Date())}</span>
+                  </span>
                   <span className={styles.hora}>{c.quando.slice(11, 16)}</span>
-                  <span className={styles.nome}>{c.paciente}</span>
                 </Link>
               </li>
             ))}

@@ -1,9 +1,9 @@
 /* Um exercício do acompanhamento, sozinho no carrossel: flat e com respiro. Ele
-   responde à própria largura: largo, o vídeo à esquerda e os dados à direita. */
+   responde à própria largura: largo, o gráfico à esquerda e os dados à direita. */
 .cartao {
   container: prescricao / inline-size;
   display: grid;
-  gap: var(--cp-space-6);
+  gap: var(--cp-space-7);
 }
 
 .topo {
@@ -16,15 +16,16 @@
 
 .identidade {
   display: grid;
-  gap: var(--cp-space-2);
+  gap: var(--cp-space-3);
   min-width: 0;
 }
 
 .nome {
   margin: 0;
   font-family: var(--cp-font-display);
-  font-size: var(--cp-step-1);
-  line-height: var(--cp-leading-1);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
   font-weight: 800;
   color: var(--cp-ink);
 }
@@ -63,17 +64,18 @@
   color: var(--cp-warn-text);
 }
 
+/* Estreito, uma coluna: o gráfico e a ficha. */
 .corpo {
   display: grid;
-  gap: var(--cp-space-5);
+  gap: var(--cp-space-6);
 }
 
-/* Largo: os dados e a dificuldade por semana lado a lado, da mesma altura. */
+/* Largo: o gráfico à esquerda e a ficha à direita, da mesma altura. */
 @container prescricao (min-width: 44rem) {
   .corpo {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: stretch;
-    column-gap: var(--cp-space-7);
+    column-gap: var(--cp-space-8);
   }
 }
 
@@ -123,17 +125,12 @@
   color: var(--cp-text-soft);
 }
 
-.dados {
-  display: grid;
-  align-content: start;
-  gap: var(--cp-space-4);
-}
-
+/* O objetivo, embaixo das etiquetas: a meta do exercício dita uma vez, no topo. */
 .objetivo {
   display: flex;
   align-items: baseline;
   gap: var(--cp-space-2);
-  margin: 0;
+  margin: var(--cp-space-1) 0 0;
   color: var(--cp-ink);
   font-weight: 600;
 }
@@ -144,71 +141,59 @@
   transform: translateY(0.15em);
 }
 
-/* A receita: uma linha corrida, cada dado separado por um ponto. */
-.receita {
+/* A ficha ao lado do gráfico: duas partes (receita e em casa), cada uma com
+   linhas de rótulo à esquerda e valor à direita, separadas por um fio. */
+.ficha {
+  display: grid;
+  align-content: start;
+  gap: var(--cp-space-6);
+  min-width: 0;
+}
+
+.ficha section {
+  display: grid;
+  gap: var(--cp-space-2);
+}
+
+.linhas {
+  display: grid;
+  margin: 0;
+}
+
+.linhas div {
   display: flex;
   align-items: baseline;
-  gap: var(--cp-space-3);
-  max-width: none;
-  margin: 0;
-  color: var(--cp-text);
+  justify-content: space-between;
+  gap: var(--cp-space-4);
+  padding: var(--cp-space-3) 0;
+  border-bottom: 1px solid var(--cp-border-faint);
 }
 
-.receita > :first-child {
-  flex: none;
-  color: var(--cp-text-soft);
-  transform: translateY(0.15em);
-}
-
-/* Cada dado inteiro numa peça; o ponto fica no FIM de cada um, então a quebra de
-   linha nunca começa por ele. */
-.itens {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--cp-space-2);
-}
-
-.itens > span {
-  white-space: nowrap;
-}
-
-.itens > span:not(:last-child)::after {
-  content: '·';
-  margin-left: var(--cp-space-2);
-  color: var(--cp-text-muted);
-}
-
-/* O que aconteceu: três números grandes, cada um com a legenda embaixo, sem caixa. */
-.numeros {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cp-space-3) var(--cp-space-7);
-  margin: 0;
-  padding-top: var(--cp-space-3);
+.linhas div:first-child {
   border-top: 1px solid var(--cp-border-faint);
 }
 
-.numeros div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-
-.numeros dt {
-  font-size: var(--cp-step--1);
+.linhas dt {
   color: var(--cp-text-soft);
 }
 
-.numeros dd {
+.linhas dd {
   margin: 0;
-  font-family: var(--cp-font-display);
-  font-size: var(--cp-step-2);
-  line-height: var(--cp-leading-2);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--cp-ink);
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
-/* Embaixo do exercício, o que fica a um toque: instruções e execuções. */
+/* Embaixo de tudo, na largura toda, o que fica a um toque: as execuções deste
+   exercício, separadas do resto por um fio. */
+.execucoes {
+  display: grid;
+  gap: var(--cp-space-3);
+  padding-top: var(--cp-space-5);
+  border-top: 1px solid var(--cp-border-faint);
+}
+
 .rodape {
   display: flex;
   flex-wrap: wrap;
@@ -299,13 +284,14 @@
   color: var(--cp-warn-text);
 }
 
-/* O gráfico ocupa a altura toda da coluna da ficha. */
+/* O gráfico enche a altura que recebe. */
 .grafico {
   display: flex;
   flex-direction: column;
-  gap: var(--cp-space-1);
-  min-height: 9rem;
+  gap: var(--cp-space-3);
+  min-height: 12rem;
   margin: 0;
+  min-width: 0;
 }
 
 .grafico > :last-child {
@@ -319,7 +305,7 @@
 }
 
 .esperando {
-  height: 9rem;
+  min-height: 9rem;
   border-radius: var(--cp-radius-lg);
   background: var(--cp-bg-sunken);
 }

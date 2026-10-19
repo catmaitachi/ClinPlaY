@@ -1,0 +1,1 @@
+export { AteAConsulta } from './AteAConsulta';
