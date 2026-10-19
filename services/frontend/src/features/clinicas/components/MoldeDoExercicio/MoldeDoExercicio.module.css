@@ -45,13 +45,17 @@
   gap: var(--cp-space-4);
 }
 
-.orientacao {
+.orientacao,
+.lido {
+  display: grid;
   gap: var(--cp-space-6);
 }
 
+/* Um fio antes de cada parte que vem depois de outra. */
 .grade[data-completo] .lado,
 .orientacao,
-.celular + .ajustes {
+.lado > * + *,
+.orientacao > .ajustes {
   padding-top: var(--cp-space-6);
   border-top: 1px solid var(--cp-border-soft);
 }
@@ -87,6 +91,23 @@
     border-left: 1px solid var(--cp-border-soft);
   }
 
+  /* Só com o celular (os ajustes à esquerda), a lateral acompanha quem rola, e
+     o fio do meio passa para a coluna da esquerda, que vai até o fim. */
+  .lado[data-so-celular] {
+    position: sticky;
+    top: 0;
+    align-self: start;
+  }
+
+  .grade[data-fio-a-esquerda] .lado {
+    border-left: none;
+  }
+
+  .grade[data-fio-a-esquerda] .video,
+  .grade[data-fio-a-esquerda] .orientacao {
+    border-right: 1px solid var(--cp-border-soft);
+  }
+
   /* Sem vídeo nem orientação, a lateral se abre: o celular e os ajustes lado a
      lado, com o fio no meio. */
   .grade:not([data-completo]) .lado {
@@ -98,7 +119,7 @@
     padding-right: var(--cp-space-6);
   }
 
-  .grade:not([data-completo]) .celular + .ajustes {
+  .grade:not([data-completo]) .lado > * + * {
     padding-top: 0;
     padding-left: var(--cp-space-6);
     border-top: none;

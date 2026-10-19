@@ -49,9 +49,9 @@ type Props = { clinicaId: string; aoSalvar: (e: DetalheDoExercicio) => void; aoC
  * Criar ou editar um exercício da biblioteca (EXE-03), na janela larga e no
  * molde de exercício (`MoldeDoExercicio`, o mesmo da tela do exercício e das
  * janelas do tratamento): em cima, o nome e o minijogo; à esquerda, o vídeo com
- * o campo do link embaixo dele e as instruções e os cuidados; na lateral, o
- * celular rodando com o formulário e os ajustes (os nomes da ida e da volta e
- * os tempos recomendados). Os limites são os dos
+ * o campo do link embaixo dele, as instruções, os cuidados e os ajustes (os
+ * nomes da ida e da volta e os tempos recomendados); na lateral, só o celular
+ * rodando com o formulário. Os botões ficam embaixo, à direita. Os limites são os dos
  * minijogos (MIN-A02), conferidos pelo servidor, e o erro volta no campo.
  * Lembrete da spec (EXE-Q4): editar não muda os tempos do que já foi prescrito;
  * nome, instruções, cuidados e vídeo aparecem para todos.
@@ -90,6 +90,7 @@ export function FormularioDeExercicio(props: Props) {
     <form onSubmit={(ev) => void enviar(ev)} noValidate>
       <MoldeDoExercicio
         nivel={3}
+        ajustesAEsquerda
         topo={
           <>
             <div className={styles.largo}>

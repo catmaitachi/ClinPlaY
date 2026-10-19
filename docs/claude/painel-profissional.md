@@ -238,10 +238,17 @@ Sétima rodada (18/10/2026):
   (`quadro`, sem celular), as janelas de Prévia (com "Ajustar" ao lado do
   título, que troca de janela) e Ajustar do tratamento, adicionar ao
   acompanhamento (sem vídeo nem orientação: a lateral se abre, o celular e os
-  ajustes lado a lado) e criar e editar exercício (`topo` com nome e minijogo;
-  o campo do link fica embaixo do vídeo, e o vídeo só carrega com um link que
-  vira player). Quem decide as colunas é a largura do molde (contêiner
+  ajustes lado a lado) e criar e editar exercício. Duas variações:
+  `ajustesAEsquerda` (os formulários: os campos descem para baixo do que se lê,
+  a lateral fica só com o celular, `sticky`, e o fio do meio passa para a
+  coluna da esquerda, `data-fio-a-esquerda`, para ir até o fim; os botões
+  seguem no rodapé, à direita) e `leituraNaLateral` (a tela do exercício: as
+  instruções e os cuidados sobem para a lateral, embaixo dos ajustes, e o vídeo
+  fica sozinho). Nos formulários de exercício, `topo` leva o nome e o
+  minijogo, o campo do link fica embaixo do vídeo, e o vídeo só carrega com um
+  link que vira player. Quem decide as colunas é a largura do molde (contêiner
   `molde`, 40rem); estreito, tudo em coluna: o vídeo, a lateral e o que se lê.
+  Na lateral, um fio antes de cada parte que vem depois de outra.
   O minijogo se escolhe num `SelectField`, não num `Segmentado`: serão N
   minijogos. Histórico do desenho: prévia e ajustes lado a lado; o celular
   sozinho à esquerda; celular e vídeo lado a lado com o resto embaixo; e este.

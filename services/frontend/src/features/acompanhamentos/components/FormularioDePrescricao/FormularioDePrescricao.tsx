@@ -39,8 +39,8 @@ type Props = { aoSalvar: (a: AcompanhamentoDto) => void; aoCancelar: () => void 
  * o profissional ajusta para o paciente. Os limites são os dos minijogos; o
  * servidor confere de novo e o erro volta no campo. Mudar a prescrição vale dali
  * em diante (ACO-Q8), e o formulário diz isso. O molde é o `MoldeDoExercicio`, o
- * mesmo da tela do exercício na biblioteca: o vídeo e o que o paciente lê à
- * esquerda; na lateral, o celular rodando com o formulário e os campos.
+ * mesmo da tela do exercício na biblioteca: o vídeo, o que o paciente lê e os
+ * campos à esquerda; na lateral, só o celular rodando com o formulário.
  */
 export function FormularioDePrescricao(props: Props) {
   const inicial: EdicaoDePrescricao & { exercicioId: string } =
@@ -91,6 +91,7 @@ export function FormularioDePrescricao(props: Props) {
     <form onSubmit={(ev) => void enviar(ev)} noValidate>
       <MoldeDoExercicio
         nivel={3}
+        ajustesAEsquerda
         topo={
           props.modo === 'adicionar' && (
             <div className={styles.largo}>

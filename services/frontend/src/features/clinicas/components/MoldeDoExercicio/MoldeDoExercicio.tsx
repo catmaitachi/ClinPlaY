@@ -26,6 +26,10 @@ type Props = {
   quadro?: boolean;
   /** O nível dos títulos: 2 na página, 3 dentro de uma janela. */
   nivel?: Nivel;
+  /** Nos formulários, os ajustes descem para baixo do que se lê, à esquerda, e a lateral fica só com o celular, que gruda ao rolar. */
+  ajustesAEsquerda?: boolean;
+  /** Na tela do exercício, o que se lê vai para a lateral, embaixo dos ajustes, e o vídeo fica sozinho à esquerda. */
+  leituraNaLateral?: boolean;
 };
 
 /**
@@ -35,39 +39,53 @@ type Props = {
  * paciente lê (as instruções e os cuidados); à direita, numa lateral separada
  * por um fio, o celular (quando há) e os ajustes. Sem vídeo nem orientação
  * (adicionar, antes de escolher), a lateral se abre: o celular e os ajustes lado
- * a lado. Estreito, tudo em coluna: o vídeo, a lateral e o que se lê.
+ * a lado. Nos formulários (`ajustesAEsquerda`), os ajustes descem para baixo do
+ * que se lê e a lateral fica só com o celular; na tela do exercício
+ * (`leituraNaLateral`), o que se lê sobe para a lateral, embaixo dos ajustes, e
+ * o vídeo fica sozinho. Estreito, tudo em coluna: o vídeo, a lateral e o que se lê.
  */
-export function MoldeDoExercicio({ celular, video, ajustes, acaoDosAjustes, orientacao, topo, rodape, quadro = false, nivel = 2 }: Props) {
+export function MoldeDoExercicio({ celular, video, ajustes, acaoDosAjustes, orientacao, topo, rodape, quadro = false, nivel = 2, ajustesAEsquerda = false, leituraNaLateral = false }: Props) {
   const id = useId();
   const Titulo = nivel === 2 ? 'h2' : 'h3';
   const completo = Boolean(video || orientacao);
+  // Sem vídeo nem orientação não há esquerda: os ajustes ficam na lateral.
+  const aEsquerda = ajustesAEsquerda && completo;
+  const secaoDosAjustes = (
+    <section className={styles.ajustes} aria-labelledby={`${id}-ajustes`}>
+      <div className={styles.cabeca}>
+        <Titulo id={`${id}-ajustes`} className={styles.titulo}>
+          <Simbolo nome="tune" tamanho={1.15} className={styles.icone} />
+          Ajustes
+        </Titulo>
+        {acaoDosAjustes}
+      </div>
+      {ajustes}
+    </section>
+  );
   return (
     <div className={styles.molde} data-quadro={quadro || undefined}>
       {topo && <div className={styles.topo}>{topo}</div>}
-      <div className={styles.grade} data-completo={completo || undefined}>
+      <div className={styles.grade} data-completo={completo || undefined} data-fio-a-esquerda={aEsquerda || undefined}>
         {completo && (
           <section className={styles.video} aria-label="Vídeo de apoio">
             {video}
           </section>
         )}
-        <div className={styles.lado}>
+        <div className={styles.lado} data-so-celular={aEsquerda || undefined}>
           {celular && (
             <section className={styles.celular} aria-label="Prévia no celular">
               {celular}
             </section>
           )}
-          <section className={styles.ajustes} aria-labelledby={`${id}-ajustes`}>
-            <div className={styles.cabeca}>
-              <Titulo id={`${id}-ajustes`} className={styles.titulo}>
-                <Simbolo nome="tune" tamanho={1.15} className={styles.icone} />
-                Ajustes
-              </Titulo>
-              {acaoDosAjustes}
-            </div>
-            {ajustes}
-          </section>
+          {!aEsquerda && secaoDosAjustes}
+          {leituraNaLateral && orientacao && <div className={styles.lido}>{orientacao}</div>}
         </div>
-        {completo && <div className={styles.orientacao}>{orientacao}</div>}
+        {completo && !leituraNaLateral && (
+          <div className={styles.orientacao}>
+            {orientacao}
+            {aEsquerda && secaoDosAjustes}
+          </div>
+        )}
       </div>
       {rodape}
     </div>

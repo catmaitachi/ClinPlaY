@@ -93,14 +93,15 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   de profissionais; a de profissionais só o responsável; nunca as do responsável
   nem as próprias) e o vínculo. Exercício:
   num quadro, o molde de todo exercício no painel, no desenho de uma página de
-  vídeo: o vídeo de apoio grande, com o player dentro da tela (EXE-Q1), e as
-  instruções e os cuidados embaixo dele; numa lateral à direita, os ajustes (os
-  tempos recomendados, com os nomes da ida e da volta). O celular, com o
+  vídeo: o vídeo de apoio grande, com o player dentro da tela (EXE-Q1); numa
+  lateral à direita, os ajustes (os tempos recomendados, com os nomes da ida e
+  da volta) e, embaixo deles, as instruções e os cuidados. O celular, com o
   minijogo nos tempos recomendados, abre pela pílula "Prévia" na cabeça, já
   rodando, numa janela chamada só "Prévia". Quem tem a
   permissão edita e exclui por pílulas na cabeça, em janelas; editar segue o
   mesmo molde (nome e minijogo em cima, o minijogo numa lista, porque serão
-  muitos). Excluir arquiva o que já foi prescrito (EXE-Q3). "Novo" na barra de
+  muitos; os ajustes à esquerda, embaixo do que se lê, e o celular sozinho na
+  lateral, acompanhando a rolagem; os botões embaixo, à direita). Excluir arquiva o que já foi prescrito (EXE-Q3). "Novo" na barra de
   Exercícios cria um, na mesma janela de editar.
 - **Agenda:** só o calendário do mês (hoje marcado; o dia escolhido mostra a
   lista dele). No painel de controle, depois do nome: o mês, "Minhas" ou "Da
