@@ -48,10 +48,10 @@ type Props = { clinicaId: string; aoSalvar: (e: DetalheDoExercicio) => void; aoC
 /**
  * Criar ou editar um exercício da biblioteca (EXE-03), na janela larga e no
  * molde de exercício (`MoldeDoExercicio`, o mesmo da tela do exercício e das
- * janelas do tratamento): em cima, o nome e o minijogo; depois, o celular rodando
- * com o formulário ao lado do vídeo, com o campo do link embaixo dele; depois,
- * os ajustes (os nomes da ida e da volta e os tempos recomendados) e o que o
- * paciente lê (as instruções e os cuidados). Os limites são os dos
+ * janelas do tratamento): em cima, o nome e o minijogo; à esquerda, o vídeo com
+ * o campo do link embaixo dele e as instruções e os cuidados; na lateral, o
+ * celular rodando com o formulário e os ajustes (os nomes da ida e da volta e
+ * os tempos recomendados). Os limites são os dos
  * minijogos (MIN-A02), conferidos pelo servidor, e o erro volta no campo.
  * Lembrete da spec (EXE-Q4): editar não muda os tempos do que já foi prescrito;
  * nome, instruções, cuidados e vídeo aparecem para todos.
@@ -116,7 +116,7 @@ export function FormularioDeExercicio(props: Props) {
         // O link fica com o vídeo dele: o palco em cima, o campo embaixo.
         video={
           <div className={styles.video}>
-            <VideoDoExercicio preencher nome={dados.nome || 'Exercício novo'} video={videoValido} />
+            <VideoDoExercicio nome={dados.nome || 'Exercício novo'} video={videoValido} />
             <div className={styles.largo}>
               <TextField
                 label="Vídeo"

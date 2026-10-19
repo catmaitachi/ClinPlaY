@@ -25,9 +25,10 @@ type Janela = 'previa' | 'editar' | 'excluir' | null;
 /**
  * Um exercício da biblioteca: a cabeça dos detalhes (`MoldeDoDetalhe`) e, num
  * quadro, o molde de exercício (`MoldeDoExercicio`, o mesmo das janelas de
- * Prévia e Ajustar do tratamento), sem o celular: o vídeo de apoio na largura toda
- * e, embaixo, os tempos recomendados e as instruções e os cuidados. O celular,
- * com o minijogo nos tempos recomendados, abre pela pílula "Prévia", já rodando. Quem tem a permissão de exercícios edita e
+ * Prévia e Ajustar do tratamento), sem o celular: o vídeo de apoio grande, as
+ * instruções e os cuidados embaixo dele e, na lateral, os tempos recomendados.
+ * O celular, com o minijogo nos tempos recomendados, abre pela pílula "Prévia",
+ * já rodando. Quem tem a permissão de exercícios edita e
  * exclui por janelas que descem do topo.
  */
 export function ExercicioPage() {
@@ -84,7 +85,7 @@ export function ExercicioPage() {
           />
 
           {/* O celular só aparece pedido, e já rodando: o toque que abriu foi o pedido. */}
-          <Dialogo aberto={janela === 'previa'} titulo={`${e.nome}, como o paciente vê`} aoFechar={fechar}>
+          <Dialogo aberto={janela === 'previa'} titulo="Prévia" aoFechar={fechar}>
             <CelularDaPrevia>
               <PreviaDoExercicio minijogo={e.minijogo} tempos={e.tempos} acoes={e.acoes} formato="celular" jaRodando />
             </CelularDaPrevia>

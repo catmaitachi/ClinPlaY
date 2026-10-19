@@ -7,8 +7,6 @@ type Props = {
   video: string | null;
   /** Sem vídeo, quem edita vê o convite para adicionar um. */
   aoAdicionar?: () => void;
-  /** Encher a altura que recebe (ao lado do celular, no `MoldeDoExercicio`) em vez do 16:9. */
-  preencher?: boolean;
 };
 
 /**
@@ -17,12 +15,12 @@ type Props = {
  * serviço. O player só carrega quando chega perto da tela. Sem vídeo, o palco
  * fica vazio e diz isso; para quem edita, ele convida a adicionar.
  */
-export function VideoDoExercicio({ nome, video, aoAdicionar, preencher = false }: Props) {
+export function VideoDoExercicio({ nome, video, aoAdicionar }: Props) {
   const player = video ? enderecoDoPlayer(video) : null;
 
   if (!video) {
     return (
-      <div className={styles.palco} data-vazio data-preencher={preencher || undefined}>
+      <div className={styles.palco} data-vazio>
         <Simbolo nome="videocam" tamanho={2.2} className={styles.icone} />
         <p className={styles.vazio}>Sem vídeo de apoio</p>
         {aoAdicionar && (
@@ -35,7 +33,7 @@ export function VideoDoExercicio({ nome, video, aoAdicionar, preencher = false }
   }
 
   return (
-    <figure className={styles.video} data-preencher={preencher || undefined}>
+    <figure className={styles.video}>
       {player ? (
         <div className={styles.palco}>
           <iframe

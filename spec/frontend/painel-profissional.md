@@ -92,11 +92,12 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   um interruptor que vale no toque, como o do modo seguro (CLI-11: só quem tem a
   de profissionais; a de profissionais só o responsável; nunca as do responsável
   nem as próprias) e o vínculo. Exercício:
-  num quadro, o molde de todo exercício no painel, sem o celular: em cima, o
-  vídeo de apoio na largura toda, com o player dentro da tela (EXE-Q1);
-  embaixo, os ajustes (os tempos recomendados, com os nomes da ida e da volta)
-  e as instruções e os cuidados. O celular, com o minijogo nos tempos
-  recomendados, abre pela pílula "Prévia" na cabeça, já rodando. Quem tem a
+  num quadro, o molde de todo exercício no painel, no desenho de uma página de
+  vídeo: o vídeo de apoio grande, com o player dentro da tela (EXE-Q1), e as
+  instruções e os cuidados embaixo dele; numa lateral à direita, os ajustes (os
+  tempos recomendados, com os nomes da ida e da volta). O celular, com o
+  minijogo nos tempos recomendados, abre pela pílula "Prévia" na cabeça, já
+  rodando, numa janela chamada só "Prévia". Quem tem a
   permissão edita e exclui por pílulas na cabeça, em janelas; editar segue o
   mesmo molde (nome e minijogo em cima, o minijogo numa lista, porque serão
   muitos). Excluir arquiva o que já foi prescrito (EXE-Q3). "Novo" na barra de
@@ -127,8 +128,8 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   desce do topo. Os exercícios ficam num carrossel, um por vez na
   largura toda, com o foco no que importa a quem acompanha: a dificuldade por
   semana ao lado da receita e dos números. "Prévia", "Ajustar" e adicionar
-  abrem no molde da tela do exercício: o exercício rodando no celular ao
-  lado do vídeo e, embaixo, os ajustes deste paciente e as instruções e os cuidados,
+  abrem no molde da tela do exercício: o vídeo com as instruções e os
+  cuidados embaixo e, na lateral, o exercício rodando no celular e os ajustes deste paciente,
   lidos na Prévia (com "Ajustar" ao lado) e editados no Ajustar, onde o
   celular roda com o formulário. Os nomes de todos ficam em cima, com o que há
   de novo em cada um. Tudo entra no histórico.

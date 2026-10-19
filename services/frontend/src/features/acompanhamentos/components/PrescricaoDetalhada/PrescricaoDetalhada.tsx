@@ -59,9 +59,9 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
  * depois de um fio, numa tabela de linhas simples, a receita (com o objetivo) e
  * o que aconteceu em casa (com o estado de hoje). Embaixo de tudo, a um toque, as execuções DESTE exercício (com a
  * marca do que é novo, visível mesmo recolhido). As janelas de "Prévia" e
- * "Ajustar" seguem o molde da tela do exercício (`MoldeDoExercicio`): o celular e
- * o vídeo lado a lado e, embaixo, os ajustes (lidos na Prévia, editados no
- * Ajustar) e as instruções e os cuidados.
+ * "Ajustar" seguem o molde da tela do exercício (`MoldeDoExercicio`): o vídeo e,
+ * embaixo, as instruções e os cuidados; na lateral, o celular e os ajustes
+ * (lidos na Prévia, editados no Ajustar).
  */
 export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje, podeEditar, aoMudar, aoVer, vendo = false }: Props) {
   const [janela, setJanela] = useState<'ajustar' | 'previa' | null>(null);
@@ -87,9 +87,9 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
         />
       </Dialogo>
 
-      {/* O molde da tela do exercício, com os ajustes deste paciente: o celular já
-          rodando (o toque que abriu foi o pedido) e o que ele lê, e os tempos ao lado. */}
-      <Dialogo aberto={janela === 'previa'} titulo={`${p.exercicio.nome}, como o paciente vê`} largura="largo" aoFechar={fechar}>
+      {/* O molde da tela do exercício, com os ajustes deste paciente e o celular já
+          rodando na lateral (o toque que abriu foi o pedido). */}
+      <Dialogo aberto={janela === 'previa'} titulo="Prévia" largura="largo" aoFechar={fechar}>
         <MoldeDoExercicio
           nivel={3}
           celular={
@@ -97,7 +97,7 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
               <PreviaDoExercicio minijogo={p.minijogo} tempos={p.config} acoes={p.acoes} formato="celular" jaRodando />
             </CelularDaPrevia>
           }
-          video={<VideoDoExercicio preencher nome={p.exercicio.nome} video={p.exercicio.video} />}
+          video={<VideoDoExercicio nome={p.exercicio.nome} video={p.exercicio.video} />}
           acaoDosAjustes={
             podeEditar && (
               <Pilula icone="tune" onClick={() => setJanela('ajustar')}>

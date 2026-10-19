@@ -27,26 +27,6 @@
   border: 0;
 }
 
-/* Enchendo a altura que recebe: o palco perde o 16:9 e o player, centrado, o
-   mantém dentro dele. */
-.video[data-preencher] {
-  grid-template-rows: minmax(0, 1fr) auto;
-}
-
-.palco[data-preencher],
-.video[data-preencher] .palco {
-  aspect-ratio: auto;
-  min-height: 0;
-}
-
-.video[data-preencher] .player {
-  top: 50%;
-  bottom: auto;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  transform: translateY(-50%);
-}
-
 .icone {
   color: var(--cp-text-muted);
 }

@@ -8,9 +8,9 @@ import styles from './MoldeDoExercicio.module.css';
 type Nivel = 2 | 3;
 
 type Props = {
-  /** O celular com o minijogo (`CelularDaPrevia`); sem ele (a tela do exercício, que o abre pela "Prévia"), o vídeo ocupa a linha toda. */
+  /** O celular com o minijogo (`CelularDaPrevia`), no alto da lateral; a tela do exercício não tem (abre pela "Prévia"). */
   celular?: ReactNode;
-  /** O vídeo de apoio (`VideoDoExercicio` com `preencher`), ao lado do celular e da altura dele. */
+  /** O vídeo de apoio (`VideoDoExercicio`), grande, à esquerda. */
   video?: ReactNode;
   /** Os tempos: lidos na tela do exercício e na prévia, editados nos formulários. */
   ajustes: ReactNode;
@@ -30,13 +30,12 @@ type Props = {
 
 /**
  * O molde de um exercício, o MESMO na tela da biblioteca, nas janelas do
- * tratamento (Prévia e Ajustar) e nos formulários de exercício. Uma grade 2 × 2
- * com fios em cruz: em cima, o que o paciente vê, o celular e o vídeo lado a
- * lado e da mesma altura; embaixo, cada um com o que é dele: sob o celular, os
- * ajustes (os tempos que fazem o minijogo rodar); sob o vídeo, o que o paciente
- * lê (as instruções e os cuidados). Sem vídeo nem orientação (adicionar, antes
- * de escolher), os ajustes sobem para o lado do celular. Estreito, tudo em
- * coluna, na mesma ordem.
+ * tratamento (Prévia e Ajustar) e nos formulários de exercício, no desenho de
+ * uma página de vídeo: à esquerda, o vídeo grande e, embaixo dele, o que o
+ * paciente lê (as instruções e os cuidados); à direita, numa lateral separada
+ * por um fio, o celular (quando há) e os ajustes. Sem vídeo nem orientação
+ * (adicionar, antes de escolher), a lateral se abre: o celular e os ajustes lado
+ * a lado. Estreito, tudo em coluna: o vídeo, a lateral e o que se lê.
  */
 export function MoldeDoExercicio({ celular, video, ajustes, acaoDosAjustes, orientacao, topo, rodape, quadro = false, nivel = 2 }: Props) {
   const id = useId();
@@ -45,27 +44,29 @@ export function MoldeDoExercicio({ celular, video, ajustes, acaoDosAjustes, orie
   return (
     <div className={styles.molde} data-quadro={quadro || undefined}>
       {topo && <div className={styles.topo}>{topo}</div>}
-      <div className={styles.grade} data-completo={completo || undefined} data-sem-celular={!celular || undefined}>
-        {celular && (
-          <section className={styles.celular} aria-label="Prévia no celular">
-            {celular}
-          </section>
-        )}
+      <div className={styles.grade} data-completo={completo || undefined}>
         {completo && (
           <section className={styles.video} aria-label="Vídeo de apoio">
             {video}
           </section>
         )}
-        <section className={styles.ajustes} aria-labelledby={`${id}-ajustes`}>
-          <div className={styles.cabeca}>
-            <Titulo id={`${id}-ajustes`} className={styles.titulo}>
-              <Simbolo nome="tune" tamanho={1.15} className={styles.icone} />
-              Ajustes
-            </Titulo>
-            {acaoDosAjustes}
-          </div>
-          {ajustes}
-        </section>
+        <div className={styles.lado}>
+          {celular && (
+            <section className={styles.celular} aria-label="Prévia no celular">
+              {celular}
+            </section>
+          )}
+          <section className={styles.ajustes} aria-labelledby={`${id}-ajustes`}>
+            <div className={styles.cabeca}>
+              <Titulo id={`${id}-ajustes`} className={styles.titulo}>
+                <Simbolo nome="tune" tamanho={1.15} className={styles.icone} />
+                Ajustes
+              </Titulo>
+              {acaoDosAjustes}
+            </div>
+            {ajustes}
+          </section>
+        </div>
         {completo && <div className={styles.orientacao}>{orientacao}</div>}
       </div>
       {rodape}
@@ -130,14 +131,15 @@ type TabelaProps = {
 
 /**
  * Os tempos lidos, numa tabela só de fios entre as linhas: o rótulo à esquerda, o
- * valor à direita. Séries com repetições e ida com volta dividem a linha, como na
- * receita do acompanhamento: a tabela fica da altura do que se lê ao lado.
+ * valor à direita. Séries com repetições dividem a linha, como na receita do
+ * acompanhamento; ida e volta têm uma cada, para caber na lateral sem quebrar.
  */
 export function TabelaDeTempos({ grupo, tempos, acoes, intervaloDias, objetivo }: TabelaProps) {
   const linhas: Array<[string, ReactNode]> = [
     ...(objetivo ? ([['Objetivo', objetivo]] as Array<[string, ReactNode]>) : []),
     ['Séries', `${tempos.series} × ${tempos.repeticoes}`],
-    ['Ida e volta', `${acoes.ida} ${tempos.ida} s · ${acoes.volta} ${tempos.volta} s`],
+    ['Ida', `${acoes.ida} · ${tempos.ida} s`],
+    ['Volta', `${acoes.volta} · ${tempos.volta} s`],
     ['Descanso', `${tempos.descanso} s`],
     ['Intervalo', intervaloPorExtenso(intervaloDias)],
     ['Por vez', duracaoAproximada(tempos)],

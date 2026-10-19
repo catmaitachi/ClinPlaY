@@ -39,8 +39,8 @@ type Props = { aoSalvar: (a: AcompanhamentoDto) => void; aoCancelar: () => void 
  * o profissional ajusta para o paciente. Os limites são os dos minijogos; o
  * servidor confere de novo e o erro volta no campo. Mudar a prescrição vale dali
  * em diante (ACO-Q8), e o formulário diz isso. O molde é o `MoldeDoExercicio`, o
- * mesmo da tela do exercício na biblioteca: o celular rodando com o formulário ao
- * lado do vídeo e, embaixo, os campos (nos ajustes) e o que o paciente lê.
+ * mesmo da tela do exercício na biblioteca: o vídeo e o que o paciente lê à
+ * esquerda; na lateral, o celular rodando com o formulário e os campos.
  */
 export function FormularioDePrescricao(props: Props) {
   const inicial: EdicaoDePrescricao & { exercicioId: string } =
@@ -113,7 +113,7 @@ export function FormularioDePrescricao(props: Props) {
             {minijogo && temposValidos ? <PreviaDoExercicio key={JSON.stringify([dados.config, acoes])} minijogo={minijogo} tempos={dados.config} acoes={acoes} formato="celular" /> : null}
           </CelularDaPrevia>
         }
-        video={props.modo === 'ajustar' && <VideoDoExercicio preencher nome={props.prescricao.exercicio.nome} video={props.prescricao.exercicio.video} />}
+        video={props.modo === 'ajustar' && <VideoDoExercicio nome={props.prescricao.exercicio.nome} video={props.prescricao.exercicio.video} />}
         orientacao={props.modo === 'ajustar' && <OrientacaoDoExercicio nivel={3} instrucoes={props.prescricao.exercicio.instrucoes} cuidados={props.prescricao.exercicio.cuidados} />}
         ajustes={
           <>

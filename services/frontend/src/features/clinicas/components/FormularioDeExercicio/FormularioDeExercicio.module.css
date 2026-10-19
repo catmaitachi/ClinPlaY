@@ -34,10 +34,8 @@
   color: var(--cp-danger-text);
 }
 
-/* O vídeo e o campo do link, na célula ao lado do celular: o palco fica com a
-   altura que sobra. */
+/* O vídeo e, embaixo dele, o campo do link. */
 .video {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
   gap: var(--cp-space-4);
 }

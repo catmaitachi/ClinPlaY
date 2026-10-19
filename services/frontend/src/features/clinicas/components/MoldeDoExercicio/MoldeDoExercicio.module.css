@@ -1,7 +1,7 @@
-/* Uma grade 2 × 2 com fios em cruz: em cima, o celular e o vídeo da mesma
-   altura; embaixo, os ajustes sob o celular e o que o paciente lê sob o vídeo.
-   Quem decide as colunas é a largura do molde (contêiner), e não a da tela: o
-   mesmo molde vive na página e na janela larga. */
+/* O desenho de uma página de vídeo: o vídeo grande à esquerda com o que se lê
+   embaixo, e uma lateral à direita, separada por um fio, com o celular (quando
+   há) e os ajustes. Quem decide as colunas é a largura do molde (contêiner), e
+   não a da tela: o mesmo molde vive na página e na janela larga. */
 .molde {
   container: molde / inline-size;
   display: grid;
@@ -20,15 +20,16 @@
   gap: var(--cp-space-4);
 }
 
-/* Estreito, tudo em coluna e na mesma ordem; o vídeo volta ao 16:9 e um fio
-   abre o que se lê e o que se ajusta. */
+/* Estreito, tudo em coluna: o vídeo, a lateral e o que se lê, com um fio antes
+   de cada parte depois do vídeo. */
 .grade {
   display: grid;
   gap: var(--cp-space-6);
 }
 
-.celular,
 .video,
+.lado,
+.celular,
 .ajustes,
 .orientacao {
   display: grid;
@@ -36,75 +37,70 @@
   min-width: 0;
 }
 
-/* O vídeo enche a célula: no estreito, um 16:9; no largo, a altura do celular.
-   Sem celular, é o vídeo comum, com o 16:9 e o link dele. */
-.video {
-  align-content: stretch;
-  aspect-ratio: 16 / 9;
+.lado {
+  gap: var(--cp-space-6);
 }
 
-.grade[data-sem-celular] .video {
-  align-content: start;
-  aspect-ratio: auto;
-}
-
-.ajustes,
-.orientacao {
+.ajustes {
   gap: var(--cp-space-4);
-  padding-top: var(--cp-space-6);
-  border-top: 1px solid var(--cp-border-soft);
 }
 
 .orientacao {
   gap: var(--cp-space-6);
 }
 
+.grade[data-completo] .lado,
+.orientacao,
+.celular + .ajustes {
+  padding-top: var(--cp-space-6);
+  border-top: 1px solid var(--cp-border-soft);
+}
+
 @container molde (min-width: 40rem) {
-  .grade {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* O vídeo e o que se lê dividem a coluna larga; a lateral desce as duas
+     linhas, do lado. */
+  .grade[data-completo] {
+    grid-template-columns: minmax(0, 1.75fr) minmax(17rem, 1fr);
+    grid-template-areas:
+      'video lado'
+      'orientacao lado';
+    grid-template-rows: auto 1fr;
     gap: 0;
   }
 
-  /* As células encostam umas nas outras e o fio de cada uma vai até a borda:
-     o vertical (à esquerda das da direita) e o horizontal (em cima das de
-     baixo) se cruzam sem falha. */
-  .celular,
-  .ajustes {
-    padding-right: var(--cp-space-6);
-  }
-
-  .video,
-  .orientacao {
-    padding-left: var(--cp-space-6);
-    border-left: 1px solid var(--cp-border-soft);
-  }
-
-  .celular,
   .video {
+    grid-area: video;
+    padding-right: var(--cp-space-6);
     padding-bottom: var(--cp-space-6);
   }
 
-  /* O vídeo estica até a altura do celular: os dois do mesmo tamanho. */
-  .video {
-    aspect-ratio: auto;
+  .orientacao {
+    grid-area: orientacao;
+    padding-right: var(--cp-space-6);
   }
 
-  /* Sem celular, o vídeo ocupa a linha toda, no 16:9 dele, sem o fio do lado. */
-  .grade[data-sem-celular] .video {
-    grid-column: 1 / -1;
-    padding-left: 0;
-    border-left: none;
-  }
-
-  /* Sem vídeo nem orientação, uma linha só: o celular e os ajustes. */
-  .grade:not([data-completo]) .celular {
-    padding-bottom: 0;
-  }
-
-  .grade:not([data-completo]) .ajustes {
+  .grade[data-completo] .lado {
+    grid-area: lado;
     padding-top: 0;
     padding-left: var(--cp-space-6);
-    padding-right: 0;
+    border-top: none;
+    border-left: 1px solid var(--cp-border-soft);
+  }
+
+  /* Sem vídeo nem orientação, a lateral se abre: o celular e os ajustes lado a
+     lado, com o fio no meio. */
+  .grade:not([data-completo]) .lado {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .grade:not([data-completo]) .celular {
+    padding-right: var(--cp-space-6);
+  }
+
+  .grade:not([data-completo]) .celular + .ajustes {
+    padding-top: 0;
+    padding-left: var(--cp-space-6);
     border-top: none;
     border-left: 1px solid var(--cp-border-soft);
   }
