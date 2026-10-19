@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../../../../components/ui/Button/Button';
 import { Callout } from '../../../../../components/ui/Callout/Callout';
+import { ChevronDownIcon } from '../../../../../components/ui/icons';
 import { Simbolo } from '../../../../../components/ui/Simbolo/Simbolo';
 import { salvarArquivo } from '../../../../../lib/arquivo';
 import { Pessoa } from '../../../components/Pessoa/Pessoa';
@@ -36,14 +38,21 @@ type CartaoContrachequeProps = {
  *
  * O PDF (RF29) fica no cabeçalho do cartão, ao lado de quem é: é o documento DESTA pessoa.
  * Com a folha aberta ele é uma prévia, e o rótulo diz isso antes do clique.
+ *
+ * O cartão nasce FECHADO: quem e os quatro números, que é o que se confere numa folha de
+ * várias pessoas. Os lançamentos abrem num botão. Eles ficam montados com `hidden`, e não
+ * saem da árvore, para fechar o cartão não apagar um lançamento que alguém digitava.
  */
 export function CartaoContracheque({
   clinicaId, contracheque, fechada, competencia, aoAtualizar, hrefCalculo,
 }: CartaoContrachequeProps) {
   const c = contracheque;
   const idLegais = `legais-${c.id}`;
+  const idDetalhes = `detalhes-${c.id}`;
+  const [aberto, setAberto] = useState(false);
   const pdf = useGestaoAcao();
   const rotuloPdf = fechada ? 'Baixar PDF' : 'Prévia em PDF';
+  const rotuloAlternar = aberto ? 'Ocultar benefícios e descontos' : 'Ver benefícios e descontos';
 
   async function baixar() {
     const resultado = await pdf.executar(() => baixarContracheque(clinicaId, c.id),
@@ -68,28 +77,43 @@ export function CartaoContracheque({
         <div><dt>Descontos</dt><dd>{reais(c.totalDescontos)}</dd></div>
         <div className={styles.liquido}><dt>Líquido</dt><dd>{reais(c.valorLiquido)}</dd></div>
       </dl>
-      <ListaLancamentos clinicaId={clinicaId} contracheque={c} natureza="PROVENTO" titulo="Benefícios e adicionais"
-        icone="redeem" rotuloNovo="Lançar provento" vazio="Nenhum benefício ou adicional neste mês." fechada={fechada}
-        aoAtualizar={aoAtualizar} />
-      <ListaLancamentos clinicaId={clinicaId} contracheque={c} natureza="DESCONTO" titulo="Descontos" icone="money_off"
-        rotuloNovo="Lançar desconto" vazio="Nenhum desconto neste mês." fechada={fechada} aoAtualizar={aoAtualizar} />
-      <section className={styles.grupo} aria-labelledby={idLegais}>
-        <div className={styles.secaoCabecalho}>
-          <h3 className={styles.subtitulo} id={idLegais}><Simbolo nome="calculate" /> Descontos legais</h3>
-          <Link to={hrefCalculo} aria-label={`Ver o cálculo do salário de ${c.funcionario.nome}`}>Ver o cálculo</Link>
-        </div>
-        <ul className={styles.lancamentos}>
-          {linhasLegais(c.calculo).map((l) => (
-            <li key={l.chave} className={styles.lancamento}>
-              <span className={styles.lancamentoTexto}>
-                <strong>{l.rotulo}</strong>
-                <span className={styles.calculo}>{l.resumo}</span>
-              </span>
-              <span className={styles.total}>{reais(l.valor)}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Button inline size="sm" variant="ghost" className={styles.alternar} aria-expanded={aberto} aria-controls={idDetalhes}
+        aria-label={`${rotuloAlternar} de ${c.funcionario.nome}`} onClick={() => setAberto(!aberto)}>
+        <ChevronDownIcon size={18} strokeWidth={2.2} /> {rotuloAlternar}
+      </Button>
+      <div className={styles.detalhes} id={idDetalhes} hidden={!aberto}>
+        <ListaLancamentos clinicaId={clinicaId} contracheque={c} natureza="PROVENTO" titulo="Benefícios e adicionais"
+          icone="redeem" rotuloNovo="Lançar benefício" vazio="Nenhum benefício ou adicional neste mês." fechada={fechada}
+          aoAtualizar={aoAtualizar} />
+        <ListaLancamentos clinicaId={clinicaId} contracheque={c} natureza="DESCONTO" titulo="Descontos" icone="money_off"
+          rotuloNovo="Lançar desconto" vazio="Nenhum desconto neste mês." fechada={fechada} aoAtualizar={aoAtualizar} />
+        <DescontosLegais contracheque={c} idTitulo={idLegais} hrefCalculo={hrefCalculo} />
+      </div>
     </li>
+  );
+}
+
+type DescontosLegaisProps = { contracheque: Contracheque; idTitulo: string; hrefCalculo: string };
+
+/** INSS, IRRF e a parte do vale (RF26): sem botão, porque o sistema calcula. */
+function DescontosLegais({ contracheque: c, idTitulo, hrefCalculo }: DescontosLegaisProps) {
+  return (
+    <section className={styles.grupo} aria-labelledby={idTitulo}>
+      <div className={styles.secaoCabecalho}>
+        <h3 className={styles.subtitulo} id={idTitulo}><Simbolo nome="calculate" /> Descontos legais</h3>
+        <Link to={hrefCalculo} aria-label={`Ver o cálculo do salário de ${c.funcionario.nome}`}>Ver o cálculo</Link>
+      </div>
+      <ul className={styles.lancamentos}>
+        {linhasLegais(c.calculo).map((l) => (
+          <li key={l.chave} className={styles.lancamento}>
+            <span className={styles.lancamentoTexto}>
+              <strong>{l.rotulo}</strong>
+              <span className={styles.calculo}>{l.resumo}</span>
+            </span>
+            <span className={styles.total}>{reais(l.valor)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

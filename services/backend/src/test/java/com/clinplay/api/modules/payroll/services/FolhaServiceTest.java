@@ -199,13 +199,13 @@ class FolhaServiceTest {
         when(folhas.findByIdAndClinicaId(folha.getId(), clinica.getId())).thenReturn(Optional.of(folha));
         when(contracheques.daFolha(folha.getId())).thenReturn(List.of(daAna, daBia));
         when(lancamentos.findByContrachequeFolhaId(folha.getId())).thenReturn(List.of(
-                salvo(daAna, CategoriaLancamento.ATRASO, TipoLancamento.PERCENTUAL, "100", "2")));
+                salvo(daAna, CategoriaLancamento.ATRASO, TipoLancamento.PERCENTUAL, "100", "120")));
 
         FolhaResponse resposta = servico.detalhar(clinica.getId(), usuario, folha.getId());
 
         assertThat(resposta.contracheques()).extracting(c -> c.lancamentos().size()).containsExactly(1, 0);
         ContrachequeResponse.LancamentoResponse atraso = resposta.contracheques().get(0).lancamentos().get(0);
-        /* 2 horas de 3000/220 = 27,27. */
+        /* 120 minutos, duas horas de 3000/220 = 27,27. */
         assertThat(atraso.total()).isEqualByComparingTo("27.27");
         assertThat(resposta.totais().liquido()).as("os totais da folha somam os contracheques (RF26)")
                 .isEqualByComparingTo(resposta.contracheques().get(0).valorLiquido()

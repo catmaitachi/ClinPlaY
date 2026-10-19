@@ -9,6 +9,7 @@ import static com.clinplay.api.modules.payroll.models.enums.UnidadeLancamento.AV
 import static com.clinplay.api.modules.payroll.models.enums.UnidadeLancamento.DIA;
 import static com.clinplay.api.modules.payroll.models.enums.UnidadeLancamento.HORA;
 import static com.clinplay.api.modules.payroll.models.enums.UnidadeLancamento.MES;
+import static com.clinplay.api.modules.payroll.models.enums.UnidadeLancamento.MINUTO;
 
 /**
  * O QUE o lançamento é, nas palavras dos requisitos.
@@ -29,7 +30,7 @@ import static com.clinplay.api.modules.payroll.models.enums.UnidadeLancamento.ME
 public enum CategoriaLancamento {
 
     FALTA_INJUSTIFICADA("Falta injustificada", DESCONTO, DIA, REMUNERACAO),
-    ATRASO("Atraso", DESCONTO, HORA, REMUNERACAO),
+    ATRASO("Atraso", DESCONTO, MINUTO, REMUNERACAO),
     ADIANTAMENTO_SALARIAL("Adiantamento salarial", DESCONTO, MES, NENHUMA),
     PENSAO_ALIMENTICIA("Pensão alimentícia", DESCONTO, MES, DEDUCAO_IR),
     OUTRO_DESCONTO("Outro desconto", DESCONTO, MES, NENHUMA),

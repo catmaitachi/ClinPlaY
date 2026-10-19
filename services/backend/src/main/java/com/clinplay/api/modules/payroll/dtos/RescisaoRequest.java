@@ -10,12 +10,14 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * O que quem calcula a rescisão SABE: a data, o motivo, se o aviso foi indenizado e o saldo
- * do FGTS. Os valores não entram: saem do contrato e da conta do servidor.
+ * O que quem calcula a rescisão SABE: a data, o motivo, se o aviso foi indenizado e, se tiver
+ * o extrato da Caixa, o saldo do FGTS. Os valores não entram: saem do contrato e da conta do
+ * servidor.
  *
  * @param avisoIndenizado só conta quando o empregador desliga (sem justa causa ou acordo);
  *     nos outros motivos é ignorado
- * @param saldoFgts obrigatório quando o motivo gera multa; nos outros é ignorado
+ * @param saldoFgts o saldo do extrato, quando o motivo gera multa. Nulo, o servidor o estima
+ *     pelo contrato ({@code Rescisao.estimarFgts}); nos motivos sem multa é ignorado
  */
 public record RescisaoRequest(
         @NotNull LocalDate desligamentoEm,

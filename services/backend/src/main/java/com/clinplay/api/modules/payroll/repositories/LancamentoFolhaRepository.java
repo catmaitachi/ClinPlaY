@@ -1,5 +1,6 @@
 package com.clinplay.api.modules.payroll.repositories;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,6 +21,9 @@ public interface LancamentoFolhaRepository extends JpaRepository<LancamentoFolha
      * contracheques evita.
      */
     List<LancamentoFolha> findByContrachequeFolhaId(UUID folhaId);
+
+    /** Os lançamentos de vários contracheques numa consulta só: os meses fechados de um contrato (RF27). */
+    List<LancamentoFolha> findByContrachequeIdIn(Collection<UUID> contrachequeIds);
 
     /**
      * Pelo trio: o id, o contracheque e a natureza. O contracheque impede alcançar o

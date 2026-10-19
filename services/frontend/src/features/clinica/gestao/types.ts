@@ -8,8 +8,11 @@ export type NaturezaLancamento = 'PROVENTO' | 'DESCONTO';
 /** FIXO: reais por unidade. PERCENTUAL: pontos percentuais da base da unidade. */
 export type TipoLancamento = 'FIXO' | 'PERCENTUAL';
 
-/** Divide o salário: o mês inteiro, um trinta avos (dia), um duzentos e vinte avos (hora) ou um doze avos. */
-export type UnidadeLancamento = 'MES' | 'DIA' | 'HORA' | 'AVO';
+/**
+ * Divide o salário: o mês inteiro, um trinta avos (dia), um duzentos e vinte avos (hora), um
+ * sessenta avos da hora (minuto, só o atraso) ou um doze avos.
+ */
+export type UnidadeLancamento = 'MES' | 'DIA' | 'HORA' | 'MINUTO' | 'AVO';
 
 /** RF25. */
 export type CategoriaDesconto =
@@ -104,10 +107,14 @@ export type MotivoRescisao = 'SEM_JUSTA_CAUSA' | 'JUSTA_CAUSA' | 'PEDIDO_DE_DEMI
 export type RescisaoRequest = {
   desligamentoEm: string; motivo: MotivoRescisao; avisoIndenizado: boolean; saldoFgts: number | null;
 };
-/** `id` nulo é uma simulação: a conta feita pelo servidor sem gravar nada. */
+/**
+ * `id` nulo é uma simulação: a conta feita pelo servidor sem gravar nada. `saldoFgts` nulo no
+ * pedido é "estime pelo contrato"; na resposta, `saldoFgtsEstimado` diz se foi isso.
+ */
 export type Rescisao = {
   id: string | null; vinculoId: string; nome: string; avatar: string | null; cargo: string; salarioBase: number;
   admissao: string; desligamentoEm: string; motivo: MotivoRescisao; avisoIndenizado: boolean; saldoFgts: number | null;
+  saldoFgtsEstimado: boolean;
   diasTrabalhados: number; diasDeAviso: number; avosDeFerias: number;
   saldoSalario: number; avisoPrevio: number; feriasProporcionais: number; multaRescisoria: number; total: number;
 };

@@ -1,6 +1,7 @@
 import { Fragment, useState, type FormEvent } from 'react';
 import { Button } from '../../../../../components/ui/Button/Button';
 import { Callout } from '../../../../../components/ui/Callout/Callout';
+import { DateField } from '../../../../../components/ui/DateField/DateField';
 import { Simbolo } from '../../../../../components/ui/Simbolo/Simbolo';
 import { TextField } from '../../../../../components/ui/TextField/TextField';
 import { Pessoa } from '../../../components/Pessoa/Pessoa';
@@ -141,7 +142,7 @@ function FormularioContrato({ funcionario, enviando, onSalvar, onCancelar }: For
         <TextField label="Cargo" value={cargo} onChange={(e) => setCargo(e.target.value)} maxLength={80} required />
         <TextField label="Salário base" hint="R$" inputMode="decimal" value={salario}
           onChange={(e) => setSalario(e.target.value)} required />
-        <TextField label="Admissão" type="date" value={admissao} onChange={(e) => setAdmissao(e.target.value)} required />
+        <DateField label="Admissão" value={admissao} onChange={setAdmissao} required />
       </fieldset>
       {erro && <Callout tom="erro" role="alert">{erro}</Callout>}
       <div className={styles.acoes}>

@@ -135,12 +135,6 @@ public final class FolhaErros {
                 "O desligamento precisa ser entre a admissão e daqui a 90 dias.");
     }
 
-    /** A multa é sobre o saldo do FGTS, que mora na Caixa: sem ele não há conta. */
-    public static ApiException fgtsObrigatorio() {
-        return new ApiException(HttpStatus.BAD_REQUEST, "FGTS_OBRIGATORIO",
-                "Informe o saldo do FGTS: a multa deste desligamento é calculada sobre ele.");
-    }
-
     /**
      * A rescisão substitui o contracheque do mês do desligamento (o saldo de salário é pago
      * nela). O contracheque vazio sai sozinho; o que tem lançamento espera quem o lançou.

@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../../../../components/ui/Button/Button';
 import { Callout } from '../../../../../components/ui/Callout/Callout';
+import { DateField } from '../../../../../components/ui/DateField/DateField';
+import { Segmentado } from '../../../../../components/ui/Segmentado/Segmentado';
 import { SelectField } from '../../../../../components/ui/SelectField/SelectField';
 import { TextField } from '../../../../../components/ui/TextField/TextField';
 import { Pessoa } from '../../../components/Pessoa/Pessoa';
@@ -85,17 +87,65 @@ export function CartaoRescisao({ clinicaId, funcionario, rescisao, aberto, onAbr
   );
 }
 
-/** Os quatro valores do diagrama, cada um com o número que o explica, e o total. */
+/**
+ * Os quatro valores do diagrama, cada um com o número que o explica, e o total. As férias são
+ * as PROPORCIONAIS, devidas por lei em todo desligamento menos a justa causa: o sistema conta
+ * os avos desde o último aniversário da admissão, e não há nada a preencher sobre elas.
+ */
 function ValoresRescisao({ rescisao: r }: { rescisao: Rescisao }) {
+  const baseDaMulta = r.saldoFgts === null ? ''
+    : ` (sobre ${reais(r.saldoFgts)}${r.saldoFgtsEstimado ? ' estimados' : ' do extrato'})`;
   return (
     <dl className={styles.totais}>
       <div><dt>Saldo de salário ({plural(r.diasTrabalhados, 'dia', 'dias')})</dt><dd>{reais(r.saldoSalario)}</dd></div>
       <div><dt>Aviso prévio{r.diasDeAviso > 0 ? ` (${plural(r.diasDeAviso, 'dia', 'dias')})` : ''}</dt><dd>{reais(r.avisoPrevio)}</dd></div>
-      <div><dt>Férias e 1/3 ({plural(r.avosDeFerias, 'avo', 'avos')})</dt><dd>{reais(r.feriasProporcionais)}</dd></div>
-      <div><dt>Multa do FGTS</dt><dd>{reais(r.multaRescisoria)}</dd></div>
+      <div><dt>Férias proporcionais e 1/3 ({plural(r.avosDeFerias, 'avo', 'avos')})</dt><dd>{reais(r.feriasProporcionais)}</dd></div>
+      <div><dt>Multa do FGTS{baseDaMulta}</dt><dd>{reais(r.multaRescisoria)}</dd></div>
       <div className={styles.liquido}><dt>Total</dt><dd>{reais(r.total)}</dd></div>
     </dl>
   );
+}
+
+type OrigemFgts = 'CONTRATO' | 'EXTRATO';
+const ORIGENS_FGTS: readonly { value: OrigemFgts; label: string }[] = [
+  { value: 'CONTRATO', label: 'Calcular pelo contrato' }, { value: 'EXTRATO', label: 'Informar o do extrato' },
+];
+
+/** De onde vem o saldo do FGTS, e o do extrato como foi digitado. */
+type Fgts = { origem: OrigemFgts; saldo: string };
+
+/** O recálculo abre como a rescisão foi feita: com o extrato, se ele foi informado. */
+function fgtsInicial(inicial: Rescisao | null): Fgts {
+  return inicial && !inicial.saldoFgtsEstimado && inicial.saldoFgts !== null
+    ? { origem: 'EXTRATO', saldo: numeroParaCampo(inicial.saldoFgts) }
+    : { origem: 'CONTRATO', saldo: '' };
+}
+
+/** O saldo que vai no pedido: nulo pede a estimativa ao servidor; `undefined` é extrato mal digitado. */
+function saldoDoPedido(multa: boolean, fgts: Fgts): number | null | undefined {
+  if (!multa || fgts.origem === 'CONTRATO') return null;
+  return lerNumero(fgts.saldo) ?? undefined;
+}
+
+/**
+ * O saldo do FGTS nasce "pelo contrato": o servidor o estima, porque ninguém sabe esse número
+ * de cabeça. Quem tem o extrato da Caixa troca para ele, que é o exato (tem os juros).
+ */
+function CamposDoFgts({ fgts, onMudar }: { fgts: Fgts; onMudar: (fgts: Fgts) => void }) {
+  const doExtrato = fgts.origem === 'EXTRATO';
+  return <>
+    <div className={styles.inteira}>
+      <Segmentado legenda="Saldo do FGTS, base da multa" valor={fgts.origem} opcoes={ORIGENS_FGTS}
+        onMudar={(origem) => onMudar({ ...fgts, origem })} />
+    </div>
+    {doExtrato && (
+      <TextField label="Saldo do extrato" hint="R$" inputMode="decimal" value={fgts.saldo} required
+        onChange={(e) => onMudar({ ...fgts, saldo: e.target.value })} />
+    )}
+    <p className={`${styles.nota} ${styles.inteira}`}>{doExtrato
+      ? 'O saldo para fins rescisórios está no extrato do FGTS, no aplicativo FGTS ou na Caixa.'
+      : 'O sistema soma 8% de cada mês do contrato, com o 13º, e usa a folha fechada quando ela existe. Os juros da Caixa e os salários de antes de um reajuste ficam de fora: se tiver o extrato, ele é o número exato.'}</p>
+  </>;
 }
 
 type FormularioRescisaoProps = {
@@ -119,7 +169,7 @@ function FormularioRescisao({ clinicaId, funcionario, inicial, onRegistrada, onC
   const [desligamento, setDesligamento] = useState(inicial?.desligamentoEm ?? hojeIso());
   const [motivo, setMotivo] = useState<MotivoRescisao>(inicial?.motivo ?? 'SEM_JUSTA_CAUSA');
   const [indenizado, setIndenizado] = useState(inicial?.avisoIndenizado ?? true);
-  const [fgts, setFgts] = useState(inicial?.saldoFgts != null ? numeroParaCampo(inicial.saldoFgts) : '');
+  const [fgts, setFgts] = useState(() => fgtsInicial(inicial));
   const [erro, setErro] = useState('');
   const [conta, setConta] = useState<{ pedido: RescisaoRequest; resultado: Rescisao } | null>(null);
   const regras = MOTIVOS[motivo];
@@ -133,13 +183,14 @@ function FormularioRescisao({ clinicaId, funcionario, inicial, onRegistrada, onC
 
   async function calcular(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const saldo = regras.multa ? lerNumero(fgts) : null;
-    if (regras.multa && saldo === null) {
-      setErro('Informe o saldo do FGTS: um número com até duas casas decimais.');
-      return;
-    }
-    setErro('');
-    const pedido: RescisaoRequest = { desligamentoEm: desligamento, motivo, avisoIndenizado: regras.aviso && indenizado, saldoFgts: saldo };
+    const saldo = saldoDoPedido(regras.multa, fgts);
+    const problema = saldo === undefined ? 'Informe o saldo do extrato do FGTS: um número com até duas casas decimais.'
+      : !desligamento ? 'Confira a data do desligamento: dia, mês e ano, em dd/mm/aaaa.' : '';
+    setErro(problema);
+    if (problema) return;
+    const pedido: RescisaoRequest = {
+      desligamentoEm: desligamento, motivo, avisoIndenizado: regras.aviso && indenizado, saldoFgts: saldo ?? null,
+    };
     const resultado = await acao.executar(() => simularRescisao(clinicaId, funcionario.vinculoId, pedido), 'Rescisão calculada.');
     if (resultado.ok) setConta({ pedido, resultado: resultado.valor });
   }
@@ -154,8 +205,7 @@ function FormularioRescisao({ clinicaId, funcionario, inicial, onRegistrada, onC
   return (
     <form className={styles.formulario} onSubmit={(e) => void calcular(e)} aria-label={`Rescisão de ${funcionario.nome}`}>
       <fieldset className={styles.campos} disabled={acao.enviando}>
-        <TextField label="Desligamento" type="date" value={desligamento} required
-          onChange={(e) => mudou(setDesligamento)(e.target.value)} />
+        <DateField label="Desligamento" value={desligamento} required onChange={mudou(setDesligamento)} />
         <SelectField label="Motivo" value={motivo} onChange={(e) => mudou(setMotivo)(e.target.value as MotivoRescisao)}
           options={(Object.keys(MOTIVOS) as MotivoRescisao[]).map((m) => ({ value: m, label: MOTIVOS[m].rotulo }))} />
         {regras.aviso && (
@@ -164,10 +214,7 @@ function FormularioRescisao({ clinicaId, funcionario, inicial, onRegistrada, onC
             <span>Aviso prévio indenizado</span>
           </label>
         )}
-        {regras.multa && (
-          <TextField label="Saldo do FGTS" hint="R$" inputMode="decimal" value={fgts} required
-            onChange={(e) => mudou(setFgts)(e.target.value)} />
-        )}
+        {regras.multa && <CamposDoFgts fgts={fgts} onMudar={mudou(setFgts)} />}
       </fieldset>
       {erro && <Callout tom="erro" role="alert">{erro}</Callout>}
       {acao.erro && <Callout tom="erro" role="alert">{acao.erro}</Callout>}

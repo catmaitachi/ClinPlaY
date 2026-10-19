@@ -90,6 +90,7 @@ export function ListaLancamentos({
         <ul className={styles.lancamentos}>
           {itens.map((l) => {
             const rotulo = CATEGORIAS[l.categoria].rotulo;
+            const calculo = descreverCalculo(l);
             if (aberto === l.id) {
               return (
                 <li key={`editar-${l.id}`}>
@@ -102,7 +103,7 @@ export function ListaLancamentos({
               <li key={l.id} className={styles.lancamento}>
                 <span className={styles.lancamentoTexto}>
                   <strong>{l.descricao ? `${rotulo}: ${l.descricao}` : rotulo}</strong>
-                  <span className={styles.calculo}>{descreverCalculo(l)}</span>
+                  {calculo && <span className={styles.calculo}>{calculo}</span>}
                 </span>
                 <span className={styles.total}>{reais(l.total)}</span>
                 {!fechada && (confirmando === l.id ? (

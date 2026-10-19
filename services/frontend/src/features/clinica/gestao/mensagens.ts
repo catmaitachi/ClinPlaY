@@ -22,7 +22,6 @@ const MENSAGENS: Record<string, string> = {
   CONTRATO_ENCERRADO: 'Este contrato foi encerrado por rescisão. Para alterá-lo, desfaça a rescisão antes.',
   RESCISAO_NAO_ENCONTRADA: 'Este contrato não tem rescisão registrada. Atualize a página.',
   DESLIGAMENTO_INVALIDO: 'O desligamento precisa ser entre a admissão e daqui a 90 dias.',
-  FGTS_OBRIGATORIO: 'Informe o saldo do FGTS: a multa deste desligamento é calculada sobre ele.',
   FOLHA_VAZIA: 'Esta folha não tem contracheque nenhum. Abra a folha do mês de novo para incluir quem tem contrato.',
 };
 

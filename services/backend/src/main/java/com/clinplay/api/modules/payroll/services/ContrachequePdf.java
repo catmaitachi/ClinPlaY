@@ -28,6 +28,7 @@ import com.clinplay.api.modules.payroll.models.Contracheque;
 import com.clinplay.api.modules.payroll.models.LancamentoFolha;
 import com.clinplay.api.modules.payroll.models.enums.NaturezaLancamento;
 import com.clinplay.api.modules.payroll.models.enums.TipoLancamento;
+import com.clinplay.api.modules.payroll.models.enums.UnidadeLancamento;
 
 /**
  * O contracheque em PDF (RF29): o comprovante de pagamento de um colaborador num mês, no
@@ -153,13 +154,23 @@ final class ContrachequePdf {
         return l.getDescricao() == null ? rotulo : rotulo + ": " + l.getDescricao();
     }
 
-    /** A regra do lançamento, como a tela a escreve: "100% do dia x 2", "R$ 11,00 x 22". */
+    /**
+     * A regra do lançamento, como a tela a escreve: "100% do dia x 2", "R$ 11,00 x 22". O
+     * atraso inteiro, que é o caso comum, sai só em minutos ("30 min"): "100% do minuto x 30"
+     * diria a mesma coisa de um jeito que ninguém fala.
+     */
     private static String referencia(LancamentoFolha l) {
-        String base = l.getTipo() == TipoLancamento.PERCENTUAL
+        boolean percentual = l.getTipo() == TipoLancamento.PERCENTUAL;
+        if (percentual && l.getCategoria().getUnidade() == UnidadeLancamento.MINUTO
+                && l.getValor().compareTo(BigDecimal.valueOf(100)) == 0) {
+            return numero(l.getQuantidade()) + " min";
+        }
+        String base = percentual
                 ? porcento(l.getValor()) + " " + switch (l.getCategoria().getUnidade()) {
                     case MES -> "do salário";
                     case DIA -> "do dia";
                     case HORA -> "da hora";
+                    case MINUTO -> "do minuto";
                     case AVO -> "de 1/12";
                 }
                 : reais(l.getValor());

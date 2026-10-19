@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ButtonLink } from '../../../../../components/ui/Button/Button';
 import { Callout } from '../../../../../components/ui/Callout/Callout';
 import { useClinicaAtual } from '../../../hooks/useClinica';
@@ -29,8 +29,10 @@ export function FolhaPage() {
   return <ConteudoFolha clinicaId={minha.clinica.id} base={base} />;
 }
 
+/** `?folha=` vem do "Voltar à folha de pagamento" do cálculo: abre na competência de lá. */
 function ConteudoFolha({ clinicaId, base }: { clinicaId: string; base: string }) {
-  const folha = useFolha(clinicaId);
+  const [parametros] = useSearchParams();
+  const folha = useFolha(clinicaId, parametros.get('folha'));
   return (
     <div className={styles.pilha}>
       <header className={styles.topo}>

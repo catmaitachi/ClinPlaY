@@ -9,12 +9,9 @@ import styles from '../../gestao.module.css';
 /* Os ícones ficam AQUI e não em `constants.ts`: aquele arquivo é dado, e JSX dentro dele o
    transformaria em componente disfarçado. */
 const ICONES: Record<string, ReactNode> = {
-  descontos: <Simbolo nome="money_off" tamanho={1.25} />,
-  beneficios: <Simbolo nome="redeem" tamanho={1.25} />,
+  folha: <Simbolo nome="payments" tamanho={1.25} />,
   calculo: <Simbolo nome="calculate" tamanho={1.25} />,
   rescisoes: <Simbolo nome="work_off" tamanho={1.25} />,
-  fechamento: <Simbolo nome="lock" tamanho={1.25} />,
-  contracheques: <Simbolo nome="picture_as_pdf" tamanho={1.25} />,
   pacientes: <Simbolo nome="person" tamanho={1.25} />,
   equipe: <Simbolo nome="badge" tamanho={1.25} />,
   historico: <Simbolo nome="history" tamanho={1.25} />,
@@ -28,7 +25,7 @@ const ICONES: Record<string, ReactNode> = {
  *
  * Gerente não é papel de conta, é permissão no vínculo (`docs/claude/clinica-exercicios-tratamentos.md`),
  * e por isso a página mostra, de cada grupo, só as áreas que a pessoa pode abrir. O dono vê
- * as doze; quem só cuida da folha vê a folha. As áreas que ainda não existem aparecem
+ * todas; quem só cuida da folha vê a folha. As áreas que ainda não existem aparecem
  * inertes, com "Em breve".
  */
 export function GestaoPage() {

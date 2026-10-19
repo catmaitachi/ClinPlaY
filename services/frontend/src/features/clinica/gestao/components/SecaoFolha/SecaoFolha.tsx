@@ -58,7 +58,10 @@ export function SecaoFolha({ clinicaId, folha }: { clinicaId: string; folha: Fol
           <Button inline variant="secondary" type="submit" disabled={folha.abertura.enviando}>Abrir folha</Button>
         </form>
       </div>
-      <p className={styles.nota}>Abrir um mês já aberto inclui quem foi contratado depois.</p>
+      <p className={styles.nota}>
+        A competência é o mês trabalhado que a folha paga: a de outubro reúne o salário, os benefícios e os descontos
+        de outubro, pagos até o 5º dia útil de novembro. Abrir um mês já aberto inclui quem foi contratado depois.
+      </p>
 
       {lista && lista.length === 0 && <p className={styles.vazio}>Nenhuma folha ainda. Escolha o mês e abra a primeira.</p>}
       {folha.detalhe.erro && <Callout tom="erro" role="alert">{folha.detalhe.erro}</Callout>}

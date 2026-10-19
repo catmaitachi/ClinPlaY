@@ -53,8 +53,10 @@ class CalculoDaFolhaTest {
             "PENSAO_ALIMENTICIA,    PERCENTUAL, 0.01,   1,   4500.00, 0.45",
             "FALTA_INJUSTIFICADA,   PERCENTUAL, 100.00, 1,   3000.00, 100.00",
             "FALTA_INJUSTIFICADA,   PERCENTUAL, 100.00, 3,   2000.00, 200.00",
-            "ATRASO,                PERCENTUAL, 100.00, 1,   2200.00, 10.00",
-            "ATRASO,                PERCENTUAL, 100.00, 0.5, 2200.00, 5.00",
+            /* O atraso conta minutos: a hora de 2200/220 = 10,00, e o minuto um sessenta avos dela. */
+            "ATRASO,                PERCENTUAL, 100.00, 60,  2200.00, 10.00",
+            "ATRASO,                PERCENTUAL, 100.00, 30,  2200.00, 5.00",
+            "ATRASO,                PERCENTUAL, 100.00, 10,  2200.00, 1.67",
             "ATRASO,                FIXO,       12.00,  1.5, 2200.00, 18.00",
     })
     @DisplayName("um lançamento vira reais, sobre a base da unidade da categoria")

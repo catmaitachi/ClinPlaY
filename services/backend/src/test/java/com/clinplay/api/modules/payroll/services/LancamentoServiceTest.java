@@ -200,9 +200,9 @@ class LancamentoServiceTest {
                 .thenReturn(Optional.of(atraso));
 
         ContrachequeResponse resposta = servico.atualizar(clinica.getId(), usuario, contracheque.getId(), atraso.getId(),
-                DESCONTO, pedido(CategoriaLancamento.ATRASO, null, TipoLancamento.PERCENTUAL, "100", "4.4"));
+                DESCONTO, pedido(CategoriaLancamento.ATRASO, null, TipoLancamento.PERCENTUAL, "100", "264"));
 
-        /* 4,4 horas de 3000/220 = 60,00; o INSS de 2.940 é 352,80 − 111,40 = 241,40. */
+        /* 264 minutos (4,4 horas) de 3000/220 = 60,00; o INSS de 2.940 é 352,80 − 111,40 = 241,40. */
         assertThat(resposta.calculo().descontosLancados()).isEqualByComparingTo("60.00");
         assertThat(resposta.totalDescontos()).isEqualByComparingTo("301.40");
         assertThat(resposta.valorLiquido()).isEqualByComparingTo("2698.60");

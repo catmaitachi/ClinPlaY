@@ -20,7 +20,7 @@ commit. Módulo novo: leia o plano dele antes de escrever código.
 | Perfil, avatar, desabilitar conta, preferências | `docs/claude/perfil-e-conta.md` |
 | Tema escuro, contraste medido | `docs/claude/tema-escuro.md` |
 | `/admin`, `CabecalhoApp`, tabelas, paginação, cache, gráfico | `docs/claude/admin-e-listas.md` |
-| Tokens, tipografia, hover, raio, material, `Bezel`, skills de design | `docs/claude/design-system.md` |
+| Tokens, tipografia, hover, raio, material, `Bezel`, campo de data, skills de design | `docs/claude/design-system.md` |
 | React Compiler, `npm run doctor`, linha de base de achados | `docs/claude/react-compiler-e-doctor.md` |
 | Spring, Supabase, e-mail, FKs, RLS, Storage, sessões e dispositivos, pendências do painel | `docs/claude/auth-e-supabase.md` |
 | Clínica, vínculos, convites, exercícios, tratamentos (inclusive o lado do paciente), permissões | `docs/claude/clinica-exercicios-tratamentos.md` |
@@ -163,7 +163,7 @@ src/
     background/   LavaLamp (metaballs em raymarching, WebGL), DotMesh
     layout/       AuthLayout, AuthBanner
     ui/           Button/ButtonLink, Surface, Bezel, Tag, Callout, campos (TextField,
-                  TextAreaField, SelectField), Segmentado, Logo, icons,
+                  TextAreaField, SelectField, DateField), Segmentado, Logo, icons,
                   Simbolo (ícones Material 3: a lista de nomes espelha o index.html)
   features/
     auth/         sessão, cadastro, recuperação

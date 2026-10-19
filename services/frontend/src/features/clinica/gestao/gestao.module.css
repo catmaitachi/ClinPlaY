@@ -83,6 +83,17 @@
   min-width: 0;
 }
 
+/* O que o contracheque esconde até alguém pedir: benefícios, descontos e descontos legais.
+   `[hidden]` precisa da regra própria: o `display: grid` da classe venceria o do navegador. */
+.detalhes { display: grid; gap: var(--cp-space-4); }
+.detalhes[hidden] { display: none; }
+.alternar { justify-self: start; }
+.alternar svg { flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .alternar svg { transition: transform var(--cp-dur-base) var(--cp-ease-out); }
+}
+.alternar[aria-expanded='true'] svg { transform: rotate(180deg); }
+
 /* Lançamentos: lista, e não tabela, porque a edição acontece no lugar da linha e um
    `<form>` não pode ser filho de `<tr>`. Texto à esquerda, total à direita, ações
    embaixo quando falta largura. */

@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button, ButtonLink } from '../../../../../components/ui/Button/Button';
 import { Callout } from '../../../../../components/ui/Callout/Callout';
+import { ArrowLeftIcon } from '../../../../../components/ui/icons';
 import { SelectField } from '../../../../../components/ui/SelectField/SelectField';
 import { Simbolo } from '../../../../../components/ui/Simbolo/Simbolo';
 import { Pessoa } from '../../../components/Pessoa/Pessoa';
@@ -46,6 +47,8 @@ function ConteudoCalculo({ clinicaId, base }: { clinicaId: string; base: string 
   const lista = folha.folhas.dados;
   const detalhe = folha.detalhe.dados;
   const competencia = detalhe ? nomeDaCompetencia(detalhe.competencia) : '';
+  /* Volta para a MESMA competência: quem veio do "Ver o cálculo" de outubro volta a outubro. */
+  const folhaDePagamento = `${base}/gestao/folha${folha.folhaId ? `?folha=${folha.folhaId}` : ''}`;
 
   return (
     <div className={styles.pilha}>
@@ -54,6 +57,9 @@ function ConteudoCalculo({ clinicaId, base }: { clinicaId: string; base: string 
           <h2>Cálculo do salário</h2>
           <p className={styles.trilha}><Link to={`${base}/gestao`}>Gestão</Link></p>
         </div>
+        <ButtonLink inline size="sm" variant="secondary" to={folhaDePagamento}>
+          <ArrowLeftIcon size={18} strokeWidth={2.2} /> Voltar à folha de pagamento
+        </ButtonLink>
       </header>
       <p className={styles.nota}>
         O sistema calcula o INSS, o imposto de renda e o desconto do vale-transporte a partir do salário do contrato e

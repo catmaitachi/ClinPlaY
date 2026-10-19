@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -130,10 +131,38 @@ class RescisaoServiceTest {
     }
 
     @Test
-    @DisplayName("dispensa sem justa causa sem o saldo do FGTS é recusada: a multa é sobre ele")
-    void fgtsObrigatorio() {
-        assertThatThrownBy(() -> servico.simular(clinica.getId(), usuario, vinculo, semJustaCausa(null)))
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("FGTS_OBRIGATORIO"));
+    @DisplayName("sem o saldo do FGTS, ele é estimado, e o mês fechado entra com o FGTS do contracheque dele")
+    void fgtsEstimado() {
+        YearMonth mesPassado = YearMonth.from(hoje).minusMonths(1);
+        var fechada = folha(clinica, mesPassado);
+        fechada.setFechada(true);
+        Contracheque pago = contracheque(fechada, contrato);
+        when(contracheques.fechadosDoContrato(contrato.getId())).thenReturn(List.of(pago));
+        when(lancamentos.findByContrachequeIdIn(List.of(pago.getId()))).thenReturn(List.of(
+                salvo(pago, CategoriaLancamento.HORA_EXTRA, TipoLancamento.PERCENTUAL, "150", "10")));
+
+        RescisaoResponse r = servico.simular(clinica.getId(), usuario, vinculo, semJustaCausa(null));
+
+        /* 10 horas a 150% de 3000/220 = 204,55; 8% de 3.204,55 = 256,36 no mês fechado. */
+        Rescisao referencia = new Rescisao(contrato);
+        referencia.setDesligamentoEm(hoje);
+        referencia.setMotivo(MotivoRescisao.SEM_JUSTA_CAUSA);
+        referencia.setAvisoIndenizado(true);
+        referencia.setSaldoFgtsEstimado(true);
+        referencia.calcular(Map.of(mesPassado, new BigDecimal("256.36")));
+        assertThat(r.saldoFgtsEstimado()).isTrue();
+        assertThat(r.saldoFgts()).isEqualByComparingTo(referencia.getSaldoFgts());
+        assertThat(r.multaRescisoria()).isEqualByComparingTo(referencia.getMultaRescisoria());
+    }
+
+    @Test
+    @DisplayName("com o saldo do extrato, nada é estimado nem lido das folhas")
+    void fgtsInformado() {
+        RescisaoResponse r = servico.simular(clinica.getId(), usuario, vinculo, semJustaCausa(new BigDecimal("6000")));
+
+        assertThat(r.saldoFgtsEstimado()).isFalse();
+        assertThat(r.multaRescisoria()).isEqualByComparingTo("2400.00");
+        verify(lancamentos, never()).findByContrachequeIdIn(any());
     }
 
     @Test

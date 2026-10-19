@@ -48,7 +48,11 @@ function ConteudoRescisoes({ clinicaId, base }: { clinicaId: string; base: strin
           <p className={styles.trilha}><Link to={`${base}/gestao`}>Gestão</Link></p>
         </div>
       </header>
-      <p className={styles.nota}>Calcule antes de registrar: registrar encerra o contrato e tira a pessoa da folha a partir do mês do desligamento.</p>
+      <p className={styles.nota}>
+        Você informa a data, o motivo e o aviso; saldo de salário, aviso prévio, férias proporcionais e a multa do FGTS
+        saem do contrato. Calcule antes de registrar: registrar encerra o contrato e tira a pessoa da folha a partir do
+        mês do desligamento.
+      </p>
 
       {erro && <Callout tom="erro" role="alert">{erro} <Button inline variant="ghost" onClick={recarregar}>Tentar novamente</Button></Callout>}
       {(contratos.carregando || rescisoes.carregando) && <p role="status">Carregando rescisões…</p>}

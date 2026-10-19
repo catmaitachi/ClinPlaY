@@ -89,11 +89,43 @@ perdido na dízima). A categoria decide duas coisas que não podem ficar com o c
 - a **natureza** (falta nunca é provento), e o endpoint de descontos recusa a categoria da
   outra (`CATEGORIA_INVALIDA`);
 - a **unidade da quantidade**, que é a base do percentual: mês (o salário), dia (um trinta
-  avos) e hora (um duzentos e vinte avos). Os divisores são os da CLT para mensalista.
+  avos), hora (um duzentos e vinte avos) e minuto (um sessenta avos da hora). Os divisores
+  são os da CLT para mensalista.
 
 O `tipo` continua sendo `FIXO` ou `PERCENTUAL`, como decidido com o Davi: FIXO é reais por
-unidade, PERCENTUAL é pontos percentuais da base da unidade. A falta nasce como 100% do dia
-por dia de falta; o atraso, 100% da hora por hora. Quem lança pode trocar.
+unidade, PERCENTUAL é pontos percentuais da base da unidade. A falta é 100% do dia por dia
+de falta; o atraso, 100% do minuto por minuto.
+
+**O atraso conta MINUTOS (19/10/2026)**, e não horas. Atraso se anota em minutos, e 10
+minutos em horas é a dízima 0,1666..., que a quantidade de duas casas arredondaria para
+0,17 e cobraria centavos a mais. A unidade `MINUTO` tem divisor 13.200 (220 × 60), e a
+conta continua sendo uma fração só. **Atraso lançado antes disso foi gravado em horas** e
+passa a ser lido como minutos (uma hora vira um minuto). No banco do grupo, rode UMA vez,
+no SQL do Supabase: `update clinplay.lancamentos_folha set quantidade = quantidade * 60
+where categoria = 'ATRASO' and tipo = 'PERCENTUAL';` (o atraso em reais não depende da
+unidade e fica como está). Com o Flyway (fase 0), isso seria migration.
+
+**O formulário pede o que a categoria é, e não tipo, valor e quantidade** (19/10/2026).
+Perguntar "valor por hora" de um atraso fazia a pessoa calcular o que o servidor já sabe
+calcular (a hora é o salário dividido por 220), e o mais provável era errar. Cada categoria
+tem uma `forma` em `constants.ts`, e `lancamento.ts` traduz os campos para o pedido de
+sempre:
+
+| Forma | Categorias | O que se digita | O que vai ao servidor |
+|---|---|---|---|
+| `quantidade` | falta, atraso, 13º | dias, minutos, meses | 100% da unidade × quantidade |
+| `horas` | hora extra, adicional noturno | horas e o adicional (50%, 20%) | hora extra: 100 + adicional; noturno: o adicional |
+| `porDia` | vale-transporte, vale-refeição | valor por dia e dias | FIXO × dias |
+| `valor` | plano de saúde, insalubridade, comissão | valor no mês | FIXO × 1 |
+| `valorOuPercentual` | adiantamento, pensão, periculosidade, "outro" | em reais ou % do salário | o escolhido × 1 |
+
+Cada uma traz uma `dica` embaixo dos campos quando a regra não é óbvia (a tolerância de 10
+minutos por dia do art. 58, os 30% da periculosidade). **O lançamento que não cabe na forma
+da categoria** (uma hora extra lançada em reais, um plano de saúde vezes dois) é editado
+com os campos genéricos, como foi lançado, com uma nota dizendo isso: convertê-lo calado
+mudaria o valor ao salvar. A lista descreve cada linha nas mesmas palavras ("30 minutos",
+"10 horas com adicional de 50%", "R$ 35,00 por dia × 22"), e um valor em reais no mês não
+tem frase, porque seria o próprio total repetido.
 
 **A conta é uma fração arredondada uma vez, no fim**: salário × valor × quantidade ÷ (100 ×
 divisor), em `BigDecimal`, meio centavo para cima. Três faltas sobre R$ 2.000 dão R$ 200,00,
@@ -372,11 +404,38 @@ prévio, férias proporcionais e multa rescisória)": os quatro valores da `Resc
 diagrama. A tela fica em `/clinicas/:id/gestao/rescisoes`, e a rescisão é do CONTRATO
 (um por contrato), endereçada pelo vínculo como o contrato.
 
-**O que entra é o que a pessoa sabe; o que sai é conta.** Entram a data, o motivo, se o
-aviso foi indenizado e, quando há multa, o saldo do FGTS (que mora na Caixa e o sistema não
-tem como saber). Saem os quatro valores e os números que os explicam (dias trabalhados no
-mês, dias de aviso, avos de férias), todos guardados: são o registro do que foi pago, e
-deixam conferir de onde veio cada valor.
+**O que entra é o que a pessoa sabe; o que sai é conta.** Entram a data, o motivo e se o
+aviso foi indenizado. Saem os quatro valores e os números que os explicam (dias
+trabalhados no mês, dias de aviso, avos de férias), todos guardados: são o registro do que
+foi pago, e deixam conferir de onde veio cada valor.
+
+**As férias são as proporcionais, e não há nada a preencher sobre elas.** O RF27 as lista
+entre os quatro valores, e a CLT as deve em todo desligamento menos a justa causa. O
+cartão do mapa dizia "saldo de salário, aviso prévio, férias e multa", e lia como se a
+página cuidasse de férias; o texto agora diz o que se FAZ ali (calcular e registrar um
+desligamento), e o resultado diz "Férias proporcionais e 1/3".
+
+**O saldo do FGTS é estimado pelo contrato (19/10/2026)**, a menos que se informe o do
+extrato. Antes era obrigatório digitá-lo, e ninguém sabe esse número de cabeça. Sem ele no
+pedido, `Rescisao.estimarFgts` soma os depósitos de 8%, da admissão ao desligamento:
+
+- mês com contracheque **fechado**: o FGTS daquele contracheque (o do RF26, com o salário
+  gravado no fechamento, os adicionais, as faltas e o 13º lançado nele);
+- mês sem ele: 8% do salário do contrato, mais um doze avos de 13º (que também tem FGTS);
+  no mês da admissão, só os dias trabalhados, no mês comercial de 30 dias;
+- o mês do desligamento: 8% do saldo de salário e do aviso indenizado (Súmula 305 do TST).
+  Férias indenizadas não têm FGTS (OJ 195 da SDI-1).
+
+Cada mês é arredondado sozinho, como o depósito de verdade. A estimativa fica ABAIXO do
+extrato pelos juros e pela correção da Caixa, e pelos salários de antes de um reajuste (o
+contrato só guarda o atual); fica um pouco acima quando um 13º lançado numa folha fechada
+pagou meses que a estimativa já contou. Por isso a tela oferece "Informar o do extrato", e
+o resultado diz de onde veio a base ("sobre R$ 8.492,00 estimados"). A `Rescisao` ganhou
+`saldoFgtsEstimado`, um campo a mais em relação ao diagrama: sem ele, o recálculo não
+saberia se refaz a estimativa (o contrato pode ter mudado) ou mantém o número digitado.
+O erro `FGTS_OBRIGATORIO` deixou de existir. Testado em `CalculoDaRescisaoTest`
+(31 meses de R$ 260,00 mais R$ 432,00 do último mês dão R$ 8.492,00) e, com uma folha
+fechada de verdade, em `RescisaoServiceTest`.
 
 | Motivo | Saldo | Aviso (se indenizado) | Férias + 1/3 | Multa do FGTS |
 |---|---|---|---|---|
@@ -464,8 +523,24 @@ branches que mexem nos dois lados não colidirem no mesmo arquivo).
   `<form>` não pode ser filho de `<tr>`. O item em edição troca de chave (`editar-…`), pela
   lição do botão que trocava de `type` em `admin-e-listas.md`. Os contratos são tabela, com a
   edição numa linha a mais embaixo, como as permissões na tela de equipe.
-- O formulário do lançamento troca rótulos pela unidade da categoria ("Dias", "Horas",
-  "Percentual da hora") e preenche o cálculo padrão dela; não há prévia de total.
+- O formulário do lançamento pede os campos da FORMA da categoria (ver "O lançamento
+  guarda a REGRA"); não há prévia de total. O botão de criar provento diz "Lançar
+  benefício", que é como quem usa chama tudo o que entra no contracheque.
+- **O mapa tem um cartão por PÁGINA, e não por requisito** (19/10/2026). Descontos,
+  benefícios, fechamento e contracheques eram quatro cartões para `/gestao/folha`, e
+  viraram "Folha do mês". O grupo da folha ficou com três: folha, cálculo e rescisões.
+- **O contracheque nasce fechado**: quem é, o PDF e os quatro números, que é o que se
+  confere numa folha de várias pessoas. "Ver benefícios e descontos" abre o resto. Os
+  lançamentos ficam montados com `hidden`, e não saem da árvore, para fechar o cartão não
+  apagar um lançamento que alguém digitava; `.detalhes[hidden]` tem regra própria porque
+  o `display: grid` da classe venceria o do navegador.
+- **A competência ganhou uma frase** embaixo do seletor: é o mês trabalhado que a folha
+  paga (a de outubro é paga até o 5º dia útil de novembro). O termo fica, porque é o da
+  contabilidade e o do holerite.
+- **O cálculo volta para a folha** num botão, na mesma competência (`?folha=`, que a
+  `FolhaPage` agora lê como a `CalculoPage` já lia).
+- Admissão e desligamento usam o `DateField` (dd/mm/aaaa em qualquer navegador; ver
+  `design-system.md`).
 - A guarda de permissão da folha é de TELA e é conveniência, como a do `/admin`. Ela mora
   num componente à parte para os hooks da folha só existirem para quem pode usá-la.
 - `adminFolha` entrou na lista de permissões da tela de equipe ("Folha"), que antes a
@@ -486,7 +561,13 @@ encerrado ainda podia ser excluído, e a folha sem contracheque não dizia nada.
 
 **React Doctor** (19/10/2026, com tudo integrado): nenhum achado nos arquivos da gestão. O único
 que apareceu, o inicializador de estado do mês em `SecaoFolha`, foi corrigido. Os outros
-achados do relatório são de código anterior a esta área.
+achados do relatório são de código anterior a esta área. Na rodada dos campos por categoria
+e do FGTS estimado, o formulário da rescisão passou do limite de complexidade, e o FGTS
+saiu para `CamposDoFgts`; o relatório voltou aos 41 achados da linha de base.
+
+**Custo medido de novo** (19/10/2026, depois dos campos por categoria): `FolhaPage` 11,05 kB
+gzip, `RescisoesPage` 5,59 kB, `CalculoPage` 4,76 kB; o `DateField` é um pedaço à parte,
+dividido pelas duas que o usam. O pacote de entrada não tem nada da folha.
 
 ### Pendências
 
