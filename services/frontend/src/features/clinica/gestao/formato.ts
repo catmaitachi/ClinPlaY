@@ -35,6 +35,15 @@ export function competenciaAtual() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
+/**
+ * "contracheque-2026-10-ana-souza.pdf": o mesmo nome que o servidor põe no
+ * `Content-Disposition`, que a tela não lê (ver `lib/arquivo.ts`).
+ */
+export function nomeDoContracheque(competencia: string, nome: string) {
+  const slug = nome.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  return `contracheque-${competencia}${slug ? `-${slug}` : ''}.pdf`;
+}
+
 /** `2026-03-01` vira "01/03/2026", sem passar pelo fuso (meio-dia não vira o dia anterior). */
 export function dataCurta(iso: string) {
   return new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR');

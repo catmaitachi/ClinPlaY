@@ -3,8 +3,9 @@ import { mensagemClinica } from '../mensagens';
 
 /**
  * Os códigos da folha de pagamento. O código decide o texto, nunca a mensagem do servidor,
- * com as duas exceções declaradas no backend: o teto do desconto e a competência do
- * líquido negativo, que só o servidor sabe e que transformam um aviso numa instrução.
+ * com as exceções declaradas no backend: o teto do desconto e a competência do líquido
+ * negativo ou da folha fechada, que só o servidor sabe e que transformam um aviso numa
+ * instrução.
  */
 const MENSAGENS: Record<string, string> = {
   FOLHA_NAO_ENCONTRADA: 'Esta folha não está mais disponível. Atualize a página.',
@@ -22,9 +23,13 @@ const MENSAGENS: Record<string, string> = {
   RESCISAO_NAO_ENCONTRADA: 'Este contrato não tem rescisão registrada. Atualize a página.',
   DESLIGAMENTO_INVALIDO: 'O desligamento precisa ser entre a admissão e daqui a 90 dias.',
   FGTS_OBRIGATORIO: 'Informe o saldo do FGTS: a multa deste desligamento é calculada sobre ele.',
+  FOLHA_VAZIA: 'Esta folha não tem contracheque nenhum. Abra a folha do mês de novo para incluir quem tem contrato.',
 };
 
-const DO_SERVIDOR = new Set(['DESCONTO_EXCEDE_PROVENTOS', 'LIQUIDO_NEGATIVO', 'PERCENTUAL_INVALIDO', 'CONTRACHEQUE_COM_LANCAMENTOS']);
+const DO_SERVIDOR = new Set([
+  'DESCONTO_EXCEDE_PROVENTOS', 'LIQUIDO_NEGATIVO', 'PERCENTUAL_INVALIDO', 'CONTRACHEQUE_COM_LANCAMENTOS',
+  'DESLIGAMENTO_EM_FOLHA_FECHADA',
+]);
 
 export function mensagemGestao(erro: unknown) {
   if (erro instanceof ApiError) {

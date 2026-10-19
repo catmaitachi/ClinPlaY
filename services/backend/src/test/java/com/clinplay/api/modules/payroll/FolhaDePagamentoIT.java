@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.List;
@@ -54,6 +56,8 @@ class FolhaDePagamentoIT {
     private UUID dono;
     private UUID colega;
     private final String competencia = YearMonth.now(ZoneId.of("America/Sao_Paulo")).toString();
+    /** Os testes que conferem valores usam um mês fixo: a tabela do INSS e do IRRF é a da competência (RF26). */
+    private static final String OUTUBRO_2026 = "2026-10";
 
     @BeforeEach
     void identidades() {
@@ -142,42 +146,47 @@ class FolhaDePagamentoIT {
         String lista = chamar(get(base + "/contratos"), dono, 200);
         assertThat((List<?>) ler(lista, "$")).as("a equipe inteira, com e sem contrato").hasSize(2);
 
-        chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + competencia + "\"}"), dono, 409);
+        chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + OUTUBRO_2026 + "\"}"), dono, 409);
 
         String contrato = chamar(json(put(base + "/contratos/" + vinculoDono),
                 "{\"cargo\":\"Fisioterapeuta\",\"salarioBase\":3000.00,\"admissao\":\"2024-03-01\"}"), dono, 200);
         assertThat(numero(contrato, "$.contrato.salarioBase")).isEqualTo(3000.0);
 
-        String folha = chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + competencia + "\"}"), dono, 201);
+        String folha = chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + OUTUBRO_2026 + "\"}"), dono, 201);
         List<String> contracheques = ler(folha, "$.contracheques[*].id");
         assertThat(contracheques).as("só quem tem contrato entra").hasSize(1);
         String cc = contracheques.getFirst();
-        assertThat(numero(folha, "$.contracheques[0].valorLiquido")).isEqualTo(3000.0);
-        chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + competencia + "\"}"), dono, 200);
+        /* RF26: o líquido já sai sem o INSS (3.000 × 12% − 111,40); o IRRF a redução de 2026 zera. */
+        assertThat(numero(folha, "$.contracheques[0].valorLiquido")).isEqualTo(2751.40);
+        assertThat(numero(folha, "$.contracheques[0].calculo.inss.valor")).isEqualTo(248.60);
+        assertThat(numero(folha, "$.totais.fgts")).isEqualTo(240.0);
+        chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + OUTUBRO_2026 + "\"}"), dono, 200);
 
         String descontos = base + "/contracheques/" + cc + "/descontos";
         String comFalta = chamar(json(post(descontos),
                 "{\"categoria\":\"FALTA_INJUSTIFICADA\",\"descricao\":null,\"tipo\":\"PERCENTUAL\",\"valor\":100,\"quantidade\":2}"),
                 dono, 201);
-        assertThat(numero(comFalta, "$.totalDescontos")).isEqualTo(200.0);
-        assertThat(numero(comFalta, "$.valorLiquido")).isEqualTo(2800.0);
+        /* 200 de faltas, e o INSS de 2.800: 227,68. */
+        assertThat(numero(comFalta, "$.totalDescontos")).isEqualTo(427.68);
+        assertThat(numero(comFalta, "$.valorLiquido")).isEqualTo(2572.32);
         String faltaId = ler(comFalta, "$.lancamentos[0].id");
 
         String estouro = chamar(json(post(descontos),
                 "{\"categoria\":\"ADIANTAMENTO_SALARIAL\",\"descricao\":null,\"tipo\":\"FIXO\",\"valor\":2900,\"quantidade\":1}"),
                 dono, 409);
         assertThat((String) ler(estouro, "$.codigo")).isEqualTo("DESCONTO_EXCEDE_PROVENTOS");
-        assertThat((String) ler(estouro, "$.mensagem")).contains("2.800,00");
+        assertThat((String) ler(estouro, "$.mensagem")).contains("2.572,32");
 
         String editada = chamar(json(put(descontos + "/" + faltaId),
                 "{\"categoria\":\"FALTA_INJUSTIFICADA\",\"descricao\":\"dias 12 a 14\",\"tipo\":\"PERCENTUAL\",\"valor\":100,\"quantidade\":3}"),
                 dono, 200);
-        assertThat(numero(editada, "$.totalDescontos")).isEqualTo(300.0);
+        /* 300 de faltas e o INSS de 2.700: 218,68. */
+        assertThat(numero(editada, "$.totalDescontos")).isEqualTo(518.68);
 
         String comAdiantamento = chamar(json(post(descontos),
                 "{\"categoria\":\"ADIANTAMENTO_SALARIAL\",\"descricao\":null,\"tipo\":\"FIXO\",\"valor\":1000,\"quantidade\":1}"),
                 dono, 201);
-        assertThat(numero(comAdiantamento, "$.valorLiquido")).isEqualTo(1700.0);
+        assertThat(numero(comAdiantamento, "$.valorLiquido")).isEqualTo(1481.32);
 
         /* Com R$ 1.000 a falta vira 100 (ela é percentual do dia), mas o adiantamento continua
            1.000 fixo: 1.100 de descontos num salário de 1.000. */
@@ -189,18 +198,44 @@ class FolhaDePagamentoIT {
                 "{\"cargo\":\"Fisioterapeuta\",\"salarioBase\":4500.00,\"admissao\":\"2024-03-01\"}"), dono, 200);
         assertThat(numero(reajuste, "$.contrato.salarioBase")).isEqualTo(4500.0);
         String relida = chamar(get(base + "/folhas/" + ler(folha, "$.id")), dono, 200);
-        /* 4.500 menos três faltas (450) menos o adiantamento (1.000). */
-        assertThat(numero(relida, "$.contracheques[0].valorLiquido")).as("o reajuste refaz a folha aberta").isEqualTo(3050.0);
+        /* 4.500 menos três faltas (450), o adiantamento (1.000) e o INSS de 4.050 (374,60). */
+        assertThat(numero(relida, "$.contracheques[0].valorLiquido")).as("o reajuste refaz a folha aberta").isEqualTo(2675.40);
 
         String semFalta = chamar(delete(descontos + "/" + faltaId), dono, 200);
-        assertThat(numero(semFalta, "$.valorLiquido")).isEqualTo(3500.0);
+        /* 4.500 − 1.000 − 431,51 de INSS. */
+        assertThat(numero(semFalta, "$.valorLiquido")).isEqualTo(3068.49);
 
         chamar(delete(base + "/contratos/" + vinculoDono), dono, 409);
 
-        jdbc.update("update clinplay.folhas_pagamento set fechada = true where id = ?::uuid", (String) ler(folha, "$.id"));
+        /* RF28: fechar grava o salário de cada contracheque e trava a folha. */
+        String folhaId = ler(folha, "$.id");
+        chamar(post(base + "/folhas/" + folhaId + "/fechamento"), colega, 403);
+        String fechamento = chamar(post(base + "/folhas/" + folhaId + "/fechamento"), dono, 200);
+        assertThat((Boolean) ler(fechamento, "$.fechada")).isTrue();
+        assertThat(numero(fechamento, "$.contracheques[0].valorLiquido")).isEqualTo(3068.49);
+        assertThat(jdbc.queryForObject("select salario_no_fechamento from clinplay.contracheques where id = ?::uuid",
+                BigDecimal.class, cc)).isEqualByComparingTo("4500.00");
+        String deNovo = chamar(post(base + "/folhas/" + folhaId + "/fechamento"), dono, 409);
+        assertThat((String) ler(deNovo, "$.codigo")).isEqualTo("FOLHA_FECHADA");
+
         String fechada = chamar(json(post(descontos),
                 "{\"categoria\":\"ATRASO\",\"descricao\":null,\"tipo\":\"PERCENTUAL\",\"valor\":100,\"quantidade\":1}"), dono, 409);
         assertThat((String) ler(fechada, "$.codigo")).isEqualTo("FOLHA_FECHADA");
+
+        /* O reajuste depois do fechamento não mexe no mês fechado: nem no salário, nem no líquido. */
+        chamar(json(put(base + "/contratos/" + vinculoDono),
+                "{\"cargo\":\"Fisioterapeuta\",\"salarioBase\":9000.00,\"admissao\":\"2024-03-01\"}"), dono, 200);
+        String depois = chamar(get(base + "/folhas/" + folhaId), dono, 200);
+        assertThat(numero(depois, "$.contracheques[0].salarioBase")).isEqualTo(4500.0);
+        assertThat(numero(depois, "$.contracheques[0].valorLiquido")).isEqualTo(3068.49);
+
+        /* RF29: o comprovante em PDF, só para quem administra a folha. */
+        MvcResult pdf = mvc.perform(get(base + "/contracheques/" + cc + "/pdf").with(fisio(dono))).andReturn();
+        assertThat(pdf.getResponse().getStatus()).isEqualTo(200);
+        assertThat(pdf.getResponse().getContentType()).isEqualTo("application/pdf");
+        assertThat(pdf.getResponse().getHeader("Content-Disposition")).contains("contracheque-2026-10");
+        assertThat(new String(pdf.getResponse().getContentAsByteArray(), 0, 5, StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
+        chamar(get(base + "/contracheques/" + cc + "/pdf"), colega, 403);
 
         List<String> eventos = jdbc.queryForList("""
                 select descricao from clinplay.eventos_historico
@@ -230,6 +265,8 @@ class FolhaDePagamentoIT {
         chamar(json(post("/api/clinicas/" + outra + "/contracheques/" + cc + "/descontos"),
                 "{\"categoria\":\"ATRASO\",\"descricao\":null,\"tipo\":\"PERCENTUAL\",\"valor\":100,\"quantidade\":1}"), dono, 404);
         chamar(get(base + "/folhas"), UUID.randomUUID(), 404);
+        chamar(get("/api/clinicas/" + outra + "/contracheques/" + cc + "/pdf"), dono, 404);
+        chamar(post("/api/clinicas/" + outra + "/folhas/" + ler(folha, "$.id") + "/fechamento"), dono, 404);
     }
 
     @Test
@@ -239,7 +276,7 @@ class FolhaDePagamentoIT {
         String base = "/api/clinicas/" + clinicaId;
         chamar(json(put(base + "/contratos/" + vinculoDe(clinicaId, dono)),
                 "{\"cargo\":\"Fisioterapeuta\",\"salarioBase\":3000.00,\"admissao\":\"2024-03-01\"}"), dono, 200);
-        String folha = chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + competencia + "\"}"), dono, 201);
+        String folha = chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + OUTUBRO_2026 + "\"}"), dono, 201);
         String cc = base + "/contracheques/" + ler(folha, "$.contracheques[0].id");
 
         String comHoraExtra = chamar(json(post(cc + "/proventos"),
@@ -253,9 +290,11 @@ class FolhaDePagamentoIT {
                 dono, 400);
 
         String comAdiantamento = chamar(json(post(cc + "/descontos"),
-                "{\"categoria\":\"ADIANTAMENTO_SALARIAL\",\"descricao\":null,\"tipo\":\"FIXO\",\"valor\":3100,\"quantidade\":1}"),
+                "{\"categoria\":\"ADIANTAMENTO_SALARIAL\",\"descricao\":null,\"tipo\":\"FIXO\",\"valor\":2900,\"quantidade\":1}"),
                 dono, 201);
-        assertThat(numero(comAdiantamento, "$.valorLiquido")).isEqualTo(104.55);
+        /* 3.204,55 − 2.900 − 273,15 de INSS (a hora extra é salário e entra na base). */
+        assertThat(numero(comAdiantamento, "$.valorLiquido")).isEqualTo(31.40);
+        assertThat(numero(comAdiantamento, "$.calculo.remuneracao")).isEqualTo(3204.55);
 
         String recusa = chamar(delete(cc + "/proventos/" + horaExtra), dono, 409);
         assertThat((String) ler(recusa, "$.codigo")).isEqualTo("LIQUIDO_NEGATIVO");
@@ -303,6 +342,11 @@ class FolhaDePagamentoIT {
         chamar(delete(base + "/rescisoes/" + vinculo), dono, 404);
         String devolvido = chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + competencia + "\"}"), dono, 200);
         assertThat((List<?>) ler(devolvido, "$.contracheques")).as("abrir de novo completa a folha").hasSize(1);
+
+        /* RF28: com o mês fechado, o desligamento nele pagaria os mesmos dias duas vezes. */
+        chamar(post(base + "/folhas/" + folhaId + "/fechamento"), dono, 200);
+        String noMesFechado = chamar(json(post(base + "/rescisoes/" + vinculo + "/simulacao"), corpo), dono, 409);
+        assertThat((String) ler(noMesFechado, "$.codigo")).isEqualTo("DESLIGAMENTO_EM_FOLHA_FECHADA");
     }
 
     @Test

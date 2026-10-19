@@ -1,0 +1,1 @@
+export { FechamentoDaFolha } from './FechamentoDaFolha';

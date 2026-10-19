@@ -1,0 +1,1 @@
+export { CalculoPage } from './CalculoPage';

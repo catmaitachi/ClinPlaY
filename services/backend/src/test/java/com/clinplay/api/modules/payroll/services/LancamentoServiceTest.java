@@ -85,15 +85,18 @@ class LancamentoServiceTest {
     }
 
     @Test
-    @DisplayName("lançar uma falta soma o desconto, devolve o contracheque somado e registra no histórico")
+    @DisplayName("lançar uma falta soma o desconto, refaz o INSS, devolve o contracheque somado e registra no histórico")
     void criaFalta() {
         contrachequeAberto();
 
         ContrachequeResponse resposta = servico.criar(clinica.getId(), usuario, contracheque.getId(), DESCONTO,
                 pedido(CategoriaLancamento.FALTA_INJUSTIFICADA, " dia 12 ", TipoLancamento.PERCENTUAL, "100", "2"));
 
-        assertThat(resposta.totalDescontos()).isEqualByComparingTo("200.00");
-        assertThat(resposta.valorLiquido()).isEqualByComparingTo("2800.00");
+        /* 200 de faltas, e o INSS cai para o de 2.800: 2.800 × 9% − 24,32 = 227,68. */
+        assertThat(resposta.calculo().descontosLancados()).isEqualByComparingTo("200.00");
+        assertThat(resposta.calculo().inss().valor()).isEqualByComparingTo("227.68");
+        assertThat(resposta.totalDescontos()).isEqualByComparingTo("427.68");
+        assertThat(resposta.valorLiquido()).isEqualByComparingTo("2572.32");
         assertThat(resposta.lancamentos()).singleElement().satisfies(l -> {
             assertThat(l.descricao()).as("aparada").isEqualTo("dia 12");
             assertThat(l.natureza()).isEqualTo(DESCONTO);
@@ -173,7 +176,7 @@ class LancamentoServiceTest {
     }
 
     @Test
-    @DisplayName("desconto que deixaria o líquido negativo é recusado, e a mensagem diz quanto cabe")
+    @DisplayName("desconto que deixaria o líquido negativo é recusado, e a mensagem diz quanto cabe depois do INSS")
     void liquidoNegativo() {
         contrachequeAberto(salvo(contracheque, CategoriaLancamento.ADIANTAMENTO_SALARIAL, TipoLancamento.FIXO, "2500", "1"));
 
@@ -181,7 +184,8 @@ class LancamentoServiceTest {
                 pedido(CategoriaLancamento.PENSAO_ALIMENTICIA, null, TipoLancamento.FIXO, "600", "1")))
                 .satisfies(e -> {
                     assertThat(codigo(e)).isEqualTo("DESCONTO_EXCEDE_PROVENTOS");
-                    assertThat(e.getMessage()).contains("500,00");
+                    /* 3.000 − 2.500 − 248,60 de INSS. */
+                    assertThat(e.getMessage()).contains("251,40");
                 });
         verify(lancamentos, never()).save(any());
         verifyNoInteractions(historico);
@@ -198,9 +202,10 @@ class LancamentoServiceTest {
         ContrachequeResponse resposta = servico.atualizar(clinica.getId(), usuario, contracheque.getId(), atraso.getId(),
                 DESCONTO, pedido(CategoriaLancamento.ATRASO, null, TipoLancamento.PERCENTUAL, "100", "4.4"));
 
-        /* 4,4 horas de 3000/220 = 60,00. */
-        assertThat(resposta.totalDescontos()).isEqualByComparingTo("60.00");
-        assertThat(resposta.valorLiquido()).isEqualByComparingTo("2940.00");
+        /* 4,4 horas de 3000/220 = 60,00; o INSS de 2.940 é 352,80 − 111,40 = 241,40. */
+        assertThat(resposta.calculo().descontosLancados()).isEqualByComparingTo("60.00");
+        assertThat(resposta.totalDescontos()).isEqualByComparingTo("301.40");
+        assertThat(resposta.valorLiquido()).isEqualByComparingTo("2698.60");
     }
 
     @Test
@@ -228,7 +233,7 @@ class LancamentoServiceTest {
         ContrachequeResponse resposta = servico.excluir(clinica.getId(), usuario, contracheque.getId(), adiantamento.getId(),
                 DESCONTO);
 
-        assertThat(resposta.totalDescontos()).isEqualByComparingTo("100.00");
+        assertThat(resposta.calculo().descontosLancados()).isEqualByComparingTo("100.00");
         assertThat(resposta.lancamentos()).extracting(ContrachequeResponse.LancamentoResponse::id).containsExactly(falta.getId());
         verify(lancamentos).delete(adiantamento);
     }
@@ -245,7 +250,8 @@ class LancamentoServiceTest {
 
         /* 10 horas a 150% de 3000/220 = 204,545... */
         assertThat(resposta.totalProventos()).isEqualByComparingTo("3204.55");
-        assertThat(resposta.totalDescontos()).isEqualByComparingTo("0.00");
+        assertThat(resposta.calculo().descontosLancados()).isEqualByComparingTo("0.00");
+        assertThat(resposta.calculo().remuneracao()).as("a hora extra é salário").isEqualByComparingTo("3204.55");
         assertThat(resposta.lancamentos()).singleElement()
                 .satisfies(l -> assertThat(l.natureza()).isEqualTo(NaturezaLancamento.PROVENTO));
     }

@@ -47,4 +47,13 @@ public class FolhaController {
         return folhas.detalhar(clinicaId, UsuarioAutenticado.id(jwt), folhaId);
     }
 
+    /**
+     * Fecha a folha (RF28). Um recurso "fechamento" e não um PATCH em {@code fechada}: não é
+     * um campo que se edita, é um evento que grava o salário de cada um e não volta atrás.
+     */
+    @PostMapping("/{folhaId}/fechamento")
+    FolhaResponse fechar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId, @PathVariable UUID folhaId) {
+        return folhas.fechar(clinicaId, UsuarioAutenticado.id(jwt), folhaId);
+    }
+
 }

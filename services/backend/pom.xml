@@ -79,6 +79,13 @@
 			<artifactId>lombok</artifactId>
 			<optional>true</optional>
 		</dependency>
+		<!-- Contracheque em PDF (RF29). PDFBox e não iText: licença Apache, a mesma do Spring;
+		     o iText é AGPL. A versão é fixa porque o Spring Boot não gerencia esta dependência. -->
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>3.0.8</version>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa-test</artifactId>

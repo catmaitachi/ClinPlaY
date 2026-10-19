@@ -6,6 +6,7 @@ import { Simbolo } from '../../../../../components/ui/Simbolo/Simbolo';
 import { competenciaAtual, nomeDaCompetencia } from '../../formato';
 import type { FolhaAtual } from '../../hooks/useGestao';
 import { CartaoContracheque } from '../CartaoContracheque/CartaoContracheque';
+import { FechamentoDaFolha } from '../FechamentoDaFolha/FechamentoDaFolha';
 import styles from '../../gestao.module.css';
 
 /**
@@ -26,12 +27,13 @@ function mesesAbriveis() {
  *
  * Abrir de novo um mês já aberto COMPLETA a folha com quem foi contratado depois, e não
  * mexe no que já estava: é o mesmo gesto, sem um segundo botão para a mesma ideia.
+ *
+ * Fechar (RF28) mora em `FechamentoDaFolha`, logo acima dos contracheques.
  */
 export function SecaoFolha({ clinicaId, folha }: { clinicaId: string; folha: FolhaAtual }) {
   const [novo, setNovo] = useState(competenciaAtual);
   const lista = folha.folhas.dados;
-  const atual = lista?.find((f) => f.id === folha.folhaId);
-  const fechada = !!atual?.fechada;
+  const detalhe = folha.detalhe.dados;
 
   function abrir(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -61,18 +63,28 @@ export function SecaoFolha({ clinicaId, folha }: { clinicaId: string; folha: Fol
       {lista && lista.length === 0 && <p className={styles.vazio}>Nenhuma folha ainda. Escolha o mês e abra a primeira.</p>}
       {folha.detalhe.erro && <Callout tom="erro" role="alert">{folha.detalhe.erro}</Callout>}
       {folha.detalhe.carregando && <p role="status">Carregando folha…</p>}
-      {fechada && <Callout tom="info">Esta folha foi fechada e não aceita mais alterações.</Callout>}
-      {folha.detalhe.dados && folha.contracheques.length === 0 && (
-        <p className={styles.vazio}>Nenhum contracheque nesta folha.</p>
-      )}
-      {folha.detalhe.dados && folha.contracheques.length > 0 && (
-        <ul className={styles.contracheques} aria-label={`Contracheques de ${nomeDaCompetencia(folha.detalhe.dados.competencia)}`}>
-          {folha.contracheques.map((c) => (
-            <CartaoContracheque key={c.id} clinicaId={clinicaId} contracheque={c} fechada={fechada}
-              aoAtualizar={folha.atualizarContracheque} />
-          ))}
-        </ul>
-      )}
+      {detalhe && <ContrachequesDaFolha clinicaId={clinicaId} folha={folha} competencia={detalhe.competencia} />}
     </section>
   );
+}
+
+type ContrachequesDaFolhaProps = { clinicaId: string; folha: FolhaAtual; competencia: string };
+
+/** A folha escolhida, já carregada: o fechamento (RF28) e um cartão por contracheque. */
+function ContrachequesDaFolha({ clinicaId, folha, competencia }: ContrachequesDaFolhaProps) {
+  const { contracheques, fechada } = folha;
+  return <>
+    <FechamentoDaFolha folha={folha} competencia={competencia} />
+    {contracheques.length === 0 ? (
+      <p className={styles.vazio}>Nenhum contracheque nesta folha.</p>
+    ) : (
+      <ul className={styles.contracheques} aria-label={`Contracheques de ${nomeDaCompetencia(competencia)}`}>
+        {contracheques.map((c) => (
+          <CartaoContracheque key={c.id} clinicaId={clinicaId} contracheque={c} fechada={fechada}
+            competencia={competencia} aoAtualizar={folha.atualizarContracheque}
+            hrefCalculo={`/clinicas/${clinicaId}/gestao/calculo?folha=${folha.folhaId}&pessoa=${c.funcionario.vinculoId}`} />
+        ))}
+      </ul>
+    )}
+  </>;
 }

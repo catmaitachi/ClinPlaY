@@ -57,4 +57,38 @@ public interface ContrachequeRepository extends JpaRepository<Contracheque, UUID
 
     boolean existsByContratoId(UUID contratoId);
 
+    /**
+     * Os contracheques de uma folha que vai fechar (RF28), travados: o mesmo cadeado que um
+     * lançamento pega antes de escrever. Quem lança espera o fechamento terminar e então lê a
+     * folha fechada; quem fecha espera o lançamento terminar e o soma junto.
+     *
+     * <p>Sem {@code join fetch}: no Postgres a trava se estenderia às linhas juntadas (o
+     * contrato, o vínculo, a pessoa), e não há motivo para travar o perfil de ninguém.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select c from Contracheque c
+            where c.folha.id = :folhaId
+            """)
+    List<Contracheque> daFolhaParaEscrita(UUID folhaId);
+
+    /**
+     * Um contracheque com tudo o que o comprovante em PDF mostra (RF29): a folha e a clínica,
+     * o contrato e a pessoa. Pelo par, como toda leitura da folha.
+     */
+    @Query("""
+            select c from Contracheque c
+              join fetch c.folha f join fetch f.clinica
+              join fetch c.contrato ct join fetch ct.clinProfissional v join fetch v.profissional
+            where c.id = :id and f.clinica.id = :clinicaId
+            """)
+    Optional<Contracheque> paraDocumento(UUID id, UUID clinicaId);
+
+    /** Os contracheques de folhas FECHADAS de um contrato: o que já foi pago a essa pessoa. */
+    @Query("""
+            select c from Contracheque c join fetch c.folha f
+            where c.contrato.id = :contratoId and f.fechada = true
+            """)
+    List<Contracheque> fechadosDoContrato(UUID contratoId);
+
 }

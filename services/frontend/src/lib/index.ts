@@ -1,5 +1,6 @@
 export { supabase } from './supabase';
-export { api, ApiError } from './api';
+export { api, apiArquivo, ApiError } from './api';
+export { salvarArquivo } from './arquivo';
 export {
   enviarAvatar,
   avatarEmAltaResolucao,

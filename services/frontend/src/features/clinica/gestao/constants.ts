@@ -30,10 +30,10 @@ export const GRUPOS_GESTAO: readonly GrupoGestao[] = [
     areas: [
       { id: 'descontos', titulo: 'Descontos', descricao: 'Faltas, atrasos, adiantamentos e pensão alimentícia.', rota: '/gestao/folha', permissao: 'adminFolha' },
       { id: 'beneficios', titulo: 'Benefícios e adicionais', descricao: 'Vales, plano de saúde, horas extras e adicionais.', rota: '/gestao/folha', permissao: 'adminFolha' },
-      { id: 'calculo', titulo: 'Cálculo do salário', descricao: 'Proventos, descontos legais e líquido de cada um.', permissao: 'adminFolha' },
+      { id: 'calculo', titulo: 'Cálculo do salário', descricao: 'Proventos, descontos legais e líquido de cada um.', rota: '/gestao/calculo', permissao: 'adminFolha' },
       { id: 'rescisoes', titulo: 'Rescisões', descricao: 'Saldo de salário, aviso prévio, férias e multa.', rota: '/gestao/rescisoes', permissao: 'adminFolha' },
-      { id: 'fechamento', titulo: 'Fechar a folha', descricao: 'Encerra o mês e trava os lançamentos.', permissao: 'adminFolha' },
-      { id: 'contracheques', titulo: 'Contracheque em PDF', descricao: 'O comprovante de cada profissional.', permissao: 'adminFolha' },
+      { id: 'fechamento', titulo: 'Fechar a folha', descricao: 'Encerra o mês e trava os lançamentos.', rota: '/gestao/folha', permissao: 'adminFolha' },
+      { id: 'contracheques', titulo: 'Contracheque em PDF', descricao: 'O comprovante de cada profissional.', rota: '/gestao/folha', permissao: 'adminFolha' },
     ],
   },
   {

@@ -41,6 +41,10 @@ import lombok.RequiredArgsConstructor;
  * desligamento em folha aberta sai, porque o saldo de salário passa a ser pago na rescisão.
  * Desfazer devolve o contrato à vigência; quem quiser o contracheque de volta abre a folha
  * daquele mês de novo, o que a completa.
+ *
+ * <p><b>O desligamento não cai num mês já fechado</b> (RF28): o contracheque fechado pagou o
+ * mês inteiro, e a rescisão pagaria os mesmos dias de novo como saldo de salário. A recusa
+ * vem já na simulação, para quem calcula saber antes de preencher o resto.
  */
 @Service
 @RequiredArgsConstructor
@@ -71,6 +75,7 @@ public class RescisaoService {
         ContratoTrabalho contrato = contratoDe(clinicaId, vinculoId);
         Rescisao simulada = new Rescisao(contrato);
         aplicar(simulada, contrato, requisicao);
+        recusarMesFechado(contrato, YearMonth.from(requisicao.desligamentoEm()));
         simulada.calcular();
         return RescisaoResponse.de(simulada);
     }
@@ -86,6 +91,7 @@ public class RescisaoService {
             rescisao = new Rescisao(contrato);
         }
         aplicar(rescisao, contrato, requisicao);
+        recusarMesFechado(contrato, YearMonth.from(requisicao.desligamentoEm()));
         rescisao.calcular();
         tirarDasFolhasAbertas(contrato, YearMonth.from(requisicao.desligamentoEm()));
         contrato.setDemissao(requisicao.desligamentoEm());
@@ -123,6 +129,17 @@ public class RescisaoService {
             }
             contracheques.delete(contracheque);
         }
+    }
+
+    /** O mês do desligamento, ou um depois dele, já tem contracheque fechado: ver o cabeçalho. */
+    private void recusarMesFechado(ContratoTrabalho contrato, YearMonth mesDoDesligamento) {
+        contracheques.fechadosDoContrato(contrato.getId()).stream()
+                .map(c -> c.getFolha().getCompetencia())
+                .filter(competencia -> !competencia.isBefore(mesDoDesligamento))
+                .max(YearMonth::compareTo)
+                .ifPresent(competencia -> {
+                    throw FolhaErros.desligamentoEmFolhaFechada(HistoricoDaFolha.nome(competencia));
+                });
     }
 
     /** O contrato do vínculo, pelo par: um vínculo de outra clínica responde como inexistente. */

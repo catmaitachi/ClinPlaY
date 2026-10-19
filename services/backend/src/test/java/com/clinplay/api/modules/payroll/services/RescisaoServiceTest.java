@@ -190,4 +190,45 @@ class RescisaoServiceTest {
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("RESCISAO_NAO_ENCONTRADA"));
     }
 
+    // ---------------------------------------------------------------- RF28, folha fechada
+
+    private void folhaFechadaEm(YearMonth competencia) {
+        var fechada = folha(clinica, competencia);
+        fechada.setFechada(true);
+        when(contracheques.fechadosDoContrato(contrato.getId())).thenReturn(List.of(contracheque(fechada, contrato)));
+    }
+
+    @Test
+    @DisplayName("desligar no mês de uma folha já fechada é recusado: o mês foi pago, e o saldo pagaria de novo")
+    void desligamentoEmMesFechado() {
+        folhaFechadaEm(YearMonth.from(hoje));
+
+        assertThatThrownBy(() -> servico.salvar(clinica.getId(), usuario, vinculo, semJustaCausa(new BigDecimal("6000"))))
+                .satisfies(e -> {
+                    assertThat(codigo(e)).isEqualTo("DESLIGAMENTO_EM_FOLHA_FECHADA");
+                    assertThat(e.getMessage()).contains(String.valueOf(hoje.getYear()));
+                });
+        assertThat(contrato.getDemissao()).isNull();
+        verify(rescisoes, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("a simulação já avisa, antes de alguém preencher o resto")
+    void simulacaoEmMesFechado() {
+        folhaFechadaEm(YearMonth.from(hoje));
+
+        assertThatThrownBy(() -> servico.simular(clinica.getId(), usuario, vinculo, semJustaCausa(new BigDecimal("6000"))))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("DESLIGAMENTO_EM_FOLHA_FECHADA"));
+    }
+
+    @Test
+    @DisplayName("folha fechada de um mês ANTERIOR ao desligamento não impede: aquele mês foi pago e acabou")
+    void mesFechadoAnterior() {
+        folhaFechadaEm(YearMonth.from(hoje).minusMonths(1));
+
+        RescisaoResponse simulada = servico.simular(clinica.getId(), usuario, vinculo, semJustaCausa(new BigDecimal("6000")));
+
+        assertThat(simulada.multaRescisoria()).isEqualByComparingTo("2400.00");
+    }
+
 }

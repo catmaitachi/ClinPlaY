@@ -120,3 +120,22 @@
 .competencia { display: flex; flex-wrap: wrap; align-items: end; gap: var(--cp-space-4); }
 .competencia > * { flex: 1 1 14rem; min-width: 0; }
 .competencia > button { flex: 0 0 auto; }
+
+/* ---- Cálculo do salário (RF26) ---- */
+
+/* Dinheiro em coluna alinha à direita: é o que deixa comparar o líquido de uma pessoa com o
+   da outra de relance. `.tabela td.dinheiro` porque a regra de alinhamento da tabela
+   (`.tabela th, .tabela td`) vem de `admin.module.css` com especificidade de classe mais
+   elemento, e uma classe sozinha perderia em silêncio. */
+.tabela th.dinheiro, .tabela td.dinheiro { text-align: right; white-space: nowrap; }
+
+/* A memória de cálculo, aberta na linha de baixo da tabela. Recuo à esquerda e o fio do
+   lado dizem "isto é o detalhe da linha de cima" sem uma caixa a mais. O fio tem a
+   espessura de todos os outros do sistema. */
+.memoria {
+  display: grid;
+  gap: var(--cp-space-5);
+  padding: var(--cp-space-4) 0 var(--cp-space-4) var(--cp-space-4);
+  border-inline-start: 1px solid var(--cp-border);
+  min-width: 0;
+}

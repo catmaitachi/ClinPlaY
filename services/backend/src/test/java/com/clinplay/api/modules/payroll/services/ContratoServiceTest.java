@@ -146,7 +146,8 @@ class ContratoServiceTest {
         servico.salvar(clinica.getId(), usuario, contrato.getClinProfissional().getId(), pedido("4000.00"));
 
         assertThat(aberto.getTotalProventos()).isEqualByComparingTo("4000.00");
-        assertThat(aberto.getValorLiquido()).isEqualByComparingTo("3500.00");
+        /* 4.000 − 500 − 368,60 de INSS (4.000 × 12% − 111,40); o IRRF a redução zera. */
+        assertThat(aberto.getValorLiquido()).isEqualByComparingTo("3131.40");
         verify(historico).contrato(gerente, TipoEvento.EDITOU, "Ana");
     }
 

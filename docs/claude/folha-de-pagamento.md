@@ -2,8 +2,10 @@
 
 Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão. Cobre a
 página do gerente (`/clinicas/:id/gestao`) e a folha de pagamento: contratos, folhas,
-contracheques, os lançamentos do RF24 (benefícios e adicionais) e do RF25 (descontos), e
-as rescisões do RF27. Os números de RF são os da lista de
+contracheques, os lançamentos do RF24 (benefícios e adicionais) e do RF25 (descontos), o
+cálculo do salário do RF26 (descontos legais e líquido final), as rescisões do RF27, o
+fechamento da folha do RF28 e o contracheque em PDF do RF29. Os números de RF são os da
+lista de
 requisitos atual, `Artefatos/Requistos.pdf` no repositório da PUC, e não os do
 `docs/Documento de Visao.md`, que ficou para trás.
 
@@ -13,7 +15,8 @@ requisitos atual, `Artefatos/Requistos.pdf` no repositório da PUC, e não os do
 10/10/2026) diz "folha de pagamento, contracheque, contrato de trabalho, rescisão: fora", e
 a divergência D21 do plano mestre manda tirar a permissão de folha. A lista de requisitos da
 disciplina continua pedindo o RF24 a RF29, e o Davi pediu RF24, RF25 e RF27 em 18/10/2026.
-O código foi feito; **a spec não foi alterada**, porque mudar uma decisão do Lucas não é
+O RF26, o RF28 e o RF29 vieram em 19/10/2026, na branch `financeiroGerente`. O código foi
+feito; **a spec não foi alterada**, porque mudar uma decisão do Lucas não é
 efeito colateral de uma task. Enquanto alguém não decidir, a spec e este módulo se
 contradizem, e quem integrar precisa escolher um dos dois.
 
@@ -67,8 +70,7 @@ clínica ainda não tem fuso próprio). Na tela é um `<select>` dos últimos do
 próximo, e não `<input type="month">`, que Firefox e Safari de desktop mostram como texto
 livre.
 
-**Fechar a folha é o RF28 e não existe.** Toda folha nasce e fica aberta; a regra de folha
-fechada já está em todas as escritas e testada, para o RF28 só precisar virar o campo.
+Folha fechada (RF28, seção própria abaixo) não completa: `FOLHA_FECHADA`.
 
 ### O lançamento guarda a REGRA, e o servidor faz a conta
 
@@ -144,10 +146,224 @@ O teto do percentual de provento é 300% da base (hora extra de domingo paga 200
 folga). **Tirar um provento pode deixar o líquido negativo**, quando ele sustentava os
 descontos, e a remoção é recusada (`LIQUIDO_NEGATIVO`) com a linha intacta.
 
-**Simplificações deliberadas**, que o RF26 (cálculo com os descontos legais) deve rever: o
-benefício é tratado como provento que entra no líquido (o vale pago em cartão, fora do
-holerite, não se lança aqui); o DSR sobre horas extras e adicional noturno não é calculado;
-e o décimo terceiro é lançado como provento do mês, sem separar primeira e segunda parcela.
+**Simplificações deliberadas**: o benefício é tratado como provento que entra no líquido (o
+vale pago em cartão, fora do holerite, não se lança aqui); o DSR sobre horas extras e
+adicional noturno não é calculado; e o décimo terceiro é lançado como provento do mês, sem
+separar primeira e segunda parcela. O RF26 reviu o que dependia dele: benefício fica fora da
+base do INSS e do IRRF, e o 13º tem INSS e IRRF à parte (ver a seção do RF26).
+
+### Cálculo do salário (RF26): os descontos legais entram no líquido
+
+O RF26 pede que o gerente veja "o cálculo feito pelo sistema dos proventos, descontos
+legais e valor líquido final com base nas regras contratuais e eventos do mês". O salário
+em si já se mantinha pelo contrato; o que faltava era a conta. **Os descontos legais passaram
+a fazer parte de todo contracheque**: os três totais do diagrama (`totalProventos`,
+`totalDescontos`, `valorLiquido`) agora incluem INSS e IRRF, e o líquido é o final. Não há
+lançamento "INSS" nem coluna nova: o legal é CONTA, como o salário base, que também não é
+lançamento.
+
+**Uma cópia só da regra: `CalculoDoSalario`** (modelo puro, sem banco e sem Spring, como a
+`Rescisao`). O `Contracheque.recalcular` grava os totais saídos dele a cada escrita, e a
+leitura (`ContrachequeResponse`) refaz a mesma conta com as mesmas entradas (salário,
+linhas, competência) para montar a memória de cálculo, e responde os totais DELA, não os das
+colunas. Para folha aberta dá o mesmo número; a diferença é que a tela nunca mostra um total
+que não fecha com as linhas embaixo dele (contracheque gravado antes do RF26 tinha o líquido
+sem INSS, e a próxima escrita regrava). A folha fechada (RF28) responde o gravado.
+
+**A incidência é da categoria** (`Incidencia`, no `CategoriaLancamento`, ao lado da
+natureza e da unidade), e não escolha de quem lança:
+
+| Categoria | Incidência | Efeito |
+|---|---|---|
+| Adicionais, hora extra, comissão, "outro provento" | `REMUNERACAO` | somam na base do INSS, do IRRF e do FGTS |
+| Falta, atraso | `REMUNERACAO` | tiram da base (reduzem o salário pago) |
+| Pensão alimentícia | `DEDUCAO_IR` | dedução legal do IRRF; não mexe no INSS |
+| 13º | `DECIMO_TERCEIRO` | INSS e IRRF calculados à parte; FGTS junto |
+| Vales, plano, adiantamento, "outro desconto" | `NENHUMA` | fora das bases (benefício não é salário; adiantamento é salário já pago) |
+
+"Outro provento" presume-se salário (CLT, art. 457) até alguém dizer o contrário. A
+incidência vai na resposta de cada lançamento, para a memória dizer "fora da base do INSS"
+sem a tela guardar uma cópia da tabela.
+
+**As tabelas moram no código** (`TabelasLegais`), por vigência, e as antigas ficam: a folha
+de um mês passado se calcula com a tabela daquele mês. São lei, mudam uma ou duas vezes por
+ano, e uma tabela no banco pediria uma tela para um dado que nenhuma clínica deve editar.
+Tabela nova é um commit. Hoje: INSS de 2024, 2025 e 2026 (Portaria Interministerial MPS/MF
+nº 13/2026: 7,5% até R$ 1.621,00, 9%, 12% e 14% até o teto de R$ 8.475,55) e IRRF de
+fevereiro de 2024, maio de 2025 e janeiro de 2026 (a mesma tabela de 2025, com a redução da
+Lei 15.270/2025). A tabela vale pela COMPETÊNCIA (a lei olha o mês do pagamento; os dois só
+diferem na virada de tabela). Competência anterior à primeira vigência usa a primeira.
+
+**A conta, na ordem do holerite**, cada valor uma fração arredondada uma vez, meio centavo
+para cima:
+
+1. **INSS** sobre a remuneração (salário, adicionais, menos faltas e atrasos), até o teto,
+   como `base × alíquota − parcela a deduzir`. As faixas guardam a parcela porque é assim
+   que a tela mostra a conta numa linha que fecha no centavo; somar parcelas arredondadas
+   faixa a faixa erraria um centavo em boa parte dos salários. O teste confere que as
+   parcelas são as das faixas.
+2. **IRRF** sobre a remuneração menos o MAIOR entre as deduções legais (INSS mais pensão) e
+   o desconto simplificado (R$ 607,20): o imposto só cresce com a base, e a lei deixa ficar
+   com o que pagar menos. Depois da tabela, a **redução de 2026** (art. 3º-A da Lei 9.250),
+   que olha o rendimento BRUTO: zera até R$ 5.000, decresce até R$ 7.350
+   (`978,62 − 0,133145 × rendimento`) e nunca passa do imposto.
+3. **13º**, quando lançado: INSS e IRRF à parte, porque o IRRF dele é exclusivo na fonte. Só
+   com as deduções legais (o desconto simplificado é da incidência mensal), e com a redução,
+   que vale para ele também (§3º do mesmo artigo).
+4. **Vale-transporte**: 6% do salário BASE, até o valor do vale lançado (Lei 7.418).
+5. **FGTS**: 8% da remuneração mais o 13º, sem teto. Informativo: é depósito da clínica e
+   não sai do líquido. A folha soma o de todos (`totais.fgts`).
+
+Conferências feitas à mão e presas no `CalculoDoSalarioTest`: R$ 3.000 dá INSS de R$ 248,60
+e IRRF zero; R$ 6.000 dá R$ 641,51 e R$ 385,10 (imposto de R$ 564,85 menos R$ 179,75 de
+redução); acima do teto o INSS para em R$ 988,09; a mesma pessoa com R$ 4.000 paga R$ 114,76
+de IRRF em outubro de 2025 e zero em outubro de 2026.
+
+**Simplificações deliberadas:** não há dedução por dependente (o diagrama não guarda
+dependentes; o desconto simplificado cobre o caso comum, e quem tem dependentes e ganha
+mais de R$ 5.000 paga um pouco a mais aqui que na vida real); o 13º não separa as parcelas
+(a 1ª, sem desconto, não existe como gesto); o vale-transporte não é proporcional aos dias de
+falta; as verbas da rescisão não têm descontos legais.
+
+**A folha devolve os totais do mês** (`totais`: proventos, descontos, líquido a pagar e FGTS
+a depositar), somados em `BigDecimal` no servidor: somar dinheiro na tela seria a segunda
+cópia de conta que a folha evita.
+
+**Tela: `/clinicas/:id/gestao/calculo`** (`CalculoPage`), o cartão "Cálculo do salário" do
+mapa, que deixou de ser "Em breve".
+
+- É uma LEITURA da folha, e não uma segunda folha: os números são os mesmos que a folha de
+  pagamento mostra, do mesmo detalhe da API. Mudar o resultado é mudar o contrato ou os
+  lançamentos, e a página leva até lá em vez de abrir uma segunda porta para a mesma coisa.
+- Em cima, os totais da folha; embaixo, a tabela com proventos, descontos legais, outros
+  descontos e líquido de cada profissional, e "Ver cálculo" abre a memória numa linha a
+  mais (`MemoriaDeCalculo`), como a edição de contrato. No celular as colunas de valor somem
+  e o líquido vai para o resumo embaixo do nome.
+- **`calculo.ts` só escreve**: transforma o `Calculo` do servidor em frases ("R$ 3.000,00 ×
+  12% − R$ 111,40") e não soma, multiplica nem arredonda dinheiro.
+- O cartão do contracheque, na folha, ganhou a lista "Descontos legais", sem botão nenhum:
+  eles estão dentro do total de descontos, e sem eles as linhas não fechariam com o número
+  em cima. "Ver o cálculo" leva à página com `?folha=` e `?pessoa=`, que só decidem o
+  primeiro quadro (a competência e a memória aberta).
+
+**Custo medido** (`vite build`, 19/10/2026): `CalculoPage` 4,60 kB gzip de JS, fora do
+pacote de entrada. **React Doctor** (19/10/2026): nenhum achado nos arquivos da gestão.
+
+**Testado na prévia do navegador**, não de ponta a ponta: a máquina desta entrega não tinha
+Postgres nem GoTrue. As três telas (mapa, folha e cálculo) rodaram com o JSON gerado pelos
+próprios DTOs do Spring (`ContrachequeResponse`/`FolhaResponse` serializados pelo Jackson),
+em 1280 px e 375 px, e os valores da memória foram conferidos à mão. O `FolhaDePagamentoIT`
+foi atualizado (competência fixa em outubro de 2026, para os valores não dependerem do mês em
+que o teste roda) e compila, mas não rodou aqui: **rode-o com o banco antes de integrar**.
+
+### Fechar a folha (RF28): o mês vira registro
+
+O RF28 pede que o gerente "encerre a folha do mês, bloqueando alterações nos lançamentos".
+É `POST /folhas/{id}/fechamento`, um recurso e não um PATCH em `fechada`: não é um campo que
+se edita, é um evento que grava e não volta atrás. São o `calcular()` e o `fechar()` da
+`FolhaPagamento` no diagrama.
+
+**Fechar grava o salário e o cargo de cada contracheque** (`salarioNoFechamento`,
+`cargoNoFechamento`) e faz a conta uma última vez com as linhas do banco. **São dois campos a
+mais em relação ao diagrama**, pela razão dos totais guardados: fechada, a folha é o registro
+do que foi pago, e um reajuste no contrato depois disso não pode mudar o salário de um mês
+que passou. Os percentuais dos lançamentos (falta, pensão) são sobre o salário, então sem a
+foto até o total de uma falta mudaria. `Contracheque.getSalarioBase()` escolhe entre a foto e
+o contrato, e todo cálculo passa por ele. Os campos são nulos com a folha aberta, e o
+`ddl-auto` acrescenta coluna que aceita nulo sem problema.
+
+**Folha fechada responde os totais GRAVADOS** (`Contracheque.totais`), e não a conta refeita:
+se um dia alguém corrigir a tabela de um mês passado, o que foi pago não muda na tela. A
+memória de cálculo continua vindo da conta (com o salário gravado) e bate com os totais,
+porque as entradas congelaram: as linhas não mudam, o salário está gravado e **a vigência de
+uma tabela publicada nunca se edita** (tabela nova é vigência nova, ver o RF26).
+
+**Regras**, todas testadas:
+
+- só quem tem `adminFolha` (ou é dono) fecha, e a folha é buscada pelo par com a clínica;
+- folha já fechada recusa (`FOLHA_FECHADA`), e folha sem contracheque também (`FOLHA_VAZIA`):
+  não há o que registrar, e fechada ela impediria completar o mês;
+- a folha e os contracheques ficam travados (`PESSIMISTIC_WRITE`) durante o fechamento. A
+  trava dos contracheques é a mesma que um lançamento pega antes de escrever: quem lança
+  espera o fechamento e então lê a folha fechada. A da folha é a mesma que "abrir de novo"
+  pega, e por isso completar e fechar ao mesmo tempo não põe um contracheque sem salário
+  gravado numa folha fechada. A trava dos contracheques não usa `join fetch`, que no
+  Postgres travaria também as linhas juntadas (o perfil de cada pessoa);
+- **não há reabertura**. A tela pede confirmação dizendo o que trava (ver "Pendências").
+
+**O fechamento mudou a rescisão (RF27):** desligar alguém num mês cuja folha já fechou com o
+salário dessa pessoa é recusado (`DESLIGAMENTO_EM_FOLHA_FECHADA`, com a competência na
+mensagem): o contracheque fechado pagou o mês inteiro, e a rescisão pagaria os mesmos dias de
+novo como saldo de salário. A recusa vem já na simulação. Mês fechado ANTES do desligamento
+não impede.
+
+O histórico ganha "Folha de outubro de 2026 fechada com N contracheques.", com o tipo
+`FINALIZOU`, que o `TipoEvento` já tinha: nenhum valor novo no enum, e por isso nenhum
+`CHECK` desatualizado no banco.
+
+**Na tela** (`FechamentoDaFolha`, acima dos contracheques): "Fechar a folha" pede confirmação
+no lugar, como a exclusão de contrato, e a confirmação guarda a competência em que foi
+pedida (trocar de mês a descarta). Fechada, a seção diz que os lançamentos travaram e que o
+PDF de cada um é o comprovante; o seletor mostra "(fechada)", e todo botão de escrita some.
+O "fechada" é derivado no `useFolha` (pela lista ou pelo detalhe, o que chegar primeiro).
+
+### Contracheque em PDF (RF29): o comprovante, desenhado no servidor
+
+O RF29 pede "baixar comprovante de pagamento detalhado em formato PDF para cada
+colaborador". É `GET /contracheques/{id}/pdf`, o `gerarPDF()` do `Contracheque` no diagrama.
+
+**O PDF é gerado no servidor** (`ContrachequePdf`), com o **Apache PDFBox 3** (licença Apache,
+a mesma do Spring; o iText é AGPL). Não é a impressão do navegador: um segundo desenho do
+holerite no cliente seria a segunda cópia de conta que a folha evita, e "salvar como PDF"
+depende de cada navegador. Os números são exatamente os da tela: o PDF recebe o
+`CalculoDoSalario` e os totais que o contracheque mostra, e só desenha.
+
+**O desenho é o de um holerite**: a clínica (nome e CNPJ), "Recibo de pagamento de salário" e
+a competência; o colaborador (nome, cargo, admissão, salário base); a tabela Descrição,
+Referência, Proventos e Descontos, na ordem salário, proventos, descontos legais (INSS, IRRF,
+os do 13º, a coparticipação do vale) e outros descontos; os totais e o líquido; as bases
+(INSS, IRRF, FGTS) e o FGTS do mês; as tabelas usadas; a declaração de recebimento com linhas
+para data e assinatura. Cores da marca: navy nos títulos, o verde no fio e no líquido, o
+dourado só na faixa de prévia. A tabela quebra página quando o mês tem muitos lançamentos,
+com o cabeçalho repetido e as páginas numeradas.
+
+**Folha aberta gera PRÉVIA**, com uma faixa dizendo que os valores podem mudar até o
+fechamento; folha fechada gera o comprovante. Na tela, o botão de cada cartão diz qual dos
+dois sai ("Prévia em PDF" ou "Baixar PDF") antes do clique.
+
+Decisões que não são detalhe:
+
+- **As fontes são as 14 padrão do PDF** (Helvetica), que não vão embutidas e cobrem o
+  português inteiro (Windows-1252). O que não couber nelas (um nome em outro alfabeto, um
+  emoji) sai como "?" em vez de derrubar o documento, e o sinal de menos e os travessões
+  viram hífen. São criadas por documento, e não estáticas: a fonte guarda cache de larguras,
+  e duas requisições simultâneas dividiriam o mesmo mapa.
+- **O PDF não é guardado**: é desenhado a cada pedido. O de um mês fechado sai sempre igual,
+  menos a hora no rodapé.
+- **`Cache-Control: no-store`**, porque é salário, e **sem `produces`** no mapeamento: uma
+  recusa sai como o JSON de erro de sempre, que um `produces = application/pdf` recusaria a
+  quem pediu PDF.
+- Os rótulos das categorias no PDF moram no enum (`CategoriaLancamento.getRotulo`), porque o
+  PDF é desenhado no servidor e não alcança os da tela (`CATEGORIAS`). Mudou um, mude o outro.
+
+**O download na tela** passa pelo `apiArquivo` (`lib/api.ts`), irmão do `api` com a mesma
+sessão e os mesmos erros, mas devolvendo `Blob`; e pelo `salvarArquivo` (`lib/arquivo.ts`),
+que entrega o blob por um link temporário com `download`. Navegar até o endereço do PDF não
+serviria, porque a navegação não leva o `Authorization`. Pelo mesmo motivo o nome do arquivo
+é montado na tela (`nomeDoContracheque`), igual ao do servidor: o `Content-Disposition` só
+vale numa navegação. A URL do blob é revogada um segundo depois do clique; revogar na hora
+cancela o download em alguns navegadores.
+
+**Testado**: o `ContrachequePdfTest` gera o arquivo e o lê de volta com o próprio PDFBox,
+conferindo o TEXTO (clínica, pessoa, cada linha e valor, líquido, prévia, quebra de página,
+letra fora da fonte). O documento também foi renderizado em imagem e conferido a olho, com os
+valores refeitos à mão. Na prévia do navegador (as respostas reais dos DTOs, como no RF26):
+o download chama o endpoint certo, salva com o nome certo e revoga a URL; fechar mostra a
+confirmação, faz o POST, relê a lista e o detalhe, esconde os botões de escrita e troca
+"Prévia em PDF" por "Baixar PDF"; no celular, nada transborda e os botões têm 44 px.
+**Custo medido** (`vite build`, 19/10/2026): `FolhaPage` foi a 9,58 kB gzip de JS; o pacote de
+entrada não mudou. **React Doctor**: nenhum achado na gestão. Ele apontou complexidade na
+`SecaoFolha` quando o fechamento entrou nela, e o fechamento saiu para `FechamentoDaFolha`.
 
 ### Rescisões (RF27): calcular antes de registrar
 
@@ -195,8 +411,8 @@ apaga a conta, para nunca se registrar um valor que não se viu.
 
 **O que fica de fora, e é simplificação deliberada:** férias VENCIDAS de períodos
 anteriores (supõe-se gozadas), o 13º proporcional (não está entre os quatro valores do
-diagrama; se a clínica quiser, ele entra como provento do RF24), descontos legais (INSS e
-IRRF, que são do RF26), a indenização por antecipação de contrato a prazo (art. 479) e a
+diagrama; se a clínica quiser, ele entra como provento do RF24), descontos legais sobre as
+verbas rescisórias (o RF26 calcula os do contracheque, não os da rescisão), a indenização por antecipação de contrato a prazo (art. 479) e a
 multa por atraso no pagamento (art. 477). O motivo é texto no banco, pela lição da categoria.
 
 ### As quatro portas de toda escrita, nesta ordem
@@ -215,6 +431,9 @@ apagaria o total da outra.
 pessoa deve à clínica por ter trabalhado, e não é um estado que a folha possa fechar. A
 recusa do desconto diz quanto cabe (`DESCONTO_EXCEDE_PROVENTOS` leva o teto na mensagem, a
 exceção declarada à regra de traduzir pelo código, como a contagem de `CONSELHO_EM_USO`).
+Desde o RF26 o teto é o líquido do contracheque SEM o desconto, com INSS e IRRF refeitos:
+exato para o adiantamento, e um teto seguro para falta, atraso e pensão, que também baixam
+o INSS ou o IRRF (um pouco mais caberia).
 Pelo mesmo motivo, **reduzir o salário de um contrato** que tem contracheque aberto com
 descontos que não cabem no salário novo é recusado inteiro (`LIQUIDO_NEGATIVO`, com a
 competência).
@@ -222,7 +441,8 @@ competência).
 ### O histórico registra que o contracheque mudou, e não o quê
 
 Ação de gestão entra no histórico (regra R8): contrato cadastrado, alterado e excluído,
-folha aberta ou completada, contracheque alterado. **O texto não leva valor nem categoria,
+folha aberta, completada ou fechada, contracheque alterado. Baixar o PDF não entra: é
+leitura. **O texto não leva valor nem categoria,
 de propósito.** O histórico é lido por quem tem a permissão de CLÍNICA, que não é a de
 FOLHA, e "pensão alimentícia de R$ 900 para a Ana" entregaria salário e vida familiar a
 quem só cuida do cadastro da clínica.
@@ -278,11 +498,27 @@ achados do relatório são de código anterior a esta área.
   "toda FK nova tem `@OnDelete`" da área clínica). Se o grupo quiser guardar o histórico de
   pagamento de quem saiu, o caminho é a mesma trava que os tratamentos usam
   (`TratamentosDoVinculo`), com uma interface `ContratosDoVinculo`.
-- O contracheque lê o salário do contrato, e não guarda uma cópia. Enquanto toda folha é
-  aberta isso é o certo (o reajuste refaz as abertas); quando o RF28 fechar folhas, um
-  reajuste posterior mudaria o "salário base" mostrado num contracheque fechado, embora os
-  totais guardados não mudem. O RF28 deve gravar o salário no fechamento.
+- **Não há reabertura de folha.** Para desfazer um fechamento por engano, falta decidir quem
+  pode (o dono? o administrador do sistema?) e o que acontece com o comprovante que já saiu.
+  O ponto de partida técnico é limpar `salarioNoFechamento` e `cargoNoFechamento`, virar o
+  `fechada` e registrar no histórico.
+- **O colaborador não baixa o próprio contracheque**: o RF29 é do gerente. Abrir isso ao
+  profissional é uma porta nova (pelo vínculo dele, sem `adminFolha`) e uma decisão de
+  privacidade do grupo.
+- O comprovante não tem CPF: o do fisioterapeuta é nulo até a validação pelo .GOV, e o
+  documento não deveria depender dele.
+- **`FolhaDePagamentoIT` não rodou nesta entrega** (sem Postgres na máquina). Ele fecha a
+  folha pela API, confere a foto do salário no banco, o reajuste sem efeito no mês fechado,
+  o PDF (tipo, nome e assinatura `%PDF-`) e a recusa da rescisão em mês fechado. Rode-o antes
+  de integrar.
+- **Tabelas de 2027**: quando a portaria do INSS e a tabela do IRRF de 2027 saírem, é
+  acrescentar as vigências em `TabelasLegais` (sem tirar as antigas) e um caso no
+  `CalculoDoSalarioTest`. Até lá, 2027 usa as de 2026.
+- **Dependentes de IR** não existem no diagrama. Se o grupo quiser o IRRF exato para quem
+  ganha acima de R$ 5.000 e tem dependentes, o campo entra no diagrama primeiro (no contrato
+  ou no perfil do profissional) e a dedução é R$ 189,59 por dependente, somada ao INSS e à
+  pensão em `CalculoDoSalario.irrf`.
 - Mudar a admissão de um contrato não tira o contracheque de uma folha aberta em que ele
   deixou de vigorar.
-- RF26, RF28, RF29, RF22, RF33 e RF36 são os cartões "Em breve".
+- RF22, RF33 e RF36 são os cartões "Em breve".
 - A tabela `rescisoes` também guarda salário (é a mesma conferência de RLS acima).
