@@ -11,6 +11,8 @@ type DialogoProps = {
   largura?: 'estreito' | 'largo';
   /** Um espaço fora do painel, à direita, para o que acompanha o formulário (`NoLadoDoDialogo`). */
   comLado?: boolean;
+  /** Sem painel: o conteúdo solto no meio da tela (a prévia só do celular), e a cabeça vira uma pílula em cima dele. */
+  semPainel?: boolean;
   children: ReactNode;
 };
 
@@ -43,7 +45,7 @@ export function AcoesDoDialogo({ children }: { children: ReactNode }) {
  * sobram o painel (que rola sozinho) e o lado, parado; estreito, o lado desce
  * para depois do formulário, dentro da janela.
  */
-export function Dialogo({ aberto, titulo, aoFechar, largura = 'estreito', comLado = false, children }: DialogoProps) {
+export function Dialogo({ aberto, titulo, aoFechar, largura = 'estreito', comLado = false, semPainel = false, children }: DialogoProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const idTitulo = useId();
   const [lado, setLado] = useState<HTMLDivElement | null>(null);
@@ -61,6 +63,7 @@ export function Dialogo({ aberto, titulo, aoFechar, largura = 'estreito', comLad
       className={styles.dialogo}
       data-largura={largura}
       data-com-lado={comLado || undefined}
+      data-sem-painel={semPainel || undefined}
       aria-labelledby={idTitulo}
       onCancel={(e) => {
         e.preventDefault();

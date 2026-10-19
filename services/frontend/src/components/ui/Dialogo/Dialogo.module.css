@@ -62,6 +62,51 @@
   }
 }
 
+/* Sem painel: o conteúdo solto no meio da tela, maior (como o lado), e a cabeça
+   numa pílula em cima dele, com o título e o fechar. O clique em volta cai no
+   <dialog> e fecha, como no fundo. */
+.dialogo[data-sem-painel] {
+  width: auto;
+  max-width: calc(100% - 2 * var(--cp-space-4));
+  margin: auto;
+  overflow: visible;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.dialogo[data-sem-painel] .miolo {
+  justify-items: center;
+  padding: 0;
+}
+
+.dialogo[data-sem-painel] .cabeca {
+  gap: var(--cp-space-3);
+  padding: var(--cp-space-1) var(--cp-space-1) var(--cp-space-1) var(--cp-space-5);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-shadow-float);
+}
+
+.dialogo[data-sem-painel] .titulo {
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  letter-spacing: normal;
+}
+
+.dialogo[data-sem-painel] .fechar {
+  margin-right: 0;
+}
+
+/* Maior só onde sobra tela; no celular, o aparelho já ocupa a largura. */
+@media (min-width: 40rem) and (min-height: 46rem) {
+  .dialogo[data-sem-painel] .miolo > :not(.cabeca) {
+    zoom: 1.2;
+  }
+}
+
 .dialogo::backdrop {
   background: rgba(var(--cp-shadow-tint), 0.35);
 }

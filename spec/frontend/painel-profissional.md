@@ -99,7 +99,7 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   as instruções e os cuidados e, embaixo deles, os ajustes (os tempos
   recomendados, com os nomes da ida e da volta). O celular, com o
   minijogo nos tempos recomendados, abre pela pílula "Prévia" na cabeça, já
-  rodando, numa janela chamada só "Prévia". Quem tem a
+  rodando, solto no meio da tela, com "Prévia" e o fechar numa pílula em cima dele. Quem tem a
   permissão edita e exclui por pílulas na cabeça, em janelas; editar segue o
   mesmo molde (nome e minijogo em cima, o minijogo numa lista, porque serão
   muitos; o vídeo e o que se lê de um lado, os ajustes do outro, e o celular

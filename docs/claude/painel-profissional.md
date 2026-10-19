@@ -271,8 +271,9 @@ Sétima rodada (18/10/2026):
   as prescrições do exercício na clínica; a demo calcula das execuções).
 - **Exercício** (`ExercicioPage`): a cabeça dos detalhes e o molde num quadro,
   sem `celular` (o Lucas pediu o telefone escondido nessa tela): o vídeo fica
-  grande, com a dificuldade embaixo, e o celular abre pela pílula "Prévia", para todos, numa janela
-  estreita chamada só "Prévia" (como a do tratamento), já rodando.
+  grande, com a dificuldade embaixo, e o celular abre pela pílula "Prévia", para todos, já rodando,
+  numa janela sem painel (`Dialogo` com `semPainel`): o celular solto no meio
+  da tela, maior, e a cabeça ("Prévia" e o fechar) numa pílula em cima dele.
   "Editar" e "Excluir" são pílulas; excluir
   confirma com a tecla `perigo` e volta à biblioteca. "Novo" (`NovoExercicio`) na
   barra de Exercícios abre o mesmo formulário e, criado, a tela dele.

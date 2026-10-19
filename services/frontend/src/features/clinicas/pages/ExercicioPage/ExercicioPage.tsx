@@ -88,7 +88,7 @@ export function ExercicioPage() {
           />
 
           {/* O celular só aparece pedido, e já rodando: o toque que abriu foi o pedido. */}
-          <Dialogo aberto={janela === 'previa'} titulo="Prévia" aoFechar={fechar}>
+          <Dialogo aberto={janela === 'previa'} titulo="Prévia" semPainel aoFechar={fechar}>
             <CelularDaPrevia>
               <PreviaDoExercicio minijogo={e.minijogo} tempos={e.tempos} acoes={e.acoes} formato="celular" jaRodando />
             </CelularDaPrevia>
