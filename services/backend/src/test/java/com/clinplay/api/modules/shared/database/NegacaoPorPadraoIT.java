@@ -1,8 +1,9 @@
 package com.clinplay.api.modules.shared.database;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import com.clinplay.api.apoio.BancoDeTesteIT;
 
-import java.util.Map;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,39 +13,31 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Contra o Postgres real. O DDL do Postgres é transacional: a tabela criada aqui some no
- * rollback do fim do teste, junto com o que o componente fez nela.
+ * Contra o Postgres descartável, com o schema criado só pelas migrations. O DDL do
+ * Postgres é transacional: a tabela criada aqui some no rollback do fim do teste.
  */
 @SpringBootTest
 @Transactional
-class NegacaoPorPadraoIT {
+class NegacaoPorPadraoIT extends BancoDeTesteIT {
 
     @Autowired NegacaoPorPadrao negacao;
     @Autowired JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("depois da subida, nenhuma tabela do schema fica desprotegida")
+    @DisplayName("PLA-A01: o banco criado só pelas migrations não tem tabela desprotegida")
     void subidaDeixaTudoProtegido() {
         assertThat(jdbc.queryForList(NegacaoPorPadrao.DESPROTEGIDAS, String.class, "clinplay")).isEmpty();
     }
 
     @Test
-    @DisplayName("tabela que nasce aberta, até com permissão para o navegador, é fechada")
-    void fechaTabelaNova() {
+    @DisplayName("tabela criada sem a regra da migration, até com permissão para o navegador, impede a subida")
+    void tabelaAbertaImpedeASubida() {
         jdbc.execute("create table clinplay.it_negacao_por_padrao (id int)");
         jdbc.execute("grant select on clinplay.it_negacao_por_padrao to anon");
-        assertThat(jdbc.queryForList(NegacaoPorPadrao.DESPROTEGIDAS, String.class, "clinplay"))
-                .containsExactly("it_negacao_por_padrao");
 
-        negacao.run(null);
-
-        Map<String, Object> estado = jdbc.queryForMap("""
-                select c.relrowsecurity as rls, c.relforcerowsecurity as forcada,
-                       has_table_privilege('anon', c.oid, 'SELECT') as anon_le
-                from pg_class c join pg_namespace n on n.oid = c.relnamespace
-                where n.nspname = 'clinplay' and c.relname = 'it_negacao_por_padrao'""");
-        assertThat(estado).containsEntry("rls", true).containsEntry("forcada", true).containsEntry("anon_le", false);
-        assertThat(jdbc.queryForList(NegacaoPorPadrao.DESPROTEGIDAS, String.class, "clinplay")).isEmpty();
+        assertThatThrownBy(() -> negacao.run(null))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("it_negacao_por_padrao");
     }
 
 }

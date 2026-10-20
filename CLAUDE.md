@@ -253,13 +253,13 @@ React ──signUp/signIn──> Supabase Auth ──emite JWT ES256──┐
   ▼                                                        │
 Spring (OAuth2 Resource Server) ──valida via JWKS ─────────┘
   │
-  └──JDBC──> Postgres do Supabase, schema `clinplay` (gerado pelo Hibernate)
+  └──JDBC──> Postgres do Supabase, schema `clinplay` (criado pelas migrations do Flyway)
 ```
 
 O Supabase é **só o provedor de credencial**: guarda e-mail, senha e sessão, e emite o
 token. **Nenhum objeto SQL nosso vive dentro dele** — sem trigger em `auth.users`, sem
-*custom access token hook*. O Hibernate é o dono do schema (`ddl-auto=update`) e não
-versionaria essas peças, que quebrariam calado na primeira coluna renomeada.
+*custom access token hook*. O schema é das migrations do Flyway, e o
+que vive em `auth` é do GoTrue: peça nossa ali quebraria calada na próxima atualização dele.
 
 Três princípios inegociáveis:
 

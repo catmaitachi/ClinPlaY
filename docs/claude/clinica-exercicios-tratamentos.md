@@ -32,9 +32,10 @@ O `ExercicioConfig` (combinado com o grupo): `vezes` = séries; `repeticoes` por
 contrair e relaxar); `tempoDescanso` entre repetições; `tempoIntervalo` entre séries.
 Ele aparece como `padrao_*` no exercício e `custom_*` na prescrição, como no modelo.
 
-Módulos: `clinics` (clínica, vínculos, solicitações, convites, histórico, acesso),
-`exercises` e `treatments`. A dependência anda numa direção só, `treatments → exercises
-→ clinics`; as voltas necessárias são interfaces implementadas pelo módulo de cima
+Módulos: `clinicas` (clínica, vínculos, solicitações, convites, histórico, acesso),
+`exercicios` e `acompanhamentos` (eram `clinics`, `exercises` e `treatments` até
+19/10/2026). A dependência anda numa direção só, `acompanhamentos → exercicios
+→ clinicas`; as voltas necessárias são interfaces implementadas pelo módulo de cima
 (`ResponsavelPorSolicitacao`, `ContadorDeUso`, `TratamentosDoVinculo`).
 
 ### Gerente de clínica é um VÍNCULO, não um papel
@@ -163,7 +164,12 @@ por isso a descrição já carrega os nomes. A tela do RF18 exige `adminClinica`
 linha do tempo por item: o evento do diagrama não aponta para o exercício nem para o
 tratamento.
 
-### Frontend (`features/clinica`)
+### Frontend (`features/clinica`): SAIU em 19/10/2026
+
+O front desta seção era o de teste da branch e foi removido na integração com o painel da
+spec. As telas da área clínica são as de `features/clinicas` (ver
+`docs/claude/painel-profissional.md`); o texto abaixo fica como registro das decisões de
+interação que valem levar para lá.
 
 Rotas `lazy` dentro do `ProtectedRoute`: `/clinicas` (minhas clínicas, criar, pedir
 vínculo pela tag) e `/clinicas/:clinicaId/…` (painel, pacientes, equipe, exercícios,

@@ -10,7 +10,7 @@ public final class Busca {
 
     /**
      * {@code %} e {@code _} digitados são texto, não curinga: sem o escape, buscar "100%"
-     * casaria com tudo que começa com "100". É o mesmo tratamento da busca de cupons.
+     * casaria com tudo que começa com "100". É o mesmo acompanhamento da busca de cupons.
      */
     public static String termoLike(String busca) {
         return "%" + busca.trim().toLowerCase(Locale.ROOT)

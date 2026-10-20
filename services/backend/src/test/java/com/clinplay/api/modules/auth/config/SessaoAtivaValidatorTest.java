@@ -20,7 +20,7 @@ import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.Jwt;
 
-import com.clinplay.api.modules.sessions.repositories.SessaoRepository;
+import com.clinplay.api.modules.identidade.dispositivos.repositories.SessaoRepository;
 
 /** A decisão do validador, claim a claim. O encaixe no decoder está no teste de segurança. */
 @ExtendWith(MockitoExtension.class)

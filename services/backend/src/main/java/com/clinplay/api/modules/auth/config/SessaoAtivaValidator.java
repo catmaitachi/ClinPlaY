@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 
 import com.clinplay.api.modules.auth.SessaoAutenticada;
 import com.clinplay.api.modules.auth.UsuarioAutenticado;
-import com.clinplay.api.modules.sessions.repositories.SessaoRepository;
+import com.clinplay.api.modules.identidade.dispositivos.repositories.SessaoRepository;
 
 import lombok.RequiredArgsConstructor;
 

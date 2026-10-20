@@ -1,5 +1,7 @@
 package com.clinplay.api.modules.profiles;
 
+import com.clinplay.api.apoio.BancoDeTesteIT;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
@@ -22,7 +24,7 @@ import jakarta.persistence.EntityManager;
  * {@code ApiApplicationTests} que já existia.
  */
 @SpringBootTest
-class SchemaContaIT {
+class SchemaContaIT extends BancoDeTesteIT {
 
     @Autowired
     private EntityManager em;

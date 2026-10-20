@@ -139,7 +139,7 @@ Cada linha vira tarefa. "Resolve" é o plano e a tarefa.
 | D8 | Termos e privacidade são páginas estáticas | Documentos versionados com aceite `[D:V8]` | Identidade, tarefa 5 |
 | D9 | Sem modo seguro | Modo seguro do profissional `[D:V5]` | Identidade, tarefa 6 |
 | D10 | Dispositivos só na branch | Dispositivos na `main` `[D:A9]` | Fase 0, tarefa 2; identidade, tarefa 7 |
-| D11 | `ddl-auto=update` | Flyway `[D:A4]` | Fase 0, tarefa 4 |
+| D11 | `ddl-auto=update` | Flyway `[D:A4]` | **Feito em 19/10/2026** na integração da `integra/geral` (V1 baseline, V2, V3); falta o ensaio no banco do time |
 | D12 | Cache só no cliente | Cache em Redis `[D:A8]` | Fase 0, tarefa 7 |
 | D13 | Sem canal de tempo real | STOMP, um canal por conta `[T]` | Fase 0, tarefa 9 |
 | D14 | `Cupom.planos` são nomes soltos; uso não é contado | Cupom ligado a planos do catálogo, uso contado `[D:P9]` | Assinaturas, tarefa 6 |

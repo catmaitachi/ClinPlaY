@@ -1,7 +1,9 @@
 package com.clinplay.api.modules.profiles;
 
+import com.clinplay.api.apoio.BancoDeTesteIT;
+
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -33,7 +35,7 @@ import jakarta.persistence.EntityManager;
  */
 @SpringBootTest
 @Transactional
-class CicloDaContaIT {
+class CicloDaContaIT extends BancoDeTesteIT {
 
     @Autowired
     private UsuarioRepository usuarios;
@@ -50,7 +52,7 @@ class CicloDaContaIT {
                 limit 1
                 """).getResultList();
 
-        assumeTrue(!livres.isEmpty(),
+        assertTrue(!livres.isEmpty(),
                 "Precisa de uma credencial em auth.users sem perfil no clinplay");
         return livres.getFirst();
     }

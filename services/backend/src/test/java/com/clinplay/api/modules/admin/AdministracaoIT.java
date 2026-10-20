@@ -1,7 +1,9 @@
 package com.clinplay.api.modules.admin;
 
+import com.clinplay.api.apoio.BancoDeTesteIT;
+
 import static org.assertj.core.api.Assertions.*;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -37,7 +39,7 @@ import jakarta.persistence.EntityManager;
 
 /** Postgres real, rollback em cada teste; não envia e-mail nem modifica credenciais. */
 @SpringBootTest @AutoConfigureMockMvc @Transactional
-class AdministracaoIT {
+class AdministracaoIT extends BancoDeTesteIT {
     @Autowired UsuarioAdminService admin;
     @Autowired EstatisticasAdminService estatisticas;
     @Autowired CupomAdminService cupons;
@@ -51,7 +53,7 @@ class AdministracaoIT {
 
     private UUID credencialLivre() {
         List<UUID> livres = jdbc.query("select a.id from auth.users a where not exists (select 1 from clinplay.usuarios u where u.id=a.id) limit 1", (rs,n) -> rs.getObject(1, UUID.class));
-        assumeTrue(!livres.isEmpty(), "Requer uma credencial sem perfil para testar a FK sem escrever em auth.users");
+        assertTrue(!livres.isEmpty(), "Requer uma credencial sem perfil para testar a FK sem escrever em auth.users");
         return livres.getFirst();
     }
     private UUID criarPaciente() {

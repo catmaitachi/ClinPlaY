@@ -227,7 +227,12 @@ de propósito.** O histórico é lido por quem tem a permissão de CLÍNICA, que
 FOLHA, e "pensão alimentícia de R$ 900 para a Ana" entregaria salário e vida familiar a
 quem só cuida do cadastro da clínica.
 
-### Frontend (`features/clinica/gestao`)
+### Frontend (`features/clinica/gestao`): o front de teste SAIU em 19/10/2026
+
+A lógica pura (tipos, chamadas, categorias, motivos, formato e mensagens) foi para
+`features/folha`; as páginas, os cartões e o mapa de áreas saíram. As telas da folha no
+painel da spec estão descritas na seção "Telas no painel" quando existirem. O texto abaixo
+fica como registro.
 
 Subpasta da área clínica, e não feature própria: ela vive dentro do `ClinicaLayout` e usa a
 clínica aberta dele (`useClinicaAtual`). Tem os próprios `types`, `api`, `constants`,

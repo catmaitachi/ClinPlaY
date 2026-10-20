@@ -6,8 +6,8 @@ Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão.
 
 - Spring Boot 4.1 — os starters têm nomes novos:
   `spring-boot-starter-security-oauth2-resource-server`, não a grafia do Boot 3.
-- `application.properties`: `ddl-auto=update`, `default_schema=clinplay`,
-  `hbm2ddl.create_namespaces=true`, e `jwk-set-uri` **explícito** — o Supabase não publica
+- `application.properties`: `ddl-auto=validate`, `default_schema=clinplay`, Flyway no
+  schema `clinplay` (ver "O schema nasce das migrations"), e `jwk-set-uri` **explícito** — o Supabase não publica
   documento OIDC discovery, então `issuer-uri` sozinho falha no startup.
 - **`jws-algorithms=ES256` é obrigatório.** Recebendo apenas o `jwk-set-uri`, o
   `NimbusJwtDecoder` assume RS256; como o Supabase assina em ES256, todo token válido
@@ -34,8 +34,28 @@ Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão.
   **A identidade vem sempre do `sub` do JWT** — nunca de um `userId` no corpo.
 - Erros saem como `{ codigo, mensagem, campos }` (`ApiExceptionHandler`); o cliente trata
   pelo `codigo`, não pelo texto.
-- `ddl-auto=update` nunca remove nem altera coluna. Quando o modelo estabilizar, migrar
-  para Flyway.
+
+### O schema nasce das migrations (Flyway, desde 19/10/2026)
+
+- **Tabela nova, coluna nova ou renome = migration nova** em
+  `src/main/resources/db/migration` (`V4__...sql` em diante). O Hibernate só valida
+  (`ddl-auto=validate`) e recusa subir se uma entidade não bater com o banco: a correção
+  é sempre na migration, nunca na entidade para "passar".
+- **`V1__baseline.sql` é a foto do banco do time** antes do Flyway: as 17 tabelas que o
+  `ddl-auto=update` criou com a main e a branch da área clínica, mais as FKs para
+  `auth.users` que antes se aplicavam à mão. Ela nunca muda. No banco do time ela não roda:
+  `baseline-on-migrate` a marca como aplicada no primeiro boot, e a V2 em diante rodam.
+  Num banco novo (testes, ambiente local) ela cria tudo.
+- **`V2`** renomeia tratamento para acompanhamento (tabela, colunas e a permissão do
+  cargo); **`V3`** cria as tabelas da folha.
+- **Antes do primeiro boot no Supabase do time**, conferir que o banco é mesmo o da V1
+  (`\dt clinplay.*` deve listar as 17 tabelas, com `tratamentos` e sem nenhuma da folha)
+  e fazer backup. Se ele divergir, a V2 falha e nada sobe: é o comportamento certo.
+- Toda migration que cria tabela traz, na mesma migration, `ENABLE` e `FORCE ROW LEVEL
+  SECURITY` e o `REVOKE` de `anon` e `authenticated`. A `NegacaoPorPadrao` confere isso a
+  cada subida e recusa subir se achar tabela aberta.
+- Os testes de integração rodam num Postgres descartável (`apoio/BancoDeTesteIT`); ver
+  `docs/claude/qualidade.md`.
 
 ### Frontend (`services/frontend`)
 
@@ -112,8 +132,8 @@ O Hibernate não gera FK entre schemas, então nada liga `clinplay.usuarios` a
 com `duplicate key`, enquanto `GET /api/me` responde 404 porque o `sub` mudou. O usuário
 fica travado sem mensagem que ajude.
 
-As FKs abaixo já foram aplicadas no banco e sobrevivem ao `ddl-auto=update`. Se o banco
-for recriado do zero, rode de novo:
+As FKs abaixo estão no banco do time e, desde 19/10/2026, na `V1__baseline.sql`: banco
+recriado do zero já nasce com elas. O SQL fica como registro do que elas são:
 
 ```sql
 alter table clinplay.usuarios
@@ -182,8 +202,11 @@ end $$;
 O Spring não é afetado: ele conecta como `postgres`, que tem `BYPASSRLS` (o que vale até
 contra a RLS forçada).
 
-**Tabela nova é protegida sozinha, na subida** (`shared/database/NegacaoPorPadrao`, desde
-11/10/2026). No Postgres a RLS é uma chave por tabela, desligada em toda tabela nova, e
+**Desde o Flyway (19/10/2026), quem protege a tabela nova é a migration que a cria**, e a
+`NegacaoPorPadrao` virou rede de segurança: ela só confere, e recusa subir (com o nome da
+tabela no erro) se achar alguma sem RLS, sem RLS forçada ou com privilégio para o
+navegador. Corrigir em silêncio esconderia a migration que esqueceu a regra. O histórico
+de antes, quando ela fechava as tabelas sozinha (11/10/2026): No Postgres a RLS é uma chave por tabela, desligada em toda tabela nova, e
 não há como dizer "todo `CREATE TABLE` deste schema já nasce com RLS"; o Hibernate cria
 tabela comum, então cada entidade nova nascia aberta até alguém lembrar do bloco acima.
 Agora um `ApplicationRunner` roda depois de o Hibernate criar as tabelas, procura no
@@ -193,11 +216,12 @@ TABLE ... ENABLE ROW LEVEL SECURITY` pega lock exclusivo mesmo quando a RLS já 
 ligada, e uma segunda instância subindo travaria as tabelas da primeira por nada. Ele
 substituiu o `ProtegerCupons`, que fazia o mesmo para duas tabelas fixas a cada subida.
 Testado contra o banco real (`NegacaoPorPadraoIT`: uma tabela criada aberta, até com
-`grant` para `anon`, sai fechada). Na migração para o Flyway, vira um callback
-`afterMigrate`.
+`grant` para `anon`, sai fechada). Com o Flyway, o `NegacaoPorPadraoIT` passou a provar o contrário:
+o banco criado só pelas migrations não tem tabela aberta, e uma tabela criada aberta faz a
+subida falhar.
 
-O bloco acima continua sendo o caminho para um banco recriado do zero ANTES da primeira
-subida, e é o que documenta o que o componente faz.
+O bloco acima ficou como registro: banco recriado do zero roda as migrations, que já
+fazem o mesmo.
 
 O que fica de fora dessa regra, de propósito, é o **Storage**: o bucket `Avatares` é
 público e escrito pelo próprio usuário autenticado, e quem o segura são as policies da
@@ -267,7 +291,7 @@ mesmo assim, só fica sem foto.
 
 ### Gerenciar dispositivos: a sessão é do GoTrue, e continua sendo (17/09/2026)
 
-RF05, a parte de sessões. Módulo `modules/sessions`, com `GET /api/me/sessoes`,
+RF05, a parte de sessões. Módulo `modules/identidade/dispositivos`, com `GET /api/me/sessoes`,
 `DELETE /api/me/sessoes/{id}` e `POST /api/me/sessoes/encerrar-outras`.
 
 **Não existe tabela `clinplay.sessoes`, e essa é a primeira decisão.** Quem guarda a
@@ -345,7 +369,7 @@ porque encerrar é apagar linha em banco, não mudar estado em memória.
   da imagem do Supabase tem (`alter default privileges for role supabase_auth_admin in
   schema auth grant all on tables to postgres`), e a checagem barata é
   `select has_table_privilege('postgres', 'auth.sessions', 'delete')`.
-- `SessaoErros` nasceu em `modules/sessions/errors` para não editar arquivo existente; o
+- `SessaoErros` nasceu em `modules/identidade/dispositivos/errors` para não editar arquivo existente; o
   lugar dele é junto das outras fábricas de `ApiException`. Mesma coisa para
   `SessaoAutenticada`, que cabe em `UsuarioAutenticado`.
 - **Desabilitar a conta NÃO encerra as outras sessões**, e isso é uma brecha do módulo de
@@ -397,8 +421,8 @@ reaproveita a foto do Google, sem passar pelo nosso bucket.
   `USAGE` no schema e sem `SELECT` em `clinplay.usuarios`; o Spring segue lendo tudo,
   porque conecta como `postgres`, que tem `BYPASSRLS` (o que vale até contra a RLS
   forçada). `AdministracaoIT` e `AreaClinicaIT` passaram com a RLS no lugar. Tabelas
-  novas são fechadas sozinhas na subida (`NegacaoPorPadrao`, seção "O schema `clinplay`
-  precisa negar por padrão"). Para conferir sem alterar nada:
+  novas nascem fechadas pela própria migration, e a `NegacaoPorPadrao` recusa subir se
+  alguma escapar. Para conferir sem alterar nada:
   `select relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where
   n.nspname = 'clinplay' and c.relkind = 'r' and not c.relrowsecurity;` precisa voltar
   vazio.
