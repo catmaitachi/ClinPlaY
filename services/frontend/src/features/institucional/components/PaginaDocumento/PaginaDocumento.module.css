@@ -21,7 +21,7 @@
      olho perder a margem de retorno a cada quebra. */
   max-width: var(--cp-container-narrow);
   margin: 0 auto;
-  /* O cabeçalho é fixo: o topo soma onde a pílula termina ao respiro, o mesmo
+  /* O cabeçalho é fixo: o topo soma onde a barra termina ao respiro, o mesmo
      da landing (do cabeçalho ao título do hero). */
   padding: calc(var(--cp-fim-cabecalho-publico) + clamp(3.5rem, 9vh, 6rem)) var(--cp-gutter)
     var(--cp-section-y);

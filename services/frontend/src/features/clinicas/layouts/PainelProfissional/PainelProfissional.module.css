@@ -12,7 +12,7 @@
  * de sempre.
  */
 .painel {
-  --cabeca: 4.5rem;
+  --cabeca: var(--cp-altura-cabecalho);
   --menu-largo: 18rem;
   --menu-estreito: 5.25rem;
   --menu: var(--menu-largo);

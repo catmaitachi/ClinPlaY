@@ -43,6 +43,13 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
 
 ### O que não pode quebrar
 
+- **A landing tem uma réplica desta tela** (`features/landing/components/TelaDoPainel`,
+  20/10/2026): a aba Acompanhamentos em 1440 por 900, com os valores de
+  `PainelProfissional`, `MenuDaClinica`, `LinhaDePaciente`, `TrilhoAoVivo` e
+  `BarraDaAba` copiados à mão. Mudou o desenho de uma dessas peças, mude a réplica.
+  O cabeçalho público também é esta barra, pelo mesmo token de altura
+  (`--cp-altura-cabecalho`).
+
 - **Item de menu que o cargo não libera some**, não fica cinza. Quem decide é o
   servidor: o menu sai de `itensDoMenu(painel)`, que olha as seções que vieram.
   Rota de seção não liberada redireciona para Pacientes.

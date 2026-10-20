@@ -1,10 +1,10 @@
 .hero {
   position: relative;
-  /* UM respiro, usado duas vezes (17/10/2026): da pílula do cabeçalho até o
+  /* UM respiro, usado duas vezes (17/10/2026): do cabeçalho até o
      título, e do texto até o notebook. Iguais, o texto fica centrado entre as
      duas peças em vez de grudar numa delas.
 
-     O cabeçalho é fixo, então o topo soma onde a pílula TERMINA na tela
+     O cabeçalho é fixo, então o topo soma onde a barra TERMINA na tela
      (`--cp-fim-cabecalho-publico`, token em `theme.css`) ao respiro. Embaixo é
      zero: sobra no fim de uma primeira dobra faz a página parecer que acabou. */
   --respiro: clamp(3.5rem, 9vh, 6rem);

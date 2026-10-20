@@ -357,7 +357,7 @@ Tátil e físico; a tecla é a assinatura do produto. Importe `components/ui/But
 - **Palco de vídeo:** poço 16:9 (`--cp-bg-sunken`, `--cp-neu-inset`, `--cp-radius-xl`) com o player dentro; o espaço fica reservado antes de carregar. Vazio, ícone e uma frase no centro.
 
 ### Navigation
-- **Cabeçalho do app** (`CabecalhoApp`): `LogoHorizontal` à esquerda, avatar circular à direita. Páginas públicas usam `CabecalhoPublico` (pílula fixa, chrome que dissolve por máscara, nunca fio duro) e `RodapePublico` com o `Logo` empilhado.
+- **Cabeçalho do app** (`CabecalhoApp`): `LogoHorizontal` à esquerda, avatar circular à direita. Páginas públicas usam `CabecalhoPublico`, a mesma barra do painel do profissional (de ponta a ponta, `--cp-bg` opaco, fio `--cp-border-soft` embaixo, altura `--cp-altura-cabecalho`), que some ao descer e volta ao subir, e `RodapePublico` com o `Logo` empilhado.
 - **Marca:** "Clin" em navy, "PlaY" em `--cp-grad-logo` (deslizando 8 s por trecho, parado sob movimento reduzido), triângulo em `--cp-accent-deep` no alfa `--cp-logo-mark-alfa`. As duas formas carregam os mesmos valores.
 - **Barra da demonstração:** pílula navy flutuante no rodapé com links sublinhados.
 

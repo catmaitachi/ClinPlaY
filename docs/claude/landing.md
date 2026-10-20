@@ -358,93 +358,38 @@ branca acima do hero. Quem compensa a altura é o `padding-top` do hero. A lava
 lamp termina em máscara radial de três paradas MAIS um véu em degradê até
 `--cp-bg`: com a máscara sozinha, o corte do efeito aparecia como um anel.
 
-**O cabeçalho é UMA PÍLULA, e ela se forma na rolagem** (04/09/2026). Marca,
-âncoras de seção e ações moram na mesma peça, que ocupa a largura do CONTEÚDO e
-portanto tem as pontas nas goteiras: a mesma régua do hero, das seções e do
-rodapé. No topo da página não há material nenhum, exatamente como na faixa que
-existiu antes dela; a pílula aparece em volta do conteúdo no primeiro pixel de
-rolagem e some quando a página volta ao zero. Abrir o menu no mobile também a
-forma: um painel opaco pendurado embaixo de uma marca sem caixa parece ter saído
-do nada.
+**O cabeçalho é a barra do painel do profissional** (20/10/2026, pedido do
+Lucas). A pílula que se formava na rolagem (04/09/2026) saiu: ela lia como peça de
+site de marketing, e quem entrava no sistema trocava de topo. Agora as páginas
+públicas usam o mesmo desenho de `.cabeca` em `PainelProfissional`:
 
-Ela nasceu como TRÊS ilhas separadas, no mesmo dia. A versão de uma só resolve o
-que aquela deixava em aberto: num monitor largo, três objetos pequenos espalhados
-por 1240px leem como peças perdidas, e não como um cabeçalho.
+- **De ponta a ponta da janela**, não na largura do contêiner: marca no canto
+  esquerdo (`LogoHorizontal` de 32px, a do painel), ações no direito, recuo
+  `--cp-space-5` (`--cp-space-4` abaixo de 60rem).
+- **Fundo `--cp-bg` opaco e um fio `--cp-border-soft` embaixo**, sem sombra, sem
+  vidro, sem material que entra na rolagem. A lava lamp passa por baixo e é
+  cortada pelo fio, como o conteúdo do painel ao rolar.
+- **A altura é UM token, `--cp-altura-cabecalho` (4.5rem)**, lido pelos dois
+  cabeçalhos; `--cp-fim-cabecalho-publico` aponta para ele. Mudou a barra, mudou
+  nos dois lados, e o topo de toda página pública acompanha.
+- **As âncoras levam o ícone do item do menu do painel** que fala do mesmo lado
+  (`domain`, `badge`, `person`, em `secoes.ts`), com o desenho do item do menu
+  deitado: ícone em `--cp-text-soft` que acende na cor da marca, afunda no poço
+  ao toque. A grade continua `1fr auto 1fr`, para elas ficarem centradas na janela.
+- **Continua sumindo ao descer e voltando a qualquer subida** (17/10/2026), e
+  volta com o menu aberto ou com o foco de teclado dentro dela. O `.header` não é
+  mais `pointer-events: none`: a barra é opaca e ocupa a faixa toda.
+- **No celular, o menu desce DA barra**, colado no fio e na largura da tela, em
+  vez do cartão flutuante que a pílula pedia.
+- **A marca leva ao topo.** Na landing, o `Link` para `/` não teria para onde ir:
+  a página rola até o começo (suave pela folha global, que desliga com menos
+  movimento) e a âncora sai do endereço. Fora dela, o salto ao zero vem antes da
+  navegação, sem animação, para a landing não abrir na altura da página anterior.
+- **Privacidade e termos abrem no topo** (`PaginaDocumento`, `useLayoutEffect`
+  com `scrollTo` instantâneo): a navegação do React Router não mexe na rolagem, e
+  vindo do rodapé da landing o documento nascia lá embaixo.
 
-**O espaçamento é uniforme, à moda da Dynamic Island**, e essa é a decisão que
-manda em todas as medidas da peça:
-
-1. **A folga é UM número nos quatro lados, e a ALTURA é derivada dela.** A pílula
-   não declara altura nenhuma: ela é o conteúdo mais duas folgas. A primeira
-   versão tinha `min-height` e padding só na horizontal, e o resultado eram 24px
-   de recuo nos lados contra 7px em cima e embaixo — três vezes mais folga numa
-   direção que na outra, que é exatamente o que uma casca em volta de conteúdo não
-   pode ter.
-2. **A folga se mede pela peça mais alta, e no desktop ela tem 50px, não 44.** A
-   espessura da tecla 3D é `box-shadow` e mora FORA da caixa do botão, mas dentro
-   da pílula. Medir pela face deixaria a tecla furando a folga de baixo. Com
-   `--ilha-folga` em 8px, o resultado medido é 9px idênticos nos quatro lados do
-   CTA (8 de padding mais 1 de borda), no desktop e no mobile.
-3. **O vão entre os grupos é a MESMA folga.** Um vão diferente do recuo daria à
-   pílula duas unidades de espaço e nenhuma explicação para a diferença.
-4. **Os raios saem concêntricos de graça.** Casca e conteúdo são os dois
-   totalmente arredondados, e com a mesma folga em volta as curvas ficam
-   paralelas sozinhas: o raio interno é o externo menos a folga. É a mesma física
-   da `Bezel`, e é o que impede o crescente grosso nos cantos e fino nos lados que
-   denuncia duas caixas empilhadas.
-5. **Peça mais baixa fica centrada, e isso não é falha de uniformidade.** A marca
-   tem 36px e fica com 9px na lateral contra 13 em cima e embaixo. Igualar exigiria
-   esticar o logotipo, e a Dynamic Island faz o mesmo: a folga é entre a casca e o
-   conteúdo mais alto, não entre a casca e cada peça.
-6. **A marca leva RECUO PRÓPRIO, e é a única peça que leva.** A folga uniforme
-   funciona entre duas cápsulas, cujas curvas correm paralelas; a marca não é
-   cápsula, é palavra, e a 9px da ponta arredondada ela lê como espremida mesmo
-   medindo exatamente o mesmo que o botão do outro lado. É compensação ÓTICA: a
-   folga se mede até a FORMA do conteúdo, e conteúdo sem forma pede mais ar. Os
-   12px somados dão 21px do glifo até a borda, da ordem do recuo interno do ícone
-   do menu (11px dentro de um alvo de 44), e as duas pontas da pílula ficam com o
-   mesmo ar visual. O deslocamento de saída desconta a folga MAIS o recuo, senão a
-   marca fora da pílula não pousa na goteira.
-
-Quatro decisões de estrutura que a pílula obriga:
-
-1. **A `.barra` não é a pílula.** Ela é só o alinhamento com a página (largura do
-   contêiner e goteira). Se fosse a pílula, a goteira viraria padding dela e o
-   material se esticaria de ponta a ponta da janela com o conteúdo afundado 56px
-   para dentro: faixa de novo, com as pontas arredondadas.
-2. **A grade é `1fr auto 1fr`, não flex com `margin-left: auto`.** Com as duas
-   colunas laterais iguais por definição, as âncoras ficam centradas na PÍLULA.
-   Centradas no que sobra entre uma marca de 160px e um par de botões de 200px,
-   ficam visivelmente tortas para a esquerda, e o defeito só aparece quando se
-   mede.
-3. **O `.header` é `pointer-events: none`, e a pílula devolve o seu.** Sem isso,
-   uma faixa invisível de 92px atravessaria o topo do hero comendo cliques em tudo
-   o que passa por baixo dela.
-4. **A correção de posição é `transform`, não `padding`.** A pílula tem padding, e
-   o que está dentro dela nasce recuado: sem correção, a marca abriria a página 8px
-   para dentro da goteira, desalinhada do título do hero, que começa exatamente
-   nela. Deslocar a caixa é trabalho de compositor; animar padding remede a linha
-   inteira a cada quadro. Fora da pílula, a marca fica na goteira; ao se formar,
-   ela desliza para dentro. **O deslize É o efeito.** O deslocamento mora numa
-   VARIÁVEL porque `transform` é uma propriedade só, e o hover e o `:active`
-   precisam repetir a parte horizontal — sem isso, apontar para a marca com a
-   pílula formada a jogaria 8px para o lado.
-
-Duas notas de transição, que valem para qualquer chrome que apareça e suma:
-**a borda tem largura sempre, e só a cor entra e sai** (aparecer a largura junto
-mudaria a caixa em 2px e o conteúdo saltaria no meio da transição); e **a sombra
-apagada tem a MESMA geometria da acesa, com alfa zero**, porque entre `none` e uma
-sombra a transição salta em vez de correr. **O desfoque entra de uma vez, sem
-transição**: `backdrop-filter` com raio zero já custa uma raiz de composição por
-quadro, e pagá-la enquanto ninguém a vê, no topo de uma página que roda um shader
-WebGL, é caro à toa; o salto some atrás do fundo que aparece junto.
-
-Saíram com a faixa o `::before` de material e o `::after` de queda de cor (ver
-"Chrome flutuante"), e o `scroll-padding-top` do `html` passou a `7rem`, que é o
-cabeçalho de 92px mais respiro. O cabeçalho é a pílula de 68px (a tecla de 50 mais
-duas folgas de 8 mais a borda) somada aos 12px de respiro dos dois lados; ele
-muda de altura sempre que a folga ou a peça mais alta mudarem, e o
-`scroll-padding-top` tem de acompanhar, senão a âncora clicada para atrás dele.
+O `scroll-padding-top` do `html` continua `7rem`: a barra de 72px mais folga.
 
 **O rodapé responde a duas perguntas, e a nenhuma outra** (04/09/2026). Ele tinha
 três colunas de links: "Plataforma" (as âncoras das seções), "Contato" e "Conta"
@@ -550,7 +495,7 @@ este documento diz `LandingHeader` e `LandingFooter`, leia:
 
 ### Cabeçalho só aparece ao rolar para cima (17/10/2026, vale sobre o que vem abaixo)
 
-A pílula flutuante recolhe acima da tela quando a página desce e volta a qualquer
+A barra do topo (pílula até 20/10/2026) recolhe acima da tela quando a página desce e volta a qualquer
 subida (`.recolhido` no `LandingHeader`, `translateY` com a transição base). Nos
 primeiros 120px ela fica sempre visível, e variações de até 4px não contam, para o
 tremor do trackpad não a fazer piscar. Nunca recolhe com o menu do celular aberto
@@ -652,11 +597,10 @@ faixas navy (trilha da clínica e vitrine do paciente) voltaram a ter borda reta
 continuam em `global.css`, sem uso.
 
 O hero tem UM respiro (`--respiro` em `.hero`, `clamp(3.5rem, 9vh, 6rem)`), usado
-duas vezes: da pílula do cabeçalho até o título e dos botões até o notebook. Iguais,
+duas vezes: do cabeçalho até o título e dos botões até o notebook. Iguais,
 o texto fica centrado entre as duas peças. Como o cabeçalho é fixo, o topo do hero
-soma onde a pílula termina na tela (`--fim-cabecalho`: 74px no celular, 80px a
-partir de 860px, o mesmo corte do `LandingHeader`) ao respiro. Medido: 69/71px no
-desktop e 73/74px no celular. Mudou a altura da pílula, mude `--fim-cabecalho`.
+soma onde a barra termina na tela (`--cp-fim-cabecalho-publico`, que aponta para
+`--cp-altura-cabecalho`, 4.5rem nos dois tamanhos desde 20/10/2026) ao respiro.
 
 No celular (até 859px) o hero tem `min-height: 100svh`: mais curto, a faixa navy da
 trilha aparecia no pé da tela ao abrir o site. A sobra é verde porque o `.palco`
@@ -778,16 +722,23 @@ O dono pediu a landing com foco na CLÍNICA, mostrando em detalhe o lado do
 profissional e o do paciente. A identidade do redesign do mesmo dia fica; mudam
 a ordem, o hero e as portas de cadastro.
 
-- **Hero: notebook com o painel de gestão** (`MockPainel`), no palco verde onde
-  antes estava o celular com o jogo. Lista de pacientes com o estado de cada um,
-  pedido de vínculo esperando aprovação, eventos ao vivo, equipe com a permissão
-  de cada profissional e o modo seguro no topo. **Nenhum número agregado**: a
-  fileira de indicadores com barra no lugar do valor saiu junto com o gráfico,
-  porque retângulo no lugar de conteúdo é o padrão genérico que a crítica do
-  impeccable recusa. Progresso de UM paciente fica (é campo de ilustração).
-  As colunas do painel aparecem pela largura do próprio mock (`@container` em
-  `.tela`): no notebook encolhido do celular sobra só a lista, legível. A
-  legenda "Exemplo de tela" sobre o verde é navy (o gradiente não muda de tema).
+- **Hero: notebook com o painel do profissional DE VERDADE** (`TelaDoPainel`,
+  20/10/2026). O `MockPainel` inventado (lista de pacientes, equipe, modo seguro
+  no topo) saiu a pedido do Lucas: não se parecia com o sistema. A tela nova é a
+  aba Acompanhamentos montada com as medidas e os tokens do painel
+  (`PainelProfissional`, `MenuDaClinica`, `LinhaDePaciente`, `TrilhoAoVivo`,
+  `BarraDaAba`) numa janela de 1440 por 900 e encolhida inteira por
+  `transform: scale` até a tela do notebook. A escala vem de um `ResizeObserver`
+  que escreve `--escala` no nó (CSS não divide comprimento por comprimento), com a
+  primeira medida antes da pintura. É um print vivo: nítido, sem peso de imagem, e
+  no celular ele encolhe como um print encolheria, sem trocar de layout. Os dados
+  são os da demonstração (`lib/demo/mundo.ts`), copiados à mão para a landing não
+  carregar o mundo da demo; **mudou o painel, mude a tela**. A vida é a do painel:
+  as linhas entram com o `entrar-na-aba`, as barras crescem e, depois de a tela
+  assentar, chega uma execução nova no "Feito em casa", que acende e esfria como
+  no trilho real; tudo parado até o hero ser revelado (`data-revelar`) e já no
+  estado final com menos movimento. **Nenhum número agregado**, como antes.
+  Custo medido: entrada +2,5 kB gzip de JS e +1 kB de CSS.
 - **A trilha navy virou o trabalho da clínica** (`Steps`, `#clinica`): montar a
   equipe, aprovar os pacientes, acompanhar pelo histórico. Mesma peça, outro
   conteúdo (`PASSOS`).

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, type CSSProperties, type ReactNode } from 'react';
 import { CabecalhoPublico } from '../../../../components/layout/CabecalhoPublico/CabecalhoPublico';
 import { RodapePublico } from '../../../../components/layout/RodapePublico/RodapePublico';
 import { TextoFlutuante } from '../../../../components/ui/TextoFlutuante/TextoFlutuante';
@@ -28,7 +28,7 @@ type PaginaDocumentoProps = {
  * Supabase no pacote.
  *
  * Usa o cabeçalho, o rodapé e a entrada da landing (17/10/2026, spec F9): quem
- * sai da apresentação para ler os termos continua no mesmo site, e a pílula já
+ * sai da apresentação para ler os termos continua no mesmo site, e o cabeçalho já
  * oferece o caminho de volta pelas seções e por "Criar conta". A abertura
  * (título e resumo) é centrada, como na landing; o corpo é leitura e fica
  * alinhado à esquerda, que é onde o olho procura o começo de cada linha.
@@ -43,10 +43,18 @@ export function PaginaDocumento({
 }: PaginaDocumentoProps) {
   useCenas();
 
+  /* O documento abre no TOPO. A navegação do React Router não mexe na rolagem:
+     vindo do rodapé da landing, a página nasceria lá embaixo, no fim de um texto
+     que ninguém começou a ler. Antes da pintura e sem animação: chegar é estar
+     no começo, não ser levado até ele. */
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
   return (
     <div className={styles.pagina}>
       {/* O skip link é o primeiro elemento focável da página, como na landing:
-          quem navega por teclado pula a pílula e cai direto no texto. */}
+          quem navega por teclado pula o cabeçalho e cai direto no texto. */}
       <a href="#documento" className="skip-link">
         Pular para o conteúdo
       </a>

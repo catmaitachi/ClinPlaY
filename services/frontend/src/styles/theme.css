@@ -363,11 +363,12 @@
   --cp-gutter: clamp(1.5rem, 4.5vw, 3.5rem);
   --cp-container: 77.5rem; /* 1240px */
   --cp-container-narrow: 48.75rem; /* 780px */
-  /* Onde a pílula do cabeçalho público TERMINA na tela, medido: 74px no celular e
-     80px a partir de 860px, o mesmo corte do `CabecalhoPublico`. O cabeçalho é
-     fixo, então o topo de toda página pública soma isto ao próprio respiro.
-     Mudou a altura da pílula, mude aqui. */
-  --cp-fim-cabecalho-publico: 74px;
+  /* A altura da barra do topo, a MESMA no painel do profissional e nas páginas
+     públicas (20/10/2026): quem entra no sistema pela landing não vê o topo
+     trocar. O cabeçalho público é fixo, então o topo de toda página pública soma
+     onde ele termina (`--cp-fim-cabecalho-publico`) ao próprio respiro. */
+  --cp-altura-cabecalho: 4.5rem;
+  --cp-fim-cabecalho-publico: var(--cp-altura-cabecalho);
 
   /* ================= Raios =================
      Também em `rem`, pelo mesmo motivo do espaço: com a caixa crescendo e o raio
@@ -429,12 +430,6 @@
 
   /* Alvo mínimo de toque (WCAG 2.2 — 2.5.8 pede 24px; 44px é o confortável). */
   --cp-touch-target: 2.75rem; /* 44px */
-}
-
-@media (min-width: 860px) {
-  :root {
-    --cp-fim-cabecalho-publico: 80px;
-  }
 }
 
 /* =====================================================================
