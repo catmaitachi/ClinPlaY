@@ -78,8 +78,12 @@
   font-size: var(--cp-step-0);
 }
 
-/* A linha do total fecha a lista: fio mais forte em cima, sem fio embaixo. */
+/* A linha do total fecha a lista: fio mais forte em cima, sem fio embaixo. Não tem
+   realce (ela não leva a lugar nenhum); o recuo é o do `a.registro` das linhas acima,
+   para o fio dela ter a mesma largura dos fios das pessoas. */
 .total {
+  margin-inline: calc(-1 * var(--cp-space-3));
+  padding-inline: var(--cp-space-3);
   border-top: 1px solid var(--cp-border);
   border-bottom: 0;
 }

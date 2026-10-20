@@ -40,7 +40,9 @@ export function FolhaDoMesPage() {
   const resumo = folhas.dados?.find((f) => f.competencia === competencia);
   const detalhe = useConsulta<Folha>(resumo ? `${caminhoFolhas(clinicaId)}/${resumo.id}` : null, mensagemDaFolha);
   const abertura = useAcao(mensagemDaFolha);
-  const realce = useRealceDeslizante<HTMLUListElement>(`.${secoes.registro}`);
+  /* Só as linhas que levam ao contracheque: o total não é clicável, e hover em quem
+     não leva a lugar nenhum promete um clique que não existe. */
+  const realce = useRealceDeslizante<HTMLUListElement>(`a.${secoes.registro}`);
 
   if (!painel) return null;
   if (!painel.folha) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
