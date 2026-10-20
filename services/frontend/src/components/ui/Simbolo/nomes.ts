@@ -51,6 +51,7 @@ export type NomeSimbolo =
   | 'person'
   | 'person_add'
   | 'physical_therapy'
+  | 'picture_as_pdf'
   | 'playlist_add'
   | 'privacy_tip'
   | 'receipt_long'

@@ -1,10 +1,11 @@
 import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Pilula } from '../../../../components/ui/Pilula/Pilula';
-import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
+import { Simbolo, type NomeSimbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { Valor } from '../../../../components/ui/Valor/Valor';
+import { linhasLegais } from '../../calculo';
 import { CATEGORIAS } from '../../constants';
 import { descreverCalculo } from '../../formato';
-import type { Contracheque, Lancamento, LancamentoRequest, NaturezaLancamento } from '../../types';
+import type { Calculo, Contracheque, Lancamento, LancamentoRequest, NaturezaLancamento } from '../../types';
 import { FormularioDeLancamento } from '../FormularioDeLancamento/FormularioDeLancamento';
 import styles from './BlocoDeLancamentos.module.css';
 
@@ -25,7 +26,7 @@ type Props = {
 
 /**
  * Os lançamentos de uma natureza no contracheque: cada um numa linha com a conta que o
- * gerou ("150% da hora × 10") e o total, para conferir DE ONDE veio o valor sem abrir nada.
+ * gerou ("10 horas com adicional de 50%") e o total, para conferir DE ONDE veio o valor sem abrir nada.
  *
  * A linha é o botão de editar, e "Lançar" fica no fim do bloco: os dois abrem o
  * formulário em janela (pedido do Lucas, 19/10/2026: o que abre formulário é pop-up,
@@ -91,27 +92,78 @@ function tituloDaJanela(desconto: boolean, l?: Lancamento) {
 
 function LinhaDoLancamento({ l, desconto, aoAbrir }: { l: Lancamento; desconto: boolean; aoAbrir?: () => void }) {
   const rotulo = CATEGORIAS[l.categoria].rotulo;
+  /* "Plano de saúde" em reais não tem frase (seria o próprio total), e a linha fica só com o nome. */
+  const conta = [l.descricao ? rotulo : null, descreverCalculo(l)].filter(Boolean).join(' · ');
+  return (
+    <LinhaDeValor
+      icone={desconto ? 'money_off' : 'redeem'}
+      nome={l.descricao ?? rotulo}
+      conta={conta}
+      valor={l.total}
+      sinal={desconto ? 'menos' : 'mais'}
+      aoAbrir={aoAbrir}
+    />
+  );
+}
+
+type LinhaDeValorProps = {
+  icone: NomeSimbolo;
+  nome: string;
+  /** De onde veio o valor, em texto de apoio. Vazio, a linha fica só com o nome. */
+  conta?: string;
+  valor: number;
+  sinal?: 'mais' | 'menos';
+  /** Com ela, a linha é o botão de editar. */
+  aoAbrir?: () => void;
+};
+
+/**
+ * Uma linha de dinheiro do contracheque: o ícone, o que é e de onde veio, e o valor à
+ * direita. É a dos lançamentos e a dos descontos legais, que só se leem.
+ */
+export function LinhaDeValor({ icone, nome, conta, valor, sinal, aoAbrir }: LinhaDeValorProps) {
   const conteudo = (
     <>
       <span className={styles.icone} aria-hidden="true">
-        <Simbolo nome={desconto ? 'money_off' : 'redeem'} tamanho={1.15} />
+        <Simbolo nome={icone} tamanho={1.15} />
       </span>
       <span className={styles.texto}>
-        <span className={styles.nome}>{l.descricao ?? rotulo}</span>
-        <span className={styles.conta}>
-          {l.descricao ? `${rotulo} · ` : ''}
-          {descreverCalculo(l)}
-        </span>
+        <span className={styles.nome}>{nome}</span>
+        {conta && <span className={styles.conta}>{conta}</span>}
       </span>
-      <Valor valor={l.total} sinal={desconto ? 'menos' : 'mais'} />
+      <Valor valor={valor} sinal={sinal} />
       {aoAbrir && <Simbolo nome="edit" tamanho={1.05} className={styles.editar} />}
     </>
   );
   return aoAbrir ? (
-    <button type="button" className={styles.linha} onClick={aoAbrir} aria-haspopup="dialog" aria-label={`Editar ${l.descricao ?? rotulo}`}>
+    <button type="button" className={styles.linha} onClick={aoAbrir} aria-haspopup="dialog" aria-label={`Editar ${nome}`}>
       {conteudo}
     </button>
   ) : (
     <div className={styles.linha}>{conteudo}</div>
+  );
+}
+
+/**
+ * Os descontos legais do contracheque (RF26), na mesma linha dos lançamentos, mas só de
+ * leitura: eles estão dentro do total de descontos, e sem eles as linhas não fechariam com
+ * o número do resumo. A conta inteira de cada um fica na janela de "Ver a conta".
+ */
+export function DescontosLegais({ calculo, aoVerConta }: { calculo: Calculo; aoVerConta: () => void }) {
+  return (
+    <div className={styles.bloco}>
+      <ul className={styles.lista}>
+        {linhasLegais(calculo).map((l) => (
+          <li key={l.chave}>
+            <LinhaDeValor icone="calculate" nome={l.rotulo} conta={l.resumo} valor={l.valor} sinal="menos" />
+          </li>
+        ))}
+      </ul>
+      <div>
+        <Pilula icone="receipt_long" aria-haspopup="dialog" onClick={aoVerConta}>
+          Ver a conta
+        </Pilula>
+      </div>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import { Valor } from '../../../../components/ui/Valor/Valor';
 import { MOTIVOS } from '../../constants';
+import { reais } from '../../formato';
 import type { Rescisao } from '../../types';
 import styles from './ReciboDaRescisao.module.css';
 
@@ -24,8 +25,13 @@ export function ReciboDaRescisao({ conta, titulo }: { conta: Rescisao | null; ti
             <Parcela rotulo="Saldo de salário" base={`${conta.diasTrabalhados} ${conta.diasTrabalhados === 1 ? 'dia' : 'dias'}`} valor={conta.saldoSalario} />
             {conta.diasDeAviso > 0 && <Parcela rotulo="Aviso prévio indenizado" base={`${conta.diasDeAviso} dias`} valor={conta.avisoPrevio} />}
             {conta.avosDeFerias > 0 && <Parcela rotulo="Férias proporcionais + 1/3" base={`${conta.avosDeFerias}/12`} valor={conta.feriasProporcionais} />}
-            {MOTIVOS[conta.motivo].multa && <Parcela rotulo="Multa do FGTS" base="sobre o saldo informado" valor={conta.multaRescisoria} />}
+            {MOTIVOS[conta.motivo].multa && conta.saldoFgts != null && (
+              <Parcela rotulo="Multa do FGTS" base={`sobre ${reais(conta.saldoFgts)} ${conta.saldoFgtsEstimado ? 'estimados pelo contrato' : 'do extrato'}`} valor={conta.multaRescisoria} />
+            )}
           </dl>
+          {conta.saldoFgtsEstimado && (
+            <p className={styles.nota}>A estimativa soma os depósitos de 8% desde a admissão e fica abaixo do extrato, que tem os juros da Caixa.</p>
+          )}
           <div className={styles.total}>
             <span>Total</span>
             <Valor valor={conta.total} destaque />

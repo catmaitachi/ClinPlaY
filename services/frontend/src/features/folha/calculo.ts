@@ -64,7 +64,7 @@ export function linhasLegais(c: Calculo): LinhaLegal[] {
   if (c.valeTransporte) {
     const v = c.valeTransporte;
     const frase = `6% do salário base (${reais(v.limite)}), até o valor do vale (${reais(v.vale)})`;
-    linhas.push({ chave: 'vale', rotulo: 'Vale-transporte', detalhes: [frase], resumo: frase, valor: v.valor });
+    linhas.push({ chave: 'vale', rotulo: 'Coparticipação do vale-transporte', detalhes: [frase], resumo: frase, valor: v.valor });
   }
   return linhas;
 }

@@ -6,3 +6,11 @@
   opacity: 0;
   pointer-events: none;
 }
+
+.erro {
+  margin: var(--cp-space-2) 0 0;
+  color: var(--cp-danger-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  line-height: var(--cp-leading--1);
+}

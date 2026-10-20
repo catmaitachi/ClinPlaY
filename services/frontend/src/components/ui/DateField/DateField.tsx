@@ -13,6 +13,8 @@ type DateFieldProps = {
   onChange: (iso: string) => void;
   required?: boolean;
   id?: string;
+  /** Erro deste campo, logo abaixo dele, como no `CampoNumerico`. */
+  erro?: string;
 };
 
 /** O navegador abre o calendário de um campo pelo código? (Chrome, Edge, Firefox e Safari recentes.) */
@@ -63,9 +65,10 @@ function paraIso(texto: string) {
  * manda ao servidor. Data que não existe (31/02/2026) é recusada pela validação do próprio
  * formulário.
  */
-export function DateField({ label, hint, value, onChange, required, id }: DateFieldProps) {
+export function DateField({ label, hint, value, onChange, required, id, erro }: DateFieldProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
+  const idErro = `${inputId}-erro`;
   const campo = useRef<HTMLInputElement>(null);
   const calendario = useRef<HTMLInputElement>(null);
   const [texto, setTexto] = useState(() => paraTexto(value));
@@ -103,7 +106,8 @@ export function DateField({ label, hint, value, onChange, required, id }: DateFi
         <input id={inputId} ref={campo} className={`${styles.input} ${TEM_CALENDARIO ? styles.hasSuffix : ''}`}
           value={texto} onChange={(e) => mudar(mascarar(e.target.value))} required={required}
           inputMode="numeric" autoComplete="off" placeholder="dd/mm/aaaa" maxLength={10}
-          pattern="\d{2}/\d{2}/\d{4}" title="Data no formato dd/mm/aaaa" />
+          pattern="\d{2}/\d{2}/\d{4}" title="Data no formato dd/mm/aaaa"
+          aria-invalid={erro ? true : undefined} aria-describedby={erro ? idErro : undefined} />
         {TEM_CALENDARIO && <>
           <input ref={calendario} type="date" className={`${styles.suffix} ${proprios.nativo}`} tabIndex={-1} aria-hidden
             value={paraIso(texto)} onChange={(e) => mudar(paraTexto(e.target.value))} />
@@ -113,6 +117,7 @@ export function DateField({ label, hint, value, onChange, required, id }: DateFi
           </button>
         </>}
       </div>
+      {erro && <p id={idErro} className={proprios.erro} role="alert">{erro}</p>}
     </div>
   );
 }

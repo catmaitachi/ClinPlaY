@@ -42,7 +42,8 @@ export function camposDe(categoria: CategoriaLancamento, inicial?: Lancamento): 
   return { tipo: inicial.tipo, valor: numeroParaCampo(valor), quantidade: numeroParaCampo(inicial.quantidade), livre };
 }
 
-type Leitura = { pedido: Pick<LancamentoRequest, 'tipo' | 'valor' | 'quantidade'> } | { erro: string };
+/** O erro diz o campo, para a tela o mostrar embaixo dele, onde o olho está ao corrigir. */
+type Leitura = { pedido: Pick<LancamentoRequest, 'tipo' | 'valor' | 'quantidade'> } | { erro: string; campo: 'valor' | 'quantidade' };
 
 const confira = (oQue: string) => `Confira ${oQue}: um número maior que zero, com até duas casas decimais.`;
 
@@ -60,11 +61,11 @@ export function lerCampos(categoria: CategoriaLancamento, c: CamposLancamento): 
   const precisaQuantidade = !forma || forma.tipo === 'porDia' || forma.tipo === 'quantidade' || forma.tipo === 'horas';
 
   const valor = precisaValor ? positivo(c.valor, forma?.tipo === 'horas' ? 'o adicional' : 'o valor') : 100;
-  if (typeof valor === 'string') return { erro: valor };
+  if (typeof valor === 'string') return { erro: valor, campo: 'valor' };
   const rotuloQuantidade = forma?.tipo === 'quantidade' || forma?.tipo === 'horas' ? forma.rotulo
-    : forma?.tipo === 'porDia' ? 'os dias' : UNIDADES[d.unidade].quantidade;
-  const quantidade = precisaQuantidade ? positivo(c.quantidade, rotuloQuantidade.toLowerCase()) : 1;
-  if (typeof quantidade === 'string') return { erro: quantidade };
+    : forma?.tipo === 'porDia' ? 'Dias' : UNIDADES[d.unidade].quantidade;
+  const quantidade = precisaQuantidade ? positivo(c.quantidade, `"${rotuloQuantidade}"`) : 1;
+  if (typeof quantidade === 'string') return { erro: quantidade, campo: 'quantidade' };
 
   switch (forma?.tipo) {
     case undefined: return { pedido: { tipo: c.tipo, valor, quantidade } };

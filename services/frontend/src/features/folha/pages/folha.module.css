@@ -112,3 +112,17 @@
     justify-content: flex-end;
   }
 }
+
+/* O depósito do FGTS embaixo do total: informativo, alinhado com a coluna do líquido. Sem
+   a medida de leitura dos parágrafos (`max-width` global), que o prenderia no meio da lista. */
+.fgts {
+  display: flex;
+  max-width: none;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: var(--cp-space-3);
+  margin: calc(-1 * var(--cp-space-2)) 0 0;
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+}

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { CampoNumerico } from '../../../../components/ui/CampoNumerico/CampoNumerico';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { DateField } from '../../../../components/ui/DateField/DateField';
 import { AcoesDoDialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { ApiError } from '../../../../lib/api';
@@ -70,10 +71,7 @@ export function FormularioDeContrato({ atual, salvar, excluir, aoConcluir, aoCan
           {erros.cargo && <p className={styles.erro} role="alert">{erros.cargo}</p>}
         </div>
         <CampoNumerico label="Salário base" prefixo="R$" valor={salario} aoMudar={setSalario} erro={erros.salario} />
-        <div>
-          <TextField label="Admissão" type="date" value={admissao} onChange={(e) => setAdmissao(e.target.value)} aria-invalid={erros.admissao ? true : undefined} />
-          {erros.admissao && <p className={styles.erro} role="alert">{erros.admissao}</p>}
-        </div>
+        <DateField label="Admissão" value={admissao} onChange={setAdmissao} erro={erros.admissao} />
       </div>
 
       {erros.geral && (

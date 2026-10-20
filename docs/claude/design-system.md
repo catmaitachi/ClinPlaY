@@ -202,7 +202,9 @@ continua com calendário: o botão abre o seletor nativo de um `type="date"` inv
 (`showPicker`), ancorado embaixo dele. Sem `showPicker`, o botão some e o campo digitado
 basta. Por fora a data é ISO, como a do `type="date"`, então trocar um pelo outro não
 muda o que vai ao servidor; data que não existe (31/02) é recusada pela validação nativa
-do formulário (`setCustomValidity`).
+do formulário (`setCustomValidity`). Desde 20/10/2026 ele tem `erro`, embaixo do campo e
+ligado por `aria-describedby`, como o `CampoNumerico`: a admissão do contrato e o
+desligamento da rescisão mostram ali a recusa do servidor.
 
 A máscara da data de nascimento do cadastro (`features/auth/utils/masks.ts`) é a mesma
 ideia, mais antiga e dentro da feature; o design system não importa de feature, e por

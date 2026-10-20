@@ -19,6 +19,16 @@
   font-weight: 700;
 }
 
+/* A regra que não é óbvia (a tolerância do atraso, os 30% da periculosidade), embaixo dos
+   campos: lida depois de preencher, e não antes, como um aviso que segura a mão. */
+.dica {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+}
+
 .acoes {
   display: flex;
   flex-wrap: wrap;

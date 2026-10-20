@@ -1,0 +1,109 @@
+/**
+ * A conta como um extrato: grupos separados por respiro, linhas por fio, valores à direita
+ * em algarismos tabulares (`Valor`). Dentro do `Dialogo`, o painel já é a superfície: aqui
+ * não há caixa nenhuma, só o arranjo.
+ */
+.memoria {
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+.grupo {
+  display: grid;
+  gap: var(--cp-space-2);
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  color: var(--cp-ink);
+  font-size: var(--cp-step-0);
+  font-weight: 800;
+  letter-spacing: var(--cp-tracking-0);
+}
+
+.iconeDoTitulo {
+  color: var(--cp-primary-text);
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--cp-space-3);
+  padding: var(--cp-space-3) 0;
+  border-bottom: 1px solid var(--cp-border-faint);
+}
+
+.texto {
+  display: grid;
+  gap: var(--cp-space-1);
+  min-width: 0;
+}
+
+.rotulo {
+  color: var(--cp-ink);
+  font-weight: 700;
+}
+
+.detalhe {
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  font-variant-numeric: tabular-nums;
+}
+
+.nota {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+}
+
+/* Os totais fecham a conta no poço, a área que recebe o resultado, como o recibo da rescisão. */
+.totais {
+  display: grid;
+  margin: 0;
+  padding: var(--cp-space-2) var(--cp-space-5);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.totais > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--cp-space-3);
+  padding: var(--cp-space-2) 0;
+}
+
+.totais dt {
+  color: var(--cp-text);
+  font-weight: 600;
+}
+
+.totais dd {
+  margin: 0;
+}
+
+.totais > .liquido {
+  margin-top: var(--cp-space-1);
+  padding-top: var(--cp-space-3);
+  border-top: 1px dashed var(--cp-border);
+}
+
+.totais > .liquido dt {
+  color: var(--cp-ink);
+  font-weight: 800;
+}

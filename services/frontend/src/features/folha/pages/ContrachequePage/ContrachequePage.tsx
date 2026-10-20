@@ -1,21 +1,31 @@
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
+import { Pilula } from '../../../../components/ui/Pilula/Pilula';
 import { Valor } from '../../../../components/ui/Valor/Valor';
+import { useAcao } from '../../../../hooks/useAcao';
 import { useConsulta } from '../../../../hooks/useConsulta';
+import { salvarArquivo } from '../../../../lib/arquivo';
 import { Bloco, CabecaDoDetalhe, Chip, DuasColunas, Ficha, Voltar } from '../../../clinicas/components/MoldeDoDetalhe/MoldeDoDetalhe';
 import { RetratoDoPaciente } from '../../../clinicas/components/RetratoDoPaciente/RetratoDoPaciente';
 import { useClinicaAberta } from '../../../clinicas/contexto';
 import detalhe from '../../../clinicas/pages/detalhe.module.css';
-import { atualizarLancamento, caminhoFolhas, criarLancamento, excluirLancamento } from '../../api';
-import { BlocoDeLancamentos, type Edicao } from '../../components/BlocoDeLancamentos/BlocoDeLancamentos';
-import { nomeDaCompetencia } from '../../formato';
+import { atualizarLancamento, baixarContracheque, caminhoFolhas, criarLancamento, excluirLancamento } from '../../api';
+import { BlocoDeLancamentos, DescontosLegais, type Edicao } from '../../components/BlocoDeLancamentos/BlocoDeLancamentos';
+import { MemoriaDaConta } from '../../components/MemoriaDaConta/MemoriaDaConta';
+import { nomeDaCompetencia, nomeDoContracheque } from '../../formato';
 import { mensagemDaFolha } from '../../mensagens';
 import type { Contracheque, Folha, NaturezaLancamento } from '../../types';
 
 /**
- * O contracheque de uma pessoa num mês: o resumo ao lado (salário, benefícios, descontos e
- * o líquido em destaque) e, no corpo, os dois blocos de lançamentos.
+ * O contracheque de uma pessoa num mês: o resumo ao lado (salário, benefícios, descontos, o
+ * líquido em destaque e o FGTS) e, no corpo, os lançamentos e os descontos legais (RF26).
+ *
+ * Os legais só se leem: são conta do servidor, e mudar o resultado é mudar o contrato ou os
+ * lançamentos. "Ver a conta" abre a memória inteira numa janela, em vez de esticar a página
+ * com a conta de cada imposto. O PDF (RF29) fica na cabeça, com a ação que ele é dita antes
+ * do clique: prévia com o mês aberto, comprovante com ele fechado.
  *
  * Toda escrita devolve o contracheque inteiro já somado, e é ele que passa a valer na
  * tela: reler a folha inteira a cada lançamento piscaria o resumo à toa.
@@ -27,6 +37,8 @@ export function ContrachequePage() {
   const [atualizado, setAtualizado] = useState<Contracheque | null>(null);
   const [edicao, setEdicao] = useState<Edicao>(null);
   const [aviso, setAviso] = useState('');
+  const [vendoConta, setVendoConta] = useState(false);
+  const pdf = useAcao(mensagemDaFolha);
 
   if (!painel) return null;
   if (!painel.folha) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
@@ -41,6 +53,13 @@ export function ContrachequePage() {
     setAviso(mensagem);
   };
   const doTipo = (n: NaturezaLancamento) => c?.lancamentos.filter((l) => l.natureza === n) ?? [];
+
+  /* O download leva o token, e por isso não é um link: o arquivo vem como Blob e sai por um
+     link temporário (`salvarArquivo`), com o mesmo nome que o servidor daria. */
+  async function baixarPdf(contracheque: Contracheque, competencia: string, fechada: boolean) {
+    const r = await pdf.executar(() => baixarContracheque(clinicaId, contracheque.id), fechada ? 'Contracheque baixado.' : 'Prévia baixada.');
+    if (r.ok) salvarArquivo(r.valor, nomeDoContracheque(competencia, contracheque.funcionario.nome));
+  }
 
   return (
     <div className={detalhe.pagina}>
@@ -64,11 +83,21 @@ export function ContrachequePage() {
                 </Chip>
               </>
             }
+            acoes={
+              <Pilula icone="picture_as_pdf" onClick={() => void baixarPdf(c, folha.competencia, folha.fechada)} disabled={pdf.enviando} aria-busy={pdf.enviando || undefined}>
+                {pdf.enviando ? 'Gerando o PDF…' : folha.fechada ? 'Baixar PDF' : 'Prévia em PDF'}
+              </Pilula>
+            }
           />
+          {pdf.erro && (
+            <Callout tom="erro" role="alert">
+              {pdf.erro}
+            </Callout>
+          )}
 
           {folha.fechada && <Callout tom="info">Este mês foi fechado e não aceita mais alterações.</Callout>}
           <p className="sr-only" role="status" aria-live="polite">
-            {aviso}
+            {aviso || pdf.sucesso}
           </p>
 
           <DuasColunas
@@ -78,9 +107,10 @@ export function ContrachequePage() {
                 icone="receipt_long"
                 itens={[
                   { rotulo: 'Salário base', valor: <Valor valor={c.salarioBase} /> },
-                  { rotulo: 'Benefícios e adicionais', valor: <Valor valor={c.totalProventos} sinal="mais" /> },
+                  { rotulo: 'Proventos, com o salário', valor: <Valor valor={c.totalProventos} sinal="mais" /> },
                   { rotulo: 'Descontos', valor: <Valor valor={c.totalDescontos} sinal="menos" /> },
                   { rotulo: 'Líquido', valor: <Valor valor={c.valorLiquido} destaque /> },
+                  { rotulo: 'FGTS do mês, pela clínica', valor: <Valor valor={c.calculo.fgts.valor} /> },
                 ]}
               />
             }
@@ -111,7 +141,14 @@ export function ContrachequePage() {
                 aoConcluir={aoConcluir}
               />
             </Bloco>
+            <Bloco id="legais" icone="calculate" titulo="Descontos legais">
+              <DescontosLegais calculo={c.calculo} aoVerConta={() => setVendoConta(true)} />
+            </Bloco>
           </DuasColunas>
+
+          <Dialogo aberto={vendoConta} titulo={`A conta de ${nomeDaCompetencia(folha.competencia)}`} aoFechar={() => setVendoConta(false)}>
+            <MemoriaDaConta contracheque={c} />
+          </Dialogo>
         </>
       )}
     </div>

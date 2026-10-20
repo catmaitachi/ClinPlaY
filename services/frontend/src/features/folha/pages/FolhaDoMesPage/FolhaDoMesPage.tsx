@@ -1,7 +1,8 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { AcoesDoDialogo, Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Pilula, PilulaLink } from '../../../../components/ui/Pilula/Pilula';
 import { Valor } from '../../../../components/ui/Valor/Valor';
 import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
@@ -11,11 +12,12 @@ import { BarraDaAba } from '../../../clinicas/components/BarraDaAba/BarraDaAba';
 import { RetratoDoPaciente } from '../../../clinicas/components/RetratoDoPaciente/RetratoDoPaciente';
 import { useClinicaAberta } from '../../../clinicas/contexto';
 import secoes from '../../../clinicas/pages/secoes.module.css';
-import { abrirFolha, caminhoFolhas } from '../../api';
+import { abrirFolha, caminhoFolhas, fecharFolha } from '../../api';
 import { SeletorDeCompetencia } from '../../components/SeletorDeCompetencia/SeletorDeCompetencia';
 import { competenciaAtual, mudarCompetencia, nomeDaCompetencia } from '../../formato';
 import { mensagemDaFolha } from '../../mensagens';
 import type { Folha, FolhaResumo } from '../../types';
+import form from '../../components/FormularioDeLancamento/FormularioDeLancamento.module.css';
 import styles from '../folha.module.css';
 
 /**
@@ -26,7 +28,12 @@ import styles from '../folha.module.css';
  * tela quando ela existe. Abrir de novo um mês já aberto inclui quem foi contratado depois
  * (o servidor completa): é a pílula "Incluir contratos novos" da barra.
  *
- * Os valores vêm prontos do servidor: a tela não refaz conta nenhuma.
+ * "Fechar o mês" (RF28) pede confirmação numa janela que diz o que trava e que não há
+ * volta. A confirmação guarda o mês em que foi pedida: trocar de mês pelas setas a descarta.
+ * Fechado, toda ação de escrita some e o PDF de cada contracheque passa a ser o comprovante.
+ *
+ * Os valores vêm prontos do servidor, os totais inclusive (`folha.totais`): a tela não
+ * soma dinheiro.
  */
 export function FolhaDoMesPage() {
   const { painel, clinicaId } = useClinicaAberta();
@@ -40,6 +47,9 @@ export function FolhaDoMesPage() {
   const resumo = folhas.dados?.find((f) => f.competencia === competencia);
   const detalhe = useConsulta<Folha>(resumo ? `${caminhoFolhas(clinicaId)}/${resumo.id}` : null, mensagemDaFolha);
   const abertura = useAcao(mensagemDaFolha);
+  const fechamento = useAcao(mensagemDaFolha);
+  /* O mês da confirmação, e não um booleano: aberta num mês e trocada pelas setas, ela some. */
+  const [fechando, setFechando] = useState<string | null>(null);
   /* Só as linhas que levam ao contracheque: o total não é clicável, e hover em quem
      não leva a lugar nenhum promete um clique que não existe. */
   const realce = useRealceDeslizante<HTMLUListElement>(`a.${secoes.registro}`);
@@ -55,9 +65,17 @@ export function FolhaDoMesPage() {
     }
   }
 
+  async function fechar() {
+    const r = await fechamento.executar(() => fecharFolha(clinicaId, resumo!.id), `${nomeDaCompetencia(competencia)} fechado.`);
+    if (r.ok) {
+      setFechando(null);
+      folhas.recarregar();
+      detalhe.recarregar();
+    }
+  }
+
   const folha = detalhe.dados;
-  const total = (campo: 'totalProventos' | 'totalDescontos' | 'valorLiquido') =>
-    folha?.contracheques.reduce((t, c) => t + c[campo], 0) ?? 0;
+  const pessoas = folha?.contracheques.length ?? 0;
 
   return (
     <div className={secoes.pagina}>
@@ -78,6 +96,11 @@ export function FolhaDoMesPage() {
             {abertura.enviando ? 'Atualizando…' : 'Incluir contratos novos'}
           </Pilula>
         )}
+        {resumo && !resumo.fechada && pessoas > 0 && (
+          <Pilula icone="lock" aria-haspopup="dialog" onClick={() => { fechamento.limpar(); setFechando(competencia); }}>
+            Fechar o mês
+          </Pilula>
+        )}
         <PilulaLink icone="contract" to={`/clinicas/${clinicaId}/pagamentos/contratos`}>
           Contratos
         </PilulaLink>
@@ -95,7 +118,7 @@ export function FolhaDoMesPage() {
         </Callout>
       )}
       <p className="sr-only" role="status" aria-live="polite">
-        {abertura.sucesso}
+        {abertura.sucesso || fechamento.sucesso}
       </p>
 
       {folhas.dados && !resumo && (
@@ -107,7 +130,9 @@ export function FolhaDoMesPage() {
         </div>
       )}
 
-      {resumo?.fechada && <Callout tom="info">Este mês foi fechado e não aceita mais alterações.</Callout>}
+      {resumo?.fechada && (
+        <Callout tom="info">Este mês foi fechado: os lançamentos travaram, e o PDF de cada contracheque é o comprovante do que foi pago.</Callout>
+      )}
 
       {(folhas.carregando || (resumo && detalhe.carregando && !folha)) && (
         <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando os pagamentos" />
@@ -123,7 +148,7 @@ export function FolhaDoMesPage() {
           <li className={styles.cabecalho} aria-hidden="true">
             <span />
             <span>Pessoa</span>
-            <span className={`${secoes.coluna} ${styles.dinheiro}`}>Benefícios</span>
+            <span className={`${secoes.coluna} ${styles.dinheiro}`}>Proventos</span>
             <span className={`${secoes.coluna} ${styles.dinheiro}`}>Descontos</span>
             <span className={styles.liquido}>Líquido</span>
           </li>
@@ -138,7 +163,7 @@ export function FolhaDoMesPage() {
                   <span className={secoes.secundario}>{c.cargo}</span>
                 </span>
                 <span className={`${secoes.coluna} ${styles.dinheiro}`}>
-                  <span className="sr-only">Benefícios</span>
+                  <span className="sr-only">Proventos</span>
                   <Valor valor={c.totalProventos} sinal="mais" />
                 </span>
                 <span className={`${secoes.coluna} ${styles.dinheiro}`}>
@@ -157,17 +182,45 @@ export function FolhaDoMesPage() {
               Total do mês, {folha.contracheques.length} {folha.contracheques.length === 1 ? 'pessoa' : 'pessoas'}
             </span>
             <span className={`${secoes.coluna} ${styles.dinheiro}`}>
-              <Valor valor={total('totalProventos')} sinal="mais" />
+              <Valor valor={folha.totais.proventos} sinal="mais" />
             </span>
             <span className={`${secoes.coluna} ${styles.dinheiro}`}>
-              <Valor valor={total('totalDescontos')} sinal="menos" />
+              <Valor valor={folha.totais.descontos} sinal="menos" />
             </span>
             <span className={styles.liquido}>
-              <Valor valor={total('valorLiquido')} />
+              <Valor valor={folha.totais.liquido} />
             </span>
           </li>
         </ul>
       )}
+
+      {/* O FGTS não sai do líquido de ninguém: é o depósito da clínica, dito à parte e quieto. */}
+      {folha && pessoas > 0 && (
+        <p className={styles.fgts}>
+          FGTS a depositar pela clínica <Valor valor={folha.totais.fgts} />
+        </p>
+      )}
+
+      <Dialogo aberto={fechando === competencia} titulo={`Fechar ${nomeDaCompetencia(competencia)}`} aoFechar={() => setFechando(null)}>
+        <div className={form.janela}>
+          <p className={form.consequencia}>
+            Os lançamentos {pessoas === 1 ? 'da pessoa' : `das ${pessoas} pessoas`} deste mês travam, e o salário e o cargo de cada uma ficam gravados como estão hoje: um reajuste depois não muda o que foi pago. Não há como reabrir.
+          </p>
+          {fechamento.erro && (
+            <Callout tom="erro" role="alert">
+              {fechamento.erro}
+            </Callout>
+          )}
+          <AcoesDoDialogo>
+            <Button type="button" variant="link" inline onClick={() => setFechando(null)} disabled={fechamento.enviando}>
+              Cancelar
+            </Button>
+            <Button type="button" variant="primary" compact inline onClick={() => void fechar()} disabled={fechamento.enviando}>
+              {fechamento.enviando ? 'Fechando…' : 'Fechar o mês'}
+            </Button>
+          </AcoesDoDialogo>
+        </div>
+      </Dialogo>
 
       {folha && folha.contracheques.length === 0 && (
         <p className={secoes.vazio}>

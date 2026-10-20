@@ -39,18 +39,51 @@ para Acompanhamentos. Sem mapa de áreas e sem "Em breve": o que não existe nã
   da Agenda: o título com o mês logo à direita dele (setas, na URL, `?mes=`, até o mês
   que vem, no mesmo desenho do seletor da Agenda; entra pelo `aoLadoDoTitulo` da
   `BarraDaAba`) e, no lado direito, a situação, a pílula "Incluir contratos novos" (abre
-  de novo, que completa) e a pílula "Contratos", que leva à outra página. A
-  ação fica à esquerda do que troca de vista, na Folha e na Agenda ("Hoje" antes do
-  "Minhas | Da equipe"). Mês sem folha é um poço com a tecla 3D "Abrir a folha"; aberto,
-  uma linha por contracheque (benefícios, descontos e líquido em colunas, algarismos
-  tabulares) e a linha do total.
+  de novo, que completa), "Fechar o mês" (RF28) e a pílula "Contratos", que leva à outra
+  página. A ação fica à esquerda do que troca de vista, na Folha e na Agenda ("Hoje" antes
+  do "Minhas | Da equipe"). Mês sem folha é um poço com a tecla 3D "Abrir o mês"; aberto,
+  uma linha por contracheque (proventos, descontos e líquido em colunas, algarismos
+  tabulares), a linha do total e, embaixo dela, quieto, o "FGTS a depositar pela clínica".
+  - **Os totais vêm do servidor** (`folha.totais`, 20/10/2026): a linha do total deixou de
+    somar no cliente. Era a última conta de dinheiro da tela.
+  - **A coluna é "Proventos", e não "Benefícios"**: o `totalProventos` do servidor sempre
+    incluiu o salário. A demo antiga o deixava de fora (e somava o salário no líquido à
+    parte), e por isso o rótulo parecia certo nela e mentiria com o servidor. A porta nova
+    da demo segue o servidor, e o rótulo também. No contracheque, a ficha diz "Proventos,
+    com o salário".
+  - **A linha do total não tem realce** (20/10/2026): ela não leva a lugar nenhum. O realce
+    deslizante segue só `a.registro`; o total mantém o recuo das linhas para o fio ter a
+    mesma largura.
+  - **"Fechar o mês"** só aparece com o mês aberto e alguém nele, e abre um `Dialogo` que
+    diz o que trava (os lançamentos, o salário e o cargo gravados como estão) e que não há
+    como reabrir; no rodapé, "Cancelar" e a tecla 3D. A confirmação guarda o mês em que foi
+    pedida: trocar de mês pelas setas a descarta. Fechado, some toda ação de escrita, e o
+    aviso diz que o PDF de cada contracheque é o comprovante.
 - **`/clinicas/:id/pagamentos/:folhaId/contracheques/:id`**: o contracheque, no molde dos
-  detalhes do painel. Resumo na ficha lateral (líquido em destaque); no corpo, os blocos
-  "Benefícios e adicionais" e "Descontos". Cada lançamento mostra a conta
-  (`descreverCalculo`) e o total; tocar na linha abre a edição em janela, e "Lançar"
-  (no fim do bloco) também. Uma janela por vez. Erro de valor (teto, líquido negativo)
-  aparece embaixo do campo. Remover troca o rodapé da janela por "Remover este
-  lançamento?", sem a tecla 3D ao lado do vermelho.
+  detalhes do painel. Resumo na ficha lateral (líquido em destaque e o FGTS do mês, que é
+  da clínica); no corpo, os blocos "Benefícios e adicionais", "Descontos" e "Descontos
+  legais". Cada lançamento mostra a conta (`descreverCalculo`) e o total; tocar na linha
+  abre a edição em janela, e "Lançar" (no fim do bloco) também. Uma janela por vez. Erro
+  de valor (teto, líquido negativo) aparece embaixo do campo. Remover troca o rodapé da
+  janela por "Remover este lançamento?", sem a tecla 3D ao lado do vermelho.
+  - **O cálculo do salário (RF26) mora aqui, e não numa página à parte** (decisão do
+    Lucas, 20/10/2026; a Laura tinha a `CalculoPage`). O bloco "Descontos legais" é só de
+    leitura, na mesma linha dos lançamentos (`LinhaDeValor`): INSS, imposto de renda, os do
+    13º e a coparticipação do vale-transporte, cada um com o `resumo` de `linhasLegais`.
+    "Ver a conta" abre a `MemoriaDaConta` num `Dialogo`, na ordem do holerite: proventos
+    (com `efeitoNaBase`), os legais com a conta inteira, os outros descontos, os totais num
+    poço e a nota do FGTS com as tabelas usadas.
+  - **O PDF (RF29) fica na cabeça**, uma `Pilula` com `picture_as_pdf` que diz o que sai
+    antes do clique: "Prévia em PDF" com o mês aberto, "Baixar PDF" com ele fechado. O
+    arquivo vem por `apiArquivo` e sai por `salvarArquivo`, com o nome de
+    `nomeDoContracheque`.
+  - **O formulário pede o que a categoria é** (a `forma`, lógica da Laura em
+    `lancamento.ts`): a falta pede dias, o atraso minutos, a hora extra as horas e o
+    adicional (50% vira 150% no pedido), o vale o valor por dia e os dias. Tudo em
+    `CampoNumerico`, com a unidade dentro do campo, e a `dica` da categoria embaixo. O erro
+    de digitação diz o campo e aparece embaixo dele (`lerCampos` devolve `campo`). A
+    descrição só aparece em "outro", onde é obrigatória, ou num lançamento antigo que já a
+    tem.
 - **`/clinicas/:id/pagamentos/contratos`**: a página Contratos (o menu continua em "Pagamentos").
   Barra com busca por nome ou cargo e a pílula "Pagamentos" para voltar; não há switch entre
   as duas. Uma linha por profissional: "Cadastrar" (sem contrato), "Rescisão" e "Editar"
@@ -58,21 +91,37 @@ para Acompanhamentos. Sem mapa de áreas e sem "Em breve": o que não existe nã
   são `PilulaLink`.
   Cadastrar e editar abrem em janela; excluir confirma no rodapé da própria janela,
   com a consequência escrita (nada de janela por cima de janela).
-- **`/clinicas/:id/pagamentos/rescisoes/:vinculoId`**: desligamento à esquerda (data, motivo,
-  aviso indenizado só nos motivos com aviso, FGTS só nos com multa) e o recibo em poço à
-  direita. Uma ação por vez: "Calcular" (neumórfico) e, com a conta na tela, "Registrar
+- **`/clinicas/:id/pagamentos/rescisoes/:vinculoId`**: desligamento à esquerda (data no
+  `DateField`, motivo, aviso indenizado só nos motivos com aviso e, nos com multa, o saldo
+  do FGTS num `Segmentado`: "Calcular pelo contrato", o padrão, ou "Informar o do
+  extrato", que abre o campo) e o recibo em poço à direita. O recibo diz de onde veio a
+  base da multa ("sobre R$ 8.492,00 estimados pelo contrato", "do extrato") e, estimada,
+  que ela fica abaixo do extrato pelos juros. A recusa de desligar num mês já fechado
+  aparece embaixo da data. Uma ação por vez: "Calcular" (neumórfico) e, com a conta na tela, "Registrar
   rescisão" (tecla 3D); mexer num campo apaga a conta. Registrada: a conta, "Recalcular" e
   "Desfazer rescisão" com diálogo que avisa do contracheque que não volta sozinho.
 
 Peças novas do design system nascidas aqui: `CampoNumerico` (número em português com a
-unidade dentro do campo, erro embaixo) e `Valor` (dinheiro com centavos em tom de apoio e
-sinal escrito). A lógica pura fica em `features/folha` (`formato.ts`, `constants.ts`,
+unidade dentro do campo, erro embaixo), `Valor` (dinheiro com centavos em tom de apoio e
+sinal escrito) e, da Laura, o `DateField` (dd/mm/aaaa em qualquer navegador), que ganhou o
+`erro` embaixo do campo, como o `CampoNumerico`. Admissão e desligamento usam ele. Ícone
+novo: `picture_as_pdf`. A lógica pura fica em `features/folha` (`formato.ts`, `constants.ts`,
 `api.ts`, `mensagens.ts`); `lib/numero.ts` lê e formata número digitado.
 
 **Na demo**, a Clínica Movimento (o Rafael é responsável) tem dois contratos, um
 profissional sem contrato e a folha do mês aberta. A conta da demo é uma porta enxuta
-(`lib/demo/regras/folha.ts`) testada contra os mesmos valores do servidor; divergência
-entre os dois é defeito.
+(`lib/demo/regras/folha.ts`, com `calcularSalario` e as tabelas do INSS e do IRRF desde
+20/10/2026) testada contra os mesmos valores do servidor, inclusive os do
+`CalculoDoSalarioTest`; divergência entre os dois é defeito. A demo fecha o mês de verdade
+(com as mesmas recusas). **O PDF da demo é um arquivo fixo**
+(`public/demo/contracheque-exemplo.pdf`), gerado uma vez pelo `ContrachequePdf` com os
+números iniciais da Ana: não há servidor para desenhá-lo, e uma segunda cópia do desenho no
+navegador seria a segunda cópia de conta que a folha evita. Ele sai com a faixa de prévia,
+e é o mesmo para qualquer pessoa da demo. Mudou a conta da demo, gere-o de novo.
+
+**Custo medido** (`vite build`, 20/10/2026): `ContrachequePage` 9,60 kB gzip de JS,
+`RescisaoPage` 3,90 kB, `FolhaDoMesPage` 3,04 kB, `ContratosPage` 2,89 kB e o `DateField`
+1,16 kB à parte. O pacote de entrada foi de 87,52 para 87,58 kB gzip (o `apiArquivo`).
 
 ### A cadeia é a do diagrama, inteira, e o contrato veio junto
 

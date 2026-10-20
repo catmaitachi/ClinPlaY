@@ -3,11 +3,12 @@ import { Navigate, useParams } from 'react-router-dom';
 import { Button } from '../../../../components/ui/Button/Button';
 import { CampoNumerico } from '../../../../components/ui/CampoNumerico/CampoNumerico';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { DateField } from '../../../../components/ui/DateField/DateField';
 import { AcoesDoDialogo, Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Interruptor } from '../../../../components/ui/Interruptor/Interruptor';
 import { Pilula } from '../../../../components/ui/Pilula/Pilula';
+import { Segmentado } from '../../../../components/ui/Segmentado/Segmentado';
 import { SelectField } from '../../../../components/ui/SelectField/SelectField';
-import { TextField } from '../../../../components/ui/TextField/TextField';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { ApiError } from '../../../../lib/api';
 import { Bloco, CabecaDoDetalhe, Chip, DuasColunas, Ficha, Voltar } from '../../../clinicas/components/MoldeDoDetalhe/MoldeDoDetalhe';
@@ -24,6 +25,16 @@ import type { Funcionario, MotivoRescisao, Rescisao, RescisaoRequest } from '../
 
 type Erros = { data?: string; fgts?: string; geral?: string };
 
+/** De onde vem o saldo do FGTS da multa: estimado pelo contrato (o padrão) ou o do extrato. */
+type OrigemDoFgts = 'contrato' | 'extrato';
+const ORIGENS: readonly { value: OrigemDoFgts; label: string }[] = [
+  { value: 'contrato', label: 'Calcular pelo contrato' },
+  { value: 'extrato', label: 'Informar o do extrato' },
+];
+
+/** Os erros do servidor que têm campo. */
+const CAMPO_DO_ERRO: Record<string, keyof Erros> = { DESLIGAMENTO_INVALIDO: 'data', DESLIGAMENTO_EM_FOLHA_FECHADA: 'data' };
+
 /**
  * A rescisão de uma pessoa: o desligamento à esquerda, a conta à direita.
  *
@@ -32,6 +43,9 @@ type Erros = { data?: string; fgts?: string; geral?: string };
  * apaga a conta e devolve o "Calcular": registrar o que não está na tela seria registrar
  * às cegas. Registrada, a tela mostra a conta, "Recalcular" e "Desfazer" (que devolve o
  * contrato à vigência, com confirmação).
+ *
+ * O saldo do FGTS da multa é estimado pelo contrato por padrão (ninguém sabe esse número de
+ * cabeça), e quem tem o extrato da Caixa o informa: é o número de verdade, com os juros.
  */
 export function RescisaoPage() {
   const { vinculoId = '' } = useParams();
@@ -152,7 +166,9 @@ function FormularioDaRescisao({
   const [data, setData] = useState(inicial?.desligamentoEm ?? hojeIso());
   const [motivo, setMotivo] = useState<MotivoRescisao>(inicial?.motivo ?? 'SEM_JUSTA_CAUSA');
   const [avisoIndenizado, setAvisoIndenizado] = useState(inicial?.avisoIndenizado ?? true);
-  const [fgts, setFgts] = useState(inicial?.saldoFgts != null ? numeroParaCampo(inicial.saldoFgts, true) : '');
+  const doExtrato = inicial != null && !inicial.saldoFgtsEstimado && inicial.saldoFgts != null;
+  const [origem, setOrigem] = useState<OrigemDoFgts>(doExtrato ? 'extrato' : 'contrato');
+  const [fgts, setFgts] = useState(doExtrato ? numeroParaCampo(inicial.saldoFgts!, true) : '');
   const [conta, setConta] = useState<Rescisao | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [erros, setErros] = useState<Erros>({});
@@ -169,8 +185,10 @@ function FormularioDaRescisao({
     const novos: Erros = {};
     if (!data) novos.data = 'Informe a data do desligamento.';
     else if (data < admissao) novos.data = `O desligamento não pode ser antes da admissão (${dataCurta(admissao)}).`;
-    const saldo = def.multa ? lerNumero(fgts) : null;
-    if (def.multa && saldo === null) novos.fgts = 'Informe o saldo do FGTS: a multa é calculada sobre ele.';
+    /* Nulo pede a estimativa ao servidor. */
+    const informado = def.multa && origem === 'extrato';
+    const saldo = informado ? lerNumero(fgts) : null;
+    if (informado && saldo === null) novos.fgts = 'Informe o saldo do extrato, ou calcule pelo contrato.';
     setErros(novos);
     if (Object.keys(novos).length) return null;
     return { desligamentoEm: data, motivo, avisoIndenizado: def.aviso && avisoIndenizado, saldoFgts: saldo };
@@ -184,8 +202,7 @@ function FormularioDaRescisao({
       depois(await acao(p));
     } catch (falha) {
       const codigo = falha instanceof ApiError ? falha.codigo : '';
-      const campo = codigo === 'DESLIGAMENTO_INVALIDO' ? 'data' : codigo === 'FGTS_OBRIGATORIO' ? 'fgts' : 'geral';
-      setErros({ [campo]: mensagemDaFolha(falha) });
+      setErros({ [CAMPO_DO_ERRO[codigo] ?? 'geral']: mensagemDaFolha(falha) });
     } finally {
       setEnviando(false);
     }
@@ -200,10 +217,7 @@ function FormularioDaRescisao({
     <DuasColunas lado={<ReciboDaRescisao conta={conta} titulo="A conta" />}>
       <Bloco id="desligamento" icone="work_off" titulo="Desligamento">
         <form className={form.janela} onSubmit={calcular} noValidate>
-          <div>
-            <TextField label="Data do desligamento" type="date" value={data} min={admissao} onChange={(e) => mudou(setData)(e.target.value)} aria-invalid={erros.data ? true : undefined} />
-            {erros.data && <p className={form.erro} role="alert">{erros.data}</p>}
-          </div>
+          <DateField label="Data do desligamento" value={data} onChange={mudou(setData)} erro={erros.data} />
           <SelectField
             label="Motivo"
             value={motivo}
@@ -215,7 +229,12 @@ function FormularioDaRescisao({
               Aviso prévio indenizado
             </Interruptor>
           )}
-          {def.multa && <CampoNumerico label="Saldo do FGTS" hint="para fins rescisórios" prefixo="R$" valor={fgts} aoMudar={mudou(setFgts)} erro={erros.fgts} />}
+          {def.multa && (
+            <Segmentado<OrigemDoFgts> legenda="Saldo do FGTS, base da multa" compacto valor={origem} onMudar={mudou(setOrigem)} opcoes={ORIGENS} />
+          )}
+          {def.multa && origem === 'extrato' && (
+            <CampoNumerico label="Saldo do extrato" hint="para fins rescisórios" prefixo="R$" valor={fgts} aoMudar={mudou(setFgts)} erro={erros.fgts} />
+          )}
 
           {erros.geral && (
             <Callout tom="erro" role="alert">
