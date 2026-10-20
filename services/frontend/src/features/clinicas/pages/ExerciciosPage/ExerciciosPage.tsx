@@ -21,42 +21,63 @@ export function ExerciciosPage() {
   const { painel, clinicaId, recarregar } = useClinicaAberta();
   const [busca, setBusca] = useState('');
   const [minijogo, setMinijogo] = useState('todos');
+  /* Vinculado a acompanhamento = prescrito em algum acompanhamento ativo (`prescricoesAtivas`). */
+  const [vinculo, setVinculo] = useState<'qualquer' | 'com' | 'sem'>('qualquer');
   if (!painel) return null;
   if (!painel.exercicios) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
   const biblioteca = painel.exercicios;
   const jogos = [...new Set(biblioteca.map((e) => e.minijogo as string))];
-  const achados = biblioteca.filter((e) => combina(busca, e.nome, metadadosDe(e.minijogo)?.nome) && (minijogo === 'todos' || e.minijogo === minijogo));
+  const emUso = biblioteca.filter((e) => e.prescricoesAtivas > 0).length;
+  const achados = biblioteca.filter(
+    (e) =>
+      combina(busca, e.nome, metadadosDe(e.minijogo)?.nome) &&
+      (minijogo === 'todos' || e.minijogo === minijogo) &&
+      (vinculo === 'qualquer' || (e.prescricoesAtivas > 0) === (vinculo === 'com')),
+  );
 
   return (
     <div className={styles.pagina}>
       <BarraDaAba
         titulo="Exercícios"
         busca={{ rotulo: 'Buscar exercícios', placeholder: 'Buscar pelo nome ou minijogo', valor: busca, aoMudar: setBusca }}
-        filtros={
-          jogos.length > 1
-            ? {
-                ativos: Number(minijogo !== 'todos'),
-                aoLimpar: () => setMinijogo('todos'),
-                conteudo: (
-                  <GrupoDeFiltro
-                    legenda="Minijogo"
-                    valor={minijogo}
-                    aoMudar={setMinijogo}
-                    opcoes={[
-                      { id: 'todos', nome: 'Todos', n: biblioteca.length },
-                      ...jogos.map((j) => ({ id: j, nome: metadadosDe(j)?.nome ?? j, n: biblioteca.filter((e) => e.minijogo === j).length })),
-                    ]}
-                  />
-                ),
-              }
-            : undefined
-        }
+        filtros={{
+          ativos: Number(minijogo !== 'todos') + Number(vinculo !== 'qualquer'),
+          aoLimpar: () => {
+            setMinijogo('todos');
+            setVinculo('qualquer');
+          },
+          conteudo: (
+            <>
+              <GrupoDeFiltro<'qualquer' | 'com' | 'sem'>
+                legenda="Acompanhamento"
+                valor={vinculo}
+                aoMudar={setVinculo}
+                opcoes={[
+                  { id: 'qualquer', nome: 'Qualquer' },
+                  { id: 'com', nome: 'Com acompanhamento', n: emUso },
+                  { id: 'sem', nome: 'Sem acompanhamento', n: biblioteca.length - emUso },
+                ]}
+              />
+              {jogos.length > 1 && (
+                <GrupoDeFiltro
+                  legenda="Minijogo"
+                  valor={minijogo}
+                  aoMudar={setMinijogo}
+                  opcoes={[
+                    { id: 'todos', nome: 'Todos', n: biblioteca.length },
+                    ...jogos.map((j) => ({ id: j, nome: metadadosDe(j)?.nome ?? j, n: biblioteca.filter((e) => e.minijogo === j).length })),
+                  ]}
+                />
+              )}
+            </>
+          ),
+        }}
       >
         <NovoExercicio clinicaId={clinicaId} aoCriar={recarregar} />
       </BarraDaAba>
 
       {achados.length === 0 ? (
-        <p className={styles.vazio}>{biblioteca.length === 0 ? 'A biblioteca ainda está vazia.' : 'Nenhum exercício com essa busca.'}</p>
+        <p className={styles.vazio}>{biblioteca.length === 0 ? 'A biblioteca ainda está vazia.' : 'Nenhum exercício com essa busca ou filtro.'}</p>
       ) : (
         <ul ref={realce.ref} className={`${styles.tabela} ${realce.classe}`} style={{ '--colunas': 3 } as CSSProperties}>
           {achados.map((e) => (

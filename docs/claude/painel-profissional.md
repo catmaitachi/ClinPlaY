@@ -432,6 +432,10 @@ Retorno da décima rodada (18/10/2026):
   Ajustar entraram no quadro (`.quadro`), em cima do gráfico e da tabela; fora
   dele ficam só o carrossel, em cima, e as execuções, embaixo.
 
+- **Exercícios filtra por acompanhamento** (20/10/2026): "Com acompanhamento" e "Sem
+  acompanhamento" pelo `prescricoesAtivas` do exercício, ao lado do filtro de minijogo
+  (que só aparece com mais de um minijogo na biblioteca). O mesmo par de Pacientes.
+
 ### Rotas
 
 `/dashboard` do profissional é uma porta (`InicioProfissionalPage`): vai à última
