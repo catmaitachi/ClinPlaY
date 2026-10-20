@@ -1,1 +1,0 @@
-export { ListaLancamentos } from './ListaLancamentos';

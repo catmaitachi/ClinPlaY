@@ -1,1 +1,0 @@
-export { MeuTratamentoPage } from './MeuTratamentoPage';

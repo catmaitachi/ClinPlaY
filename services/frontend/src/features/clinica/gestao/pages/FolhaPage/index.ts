@@ -1,1 +1,0 @@
-export { FolhaPage } from './FolhaPage';

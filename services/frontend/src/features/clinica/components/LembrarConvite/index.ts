@@ -1,1 +1,0 @@
-export { LembrarConvite } from './LembrarConvite';

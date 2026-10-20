@@ -1,1 +1,0 @@
-export { GestaoPage } from './GestaoPage';

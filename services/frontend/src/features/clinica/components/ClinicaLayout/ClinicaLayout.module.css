@@ -1,7 +1,0 @@
-.pilha { composes: pilha from '../../clinica.module.css'; }
-.trilha { composes: trilha from '../../clinica.module.css'; }
-.intro { composes: intro from '../../../admin/components/AdminLayout/AdminLayout.module.css'; }
-.navegacao { composes: navegacao from '../../../admin/components/AdminLayout/AdminLayout.module.css'; }
-.link { composes: link from '../../../admin/components/AdminLayout/AdminLayout.module.css'; }
-.selecionado { composes: selecionado from '../../../admin/components/AdminLayout/AdminLayout.module.css'; }
-.troca { max-width: 22rem; }

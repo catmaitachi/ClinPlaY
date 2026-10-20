@@ -1,1 +1,0 @@
-export { ExercicioPage } from './ExercicioPage';

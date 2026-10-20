@@ -1,1 +1,0 @@
-export { BarraProgresso } from './BarraProgresso';

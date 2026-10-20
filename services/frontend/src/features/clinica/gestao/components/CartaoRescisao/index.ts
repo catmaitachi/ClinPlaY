@@ -1,1 +1,0 @@
-export { CartaoRescisao } from './CartaoRescisao';

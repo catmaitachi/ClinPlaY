@@ -1,1 +1,0 @@
-export { SeletorPaciente } from './SeletorPaciente';

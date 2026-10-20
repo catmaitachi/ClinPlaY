@@ -1,1 +1,0 @@
-export { FormularioClinica } from './FormularioClinica';

@@ -1,1 +1,0 @@
-export { ClinicaLayout } from './ClinicaLayout';

@@ -1,1 +1,0 @@
-export { SecaoContratos } from './SecaoContratos';

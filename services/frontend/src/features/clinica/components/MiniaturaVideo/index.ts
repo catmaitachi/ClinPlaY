@@ -1,1 +1,0 @@
-export { MiniaturaVideo } from './MiniaturaVideo';
