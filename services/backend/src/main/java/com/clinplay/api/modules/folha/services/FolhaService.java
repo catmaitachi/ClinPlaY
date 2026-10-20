@@ -35,8 +35,9 @@ import lombok.RequiredArgsConstructor;
 /**
  * As folhas de pagamento de uma clínica: listar, abrir e ler.
  *
- * <p>Fechar a folha é o RF28 e não está aqui; calcular os descontos legais (INSS, IRRF) é
- * o RF26. O que existe é o chão em que os lançamentos do RF25 (e do RF24) acontecem.
+ * <p>É o chão em que os lançamentos do RF25 (e do RF24) acontecem, o cálculo do RF26 (o
+ * detalhe traz, em cada contracheque, os descontos legais e a memória de cálculo, e na folha
+ * os totais do mês) e o fechamento do RF28.
  */
 @Service
 @RequiredArgsConstructor
@@ -75,7 +76,9 @@ public class FolhaService {
         ClinProfissional quem = acesso.exigir(clinicaId, usuarioId, Permissao.FOLHA);
         YearMonth competencia = competencia(requisicao.competencia());
 
-        Optional<FolhaPagamento> existente = folhas.findByClinicaIdAndCompetencia(clinicaId, competencia);
+        /* Travada: completar e fechar a mesma folha ao mesmo tempo poria um contracheque sem
+           salário gravado numa folha fechada. */
+        Optional<FolhaPagamento> existente = folhas.findParaEscritaByClinicaIdAndCompetencia(clinicaId, competencia);
         if (existente.isPresent() && existente.get().isFechada()) {
             throw FolhaErros.folhaFechada();
         }
@@ -113,6 +116,51 @@ public class FolhaService {
     public FolhaResponse detalhar(UUID clinicaId, UUID usuarioId, UUID folhaId) {
         acesso.exigir(clinicaId, usuarioId, Permissao.FOLHA);
         FolhaPagamento folha = folhas.findByIdAndClinicaId(folhaId, clinicaId).orElseThrow(FolhaErros::folhaNaoEncontrada);
+        return detalhe(folha);
+    }
+
+    /**
+     * Fecha a folha do mês (RF28): o {@code fechar()} do diagrama. Depois disso nenhum
+     * lançamento entra, muda ou sai, nem pelo dono, e o contracheque vira o registro do que
+     * foi pago.
+     *
+     * <p>Cada contracheque grava o salário e o cargo do contrato e faz a conta uma última vez,
+     * com as linhas que estão no banco: é o {@code calcular()} do diagrama, e é o que deixa
+     * um reajuste posterior sem efeito nenhum sobre um mês fechado. A folha e os
+     * contracheques ficam travados durante o fechamento, para nenhum lançamento entrar no
+     * meio da conta.
+     *
+     * <p><b>Não há reabertura.</b> Folha fechada é o que foi pago, e a tela pede confirmação
+     * antes. Se o grupo quiser desfazer um fechamento por engano, é uma decisão de produto à
+     * parte (quem pode, e o que acontece com o comprovante já baixado).
+     */
+    @Transactional
+    public FolhaResponse fechar(UUID clinicaId, UUID usuarioId, UUID folhaId) {
+        ClinProfissional quem = acesso.exigir(clinicaId, usuarioId, Permissao.FOLHA);
+        FolhaPagamento folha = folhas.findParaEscritaByIdAndClinicaId(folhaId, clinicaId)
+                .orElseThrow(FolhaErros::folhaNaoEncontrada);
+        if (folha.isFechada()) {
+            throw FolhaErros.folhaFechada();
+        }
+        List<Contracheque> lista = contracheques.daFolhaParaEscrita(folhaId);
+        if (lista.isEmpty()) {
+            throw FolhaErros.folhaVazia();
+        }
+
+        Map<UUID, List<LancamentoFolha>> porContracheque = lancamentos.findByContrachequeFolhaId(folhaId).stream()
+                .collect(Collectors.groupingBy(l -> l.getContracheque().getId()));
+        String nome = HistoricoDaFolha.nome(folha.getCompetencia());
+        for (Contracheque contracheque : lista) {
+            contracheque.fechar(porContracheque.getOrDefault(contracheque.getId(), List.of()));
+            /* Toda escrita já recusa líquido negativo; esta conferência só pega um contracheque
+               que tenha ficado assim por um caminho que não passou por ela. */
+            if (contracheque.getValorLiquido().signum() < 0) {
+                throw FolhaErros.liquidoNegativo(nome);
+            }
+        }
+        folha.setFechada(true);
+
+        historico.folha(quem, TipoEvento.FINALIZOU, "Folha de " + nome + " fechada com " + contagem(lista.size()) + ".");
         return detalhe(folha);
     }
 

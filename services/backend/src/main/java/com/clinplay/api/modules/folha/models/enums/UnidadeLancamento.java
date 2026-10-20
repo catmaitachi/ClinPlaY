@@ -8,12 +8,17 @@ package com.clinplay.api.modules.folha.models.enums;
  * que faz "uma falta" valer um trinta avos do salário e "uma hora de atraso" valer um
  * duzentos e vinte avos, sem a pessoa precisar fazer a divisão e sem o percentual perder
  * centavos numa dízima (1/30 é 3,333...%).
+ *
+ * <p>O atraso conta MINUTOS (220 horas de 60 minutos), e não horas: atraso se anota em
+ * minutos, e 10 minutos em horas é a dízima 0,1666..., que a quantidade de duas casas
+ * arredondaria para 0,17 e cobraria centavos a mais. Em minutos, 10 é exatamente 10.
  */
 public enum UnidadeLancamento {
 
     MES(1),
     DIA(30),
     HORA(220),
+    MINUTO(220 * 60),
     AVO(12);
 
     private final int divisor;

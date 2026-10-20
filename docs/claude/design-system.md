@@ -192,6 +192,26 @@ com uma tecla: um botão de apoio sozinho (o "Reenviar link" da recuperação, o
 "Sair" da conta em análise) e os grupos só de apoio do painel de usuário e das
 linhas de conselho. A regra é de vizinhança, não de variante proibida.
 
+### Data é `DateField`, e não `type="date"` (19/10/2026)
+
+O `<input type="date">` mostra a data no idioma do NAVEGADOR, e não no da página: num
+Chrome em inglês, 19 de outubro aparece "10/19/2026", e `lang="pt-BR"` não muda isso.
+Achado no teste da admissão do contrato. O `DateField`
+(`components/ui/DateField`) é texto com máscara dd/mm/aaaa, `inputMode="numeric"`, e
+continua com calendário: o botão abre o seletor nativo de um `type="date"` invisível
+(`showPicker`), ancorado embaixo dele. Sem `showPicker`, o botão some e o campo digitado
+basta. Por fora a data é ISO, como a do `type="date"`, então trocar um pelo outro não
+muda o que vai ao servidor; data que não existe (31/02) é recusada pela validação nativa
+do formulário (`setCustomValidity`).
+
+A máscara da data de nascimento do cadastro (`features/auth/utils/masks.ts`) é a mesma
+ideia, mais antiga e dentro da feature; o design system não importa de feature, e por
+isso o `DateField` tem a sua. **Pendência**: os campos de data do `/admin` (cupom,
+estatísticas, nascimento) e do acompanhamento ainda são `type="date"` e mostram o formato do
+navegador. Trocar é mecânico nos controlados; os do `/admin` são não controlados (lidos
+por `FormData`), e o `DateField` ainda não tem `name` nem `defaultValue`. O botão do
+calendário tem 34px, como o de mostrar senha: abaixo dos 44px do critério, nos dois.
+
 ### Raio: a escala tem regra de uso
 
 `pill` para interativo com rótulo, `lg` para campo e poço, `xl` para bloco dentro

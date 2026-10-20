@@ -13,19 +13,25 @@ import type {
   Rescisao,
   RescisaoRequest,
 } from '../../features/folha/types.ts';
-import { calcularRescisao, totalDoLancamento } from './regras/folha.ts';
+import { INCIDENCIA, calcularRescisao, calcularSalario, totalDoLancamento } from './regras/folha.ts';
 
 /**
  * A folha de pagamento na API de demonstração (módulo `folha` do servidor): contratos,
- * folha do mês, lançamentos e rescisões, com as mesmas recusas e os mesmos textos.
+ * folha do mês, lançamentos com os descontos legais (RF26), fechamento (RF28), o
+ * contracheque em PDF (RF29) e rescisões, com as mesmas recusas e os mesmos textos.
  *
  * Mora fora do `servidor.ts` porque é um módulo inteiro e isolado: o servidor só lhe
  * entrega quem é a pessoa, os vínculos da clínica e a checagem de permissão.
  */
 
 export type ContratoDaDemo = { id: string; vinculoId: string; cargo: string; salarioBase: number; admissao: string; demissao: string | null };
-type LancamentoDaDemo = Omit<Lancamento, 'total'>;
-export type ContrachequeDaDemo = { id: string; folhaId: string; vinculoId: string; lancamentos: LancamentoDaDemo[] };
+/* O total e a incidência são conta e regra da categoria: saem na resposta, não ficam guardados. */
+type LancamentoDaDemo = Omit<Lancamento, 'total' | 'incidencia'>;
+export type ContrachequeDaDemo = {
+  id: string; folhaId: string; vinculoId: string; lancamentos: LancamentoDaDemo[];
+  /** Gravados no fechamento (RF28): um reajuste depois não muda o mês fechado. */
+  salarioNoFechamento?: number; cargoNoFechamento?: string;
+};
 export type FolhaDaDemo = { id: string; clinicaId: string; competencia: string; fechada: boolean };
 export type RescisaoDaDemo = RescisaoRequest & { vinculoId: string };
 
@@ -50,6 +56,13 @@ type Contexto = {
 
 type Rota = [string, RegExp, (m: RegExpMatchArray, corpo: unknown) => unknown];
 
+/**
+ * O PDF da demonstração: não há servidor para desenhá-lo, então se baixa um arquivo fixo,
+ * gerado uma vez pelo `ContrachequePdf` do servidor com os números iniciais da Clínica
+ * Movimento. A folha dela está aberta, e o arquivo sai com a faixa de prévia.
+ */
+const PDF_DE_EXEMPLO = '/demo/contracheque-exemplo.pdf';
+
 const REAIS = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const ultimoDia = (competencia: string) => {
   const [a, m] = competencia.split('-').map(Number);
@@ -72,21 +85,21 @@ export function rotasDaFolha({ folha, exigirFolha, equipe, novoId, erro }: Conte
     return { ...p, contrato: c ? { id: c.id, cargo: c.cargo, salarioBase: c.salarioBase, admissao: c.admissao, demissao: c.demissao } : null };
   }
 
+  /** O salário e a tabela da conta: os do fechamento, se a folha fechou; os do contrato, se não. */
   function contrachequeDto(clinicaId: string, cc: ContrachequeDaDemo): Contracheque {
     const p = pessoaDe(clinicaId, cc.vinculoId);
     const contrato = contratoDe(cc.vinculoId)!;
-    const lancamentos = cc.lancamentos.map((l) => ({ ...l, total: totalDoLancamento(contrato.salarioBase, l) }));
-    const soma = (n: NaturezaLancamento) => lancamentos.filter((l) => l.natureza === n).reduce((t, l) => t + l.total, 0);
-    const totalProventos = Math.round(soma('PROVENTO') * 100) / 100;
-    const totalDescontos = Math.round(soma('DESCONTO') * 100) / 100;
+    const competencia = folha.folhas.find((x) => x.id === cc.folhaId)!.competencia;
+    const salarioBase = cc.salarioNoFechamento ?? contrato.salarioBase;
+    const lancamentos = cc.lancamentos.map((l) => ({
+      ...l, total: totalDoLancamento(salarioBase, l), incidencia: INCIDENCIA[l.categoria],
+    }));
     return {
       id: cc.id,
       funcionario: { vinculoId: p.vinculoId, nome: p.nome, avatar: p.avatar },
-      cargo: contrato.cargo,
-      salarioBase: contrato.salarioBase,
-      totalProventos,
-      totalDescontos,
-      valorLiquido: Math.round((contrato.salarioBase + totalProventos - totalDescontos) * 100) / 100,
+      cargo: cc.cargoNoFechamento ?? contrato.cargo,
+      salarioBase,
+      ...calcularSalario(salarioBase, competencia, lancamentos),
       lancamentos,
     };
   }
@@ -98,14 +111,23 @@ export function rotasDaFolha({ folha, exigirFolha, equipe, novoId, erro }: Conte
   };
 
   function folhaDto(clinicaId: string, f: FolhaDaDemo): Folha {
+    const contracheques = folha.contracheques
+      .filter((c) => c.folhaId === f.id)
+      .map((c) => contrachequeDto(clinicaId, c))
+      .sort((a, b) => a.funcionario.nome.localeCompare(b.funcionario.nome, 'pt-BR'));
+    /* Somados aqui, como no `FolhaResponse`: a tela não soma dinheiro. */
+    const soma = (valor: (c: Contracheque) => number) => Math.round(contracheques.reduce((t, c) => t + valor(c), 0) * 100) / 100;
     return {
       id: f.id,
       competencia: f.competencia,
       fechada: f.fechada,
-      contracheques: folha.contracheques
-        .filter((c) => c.folhaId === f.id)
-        .map((c) => contrachequeDto(clinicaId, c))
-        .sort((a, b) => a.funcionario.nome.localeCompare(b.funcionario.nome, 'pt-BR')),
+      contracheques,
+      totais: {
+        proventos: soma((c) => c.totalProventos),
+        descontos: soma((c) => c.totalDescontos),
+        liquido: soma((c) => c.valorLiquido),
+        fgts: soma((c) => c.calculo.fgts.valor),
+      },
     };
   }
 
@@ -117,13 +139,20 @@ export function rotasDaFolha({ folha, exigirFolha, equipe, novoId, erro }: Conte
     );
   };
 
-  function contrachequeDa(clinicaId: string, id: string) {
+  /** O contracheque desta clínica; `paraEscrita` recusa o de folha fechada. */
+  function contrachequeDa(clinicaId: string, id: string, paraEscrita = true) {
     const cc = folha.contracheques.find((c) => c.id === id);
     const f = cc && folha.folhas.find((x) => x.id === cc.folhaId && x.clinicaId === clinicaId);
     if (!cc || !f) throw naoEncontrado('CONTRACHEQUE_NAO_ENCONTRADO', 'Contracheque não encontrado.');
-    if (f.fechada) throw erro(409, 'FOLHA_FECHADA', 'Esta folha já foi fechada e não aceita mais alterações.');
+    if (paraEscrita && f.fechada) throw erro(409, 'FOLHA_FECHADA', 'Esta folha já foi fechada e não aceita mais alterações.');
     return cc;
   }
+
+  /** Os contracheques deste vínculo em folha FECHADA, com a competência de cada um. */
+  const fechadosDe = (vinculoId: string) => folha.contracheques.flatMap((cc) => {
+    const f = folha.folhas.find((x) => x.id === cc.folhaId);
+    return cc.vinculoId === vinculoId && f?.fechada ? [{ cc, competencia: f.competencia }] : [];
+  });
 
   /** As checagens de toda escrita de lançamento, na ordem do `LancamentoService`. */
   function validarLancamento(natureza: NaturezaLancamento, corpo: LancamentoRequest) {
@@ -170,10 +199,21 @@ export function rotasDaFolha({ folha, exigirFolha, equipe, novoId, erro }: Conte
     const c = contratoDe(vinculoId);
     if (!c) throw naoEncontrado('CONTRATO_NAO_ENCONTRADO', 'Esta pessoa não tem contrato de trabalho na clínica.');
     if (pedido.desligamentoEm < c.admissao) throw erro(400, 'DESLIGAMENTO_INVALIDO', 'O desligamento precisa ser entre a admissão e daqui a 90 dias.');
-    if (MOTIVOS[pedido.motivo].multa && pedido.saldoFgts == null) {
-      throw erro(400, 'FGTS_OBRIGATORIO', 'Informe o saldo do FGTS: a multa deste desligamento é calculada sobre ele.');
+    /* RF28: o mês fechado já pagou o salário inteiro, e a rescisão pagaria os mesmos dias. */
+    const fechados = fechadosDe(vinculoId);
+    const mesFechado = fechados.map((x) => x.competencia).filter((m) => m >= pedido.desligamentoEm.slice(0, 7)).sort().at(-1);
+    if (mesFechado) {
+      throw erro(409, 'DESLIGAMENTO_EM_FOLHA_FECHADA',
+        `A folha de ${nomeDaCompetencia(mesFechado)} já foi fechada com o salário desta pessoa. O desligamento precisa ser num mês depois do último fechado.`);
     }
-    const conta = calcularRescisao({ salarioBase: c.salarioBase, admissao: c.admissao, ...pedido });
+    const multa = MOTIVOS[pedido.motivo].multa;
+    const conta = calcularRescisao({
+      salarioBase: c.salarioBase,
+      admissao: c.admissao,
+      ...pedido,
+      saldoFgts: multa ? pedido.saldoFgts : null,
+      fgtsDasFolhasFechadas: Object.fromEntries(fechados.map((x) => [x.competencia, contrachequeDto(clinicaId, x.cc).calculo.fgts.valor])),
+    });
     return {
       id,
       vinculoId,
@@ -183,6 +223,7 @@ export function rotasDaFolha({ folha, exigirFolha, equipe, novoId, erro }: Conte
       salarioBase: c.salarioBase,
       admissao: c.admissao,
       ...pedido,
+      avisoIndenizado: MOTIVOS[pedido.motivo].aviso && pedido.avisoIndenizado,
       ...conta,
     };
   }
@@ -233,6 +274,7 @@ export function rotasDaFolha({ folha, exigirFolha, equipe, novoId, erro }: Conte
         throw erro(409, 'SEM_CONTRATOS', 'Nenhum contrato de trabalho vigora nesta competência. Cadastre os contratos antes de abrir a folha.');
       }
       let f = folha.folhas.find((x) => x.clinicaId === m[1] && x.competencia === competencia);
+      if (f?.fechada) throw erro(409, 'FOLHA_FECHADA', 'Esta folha já foi fechada e não aceita mais alterações.');
       if (!f) {
         f = { id: novoId('folha'), clinicaId: m[1], competencia, fechada: false };
         folha.folhas.push(f);
@@ -248,6 +290,27 @@ export function rotasDaFolha({ folha, exigirFolha, equipe, novoId, erro }: Conte
     ['GET', r(String.raw`\/folhas\/([\w-]+)`), (m) => {
       exigirFolha(m[1]);
       return folhaDto(m[1], folhaDa(m[1], m[2]));
+    }],
+    ['POST', r(String.raw`\/folhas\/([\w-]+)\/fechamento`), (m) => {
+      exigirFolha(m[1]);
+      const f = folhaDa(m[1], m[2]);
+      if (f.fechada) throw erro(409, 'FOLHA_FECHADA', 'Esta folha já foi fechada e não aceita mais alterações.');
+      const daFolha = folha.contracheques.filter((c) => c.folhaId === f.id);
+      if (daFolha.length === 0) {
+        throw erro(409, 'FOLHA_VAZIA', 'Esta folha não tem contracheque nenhum. Abra a folha do mês de novo para incluir quem tem contrato.');
+      }
+      for (const cc of daFolha) {
+        const contrato = contratoDe(cc.vinculoId)!;
+        cc.salarioNoFechamento = contrato.salarioBase;
+        cc.cargoNoFechamento = contrato.cargo;
+      }
+      f.fechada = true;
+      return folhaDto(m[1], f);
+    }],
+    ['GET', r(String.raw`\/contracheques\/([\w-]+)\/pdf`), (m) => {
+      exigirFolha(m[1]);
+      contrachequeDa(m[1], m[2], false);
+      return { arquivo: PDF_DE_EXEMPLO };
     }],
     ['POST', r(String.raw`\/contracheques\/([\w-]+)\/(descontos|proventos)`), (m, corpo) => {
       exigirFolha(m[1]);
@@ -295,7 +358,7 @@ export function rotasDaFolha({ folha, exigirFolha, equipe, novoId, erro }: Conte
       const mes = pedido.desligamentoEm.slice(0, 7);
       const daqui = folha.contracheques.filter((cc) => {
         const f = folha.folhas.find((x) => x.id === cc.folhaId);
-        return cc.vinculoId === m[2] && f && f.competencia >= mes;
+        return cc.vinculoId === m[2] && f && !f.fechada && f.competencia >= mes;
       });
       const comLancamentos = daqui.find((cc) => cc.lancamentos.length > 0);
       if (comLancamentos) {

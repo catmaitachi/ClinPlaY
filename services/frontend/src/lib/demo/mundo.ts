@@ -629,7 +629,7 @@ function folhaDaMovimento(hoje: Dia, d: (deslocamento: number) => Dia): FolhaDoM
         lancamentos: [
           { id: 'l-2', natureza: 'PROVENTO', categoria: 'VALE_TRANSPORTE', descricao: null, tipo: 'FIXO', valor: 220, quantidade: 1 },
           { id: 'l-3', natureza: 'PROVENTO', categoria: 'HORA_EXTRA', descricao: null, tipo: 'PERCENTUAL', valor: 150, quantidade: 6 },
-          { id: 'l-4', natureza: 'DESCONTO', categoria: 'ATRASO', descricao: null, tipo: 'PERCENTUAL', valor: 100, quantidade: 1.5 },
+          { id: 'l-4', natureza: 'DESCONTO', categoria: 'ATRASO', descricao: null, tipo: 'PERCENTUAL', valor: 100, quantidade: 25 },
         ],
       },
     ],

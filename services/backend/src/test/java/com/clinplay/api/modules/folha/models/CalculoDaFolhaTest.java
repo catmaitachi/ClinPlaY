@@ -35,11 +35,13 @@ class CalculoDaFolhaTest {
         return lancamento(categoria, NaturezaLancamento.DESCONTO, tipo, valor, quantidade);
     }
 
+    /** Numa folha de outubro de 2026: a competência decide a tabela dos descontos legais. */
     private static Contracheque contrachequeCom(String salario) {
         ContratoTrabalho contrato = new ContratoTrabalho();
         contrato.setSalarioBase(new BigDecimal(salario));
         Contracheque c = new Contracheque();
         c.setContrato(contrato);
+        c.setFolha(new FolhaPagamento(null, YearMonth.of(2026, 10)));
         return c;
     }
 
@@ -51,8 +53,10 @@ class CalculoDaFolhaTest {
             "PENSAO_ALIMENTICIA,    PERCENTUAL, 0.01,   1,   4500.00, 0.45",
             "FALTA_INJUSTIFICADA,   PERCENTUAL, 100.00, 1,   3000.00, 100.00",
             "FALTA_INJUSTIFICADA,   PERCENTUAL, 100.00, 3,   2000.00, 200.00",
-            "ATRASO,                PERCENTUAL, 100.00, 1,   2200.00, 10.00",
-            "ATRASO,                PERCENTUAL, 100.00, 0.5, 2200.00, 5.00",
+            /* O atraso conta minutos: a hora de 2200/220 = 10,00, e o minuto um sessenta avos dela. */
+            "ATRASO,                PERCENTUAL, 100.00, 60,  2200.00, 10.00",
+            "ATRASO,                PERCENTUAL, 100.00, 30,  2200.00, 5.00",
+            "ATRASO,                PERCENTUAL, 100.00, 10,  2200.00, 1.67",
             "ATRASO,                FIXO,       12.00,  1.5, 2200.00, 18.00",
     })
     @DisplayName("um lançamento vira reais, sobre a base da unidade da categoria")
@@ -98,30 +102,34 @@ class CalculoDaFolhaTest {
     }
 
     @Test
-    @DisplayName("sem lançamento nenhum, o líquido é o salário base")
+    @DisplayName("sem lançamento nenhum, o líquido é o salário menos o INSS (o IRRF até R$ 5.000 a redução de 2026 zera)")
     void semLancamentos() {
         Contracheque contracheque = contrachequeCom("4500.00");
 
         contracheque.recalcular(List.of());
 
+        /* 4.500 × 14% − 198,49 = 431,51. */
         assertThat(contracheque.getTotalProventos()).isEqualByComparingTo("4500.00");
-        assertThat(contracheque.getTotalDescontos()).isEqualByComparingTo("0.00");
-        assertThat(contracheque.getValorLiquido()).isEqualByComparingTo("4500.00");
+        assertThat(contracheque.getTotalDescontos()).isEqualByComparingTo("431.51");
+        assertThat(contracheque.getValorLiquido()).isEqualByComparingTo("4068.49");
     }
 
     @Test
-    @DisplayName("descontos somam de um lado, proventos do outro, e o líquido é a diferença")
+    @DisplayName("descontos somam de um lado, proventos do outro, os legais entram, e o líquido é a diferença")
     void somaOsDoisLados() {
         Contracheque contracheque = contrachequeCom("3000.00");
 
-        contracheque.recalcular(List.of(
+        CalculoDoSalario calculo = contracheque.recalcular(List.of(
                 desconto(CategoriaLancamento.FALTA_INJUSTIFICADA, TipoLancamento.PERCENTUAL, "100", "2"),
                 desconto(CategoriaLancamento.ADIANTAMENTO_SALARIAL, TipoLancamento.FIXO, "500", "1"),
-                lancamento(null, NaturezaLancamento.PROVENTO, TipoLancamento.FIXO, "300.00", "1")));
+                lancamento(CategoriaLancamento.VALE_REFEICAO, NaturezaLancamento.PROVENTO, TipoLancamento.FIXO, "300.00", "1")));
 
+        /* A remuneração é 3.000 menos as faltas (o vale não é salário): 2.800 × 9% − 24,32. */
+        assertThat(calculo.descontosLancados()).isEqualByComparingTo("700.00");
+        assertThat(calculo.inss().valor()).isEqualByComparingTo("227.68");
         assertThat(contracheque.getTotalProventos()).isEqualByComparingTo("3300.00");
-        assertThat(contracheque.getTotalDescontos()).isEqualByComparingTo("700.00");
-        assertThat(contracheque.getValorLiquido()).isEqualByComparingTo("2600.00");
+        assertThat(contracheque.getTotalDescontos()).isEqualByComparingTo("927.68");
+        assertThat(contracheque.getValorLiquido()).isEqualByComparingTo("2372.32");
     }
 
     @Test
@@ -129,13 +137,13 @@ class CalculoDaFolhaTest {
     void percentualSobreOBase() {
         Contracheque contracheque = contrachequeCom("1000.00");
 
-        contracheque.recalcular(List.of(
-                lancamento(null, NaturezaLancamento.PROVENTO, TipoLancamento.FIXO, "1000.00", "1"),
+        CalculoDoSalario calculo = contracheque.recalcular(List.of(
+                lancamento(CategoriaLancamento.COMISSAO, NaturezaLancamento.PROVENTO, TipoLancamento.FIXO, "1000.00", "1"),
                 desconto(CategoriaLancamento.PENSAO_ALIMENTICIA, TipoLancamento.PERCENTUAL, "10.00", "1")));
 
         /* 10% de 1000, e não de 2000: a base de um percentual tem de ser um número que não
            muda quando outro lançamento entra, senão a ordem de digitação alteraria o valor. */
-        assertThat(contracheque.getTotalDescontos()).isEqualByComparingTo("100.00");
+        assertThat(calculo.descontosLancados()).isEqualByComparingTo("100.00");
     }
 
     @Test
@@ -145,7 +153,8 @@ class CalculoDaFolhaTest {
 
         contracheque.recalcular(List.of(desconto(CategoriaLancamento.ADIANTAMENTO_SALARIAL, TipoLancamento.FIXO, "1500", "1")));
 
-        assertThat(contracheque.getValorLiquido()).isEqualByComparingTo("-500.00");
+        /* 1.000 − 1.500 − 75,00 de INSS (7,5% da primeira faixa). */
+        assertThat(contracheque.getValorLiquido()).isEqualByComparingTo("-575.00");
     }
 
     @ParameterizedTest(name = "admitido {0}, desligado {1}: vigora em 2026-10? {2}")

@@ -7,6 +7,7 @@ export { Surface } from './Surface';
 export type { SurfaceVariant } from './Surface';
 export { Tag } from './Tag';
 export { TextField } from './TextField';
+export { DateField } from './DateField';
 export { PasswordField } from './PasswordField';
 export { SelectField } from './SelectField';
 export { GoogleButton } from './GoogleButton';

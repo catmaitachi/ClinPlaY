@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -133,6 +135,79 @@ class CalculoDaRescisaoTest {
 
         assertThat(r.getAvosDeFerias()).isEqualTo(12);
         assertThat(r.getFeriasProporcionais()).isEqualByComparingTo("4000.00");
+    }
+
+    // ---------------------------------------------------------------- o saldo do FGTS estimado
+
+    private static Rescisao estimada(MotivoRescisao motivo, LocalDate admissao, Map<YearMonth, BigDecimal> fechadas) {
+        ContratoTrabalho contrato = new ContratoTrabalho();
+        contrato.setSalarioBase(new BigDecimal("3000.00"));
+        contrato.setAdmissao(admissao);
+        Rescisao r = new Rescisao(contrato);
+        r.setMotivo(motivo);
+        r.setAvisoIndenizado(true);
+        r.setDesligamentoEm(LocalDate.of(2026, 10, 18));
+        r.setSaldoFgtsEstimado(true);
+        r.calcular(fechadas);
+        return r;
+    }
+
+    @Test
+    @DisplayName("sem o extrato, o saldo do FGTS é 8% de cada mês com o 13º, mais o do saldo de salário e do aviso")
+    void fgtsEstimado() {
+        Rescisao r = estimada(MotivoRescisao.SEM_JUSTA_CAUSA, LocalDate.of(2024, 3, 1), Map.of());
+
+        /* Março de 2024 a setembro de 2026 são 31 meses de 3000 x 13/12 x 8% = 260,00; o mês do
+           desligamento tem 8% de 1.800 de saldo e 3.600 de aviso, 432,00. */
+        assertThat(r.getSaldoFgts()).isEqualByComparingTo("8492.00");
+        assertThat(r.getMultaRescisoria()).as("40%").isEqualByComparingTo("3396.80");
+    }
+
+    @Test
+    @DisplayName("no mês da admissão, a estimativa conta só os dias trabalhados")
+    void fgtsDoMesDaAdmissao() {
+        Rescisao r = estimada(MotivoRescisao.SEM_JUSTA_CAUSA, LocalDate.of(2024, 3, 15), Map.of());
+
+        /* Admitida no dia 15: 16 dias do mês comercial, 3000 x 16/30 x 13/12 x 8% = 138,67, e 30
+           meses inteiros depois dele. */
+        assertThat(r.getSaldoFgts()).isEqualByComparingTo("8370.67");
+    }
+
+    @Test
+    @DisplayName("o mês com contracheque fechado entra com o FGTS daquele contracheque, no lugar da estimativa")
+    void fgtsDasFolhasFechadas() {
+        Rescisao r = estimada(MotivoRescisao.SEM_JUSTA_CAUSA, LocalDate.of(2024, 3, 1), Map.of(
+                YearMonth.of(2026, 8), new BigDecimal("280.00"), YearMonth.of(2026, 9), new BigDecimal("300.00")));
+
+        assertThat(r.getSaldoFgts()).isEqualByComparingTo("8552.00");
+    }
+
+    @Test
+    @DisplayName("no acordo, a multa é 20% da estimativa, que tem a metade do aviso")
+    void fgtsEstimadoNoAcordo() {
+        Rescisao r = estimada(MotivoRescisao.ACORDO, LocalDate.of(2024, 3, 1), Map.of());
+
+        /* 31 x 260,00 + 8% de (1.800 + 1.800) = 8.348,00. */
+        assertThat(r.getSaldoFgts()).isEqualByComparingTo("8348.00");
+        assertThat(r.getMultaRescisoria()).isEqualByComparingTo("1669.60");
+    }
+
+    @Test
+    @DisplayName("admitida e desligada no mesmo mês: só o FGTS do saldo e do aviso")
+    void fgtsNoMesmoMes() {
+        Rescisao r = estimada(MotivoRescisao.SEM_JUSTA_CAUSA, LocalDate.of(2026, 10, 1), Map.of());
+
+        /* 8% de (1.800 de saldo + 3.000 de aviso). */
+        assertThat(r.getSaldoFgts()).isEqualByComparingTo("384.00");
+    }
+
+    @Test
+    @DisplayName("o saldo informado é o do extrato, e a conta não o troca pela estimativa")
+    void fgtsInformado() {
+        Rescisao r = base(MotivoRescisao.SEM_JUSTA_CAUSA, true);
+
+        assertThat(r.isSaldoFgtsEstimado()).isFalse();
+        assertThat(r.getSaldoFgts()).isEqualByComparingTo("6000.00");
     }
 
 }

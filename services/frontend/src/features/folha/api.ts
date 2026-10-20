@@ -1,4 +1,4 @@
-import { api } from '../../lib/api';
+import { api, apiArquivo } from '../../lib/api';
 import type {
   Contracheque, ContratoRequest, Folha, Funcionario, LancamentoRequest, NaturezaLancamento, Rescisao, RescisaoRequest,
 } from './types';
@@ -27,6 +27,14 @@ export const excluirContrato = (clinicaId: string, vinculoId: string) =>
 /** Cria a folha da competência, ou completa a que já está aberta com quem foi contratado depois. */
 export const abrirFolha = (clinicaId: string, competencia: string) =>
   api<Folha>(caminhoFolhas(clinicaId), { method: 'POST', body: { competencia } });
+
+/** RF28: grava o salário de cada contracheque e trava a folha. Não há volta. */
+export const fecharFolha = (clinicaId: string, folhaId: string) =>
+  api<Folha>(`${caminhoFolhas(clinicaId)}/${folhaId}/fechamento`, { method: 'POST' });
+
+/** RF29: o contracheque em PDF, desenhado pelo servidor. Folha aberta sai como prévia. */
+export const baixarContracheque = (clinicaId: string, contrachequeId: string) =>
+  apiArquivo(`${base(clinicaId)}/contracheques/${contrachequeId}/pdf`);
 
 const lancamentos = (clinicaId: string, contrachequeId: string, natureza: NaturezaLancamento) =>
   `${base(clinicaId)}/contracheques/${contrachequeId}/${CAMINHO[natureza]}`;

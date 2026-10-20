@@ -46,6 +46,26 @@ public final class FolhaErros {
                 "Esta folha já foi fechada e não aceita mais alterações.");
     }
 
+    /**
+     * Folha sem contracheque não fecha (RF28): não há o que registrar, e fechada ela impediria
+     * completar o mês com quem for contratado depois.
+     */
+    public static ApiException folhaVazia() {
+        return new ApiException(HttpStatus.CONFLICT, "FOLHA_VAZIA",
+                "Esta folha não tem contracheque nenhum. Abra a folha do mês de novo para incluir quem tem contrato.");
+    }
+
+    /**
+     * O desligamento cai num mês cuja folha já fechou com o salário desta pessoa: a rescisão
+     * pagaria de novo, como saldo de salário, dias que o contracheque fechado já pagou. A
+     * competência vai na mensagem, como em {@code LIQUIDO_NEGATIVO}.
+     */
+    public static ApiException desligamentoEmFolhaFechada(String competencia) {
+        return new ApiException(HttpStatus.CONFLICT, "DESLIGAMENTO_EM_FOLHA_FECHADA",
+                "A folha de " + competencia + " já foi fechada com o salário desta pessoa. "
+                        + "O desligamento precisa ser num mês depois do último fechado.");
+    }
+
     public static ApiException competenciaInvalida() {
         return new ApiException(HttpStatus.BAD_REQUEST, "COMPETENCIA_INVALIDA",
                 "Escolha uma competência entre janeiro de 2000 e o mês que vem.");
@@ -113,12 +133,6 @@ public final class FolhaErros {
     public static ApiException desligamentoInvalido() {
         return new ApiException(HttpStatus.BAD_REQUEST, "DESLIGAMENTO_INVALIDO",
                 "O desligamento precisa ser entre a admissão e daqui a 90 dias.");
-    }
-
-    /** A multa é sobre o saldo do FGTS, que mora na Caixa: sem ele não há conta. */
-    public static ApiException fgtsObrigatorio() {
-        return new ApiException(HttpStatus.BAD_REQUEST, "FGTS_OBRIGATORIO",
-                "Informe o saldo do FGTS: a multa deste desligamento é calculada sobre ele.");
     }
 
     /**

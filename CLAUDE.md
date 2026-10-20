@@ -20,13 +20,13 @@ commit. Módulo novo: leia o plano dele antes de escrever código.
 | Perfil, avatar, desabilitar conta, preferências | `docs/claude/perfil-e-conta.md` |
 | Tema escuro, contraste medido | `docs/claude/tema-escuro.md` |
 | `/admin`, `CabecalhoApp`, tabelas, paginação, cache, gráfico | `docs/claude/admin-e-listas.md` |
-| Tokens, tipografia, hover, raio, material, `Bezel`, skills de design | `docs/claude/design-system.md` |
+| Tokens, tipografia, hover, raio, material, `Bezel`, campo de data, skills de design | `docs/claude/design-system.md` |
 | React Compiler, `npm run doctor`, linha de base de achados | `docs/claude/react-compiler-e-doctor.md` |
 | Spring, Supabase, e-mail, FKs, RLS, Storage, sessões e dispositivos, pendências do painel | `docs/claude/auth-e-supabase.md` |
 | Demonstração (`/demo`, `?demo=`), API de demonstração, perfis de teste, `lib/modulos.ts` | `docs/claude/demo.md` |
 | Painel do profissional (`/clinicas/{id}/…`), menu lateral, trilho ao vivo, seletor de clínica | `docs/claude/painel-profissional.md` |
 | Regras de clínica, vínculo, exercício e acompanhamento herdadas da branch da clínica (a spec vence onde divergir) | `docs/claude/clinica-exercicios-tratamentos.md` |
-| Folha de pagamento (contratos, descontos, benefícios, rescisões), item Folha do painel | `docs/claude/folha-de-pagamento.md` |
+| Folha de pagamento (contratos, descontos, benefícios, cálculo do salário com INSS e IRRF, fechamento do mês, contracheque em PDF, rescisões), item Pagamentos do painel | `docs/claude/folha-de-pagamento.md` |
 
 ---
 
@@ -159,7 +159,7 @@ src/
   components/
     background/   LavaLamp (metaballs em raymarching, WebGL), DotMesh
     layout/       AuthLayout, CabecalhoApp, CabecalhoPublico e RodapePublico (landing e páginas públicas)
-    ui/           Button/ButtonLink, Surface, Bezel, Tag, Callout, campos, Logo, icons,
+    ui/           Button/ButtonLink, Surface, Bezel, Tag, Callout, campos (DateField para data), Logo, icons,
                   Simbolo (ícones Material 3: a lista de nomes espelha o index.html),
                   TextoFlutuante (título que entra letra a letra)
   features/

@@ -1,10 +1,13 @@
 package com.clinplay.api.modules.folha.services;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +29,7 @@ import com.clinplay.api.modules.folha.repositories.ContrachequeRepository;
 import com.clinplay.api.modules.folha.repositories.ContratoTrabalhoRepository;
 import com.clinplay.api.modules.folha.repositories.LancamentoFolhaRepository;
 import com.clinplay.api.modules.folha.repositories.RescisaoRepository;
+import com.clinplay.api.modules.folha.models.LancamentoFolha;
 
 import lombok.RequiredArgsConstructor;
 
@@ -41,6 +45,10 @@ import lombok.RequiredArgsConstructor;
  * desligamento em folha aberta sai, porque o saldo de salário passa a ser pago na rescisão.
  * Desfazer devolve o contrato à vigência; quem quiser o contracheque de volta abre a folha
  * daquele mês de novo, o que a completa.
+ *
+ * <p><b>O desligamento não cai num mês já fechado</b> (RF28): o contracheque fechado pagou o
+ * mês inteiro, e a rescisão pagaria os mesmos dias de novo como saldo de salário. A recusa
+ * vem já na simulação, para quem calcula saber antes de preencher o resto.
  */
 @Service
 @RequiredArgsConstructor
@@ -71,7 +79,7 @@ public class RescisaoService {
         ContratoTrabalho contrato = contratoDe(clinicaId, vinculoId);
         Rescisao simulada = new Rescisao(contrato);
         aplicar(simulada, contrato, requisicao);
-        simulada.calcular();
+        calcular(simulada, contrato);
         return RescisaoResponse.de(simulada);
     }
 
@@ -86,7 +94,7 @@ public class RescisaoService {
             rescisao = new Rescisao(contrato);
         }
         aplicar(rescisao, contrato, requisicao);
-        rescisao.calcular();
+        calcular(rescisao, contrato);
         tirarDasFolhasAbertas(contrato, YearMonth.from(requisicao.desligamentoEm()));
         contrato.setDemissao(requisicao.desligamentoEm());
         if (nova) {
@@ -125,6 +133,42 @@ public class RescisaoService {
         }
     }
 
+    /**
+     * A conta, com o que ela precisa das folhas fechadas do contrato: a recusa do mês fechado
+     * e, quando o saldo do FGTS é estimado, o FGTS de cada mês já pago.
+     */
+    private void calcular(Rescisao rescisao, ContratoTrabalho contrato) {
+        List<Contracheque> fechados = contracheques.fechadosDoContrato(contrato.getId());
+        recusarMesFechado(fechados, YearMonth.from(rescisao.getDesligamentoEm()));
+        rescisao.calcular(rescisao.isSaldoFgtsEstimado() ? fgtsPorMes(fechados) : Map.of());
+    }
+
+    /** O mês do desligamento, ou um depois dele, já tem contracheque fechado: ver o cabeçalho. */
+    private static void recusarMesFechado(List<Contracheque> fechados, YearMonth mesDoDesligamento) {
+        fechados.stream()
+                .map(c -> c.getFolha().getCompetencia())
+                .filter(competencia -> !competencia.isBefore(mesDoDesligamento))
+                .max(YearMonth::compareTo)
+                .ifPresent(competencia -> {
+                    throw FolhaErros.desligamentoEmFolhaFechada(HistoricoDaFolha.nome(competencia));
+                });
+    }
+
+    /**
+     * O FGTS de cada contracheque fechado, pelo mesmo cálculo da folha (RF26), com o salário
+     * gravado no fechamento. Os lançamentos vêm numa consulta só, e não uma por mês.
+     */
+    private Map<YearMonth, BigDecimal> fgtsPorMes(List<Contracheque> fechados) {
+        if (fechados.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, List<LancamentoFolha>> porContracheque = lancamentos
+                .findByContrachequeIdIn(fechados.stream().map(Contracheque::getId).toList()).stream()
+                .collect(Collectors.groupingBy(l -> l.getContracheque().getId()));
+        return fechados.stream().collect(Collectors.toMap(c -> c.getFolha().getCompetencia(),
+                c -> c.calcular(porContracheque.getOrDefault(c.getId(), List.of())).fgts().valor()));
+    }
+
     /** O contrato do vínculo, pelo par: um vínculo de outra clínica responde como inexistente. */
     private ContratoTrabalho contratoDe(UUID clinicaId, UUID vinculoId) {
         ClinProfissional vinculo = profissionais.findById(vinculoId)
@@ -136,7 +180,7 @@ public class RescisaoService {
     /**
      * O que vem do corpo, conferido. Aviso indenizado e FGTS só contam onde o motivo os usa,
      * e são zerados nos outros, para a rescisão gravada não guardar um dado que não entrou na
-     * conta.
+     * conta. Sem saldo do FGTS no corpo, ele é estimado pelo contrato na conta.
      */
     private static void aplicar(Rescisao rescisao, ContratoTrabalho contrato, RescisaoRequest requisicao) {
         LocalDate desligamento = requisicao.desligamentoEm();
@@ -145,13 +189,11 @@ public class RescisaoService {
             throw FolhaErros.desligamentoInvalido();
         }
         MotivoRescisao motivo = requisicao.motivo();
-        if (motivo.geraMulta() && requisicao.saldoFgts() == null) {
-            throw FolhaErros.fgtsObrigatorio();
-        }
         rescisao.setDesligamentoEm(desligamento);
         rescisao.setMotivo(motivo);
         rescisao.setAvisoIndenizado(motivo.temAvisoDoEmpregador() && requisicao.avisoIndenizado());
         rescisao.setSaldoFgts(motivo.geraMulta() ? requisicao.saldoFgts() : null);
+        rescisao.setSaldoFgtsEstimado(motivo.geraMulta() && requisicao.saldoFgts() == null);
     }
 
     private static String nome(ContratoTrabalho contrato) {

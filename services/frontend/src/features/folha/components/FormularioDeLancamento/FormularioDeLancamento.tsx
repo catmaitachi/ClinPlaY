@@ -23,7 +23,7 @@ type Props = {
   aoCancelar: () => void;
 };
 
-const SUFIXO_DA_QUANTIDADE = { MES: 'vezes', DIA: 'dias', HORA: 'horas', AVO: 'avos' } as const;
+const SUFIXO_DA_QUANTIDADE = { MES: 'vezes', DIA: 'dias', HORA: 'horas', MINUTO: 'minutos', AVO: 'avos' } as const;
 
 /** Os erros que têm campo: o texto aparece embaixo dele, onde o olho está ao corrigir. */
 const CAMPO_DO_ERRO: Record<string, 'valor' | 'descricao'> = {

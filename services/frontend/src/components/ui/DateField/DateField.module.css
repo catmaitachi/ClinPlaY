@@ -1,0 +1,8 @@
+/* O `type="date"` que só empresta o calendário: fica no lugar do botão (a classe `.suffix`
+   dá a posição e o tamanho), para o navegador ancorar o seletor ali, mas não se vê nem
+   recebe clique. `display: none` não serve: o navegador não abre o seletor de um campo
+   que não é desenhado. */
+.nativo {
+  opacity: 0;
+  pointer-events: none;
+}

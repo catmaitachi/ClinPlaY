@@ -6,8 +6,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 
 import com.clinplay.api.modules.folha.models.FolhaPagamento;
+
+import jakarta.persistence.LockModeType;
 
 public interface FolhaPagamentoRepository extends JpaRepository<FolhaPagamento, UUID> {
 
@@ -21,5 +24,17 @@ public interface FolhaPagamentoRepository extends JpaRepository<FolhaPagamento, 
     Optional<FolhaPagamento> findByIdAndClinicaId(UUID id, UUID clinicaId);
 
     Optional<FolhaPagamento> findByClinicaIdAndCompetencia(UUID clinicaId, YearMonth competencia);
+
+    /**
+     * A folha que vai FECHAR (RF28) ou ser COMPLETADA, travada até o fim da transação.
+     *
+     * <p>As duas escritas se excluem: sem a trava, abrir de novo uma folha enquanto ela fecha
+     * poria um contracheque novo, sem salário gravado, numa folha que acabou de fechar.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<FolhaPagamento> findParaEscritaByIdAndClinicaId(UUID id, UUID clinicaId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<FolhaPagamento> findParaEscritaByClinicaIdAndCompetencia(UUID clinicaId, YearMonth competencia);
 
 }

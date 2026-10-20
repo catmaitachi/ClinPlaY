@@ -31,7 +31,8 @@ import lombok.Setter;
  * <p><b>{@code fechada} é o que separa rascunho de registro.</b> Enquanto aberta, quem
  * administra a folha lança e corrige; fechada, ela é o que foi pago, e nenhum lançamento
  * entra, muda ou sai. A recusa é de REGRA, não de permissão: nem o dono altera folha
- * fechada. Fechar é o RF28, que ainda não existe; até lá, toda folha nasce e fica aberta.
+ * fechada. Fechar é o RF28 ({@code FolhaService.fechar}): grava o salário de cada
+ * contracheque, faz a conta uma última vez e não volta atrás.
  *
  * <p>{@code @ColumnDefault} e não {@code columnDefinition}: o segundo faz o
  * {@code ddl-auto=update} do Hibernate 7 tentar reescrever o tipo da coluna a cada subida e

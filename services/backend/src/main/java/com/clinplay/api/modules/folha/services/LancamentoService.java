@@ -165,8 +165,10 @@ public class LancamentoService {
      * trabalhado. Não é um estado que a folha possa fechar, então não é um estado que se
      * deixe gravar.
      *
-     * <p>Quando quem estoura é um desconto, a recusa diz quanto cabe: os proventos menos os
-     * OUTROS descontos, que é o número que a pessoa precisa para corrigir o valor.
+     * <p>Quando quem estoura é um desconto, a recusa diz quanto cabe: o líquido do
+     * contracheque SEM ele, com os descontos legais refeitos. É o número exato para o
+     * adiantamento; para a falta, o atraso e a pensão é um teto seguro, porque eles também
+     * baixam o INSS ou o IRRF, e um pouco mais caberia.
      */
     private static void recalcular(Contracheque contracheque, List<LancamentoFolha> linhas, LancamentoFolha alterado,
             boolean removido) {
@@ -175,9 +177,11 @@ public class LancamentoService {
             return;
         }
         if (alterado.getNatureza() == NaturezaLancamento.DESCONTO && !removido) {
-            BigDecimal disponivel = contracheque.getValorLiquido()
-                    .add(alterado.total(contracheque.getContrato().getSalarioBase()));
-            throw FolhaErros.descontoExcedeProventos(String.format(BRASIL, "%,.2f", disponivel));
+            BigDecimal disponivel = contracheque.calcular(linhas.stream().filter(l -> l != alterado).toList())
+                    .valorLiquido();
+            if (disponivel.signum() > 0) {
+                throw FolhaErros.descontoExcedeProventos(String.format(BRASIL, "%,.2f", disponivel));
+            }
         }
         throw FolhaErros.liquidoNegativo(HistoricoDaFolha.nome(contracheque.getFolha().getCompetencia()));
     }
