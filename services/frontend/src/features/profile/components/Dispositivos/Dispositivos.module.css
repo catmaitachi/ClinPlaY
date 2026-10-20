@@ -1,0 +1,144 @@
+/**
+ * Aparelhos conectados: uma lista de linhas, sem caixa em volta.
+ *
+ * As outras seções do perfil separam por fio e respiro, e esta segue a regra: cada
+ * aparelho é uma linha com fio claro entre elas, ícone num poço à esquerda (o tipo do
+ * aparelho é o que o olho reconhece antes de ler), texto no meio e a ação à direita.
+ * A linha do aparelho atual não tem ação e leva o selo flat "Este aparelho".
+ */
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cp-space-4);
+  min-height: 4.5rem;
+  padding: var(--cp-space-3) 0;
+  border-bottom: 1px solid var(--cp-border-soft);
+}
+
+.linha:first-child {
+  padding-top: 0;
+}
+
+/* O poço do ícone: área que recebe, pela tabela de papéis do design system. O do
+   aparelho atual acende em verde: é o único "você está aqui" da lista. */
+.icone {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-text-soft);
+}
+
+.linha[data-atual] .icone {
+  color: var(--cp-primary-text);
+}
+
+.texto {
+  min-width: 0;
+}
+
+.nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-size: var(--cp-step-0);
+  font-weight: 800;
+  letter-spacing: var(--cp-tracking-0);
+  line-height: var(--cp-leading-0);
+  color: var(--cp-text);
+}
+
+.selo {
+  font-size: var(--cp-step--2);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--cp-space-3);
+  margin: var(--cp-space-1) 0 0;
+  font-size: var(--cp-step--1);
+  letter-spacing: var(--cp-tracking--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+}
+
+/* O IP é número de conferência: algarismos de largura fixa para dois endereços
+   alinharem quando a pessoa compara linha com linha. */
+.ip {
+  font-variant-numeric: tabular-nums;
+}
+
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-4);
+}
+
+/* Estreito, a ação desce para baixo do texto em vez de espremer o nome do aparelho. */
+@container (max-width: 26rem) {
+  .linha {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .acoes {
+    grid-column: 2;
+  }
+}
+
+.rodape {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--cp-space-3);
+}
+
+.estado {
+  margin: var(--cp-space-4) 0 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.lista + .estado {
+  margin-top: var(--cp-space-4);
+}
+
+.recado {
+  margin-top: var(--cp-space-4);
+}
+
+/* Só para leitor de tela: a confirmação de que deu certo, sem ocupar a página. */
+.anuncio {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.janela {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-4);
+}
+
+.aviso {
+  margin: 0;
+  color: var(--cp-text);
+  line-height: var(--cp-leading-0);
+}

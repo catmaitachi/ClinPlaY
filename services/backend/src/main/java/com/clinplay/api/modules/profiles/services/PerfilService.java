@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.clinplay.api.modules.councils.models.Conselho;
 import com.clinplay.api.modules.councils.repositories.ConselhoRepository;
+import com.clinplay.api.modules.identidade.dispositivos.services.SessaoService;
 import com.clinplay.api.modules.profiles.dtos.AtualizarPerfilRequest;
 import com.clinplay.api.modules.profiles.dtos.AtualizarPerfilRequest.DadosProfissionaisRequest;
 import com.clinplay.api.modules.profiles.dtos.CriarPerfilRequest;
@@ -34,6 +35,7 @@ public class PerfilService {
     private final UsuarioRepository usuarios;
     private final FisioterapeutaRepository fisioterapeutas;
     private final ConselhoRepository conselhos;
+    private final SessaoService sessoes;
 
     /**
      * Cria o perfil do usuário recém-cadastrado no Supabase.
@@ -173,7 +175,7 @@ public class PerfilService {
      * que chega por fora dela é justamente o que precisa ser recusado.
      */
     @Transactional
-    public PerfilResponse desabilitar(UUID id) {
+    public PerfilResponse desabilitar(UUID id, UUID sessaoAtual) {
         Usuario usuario = usuarios.findById(id).orElseThrow(ApiException::perfilNaoEncontrado);
 
         if (usuario.isDesabilitada()) {
@@ -185,6 +187,11 @@ public class PerfilService {
 
         usuario.setDesabilitadoEm(LocalDate.now());
         usuario.setStatus(StatusConta.INATIVO);
+
+        /* IDE-13: os outros aparelhos saem junto, na requisição seguinte de cada um. Este
+           aparelho fica: o cliente lê a resposta e só então faz o logout, que precisa do
+           token ainda válido (ver `useDesabilitarConta`). */
+        sessoes.encerrarOutras(id, sessaoAtual);
 
         return PerfilResponse.de(usuario);
     }

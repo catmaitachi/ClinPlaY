@@ -21,9 +21,9 @@ public final class SessaoErros {
      * Vale para "não existe" E para "é de outra conta", com a mesma resposta. Distinguir os
      * dois diria a quem tenta ids alheios quais deles são sessões de verdade.
      */
-    public static ApiException sessaoNaoEncontrada() {
-        return new ApiException(HttpStatus.NOT_FOUND, "SESSAO_NAO_ENCONTRADA",
-                "Sessão não encontrada.");
+    public static ApiException dispositivoNaoEncontrado() {
+        return new ApiException(HttpStatus.NOT_FOUND, "DISPOSITIVO_NAO_ENCONTRADO",
+                "Este aparelho não está mais conectado à conta.");
     }
 
     /**
@@ -32,9 +32,9 @@ public final class SessaoErros {
      * no navegador. Apagar só a linha deixaria o cliente com um refresh token morto e sem
      * saber disso até a próxima renovação falhar.
      */
-    public static ApiException sessaoAtual() {
-        return new ApiException(HttpStatus.CONFLICT, "SESSAO_ATUAL",
-                "Esta é a sessão deste dispositivo. Para sair dele, use a opção de sair da conta.");
+    public static ApiException dispositivoAtual() {
+        return new ApiException(HttpStatus.CONFLICT, "DISPOSITIVO_ATUAL",
+                "Este é o aparelho que você está usando. Para sair dele, use Sair da conta.");
     }
 
 }

@@ -2,6 +2,9 @@ package com.clinplay.api.modules.profiles.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
@@ -16,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.clinplay.api.modules.councils.repositories.ConselhoRepository;
+import com.clinplay.api.modules.identidade.dispositivos.services.SessaoService;
 import com.clinplay.api.modules.profiles.dtos.PerfilResponse;
 import com.clinplay.api.modules.profiles.dtos.PreferenciasDto;
 import com.clinplay.api.modules.profiles.models.Paciente;
@@ -51,7 +55,11 @@ class PerfilServiceContaTest {
     @InjectMocks
     private PerfilService perfis;
 
+    @Mock
+    private SessaoService sessoes;
+
     private static final UUID ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
+    private static final UUID SESSAO = UUID.fromString("22222222-2222-2222-2222-222222222222");
 
     private Usuario contaAtiva() {
         return Paciente.builder()
@@ -70,7 +78,7 @@ class PerfilServiceContaTest {
         Usuario usuario = contaAtiva();
         when(usuarios.findById(ID)).thenReturn(Optional.of(usuario));
 
-        PerfilResponse resposta = perfis.desabilitar(ID);
+        PerfilResponse resposta = perfis.desabilitar(ID, SESSAO);
 
         assertThat(usuario.getDesabilitadoEm()).isEqualTo(LocalDate.now());
         assertThat(usuario.getStatus()).isEqualTo(StatusConta.INATIVO);
@@ -81,12 +89,33 @@ class PerfilServiceContaTest {
     }
 
     @Test
+    @DisplayName("IDE-13: desabilitar encerra as sessões dos outros aparelhos e preserva a deste")
+    void desabilitarEncerraAsOutrasSessoes() {
+        when(usuarios.findById(ID)).thenReturn(Optional.of(contaAtiva()));
+
+        perfis.desabilitar(ID, SESSAO);
+
+        verify(sessoes).encerrarOutras(ID, SESSAO);
+    }
+
+    @Test
+    @DisplayName("desabilitar recusado não encerra sessão nenhuma")
+    void recusaNaoEncerraSessao() {
+        Usuario usuario = contaAtiva();
+        usuario.setStatus(StatusConta.BLOQUEADO);
+        when(usuarios.findById(ID)).thenReturn(Optional.of(usuario));
+
+        assertThatThrownBy(() -> perfis.desabilitar(ID, SESSAO)).isInstanceOf(ApiException.class);
+        verify(sessoes, never()).encerrarOutras(any(), any());
+    }
+
+    @Test
     @DisplayName("a data prevista de exclusão é a de hoje mais o prazo de retenção")
     void exclusaoPrevistaSaiDoPrazo() {
         Usuario usuario = contaAtiva();
         when(usuarios.findById(ID)).thenReturn(Optional.of(usuario));
 
-        PerfilResponse resposta = perfis.desabilitar(ID);
+        PerfilResponse resposta = perfis.desabilitar(ID, SESSAO);
 
         assertThat(resposta.exclusaoPrevistaEm())
                 .isEqualTo(LocalDate.now().plus(Usuario.RETENCAO_APOS_DESABILITAR));
@@ -110,7 +139,7 @@ class PerfilServiceContaTest {
         usuario.setStatus(StatusConta.INATIVO);
         when(usuarios.findById(ID)).thenReturn(Optional.of(usuario));
 
-        assertThatThrownBy(() -> perfis.desabilitar(ID))
+        assertThatThrownBy(() -> perfis.desabilitar(ID, SESSAO))
                 .isInstanceOf(ApiException.class)
                 .hasFieldOrPropertyWithValue("codigo", "CONTA_JA_DESABILITADA");
 
@@ -126,7 +155,7 @@ class PerfilServiceContaTest {
         usuario.setStatus(StatusConta.BLOQUEADO);
         when(usuarios.findById(ID)).thenReturn(Optional.of(usuario));
 
-        assertThatThrownBy(() -> perfis.desabilitar(ID))
+        assertThatThrownBy(() -> perfis.desabilitar(ID, SESSAO))
                 .isInstanceOf(ApiException.class)
                 .hasFieldOrPropertyWithValue("codigo", "CONTA_NAO_ESTA_ATIVA");
 
@@ -164,7 +193,7 @@ class PerfilServiceContaTest {
     void semPerfilFalha() {
         when(usuarios.findById(ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> perfis.desabilitar(ID))
+        assertThatThrownBy(() -> perfis.desabilitar(ID, SESSAO))
                 .isInstanceOf(ApiException.class)
                 .hasFieldOrPropertyWithValue("codigo", "PERFIL_NAO_ENCONTRADO");
         assertThatThrownBy(() -> perfis.reativar(ID))

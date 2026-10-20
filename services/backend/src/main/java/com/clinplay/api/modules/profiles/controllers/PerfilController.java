@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.clinplay.api.modules.auth.SessaoAutenticada;
 import com.clinplay.api.modules.auth.UsuarioAutenticado;
 import com.clinplay.api.modules.profiles.dtos.AtualizarPerfilRequest;
 import com.clinplay.api.modules.profiles.dtos.CriarPerfilRequest;
@@ -80,7 +81,7 @@ public class PerfilController {
      */
     @PostMapping("/me/desabilitar")
     PerfilResponse desabilitar(@AuthenticationPrincipal Jwt jwt) {
-        return perfis.desabilitar(UsuarioAutenticado.id(jwt));
+        return perfis.desabilitar(UsuarioAutenticado.id(jwt), SessaoAutenticada.id(jwt));
     }
 
     /** Volta atrás enquanto o prazo não venceu. Alcançável por {@code ROLE_INATIVO}. */

@@ -1,4 +1,5 @@
 import { perfilDaDemo } from './demo/sessao';
+import { marcarSessaoEncerrada } from './sessaoEncerrada';
 import { supabase } from './supabase';
 
 const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
@@ -51,6 +52,18 @@ export async function api<T>(caminho: string, { body, headers, ...opcoes }: Opco
     },
     ...(body !== undefined && { body: JSON.stringify(body) }),
   });
+
+  /* 401 com token é sessão que não existe mais: outro aparelho a encerrou (IDE-15), ou a
+     conta foi desabilitada em outro lugar (IDE-13). O `supabase-js` renova o token
+     sozinho, então expiração não chega aqui. Sai SÓ deste navegador (`scope: 'local'`,
+     porque a sessão no servidor já foi) e volta ao login com o aviso. Recarga completa,
+     pelo mesmo motivo do desabilitar: nada da conta derrubada fica na memória da aba. */
+  if (resposta.status === 401 && token) {
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    marcarSessaoEncerrada();
+    window.location.assign('/#entrar');
+    throw new ApiError(401, 'SESSAO_ENCERRADA', 'Sua sessão foi encerrada. Entre de novo.');
+  }
 
   if (resposta.status === 204) return undefined as T;
 

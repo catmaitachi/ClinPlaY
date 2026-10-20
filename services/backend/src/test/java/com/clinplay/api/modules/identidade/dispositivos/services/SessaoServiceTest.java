@@ -102,7 +102,7 @@ class SessaoServiceTest {
     void atualRecusada() {
         assertThatThrownBy(() -> sessoes.encerrar(USUARIO, ATUAL, ATUAL))
                 .isInstanceOf(ApiException.class)
-                .extracting("codigo").isEqualTo("SESSAO_ATUAL");
+                .extracting("codigo").isEqualTo("DISPOSITIVO_ATUAL");
 
         verify(repositorio, never()).encerrar(any(), any());
     }
@@ -116,7 +116,7 @@ class SessaoServiceTest {
 
         assertThatThrownBy(() -> sessoes.encerrar(USUARIO, ATUAL, OUTRA))
                 .isInstanceOf(ApiException.class)
-                .hasFieldOrPropertyWithValue("codigo", "SESSAO_NAO_ENCONTRADA")
+                .hasFieldOrPropertyWithValue("codigo", "DISPOSITIVO_NAO_ENCONTRADO")
                 .extracting("status").hasToString("404 NOT_FOUND");
     }
 

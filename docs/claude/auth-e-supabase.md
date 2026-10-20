@@ -291,8 +291,10 @@ mesmo assim, só fica sem foto.
 
 ### Gerenciar dispositivos: a sessão é do GoTrue, e continua sendo (17/09/2026)
 
-RF05, a parte de sessões. Módulo `modules/identidade/dispositivos`, com `GET /api/me/sessoes`,
-`DELETE /api/me/sessoes/{id}` e `POST /api/me/sessoes/encerrar-outras`.
+RF05 / IDE-13 a IDE-15. Módulo `modules/identidade/dispositivos`, com
+`GET /api/me/dispositivos`, `DELETE /api/me/dispositivos/{id}` e
+`POST /api/me/dispositivos/encerrar-outros` (até 19/10/2026 as rotas eram
+`/api/me/sessoes`; a tela e a spec falam de aparelhos, e a rota passou a falar também).
 
 **Não existe tabela `clinplay.sessoes`, e essa é a primeira decisão.** Quem guarda a
 sessão é o GoTrue, em `auth.sessions` — é ele que emite o token e é ele que aceita ou
@@ -344,7 +346,7 @@ sem a máscara `/32`.
 
 Três regras da API que não são óbvias:
 
-- **Encerrar a PRÓPRIA sessão é 409 `SESSAO_ATUAL`.** Sair deste aparelho é o logout, que
+- **Encerrar a PRÓPRIA sessão é 409 `DISPOSITIVO_ATUAL`** (o inexistente é 404 `DISPOSITIVO_NAO_ENCONTRADO`). Sair deste aparelho é o logout, que
   o cliente faz direto no Supabase e que também limpa o que ficou no navegador. Apagar só
   a linha deixaria o cliente com um refresh token morto sem saber.
 - **Sessão de outra conta responde o mesmo 404 de uma inexistente** (o `delete` filtra por
@@ -352,8 +354,11 @@ Três regras da API que não são óbvias:
 - **Id malformado é 404, tratado no próprio controller.** O `ApiExceptionHandler` global
   transformaria a falha de conversão em 500 com stack trace no log.
 
-**Contrato com o cliente:** 401 da nossa API significa sessão encerrada ou token vencido —
-o cliente deve fazer `signOut({ scope: 'local' })` e mandar para o login. Fica de fora,
+**Contrato com o cliente, cumprido em `lib/api.ts` desde 19/10/2026:** 401 da nossa API
+com token significa sessão encerrada (o `supabase-js` renova o token antes de vencer). O
+cliente faz `signOut({ scope: 'local' })`, marca o recado em `lib/sessaoEncerrada.ts` e
+recarrega em `/#entrar`, onde o cartão de login diz "Sua sessão foi encerrada em outro
+aparelho". Fica de fora,
 por natureza, o que não passa por nós: o access token revogado ainda alcança o Storage do
 Supabase até expirar. Encurtar a validade do token no painel é o que estreita essa janela.
 
@@ -372,9 +377,14 @@ porque encerrar é apagar linha em banco, não mudar estado em memória.
 - `SessaoErros` nasceu em `modules/identidade/dispositivos/errors` para não editar arquivo existente; o
   lugar dele é junto das outras fábricas de `ApiException`. Mesma coisa para
   `SessaoAutenticada`, que cabe em `UsuarioAutenticado`.
-- **Desabilitar a conta NÃO encerra as outras sessões**, e isso é uma brecha do módulo de
-  perfis: quem invadiu a conta continua alcançando `POST /api/me/reativar` de outro
-  aparelho. `PerfilService.desabilitar` deveria encerrar as sessões junto.
+- ~~Desabilitar a conta NÃO encerra as outras sessões~~: resolvido em 19/10/2026 (IDE-13).
+  `PerfilService.desabilitar` recebe a sessão do token e chama `encerrarOutras`; a deste
+  aparelho fica para o cliente ler a resposta e fazer o logout.
+- **A tela é a seção "Aparelhos conectados" do perfil** (`features/profile/components/Dispositivos`),
+  descrita em `docs/claude/perfil-e-conta.md`.
+- O evento `DISPOSITIVO_ENCERRADO` em tempo real (plano 02, tarefa 7) espera a fase 0,
+  tarefa 9. Sem ele, o aparelho derrubado descobre na requisição seguinte, que é o que a
+  spec pede (IDE-15).
 
 ### Pendências manuais (no painel do Supabase)
 

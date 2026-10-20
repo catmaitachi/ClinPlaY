@@ -440,3 +440,22 @@ que atravessa".
 Os dois traços são em degradê, e não em cor chapada, pela mesma razão: um fio de
 opacidade única lê como borda esquecida; um que desvanece lê como marca
 proposital.
+
+### Aparelhos conectados (19/10/2026)
+
+Seção entre Preferências e Zona de risco (`components/Dispositivos`, `hooks/useDispositivos`,
+funções puras em `dispositivos.ts` com teste). É conferência de uso, como as preferências,
+mas a ação dela tira acesso, como as da zona: por isso a posição.
+
+- Uma linha por aparelho: ícone do tipo num poço, "Chrome no Windows" (nomes de listas
+  fechadas do servidor, nunca o User-Agent cru), último acesso relativo e IP com algarismos
+  tabulares. O aparelho atual vem primeiro, com o selo flat "Este aparelho" e sem botão:
+  sair dele é o "Sair da conta" da zona de risco.
+- **Encerrar confirma na própria linha**: a `Pilula` de perigo vira Cancelar (`link`) e
+  Encerrar (`perigo`), no mesmo lugar. Um diálogo cobriria o nome e o último acesso que a
+  pessoa precisa reler para ter certeza de que aquele não é o dela.
+- **"Encerrar todos os outros" usa diálogo**, porque age na lista inteira e a consequência
+  precisa de uma frase.
+- Nenhuma tecla 3D: nada aqui é a ação principal da página.
+- Coluna estreita (`@container` abaixo de 26rem): a ação desce para baixo do texto.
+- Na demo, três aparelhos fictícios com IPs de faixas de documentação (RFC 5737).

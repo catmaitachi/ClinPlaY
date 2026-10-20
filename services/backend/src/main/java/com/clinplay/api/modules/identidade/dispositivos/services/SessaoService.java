@@ -61,17 +61,17 @@ public class SessaoService {
     /**
      * Encerra uma sessão de OUTRO aparelho.
      *
-     * <p>A atual é recusada antes de qualquer escrita (ver {@link SessaoErros#sessaoAtual}).
+     * <p>A atual é recusada antes de qualquer escrita (ver {@link SessaoErros#dispositivoAtual}).
      * A de outra conta nem chega a ser encontrada: o repositório apaga filtrando pelo dono,
      * e a resposta é o mesmo 404 de uma sessão que não existe.
      */
     @Transactional
     public void encerrar(UUID usuario, UUID sessaoAtual, UUID sessao) {
         if (sessao.equals(sessaoAtual)) {
-            throw SessaoErros.sessaoAtual();
+            throw SessaoErros.dispositivoAtual();
         }
         if (!sessoes.encerrar(sessao, usuario)) {
-            throw SessaoErros.sessaoNaoEncontrada();
+            throw SessaoErros.dispositivoNaoEncontrado();
         }
 
         /* Em INFO, como o coletor de contas: é a pista de que alguém tirou um aparelho da

@@ -27,7 +27,8 @@ import com.clinplay.api.modules.shared.errors.ErroResponse;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Gerenciar dispositivos (RF05): as sessões abertas da própria conta.
+ * Dispositivos conectados (IDE-14, IDE-15): as sessões abertas da própria conta. Cada
+ * sessão do GoTrue é um aparelho, e a rota fala a língua da tela.
  *
  * <p>Mora sob {@code /api/me} porque só existe o recurso do próprio usuário — não há, e
  * não deve haver sem regra própria no {@code SecurityConfig}, rota para ver ou derrubar a
@@ -36,7 +37,7 @@ import lombok.RequiredArgsConstructor;
  * <p>Sair DESTE aparelho não é daqui: é o logout, feito pelo cliente direto no Supabase.
  */
 @RestController
-@RequestMapping("/api/me/sessoes")
+@RequestMapping("/api/me/dispositivos")
 @RequiredArgsConstructor
 public class SessaoController {
 
@@ -56,11 +57,11 @@ public class SessaoController {
     /**
      * "Sair de todos os outros aparelhos".
      *
-     * <p>É {@code POST} numa ação nomeada, e não {@code DELETE /api/me/sessoes}, porque o
-     * verbo na coleção diria "apague todas" — e a atual fica. Mesmo raciocínio de
-     * {@code POST /api/me/desabilitar}.
+     * <p>É {@code POST} numa ação nomeada, e não {@code DELETE /api/me/dispositivos} (como
+     * o plano 02 sugeria), porque o verbo na coleção diria "apague todos", e o atual fica.
+     * Mesmo raciocínio de {@code POST /api/me/desabilitar}.
      */
-    @PostMapping("/encerrar-outras")
+    @PostMapping("/encerrar-outros")
     SessoesEncerradasResponse encerrarOutras(@AuthenticationPrincipal Jwt jwt) {
         return sessoes.encerrarOutras(UsuarioAutenticado.id(jwt), SessaoAutenticada.id(jwt));
     }
@@ -75,7 +76,7 @@ public class SessaoController {
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     ResponseEntity<ErroResponse> idInvalido() {
-        ApiException erro = SessaoErros.sessaoNaoEncontrada();
+        ApiException erro = SessaoErros.dispositivoNaoEncontrado();
         return ResponseEntity.status(erro.getStatus())
                 .body(new ErroResponse(erro.getCodigo(), erro.getMessage()));
     }

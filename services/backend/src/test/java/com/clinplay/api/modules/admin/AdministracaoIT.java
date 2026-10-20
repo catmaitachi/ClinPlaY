@@ -88,7 +88,7 @@ class AdministracaoIT extends BancoDeTesteIT {
 
     @Test void bloqueioNaoPodeSerDesfeitoPeloDonoEExclusaoNaoPodeReprovisionar() {
         UUID id = criarPaciente();
-        perfis.desabilitar(id);
+        perfis.desabilitar(id, UUID.randomUUID());
         admin.alterarStatus(id, StatusConta.BLOQUEADO);
         assertThatThrownBy(() -> perfis.reativar(id)).isInstanceOf(ApiException.class);
         admin.alterarStatus(id, StatusConta.ATIVO);
@@ -101,7 +101,7 @@ class AdministracaoIT extends BancoDeTesteIT {
 
     @Test void promocaoCriaFilhaJoinedETornaTodosOsCaminhosSomenteLeitura() throws Exception {
         UUID id = criarPaciente();
-        perfis.desabilitar(id);
+        perfis.desabilitar(id, UUID.randomUUID());
         admin.alterarStatus(id, StatusConta.BLOQUEADO);
         assertThat(admin.atualizar(id, dados(Role.ADMINISTRADOR)).papel()).isEqualTo(Role.ADMINISTRADOR);
         em.flush(); em.clear();

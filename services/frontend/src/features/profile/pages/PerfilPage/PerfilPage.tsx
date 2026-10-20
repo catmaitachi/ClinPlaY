@@ -2,10 +2,12 @@ import type { Perfil, Preferencias } from '../../../auth/types';
 import { useAuth } from '../../../auth/useAuth';
 import { DadosPessoais } from '../../components/DadosPessoais/DadosPessoais';
 import { DadosProfissionais } from '../../components/DadosProfissionais/DadosProfissionais';
+import { Dispositivos } from '../../components/Dispositivos/Dispositivos';
 import { PerfilCabecalho } from '../../components/PerfilCabecalho/PerfilCabecalho';
 import { PreferenciasSecao } from '../../components/PreferenciasSecao/PreferenciasSecao';
 import { ZonaDeRisco } from '../../components/ZonaDeRisco/ZonaDeRisco';
 import { useDesabilitarConta } from '../../hooks/useDesabilitarConta';
+import { useDispositivos } from '../../hooks/useDispositivos';
 import { useEditarPerfil } from '../../hooks/useEditarPerfil';
 import { useEditarProfissional } from '../../hooks/useEditarProfissional';
 import { usePreferencias } from '../../hooks/usePreferencias';
@@ -67,6 +69,7 @@ function PerfilPageConteudo({
      precisa valer no mesmo quadro do clique, e um GET inteiro entre o clique e o
      efeito leria como o controle não ter funcionado. */
   const preferencias = usePreferencias(usuario.preferencias, aplicarPreferencias);
+  const dispositivos = useDispositivos();
 
   return (
     <main className={styles.pagina}>
@@ -90,6 +93,10 @@ function PerfilPageConteudo({
             corrente, e quem vem mexer nela não deve passar pelas ações que
             encerram a conta para chegar lá. */}
         <PreferenciasSecao preferencias={preferencias} />
+
+        {/* Conferência de uso, como as preferências, mas a ação dela tira acesso:
+            por isso fica logo antes da zona de risco. */}
+        <Dispositivos estado={dispositivos} />
 
         {/* Por último, e é o lugar certo: aqui moram as ações que a pessoa não
             deve encontrar por acidente enquanto confere o telefone. */}

@@ -94,6 +94,9 @@ Endpoints que as telas usam e que os planos não listavam, já registrados neles
 - `GET /api/me/streak` devolve também os últimos 7 dias, com o estado de cada um
   (plano 09, tarefa 4).
 - `PUT /api/me/modo-seguro` (plano 02, tarefa 6), e `modoSeguro` no perfil.
+- `GET /api/me/dispositivos`, `DELETE /api/me/dispositivos/{id}` e
+  `POST /api/me/dispositivos/encerrar-outros` (plano 02, tarefa 7; no servidor real desde
+  19/10/2026). Três aparelhos fictícios, recriados a cada carga.
 - Do painel do profissional (F12), registrados nos planos 03, 06 e 07:
   `GET /api/clinicas/{id}/ao-vivo`, aprovar e recusar pedido, marcar consulta,
   criar clínica, buscar clínica e pedir vínculo; detalhe de paciente, de

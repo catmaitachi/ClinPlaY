@@ -76,3 +76,10 @@
     align-self: end;
   }
 }
+
+/* O recado de fora (sessão encerrada em outro aparelho) ocupa a linha inteira, acima dos
+   campos, nos dois arranjos da grade. */
+.aviso {
+  grid-column: 1 / -1;
+  margin: 0;
+}

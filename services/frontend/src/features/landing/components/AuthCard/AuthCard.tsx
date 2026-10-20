@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { CadastroForm } from '../../../auth/components/CadastroForm';
 import { LoginForm } from '../../../auth/components/LoginForm';
+import { lerSessaoEncerrada } from '../../../../lib/sessaoEncerrada';
 import styles from './AuthCard.module.css';
 
 type Modo = 'criar' | 'entrar';
@@ -44,6 +45,8 @@ export function AuthCard() {
      com aquela tela removida, quem lê é este cartão. Sem isto, "Login cancelado.
      Você não autorizou o acesso." simplesmente sumiria. */
   const erroDoCallback = (useLocation().state as { erro?: string } | null)?.erro ?? '';
+  /* Quem chega aqui porque outro aparelho encerrou a sessão lê o porquê, uma vez. */
+  const [sessaoEncerrada] = useState(lerSessaoEncerrada);
 
   /* Os botões "Entrar" do cabeçalho e do rodapé são âncoras NATIVAS para
      `#entrar`. Clicar neles com a seção já visível não remonta nada, então a
@@ -123,6 +126,7 @@ export function AuthCard() {
           ) : (
             <LoginForm
               erroInicial={erroDoCallback}
+              aviso={sessaoEncerrada ? 'Sua sessão foi encerrada em outro aparelho. Entre de novo para continuar.' : ''}
               rodape={
                 <p className={styles.rodape}>
                   Ainda não tem conta?{' '}

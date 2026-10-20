@@ -2,6 +2,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../../../../components/ui/Button/Button';
+import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Divider } from '../../../../components/ui/Divider/Divider';
 import { GoogleButton } from '../../../../components/ui/GoogleButton/GoogleButton';
 import { PasswordField } from '../../../../components/ui/PasswordField/PasswordField';
@@ -21,6 +22,8 @@ type LoginFormProps = {
   rodape?: ReactNode;
   /** Erro vindo de fora, como o que o `/auth/callback` devolve. */
   erroInicial?: string;
+  /** Recado vindo de fora que não é erro, como a sessão encerrada em outro aparelho. */
+  aviso?: string;
   className?: string;
 };
 
@@ -31,7 +34,7 @@ type LoginFormProps = {
  * seção de cadastro da landing, e fala com `features/auth/api` direto para poder
  * ser montado fora do `AuthProvider`.
  */
-export function LoginForm({ cabecalho, rodape, erroInicial = '', className }: LoginFormProps) {
+export function LoginForm({ cabecalho, rodape, erroInicial = '', aviso = '', className }: LoginFormProps) {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -79,6 +82,12 @@ export function LoginForm({ cabecalho, rodape, erroInicial = '', className }: Lo
 
       <div className={styles.wrap}>
         <div className={styles.grade}>
+          {aviso && !erro && (
+            <Callout tom="info" className={styles.aviso}>
+              {aviso}
+            </Callout>
+          )}
+
           <div className={styles.campo}>
             <TextField
               label="E-mail"

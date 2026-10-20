@@ -140,15 +140,15 @@ class SessaoControllerSegurancaTest {
         String tokenA = token(APARELHO_A);
         String tokenB = token(APARELHO_B);
 
-        mvc.perform(comToken(get("/api/me/sessoes"), tokenB)).andExpect(status().isOk());
+        mvc.perform(comToken(get("/api/me/dispositivos"), tokenB)).andExpect(status().isOk());
 
-        mvc.perform(comToken(delete("/api/me/sessoes/{id}", APARELHO_B), tokenA))
+        mvc.perform(comToken(delete("/api/me/dispositivos/{id}", APARELHO_B), tokenA))
                 .andExpect(status().isNoContent());
 
         /* O token de B continua com assinatura válida e longe de expirar. Quem o recusa é
            o validador, e o `invalid_token` é o mesmo de um token vencido — o cliente já
            sabe tratar. */
-        mvc.perform(comToken(get("/api/me/sessoes"), tokenB))
+        mvc.perform(comToken(get("/api/me/dispositivos"), tokenB))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, containsString("invalid_token")));
 
@@ -156,7 +156,7 @@ class SessaoControllerSegurancaTest {
            controller, então nenhum endpoint escapa dela. */
         mvc.perform(comToken(get("/api/me"), tokenB)).andExpect(status().isUnauthorized());
 
-        mvc.perform(comToken(get("/api/me/sessoes"), tokenA)).andExpect(status().isOk());
+        mvc.perform(comToken(get("/api/me/dispositivos"), tokenA)).andExpect(status().isOk());
     }
 
     // ---------------------------------------------------------------- autenticação
@@ -164,7 +164,7 @@ class SessaoControllerSegurancaTest {
     @Test
     @DisplayName("sem token, 401")
     void semToken() throws Exception {
-        mvc.perform(get("/api/me/sessoes")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/me/dispositivos")).andExpect(status().isUnauthorized());
 
         verifyNoInteractions(sessoes);
     }
@@ -174,7 +174,7 @@ class SessaoControllerSegurancaTest {
     void sessaoEncerradaNaoChegaAoConverter() throws Exception {
         when(sessoes.estaAtiva(APARELHO_A, USUARIO)).thenReturn(false);
 
-        mvc.perform(comToken(get("/api/me/sessoes"), token(APARELHO_A)))
+        mvc.perform(comToken(get("/api/me/dispositivos"), token(APARELHO_A)))
                 .andExpect(status().isUnauthorized());
 
         verify(usuarios, never()).findById(any());
@@ -184,7 +184,7 @@ class SessaoControllerSegurancaTest {
     @Test
     @DisplayName("token sem session_id é recusado: nenhuma revogação o alcançaria")
     void semSessionId() throws Exception {
-        mvc.perform(comToken(get("/api/me/sessoes"), token(USUARIO, null, c -> { })))
+        mvc.perform(comToken(get("/api/me/dispositivos"), token(USUARIO, null, c -> { })))
                 .andExpect(status().isUnauthorized());
 
         verify(sessoes, never()).estaAtiva(any(), any());
@@ -195,7 +195,7 @@ class SessaoControllerSegurancaTest {
     void emissorErrado() throws Exception {
         when(sessoes.estaAtiva(APARELHO_A, USUARIO)).thenReturn(true);
 
-        mvc.perform(comToken(get("/api/me/sessoes"),
+        mvc.perform(comToken(get("/api/me/dispositivos"),
                         token(USUARIO, APARELHO_A, c -> c.issuer("https://outro-projeto.supabase.co/auth/v1"))))
                 .andExpect(status().isUnauthorized());
     }
@@ -206,7 +206,7 @@ class SessaoControllerSegurancaTest {
         when(sessoes.estaAtiva(APARELHO_A, USUARIO)).thenReturn(true);
         Instant duasHorasAtras = Instant.now().minusSeconds(7200);
 
-        mvc.perform(comToken(get("/api/me/sessoes"), token(USUARIO, APARELHO_A, c -> c
+        mvc.perform(comToken(get("/api/me/dispositivos"), token(USUARIO, APARELHO_A, c -> c
                         .issueTime(Date.from(duasHorasAtras))
                         .expirationTime(Date.from(duasHorasAtras.plusSeconds(3600))))))
                 .andExpect(status().isUnauthorized());
@@ -218,7 +218,7 @@ class SessaoControllerSegurancaTest {
         when(sessoes.estaAtiva(any(), any()))
                 .thenThrow(new DataAccessResourceFailureException("banco fora do ar"));
 
-        assertThatThrownBy(() -> mvc.perform(comToken(get("/api/me/sessoes"), token(APARELHO_A))))
+        assertThatThrownBy(() -> mvc.perform(comToken(get("/api/me/dispositivos"), token(APARELHO_A))))
                 .satisfies(erro -> assertThat(NestedExceptionUtils.getMostSpecificCause(erro))
                         .isInstanceOf(DataAccessResourceFailureException.class));
     }
@@ -231,7 +231,7 @@ class SessaoControllerSegurancaTest {
         when(sessoes.estaAtiva(APARELHO_A, USUARIO)).thenReturn(true);
         when(usuarios.findById(USUARIO)).thenReturn(Optional.empty());
 
-        mvc.perform(comToken(get("/api/me/sessoes"), token(APARELHO_A)))
+        mvc.perform(comToken(get("/api/me/dispositivos"), token(APARELHO_A)))
                 .andExpect(status().isForbidden());
     }
 
@@ -241,7 +241,7 @@ class SessaoControllerSegurancaTest {
         when(sessoes.estaAtiva(APARELHO_A, USUARIO)).thenReturn(true);
         when(usuarios.findById(USUARIO)).thenReturn(Optional.of(conta(StatusConta.INATIVO)));
 
-        mvc.perform(comToken(post("/api/me/sessoes/encerrar-outras"), token(APARELHO_A)))
+        mvc.perform(comToken(post("/api/me/dispositivos/encerrar-outros"), token(APARELHO_A)))
                 .andExpect(status().isForbidden());
 
         verify(sessoes, never()).encerrarOutras(any(), any());
@@ -254,9 +254,9 @@ class SessaoControllerSegurancaTest {
         when(sessoes.estaAtiva(APARELHO_A, USUARIO)).thenReturn(true);
         when(sessoes.encerrar(sessaoAlheia, USUARIO)).thenReturn(false);
 
-        mvc.perform(comToken(delete("/api/me/sessoes/{id}", sessaoAlheia), token(APARELHO_A)))
+        mvc.perform(comToken(delete("/api/me/dispositivos/{id}", sessaoAlheia), token(APARELHO_A)))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.codigo").value("SESSAO_NAO_ENCONTRADA"));
+                .andExpect(jsonPath("$.codigo").value("DISPOSITIVO_NAO_ENCONTRADO"));
 
         verify(sessoes).encerrar(sessaoAlheia, USUARIO);
     }
@@ -273,7 +273,7 @@ class SessaoControllerSegurancaTest {
                 new Sessao(APARELHO_A, new Origem("177.1.2.3", null),
                         Instant.parse("2026-09-10T12:00:00Z"), Instant.parse("2026-09-10T12:00:00Z"))));
 
-        mvc.perform(comToken(get("/api/me/sessoes"), token(APARELHO_A)))
+        mvc.perform(comToken(get("/api/me/dispositivos"), token(APARELHO_A)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(APARELHO_A.toString()))
                 .andExpect(jsonPath("$[0].atual").value(true))
@@ -292,9 +292,9 @@ class SessaoControllerSegurancaTest {
     void encerrarAtual() throws Exception {
         when(sessoes.estaAtiva(APARELHO_A, USUARIO)).thenReturn(true);
 
-        mvc.perform(comToken(delete("/api/me/sessoes/{id}", APARELHO_A), token(APARELHO_A)))
+        mvc.perform(comToken(delete("/api/me/dispositivos/{id}", APARELHO_A), token(APARELHO_A)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("SESSAO_ATUAL"));
+                .andExpect(jsonPath("$.codigo").value("DISPOSITIVO_ATUAL"));
 
         verify(sessoes, never()).encerrar(any(), any());
     }
@@ -304,9 +304,9 @@ class SessaoControllerSegurancaTest {
     void idMalformado() throws Exception {
         when(sessoes.estaAtiva(APARELHO_A, USUARIO)).thenReturn(true);
 
-        mvc.perform(comToken(delete("/api/me/sessoes/{id}", "1' or '1'='1"), token(APARELHO_A)))
+        mvc.perform(comToken(delete("/api/me/dispositivos/{id}", "1' or '1'='1"), token(APARELHO_A)))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.codigo").value("SESSAO_NAO_ENCONTRADA"));
+                .andExpect(jsonPath("$.codigo").value("DISPOSITIVO_NAO_ENCONTRADO"));
 
         verify(sessoes, never()).encerrar(any(), any());
     }
@@ -317,7 +317,7 @@ class SessaoControllerSegurancaTest {
         when(sessoes.estaAtiva(APARELHO_A, USUARIO)).thenReturn(true);
         when(sessoes.encerrarOutras(USUARIO, APARELHO_A)).thenReturn(2);
 
-        mvc.perform(comToken(post("/api/me/sessoes/encerrar-outras"), token(APARELHO_A)))
+        mvc.perform(comToken(post("/api/me/dispositivos/encerrar-outros"), token(APARELHO_A)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.encerradas").value(2));
 

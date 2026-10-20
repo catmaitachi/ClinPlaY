@@ -1,4 +1,5 @@
 import { MINIJOGOS } from '../../features/minijogo/catalogo.ts';
+import type { DispositivoConectado } from '../../features/profile/dispositivos.ts';
 import type {
   AcompanhamentoDto,
   BarraDto,
@@ -90,6 +91,16 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   const convitesEnviados: Array<{ clinicaId: string; email: string; papel: 'PACIENTE' | 'PROFISSIONAL'; em: Dia }> = [];
   const horaAgora = () => agora().toTimeString().slice(0, 5);
   const emAndamento = new Map<string, string>(); // execucaoId → prescricaoId
+
+  /* Os aparelhos da conta (IDE-14): este e dois fictícios, com horas relativas ao
+     relógio da sessão. Os IPs são de faixas reservadas a documentação (RFC 5737), para
+     nenhum endereço da demo ser de alguém. */
+  const minutosAtras = (m: number) => new Date(inicioDaSessao - m * 60_000).toISOString();
+  let aparelhos: DispositivoConectado[] = [
+    { id: 'demo-aparelho-1', atual: true, dispositivo: { tipo: 'COMPUTADOR', navegador: 'Chrome', sistema: 'macOS' }, ip: '192.0.2.18', criadaEm: minutosAtras(4), ultimoAcesso: minutosAtras(0) },
+    { id: 'demo-aparelho-2', atual: false, dispositivo: { tipo: 'CELULAR', navegador: 'Safari', sistema: 'iOS' }, ip: '203.0.113.24', criadaEm: minutosAtras(60 * 24 * 6), ultimoAcesso: minutosAtras(60 * 3) },
+    { id: 'demo-aparelho-3', atual: false, dispositivo: { tipo: 'TABLET', navegador: 'Chrome', sistema: 'Android' }, ip: '198.51.100.7', criadaEm: minutosAtras(60 * 24 * 20), ultimoAcesso: minutosAtras(60 * 24 * 4) },
+  ];
 
   const pessoa = (id: string) => mundo.pessoas.find((p) => p.id === id);
   const nomeDe = (id: string) => pessoa(id)?.nome ?? '';
@@ -1074,6 +1085,19 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['GET', /^\/api\/me\/streak$/, () => streakDto()],
     ['GET', /^\/api\/me\/clinicas$/, () => (avancarSimulacao(), minhasClinicas())],
     ['GET', /^\/api\/me\/solicitacoes$/, () => meusPedidos()],
+    ['GET', /^\/api\/me\/dispositivos$/, () => aparelhos],
+    ['DELETE', /^\/api\/me\/dispositivos\/([\w-]+)$/, (m) => {
+      const alvo = aparelhos.find((a) => a.id === m[1]);
+      if (!alvo) throw new ErroDaDemo(404, 'DISPOSITIVO_NAO_ENCONTRADO', 'Este aparelho não está mais conectado à conta.');
+      if (alvo.atual) throw new ErroDaDemo(409, 'DISPOSITIVO_ATUAL', 'Este é o aparelho que você está usando. Para sair dele, use Sair da conta.');
+      aparelhos = aparelhos.filter((a) => a !== alvo);
+      return undefined;
+    }],
+    ['POST', /^\/api\/me\/dispositivos\/encerrar-outros$/, () => {
+      const encerradas = aparelhos.filter((a) => !a.atual).length;
+      aparelhos = aparelhos.filter((a) => a.atual);
+      return { encerradas };
+    }],
     ['PUT', /^\/api\/me\/modo-seguro$/, (_, corpo) => {
       if (!ehProfissional) throw new ErroDaDemo(403, 'SEM_PERMISSAO', 'O modo seguro é do profissional.');
       mundo.modoSeguro[pessoaId] = Boolean((corpo as { ligado?: boolean })?.ligado);
