@@ -204,6 +204,32 @@ export const routes: RouteObject[] = [
                   Component: (await import('../features/clinicas/pages/ProfissionalPage/ProfissionalPage')).ProfissionalPage,
                 }),
               },
+              /* Folha de pagamento (`docs/claude/folha-de-pagamento.md`): só com a permissão
+                 Folha ou o responsável; a página manda embora quem não tem. */
+              {
+                path: 'folha',
+                lazy: async () => ({
+                  Component: (await import('../features/folha/pages/FolhaDoMesPage/FolhaDoMesPage')).FolhaDoMesPage,
+                }),
+              },
+              {
+                path: 'folha/contratos',
+                lazy: async () => ({
+                  Component: (await import('../features/folha/pages/ContratosPage/ContratosPage')).ContratosPage,
+                }),
+              },
+              {
+                path: 'folha/:folhaId/contracheques/:contrachequeId',
+                lazy: async () => ({
+                  Component: (await import('../features/folha/pages/ContrachequePage/ContrachequePage')).ContrachequePage,
+                }),
+              },
+              {
+                path: 'folha/rescisoes/:vinculoId',
+                lazy: async () => ({
+                  Component: (await import('../features/folha/pages/RescisaoPage/RescisaoPage')).RescisaoPage,
+                }),
+              },
               {
                 path: 'historico',
                 lazy: async () => ({

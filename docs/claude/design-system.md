@@ -279,3 +279,17 @@ uma tela nova (pessoa ou agente). Eles foram **derivados do código entregue**, 
 de intenção: quando divergirem de `theme.css` ou dos componentes, vale o código, e
 o resumo é refeito. Mudou token, material ou variante de botão, atualize os dois
 no mesmo commit.
+
+### Número e dinheiro: `CampoNumerico` e `Valor` (19/10/2026)
+
+Nasceram na folha de pagamento e servem a qualquer tela com número digitado ou dinheiro.
+
+- **`CampoNumerico`**: o campo de texto do sistema com `inputMode="decimal"` e a unidade
+  dentro do campo (`prefixo="R$"`, `sufixo="%"`, `"dias"`). Aceita vírgula ou ponto
+  (`lib/numero.ts`, `lerNumero`); com "R$", arruma os centavos ao sair. **Não use
+  `type="number"`**: o Chrome recusa a vírgula e apaga o que foi digitado. O erro do
+  campo (`erro`) aparece embaixo dele, ligado por `aria-describedby`.
+- **`Valor`**: dinheiro com algarismos tabulares e centavos em tom de apoio; `sinal`
+  escreve + ou − (cor sozinha não chega a quem não a distingue); zero vem sem sinal;
+  `destaque` para o número que responde a tela (líquido, total). Coluna de dinheiro
+  alinha à direita.

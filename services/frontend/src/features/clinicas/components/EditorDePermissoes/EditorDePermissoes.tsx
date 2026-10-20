@@ -8,7 +8,7 @@ import { ICONE_DA_PERMISSAO, NOME_DA_PERMISSAO, O_QUE_A_PERMISSAO_GERE } from '.
 import type { DetalheDoProfissional, Permissao } from '../../types';
 import styles from './EditorDePermissoes.module.css';
 
-const ORDEM: Permissao[] = ['ACOMPANHAMENTOS', 'AGENDA', 'PACIENTES', 'PROFISSIONAIS', 'EXERCICIOS', 'CLINICA'];
+const ORDEM: Permissao[] = ['ACOMPANHAMENTOS', 'AGENDA', 'PACIENTES', 'PROFISSIONAIS', 'EXERCICIOS', 'CLINICA', 'FOLHA'];
 
 type Props = { clinicaId: string; profissional: DetalheDoProfissional; aoSalvar: () => void };
 

@@ -33,6 +33,7 @@ import type {
 } from '../../features/clinicas/types.ts';
 import { LIMITES_DO_PRODUTO, validar } from '../minijogos/limites.ts';
 import { ACOES_PADRAO, LIMITE_DO_NOME_DA_ACAO, type AcoesDoExercicio } from '../minijogos/roteiro.ts';
+import { rotasDaFolha } from './folha.ts';
 import { calcularBarra } from './regras/barra.ts';
 import { type Dia, deISO, paraISO } from './regras/dias.ts';
 import { estadoDaPrescricao, type Prescrito } from './regras/linhaDoTempo.ts';
@@ -469,6 +470,10 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     }
     if (pode(cargo, 'AGENDA')) {
       resposta.agendaDaEquipe = daClinica.filter(comConsultaDesde(hoje)).sort(porHorario).map(consultaDto);
+    }
+    if (pode(cargo, 'FOLHA')) {
+      const comContrato = new Set(mundo.folha.contratos.map((c) => c.vinculoId));
+      resposta.folha = { pessoasSemContrato: mundo.vinculos.filter((v) => v.clinicaId === clinicaId && v.ativo && !comContrato.has(v.id)).length };
     }
     if (algumaGestao) {
       // Invertido antes de ordenar: no mesmo minuto, o registrado por último vem primeiro.
@@ -1143,6 +1148,17 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['POST', /^\/api\/execucoes\/concluir$/, (_, corpo) => concluir(corpo)],
     ['POST', /^\/api\/execucoes\/([\w-]+)\/feedback$/, (m, corpo) => feedback(m[1], corpo)],
     ['POST', /^\/api\/feedbacks\/([\w-]+)\/visto$/, (m) => marcarVisto(m[1])],
+    ...rotasDaFolha({
+      folha: mundo.folha,
+      exigirFolha: (clinicaId) => void exigir(clinicaId, 'FOLHA'),
+      equipe: (clinicaId) =>
+        mundo.vinculos
+          .filter((v) => v.clinicaId === clinicaId && v.ativo)
+          .map((v) => ({ vinculoId: v.id, nome: nomeDe(v.pessoaId), avatar: pessoa(v.pessoaId)?.avatar ?? null }))
+          .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+      novoId,
+      erro: (status, codigo, mensagem) => new ErroDaDemo(status, codigo, mensagem),
+    }),
   ];
 
   return function responder({ metodo, caminho, corpo }: Requisicao): unknown {

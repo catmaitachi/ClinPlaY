@@ -1,0 +1,52 @@
+.seletor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+.mes {
+  min-width: 11ch;
+  margin: 0;
+  text-align: center;
+  font-size: var(--cp-step-1);
+  font-weight: 800;
+  letter-spacing: var(--cp-tracking-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-ink);
+}
+
+/* Peça que o usuário manipula: relevo discreto, afunda ao pressionar. */
+.seta {
+  display: grid;
+  place-items: center;
+  inline-size: var(--cp-touch-target);
+  block-size: var(--cp-touch-target);
+  padding: 0;
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  color: var(--cp-text);
+  cursor: pointer;
+  transition: border-color var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.seta:active:not(:disabled) {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.seta:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.seta:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .seta:hover:not(:disabled) {
+    border-color: var(--cp-primary);
+  }
+}

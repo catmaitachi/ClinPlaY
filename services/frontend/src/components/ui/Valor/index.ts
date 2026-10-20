@@ -1,0 +1,1 @@
+export { Valor } from './Valor';

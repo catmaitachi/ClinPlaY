@@ -1,0 +1,105 @@
+.bloco {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Linha flat separada por fio, como as listas do painel. Clicável, ela não ganha relevo
+   (seria uma caixa a mais no bloco): o lápis que acende à direita e o fundo do hover
+   prometem o clique. */
+.linha {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--cp-space-3);
+  width: 100%;
+  min-height: 3.75rem;
+  padding: var(--cp-space-3) var(--cp-space-2);
+  border: 0;
+  border-bottom: 1px solid var(--cp-border-faint);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.linha {
+  cursor: pointer;
+  transition: background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+button.linha:active {
+  background: var(--cp-bg-sunken);
+}
+
+button.linha:focus-visible {
+  outline: none;
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text-soft);
+}
+
+.texto {
+  display: grid;
+  min-width: 0;
+}
+
+.nome {
+  color: var(--cp-ink);
+  font-weight: 700;
+}
+
+.conta {
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  font-variant-numeric: tabular-nums;
+}
+
+.editar {
+  color: var(--cp-text-soft);
+  opacity: 0;
+  transition: opacity var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+button.linha:focus-visible .editar {
+  opacity: 1;
+}
+
+/* Sem hover (toque), o lápis fica sempre à vista: é a única pista do clique. */
+@media (hover: none) {
+  .editar {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.linha:hover {
+    background: var(--cp-bg-sunken);
+  }
+
+  button.linha:hover .editar {
+    opacity: 1;
+    color: var(--cp-primary-text);
+  }
+}
+
+.vazio {
+  margin: 0;
+  color: var(--cp-text-soft);
+}

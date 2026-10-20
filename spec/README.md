@@ -66,6 +66,7 @@ está na seção "Situação no código" de cada módulo).
 | 10 | [pagamentos](modulos/pagamentos.md) | Ausente | [pagamentos](../docs/superpowers/plans/2026-10-17-10-pagamentos.md) |
 | 11 | [notificacoes](modulos/notificacoes.md) | Ausente | [notificacoes](../docs/superpowers/plans/2026-10-17-11-notificacoes.md) |
 | 12 | [administracao](modulos/administracao.md) | Parcial: usuários, conselhos, cupons, estatísticas de contas | [administracao](../docs/superpowers/plans/2026-10-17-12-administracao.md) |
+| 13 | [folha](modulos/folha.md) | Backend completo (módulo `folha`, migration V3) e telas no painel, desde 19/10/2026. Isolada atrás da permissão Folha `[D:V1]` | sem plano próprio: integrada pela `integra/geral` |
 | | [landing](frontend/landing.md) | Construída e aprovada em 17/10/2026; falta a carga sob demanda e a lista de pendências | [landing](../docs/superpowers/plans/2026-10-17-13-landing.md) |
 
 ## Como cada afirmação é marcada

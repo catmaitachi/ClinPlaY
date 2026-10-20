@@ -65,7 +65,7 @@ uma data própria. Decisão nova entra no fim da tabela correspondente, com a da
 
 | Id | Documentos antigos | Texto de 10/10/2026 | Resultado |
 |---|---|---|---|
-| V1 | Folha de pagamento, contracheque, contrato de trabalho, rescisão | Não cita | Fora |
+| V1 | Folha de pagamento, contracheque, contrato de trabalho, rescisão | Não cita | ~~Fora~~ **Revista em 19/10/2026: dentro, isolada** atrás da permissão Folha, fora do núcleo do produto. Ver [modulos/folha.md](modulos/folha.md) |
 | V2 | Agenda com horários, consultas remarcáveis e Google Calendar | Só "data da próxima consulta" | **Dentro**, para o profissional usar e consultar |
 | V3 | Vínculo por solicitação que a clínica aprova | Convite da clínica e busca de clínica pública | **Todo vínculo exige uma aprovação** |
 | V4 | Profissional sem permissão solicita criação ou edição de exercício | Não cita | **Dentro** |
@@ -169,6 +169,7 @@ Nenhuma até agora.
 
 | Data | Mudança | Efeito |
 |---|---|---|
+| 19/10/2026 | O Lucas decidiu trazer a `integra/geral` (Davi e Isaias) para o app: a folha de pagamento entra, isolada atrás de uma permissão própria (os RF24, RF25 e RF27 da lista da disciplina pedem), e o vocabulário e o banco da branch se alinham à spec já na integração (pacotes, "acompanhamento", Flyway) | V1 revista; `modulos/folha.md` criado; a permissão Folha volta à lista de `clinicas.md`; D11 e D21 do plano mestre resolvidas |
 | 17/10/2026 | O Lucas desistiu de refazer o sistema do zero e pediu que a spec virasse um plano sobre o repositório ClinPlaY existente, com revisão de qualidade, integração, arquitetura e implementação minuciosa do que falta | A11 e A12; a spec ganha a seção "Situação no código" em cada módulo; o plano mestre lista as divergências. Nenhuma decisão funcional de 10/10/2026 mudou |
 | 19/10/2026 | O aviso da demonstração deixa a faixa fixa no canto de baixo e vira um selo ao lado da marca, no cabeçalho, que abre as mesmas ações (trocar de perfil, criar conta, sair) | F10/F11 refinadas em `frontend/demo.md`; nenhuma regra de negócio mudou |
 | 19/10/2026 | Os detalhes de paciente, profissional e clínica seguem a língua do quadro do acompanhamento: a cabeça de detalhe (a clínica deixa a barra da aba), um quadro de fio fino com o conteúdo e a ficha, títulos com ícone e uma palavra, listas e ficha em linhas com fio; as contagens da clínica viram linhas | F12 refinada em `frontend/painel-profissional.md`; nenhuma regra de negócio mudou |

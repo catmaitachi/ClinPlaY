@@ -1,5 +1,6 @@
 import { ACOES_PADRAO, type AcoesDoExercicio, type ConfiguracaoDeTempos } from '../minijogos/roteiro.ts';
-import type { Dia } from './regras/dias.ts';
+import type { FolhaDoMundo } from './folha.ts';
+import { paraISO, type Dia } from './regras/dias.ts';
 import type { Permissao, TipoDeEvento } from '../../features/clinicas/types.ts';
 import type { SituacaoDoAcompanhamento } from '../../features/acompanhamentos/types.ts';
 
@@ -132,6 +133,7 @@ export type Mundo = {
   historico: Evento[];
   recordes: Record<string, number>;
   modoSeguro: Record<string, boolean>;
+  folha: FolhaDoMundo;
 };
 
 /* Gerador pseudoaleatório com semente fixa (mulberry32): a mesma demo sempre. */
@@ -594,5 +596,43 @@ export function criarMundo(hoje: Dia): Mundo {
     historico,
     recordes: { marina: 30 },
     modoSeguro: { rafael: false },
+    folha: folhaDaMovimento(hoje, d),
+  };
+}
+
+/**
+ * A folha da Clínica Movimento, onde o Rafael é o responsável: dois contratos, um sem
+ * (Bruno, para a tela mostrar o "Sem contrato") e a folha do mês aberta com alguns
+ * lançamentos. Valores fictícios, identificados como tal na própria demo.
+ */
+function folhaDaMovimento(hoje: Dia, d: (deslocamento: number) => Dia): FolhaDoMundo {
+  const competencia = paraISO(hoje).slice(0, 7);
+  return {
+    contratos: [
+      { id: 'contrato-rafael', vinculoId: 'vf-movimento-rafael', cargo: 'Fisioterapeuta responsável', salarioBase: 6500, admissao: paraISO(d(-400)), demissao: null },
+      { id: 'contrato-ana', vinculoId: 'vf-movimento-ana', cargo: 'Fisioterapeuta', salarioBase: 4200, admissao: paraISO(d(-210)), demissao: null },
+    ],
+    folhas: [{ id: 'folha-atual', clinicaId: 'movimento', competencia, fechada: false }],
+    contracheques: [
+      {
+        id: 'contracheque-rafael',
+        folhaId: 'folha-atual',
+        vinculoId: 'vf-movimento-rafael',
+        lancamentos: [
+          { id: 'l-1', natureza: 'PROVENTO', categoria: 'PLANO_DE_SAUDE', descricao: null, tipo: 'FIXO', valor: 380, quantidade: 1 },
+        ],
+      },
+      {
+        id: 'contracheque-ana',
+        folhaId: 'folha-atual',
+        vinculoId: 'vf-movimento-ana',
+        lancamentos: [
+          { id: 'l-2', natureza: 'PROVENTO', categoria: 'VALE_TRANSPORTE', descricao: null, tipo: 'FIXO', valor: 220, quantidade: 1 },
+          { id: 'l-3', natureza: 'PROVENTO', categoria: 'HORA_EXTRA', descricao: null, tipo: 'PERCENTUAL', valor: 150, quantidade: 6 },
+          { id: 'l-4', natureza: 'DESCONTO', categoria: 'ATRASO', descricao: null, tipo: 'PERCENTUAL', valor: 100, quantidade: 1.5 },
+        ],
+      },
+    ],
+    rescisoes: [],
   };
 }

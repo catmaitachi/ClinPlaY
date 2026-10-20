@@ -1,40 +1,55 @@
 # Gestão da clínica e folha de pagamento
 
 Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão. Cobre a
-página do gerente (`/clinicas/:id/gestao`) e a folha de pagamento: contratos, folhas,
+o item Folha do painel da clínica (`/clinicas/:id/folha`) e a folha de pagamento: contratos, folhas,
 contracheques, os lançamentos do RF24 (benefícios e adicionais) e do RF25 (descontos), e
 as rescisões do RF27. Os números de RF são os da lista de
 requisitos atual, `Artefatos/Requistos.pdf` no repositório da PUC, e não os do
 `docs/Documento de Visao.md`, que ficou para trás.
 
-### A spec deste repositório tirou a folha do MVP, e esta área existe mesmo assim
+### A folha entrou na spec em 19/10/2026, isolada
 
-**Leia isto antes de qualquer outra coisa.** A decisão V1 de `spec/decisoes.md` (Lucas,
-10/10/2026) diz "folha de pagamento, contracheque, contrato de trabalho, rescisão: fora", e
-a divergência D21 do plano mestre manda tirar a permissão de folha. A lista de requisitos da
-disciplina continua pedindo o RF24 a RF29, e o Davi pediu RF24, RF25 e RF27 em 18/10/2026.
-O código foi feito; **a spec não foi alterada**, porque mudar uma decisão do Lucas não é
-efeito colateral de uma task. Enquanto alguém não decidir, a spec e este módulo se
-contradizem, e quem integrar precisa escolher um dos dois.
+A decisão V1 (folha fora) foi revista pelo Lucas ao integrar a `integra/geral`: a folha
+fica, atrás da permissão Folha do cargo e fora do núcleo do produto. O módulo da spec é
+`spec/modulos/folha.md`; este arquivo guarda as decisões de implementação. O pacote é
+`modules/folha` (era `payroll`), e as tabelas nascem da migration `V3`.
 
-### Gerente é permissão no vínculo, e a página dele mostra só o que ele administra
+### Telas no painel (19/10/2026)
 
-Não existe papel de gerente na conta (ver `clinica-exercicios-tratamentos.md`): o "Gerente
-Clínica" dos casos de uso é um vínculo de equipe com `dono`, e quem tem só `adminFolha` é
-gerente da folha e de nada mais. Por isso:
+O front de teste da branch (página "Gestão" com o mapa de áreas, cartões de contracheque)
+saiu. A folha é um item do menu do painel, "Folha" (ícone `payments`), que aparece quando
+o painel traz a seção `folha` (permissão Folha ou responsável); a rota sem permissão manda
+para Acompanhamentos. Sem mapa de áreas e sem "Em breve": o que não existe não aparece.
 
-- "Gestão" entra na navegação da clínica só para quem administra alguma coisa ali
-  (`temGestao`). Para quem só atende, ela levaria a uma página que diria "nada aqui é seu".
-- A página é o mapa das doze áreas do gerente, em três grupos (folha, pessoas, clínica), e
-  **cada pessoa vê só os cartões das permissões que tem**: a regra do painel da clínica, "a
-  ausência é a mensagem". O dono vê os doze.
-- As áreas que já existem em outra página (pacientes, equipe, histórico) **levam até ela**,
-  em vez de virar uma segunda porta para a mesma coisa. As que ainda não existem aparecem
-  inertes com "Em breve", pela decisão da home do administrador: quem procura "rescisão"
-  precisa saber que o lugar dela é aqui.
-- O mapa é o `MapaDeAreas`, que subiu para o design system ao ganhar o segundo dono. O
-  `AreasAdmin` continua com a versão própria; migrá-lo é troca mecânica, para quando aquele
-  arquivo for aberto por outro motivo.
+- **`/clinicas/:id/folha`**: a folha do mês. Competência por setas, na URL (`?mes=`), até o
+  mês que vem. Mês sem folha é um poço com a tecla 3D "Abrir a folha"; aberto, uma linha
+  por contracheque (benefícios, descontos e líquido em colunas, algarismos tabulares) e a
+  linha do total. "Incluir contratos novos" (link) abre de novo, que completa.
+- **`/clinicas/:id/folha/:folhaId/contracheques/:id`**: o contracheque, no molde dos
+  detalhes do painel. Resumo na ficha lateral (líquido em destaque); no corpo, os blocos
+  "Benefícios e adicionais" e "Descontos". Cada lançamento mostra a conta
+  (`descreverCalculo`) e o total; tocar na linha abre a edição NO LUGAR dela; "Lançar"
+  abre o formulário no fim do bloco. Um formulário aberto por vez. Erro de valor (teto,
+  líquido negativo) aparece embaixo do campo. Remover troca a barra inteira por "Remover
+  este lançamento?", sem a tecla 3D ao lado do vermelho.
+- **`/clinicas/:id/folha/contratos`**: uma linha por profissional: "Cadastrar" (sem
+  contrato), "Editar" e "Rescisão" (vigente), "Desligado em" e "Ver rescisão" (encerrado).
+  O formulário abre na linha; excluir confirma em diálogo.
+- **`/clinicas/:id/folha/rescisoes/:vinculoId`**: desligamento à esquerda (data, motivo,
+  aviso indenizado só nos motivos com aviso, FGTS só nos com multa) e o recibo em poço à
+  direita. Uma ação por vez: "Calcular" (neumórfico) e, com a conta na tela, "Registrar
+  rescisão" (tecla 3D); mexer num campo apaga a conta. Registrada: a conta, "Recalcular" e
+  "Desfazer rescisão" com diálogo que avisa do contracheque que não volta sozinho.
+
+Peças novas do design system nascidas aqui: `CampoNumerico` (número em português com a
+unidade dentro do campo, erro embaixo) e `Valor` (dinheiro com centavos em tom de apoio e
+sinal escrito). A lógica pura fica em `features/folha` (`formato.ts`, `constants.ts`,
+`api.ts`, `mensagens.ts`); `lib/numero.ts` lê e formata número digitado.
+
+**Na demo**, a Clínica Movimento (o Rafael é responsável) tem dois contratos, um
+profissional sem contrato e a folha do mês aberta. A conta da demo é uma porta enxuta
+(`lib/demo/regras/folha.ts`) testada contra os mesmos valores do servidor; divergência
+entre os dois é defeito.
 
 ### A cadeia é a do diagrama, inteira, e o contrato veio junto
 
@@ -63,9 +78,8 @@ estava: é o mesmo gesto, sem um segundo botão para a mesma ideia. Folha fechad
 nascer vazia.
 
 A competência vai de janeiro de 2000 ao mês que vem, no fuso de São Paulo (regra R14; a
-clínica ainda não tem fuso próprio). Na tela é um `<select>` dos últimos doze meses mais o
-próximo, e não `<input type="month">`, que Firefox e Safari de desktop mostram como texto
-livre.
+clínica ainda não tem fuso próprio). Na tela são setas de mês a mês, e não
+`<input type="month">`, que Firefox e Safari de desktop mostram como texto livre.
 
 **Fechar a folha é o RF28 e não existe.** Toda folha nasce e fica aberta; a regra de folha
 fechada já está em todas as escritas e testada, para o RF28 só precisar virar o campo.
@@ -153,7 +167,7 @@ e o décimo terceiro é lançado como provento do mês, sem separar primeira e s
 
 O RF27 pede "inserir informações para calcular rescisões contratuais (saldo de salário, aviso
 prévio, férias proporcionais e multa rescisória)": os quatro valores da `Rescisao` do
-diagrama. A tela fica em `/clinicas/:id/gestao/rescisoes`, e a rescisão é do CONTRATO
+diagrama. A tela fica em `/clinicas/:id/folha/rescisoes/:vinculoId`, e a rescisão é do CONTRATO
 (um por contrato), endereçada pelo vínculo como o contrato.
 
 **O que entra é o que a pessoa sabe; o que sai é conta.** Entram a data, o motivo, se o
@@ -201,7 +215,7 @@ multa por atraso no pagamento (art. 477). O motivo é texto no banco, pela liç�
 
 ### As quatro portas de toda escrita, nesta ordem
 
-1. a pessoa tem `adminFolha` (ou é dona) NESTA clínica, conferido no `AcessoClinica`;
+1. a pessoa tem a permissão Folha (`adminFolha` na entidade, `FOLHA` no enum) ou é dona NESTA clínica, conferido no `AcessoClinica`;
 2. o contracheque é desta clínica, buscado pelo par e **travado** até o fim da transação;
 3. a folha dele está aberta;
 4. depois da mudança, o líquido não fica negativo.

@@ -8,7 +8,7 @@ import type { BarraDto, SituacaoDoAcompanhamento } from '../acompanhamentos/type
  */
 
 /** Permissões dentro da clínica (spec/modulos/clinicas.md, "Permissões dentro da clínica"). */
-export type Permissao = 'EXERCICIOS' | 'PACIENTES' | 'PROFISSIONAIS' | 'CLINICA' | 'ACOMPANHAMENTOS' | 'AGENDA';
+export type Permissao = 'EXERCICIOS' | 'PACIENTES' | 'PROFISSIONAIS' | 'CLINICA' | 'ACOMPANHAMENTOS' | 'AGENDA' | 'FOLHA';
 
 export type Cargo = {
   /** O dono: tem todas as permissões. */
@@ -186,6 +186,11 @@ export type PainelDaClinica = {
   agendaDaEquipe?: ConsultaDaAgenda[];
   historico?: EventoDoHistorico[];
   dados?: DadosDaClinica;
+  /**
+   * Presente quando o cargo libera a folha de pagamento (permissão Folha ou responsável).
+   * A folha em si vem dos endpoints dela; aqui só o que acende o item do menu.
+   */
+  folha?: { pessoasSemContrato: number };
 };
 
 /**

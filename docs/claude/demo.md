@@ -97,6 +97,9 @@ Endpoints que as telas usam e que os planos não listavam, já registrados neles
 - `GET /api/me/dispositivos`, `DELETE /api/me/dispositivos/{id}` e
   `POST /api/me/dispositivos/encerrar-outros` (plano 02, tarefa 7; no servidor real desde
   19/10/2026). Três aparelhos fictícios, recriados a cada carga.
+- A folha de pagamento inteira (contratos, folhas, contracheques, lançamentos e
+  rescisões, em `lib/demo/folha.ts`), na Clínica Movimento. A conta é
+  `lib/demo/regras/folha.ts`, testada contra os valores do servidor.
 - Do painel do profissional (F12), registrados nos planos 03, 06 e 07:
   `GET /api/clinicas/{id}/ao-vivo`, aprovar e recusar pedido, marcar consulta,
   criar clínica, buscar clínica e pedir vínculo; detalhe de paciente, de

@@ -9,6 +9,7 @@ export const NOME_DA_PERMISSAO: Record<Permissao, string> = {
   CLINICA: 'Dados da clínica',
   ACOMPANHAMENTOS: 'Acompanhamentos',
   AGENDA: 'Agenda',
+  FOLHA: 'Folha',
 };
 
 /** "Responsável", "Profissional" ou as permissões em lista natural: "Pacientes e agenda". */
@@ -27,7 +28,7 @@ export function iconeDoCargo(cargo: Cargo): NomeSimbolo {
 }
 
 /** Os destinos do menu lateral do painel do profissional. */
-export type ItemDoMenu = 'tratamentos' | 'agenda' | 'pacientes' | 'profissionais' | 'exercicios' | 'historico' | 'clinica';
+export type ItemDoMenu = 'tratamentos' | 'agenda' | 'pacientes' | 'profissionais' | 'exercicios' | 'folha' | 'historico' | 'clinica';
 
 export const ITENS_DO_MENU: Record<ItemDoMenu, { rotulo: string; icone: NomeSimbolo }> = {
   tratamentos: { rotulo: 'Acompanhamentos', icone: 'clinical_notes' },
@@ -35,6 +36,7 @@ export const ITENS_DO_MENU: Record<ItemDoMenu, { rotulo: string; icone: NomeSimb
   pacientes: { rotulo: 'Pacientes', icone: 'groups' },
   profissionais: { rotulo: 'Profissionais', icone: 'badge' },
   exercicios: { rotulo: 'Exercícios', icone: 'physical_therapy' },
+  folha: { rotulo: 'Folha', icone: 'payments' },
   historico: { rotulo: 'Histórico', icone: 'history' },
   clinica: { rotulo: 'Clínica', icone: 'domain' },
 };
@@ -50,6 +52,7 @@ export function itensDoMenu(painel: Partial<PainelDaClinica>): ItemDoMenu[] {
   if (painel.pacientes) itens.push('pacientes');
   if (painel.equipe) itens.push('profissionais');
   if (painel.exercicios) itens.push('exercicios');
+  if (painel.folha) itens.push('folha');
   if (painel.historico) itens.push('historico');
   if (painel.dados) itens.push('clinica');
   return itens;
@@ -63,6 +66,7 @@ export const ICONE_DA_PERMISSAO: Record<Permissao, NomeSimbolo> = {
   PROFISSIONAIS: 'badge',
   EXERCICIOS: 'physical_therapy',
   CLINICA: 'domain',
+  FOLHA: 'payments',
 };
 
 /** O que cada permissão deixa gerir, em uma frase curta (spec/modulos/clinicas.md). */
@@ -73,4 +77,5 @@ export const O_QUE_A_PERMISSAO_GERE: Record<Permissao, string> = {
   CLINICA: 'Os dados da clínica',
   ACOMPANHAMENTOS: 'Acompanhamentos de outros profissionais',
   AGENDA: 'A agenda de outros profissionais',
+  FOLHA: 'Contratos, folha do mês e rescisões',
 };

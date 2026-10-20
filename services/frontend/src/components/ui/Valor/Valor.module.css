@@ -1,0 +1,31 @@
+.valor {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--cp-ink);
+  white-space: nowrap;
+}
+
+.centavos {
+  color: var(--cp-text-soft);
+  font-weight: 600;
+}
+
+.valor[data-sinal='mais'] {
+  color: var(--cp-primary-text);
+}
+
+.valor[data-sinal='menos'] {
+  color: var(--cp-danger-text);
+}
+
+.valor[data-sinal] .centavos {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.valor[data-destaque] {
+  font-size: var(--cp-step-2);
+  font-weight: 800;
+  letter-spacing: var(--cp-tracking-2);
+  line-height: var(--cp-leading-2);
+}

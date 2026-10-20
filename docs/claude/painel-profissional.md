@@ -430,8 +430,11 @@ Retorno da décima rodada (18/10/2026):
 `/dashboard` do profissional é uma porta (`InicioProfissionalPage`): vai à última
 clínica aberta (`clinicaAtiva.ts`, `localStorage`), em Tratamentos, ou à primeira;
 sem clínica, mostra criar ou entrar. As seções: `tratamentos`, `agenda`,
-`pacientes`, `profissionais`, `exercicios`, `historico`, `clinica`, `ao-vivo`, com
-`/:id` nas quatro primeiras listas que têm detalhe. `/clinicas/nova` e
+`pacientes`, `profissionais`, `exercicios`, `folha`, `historico`, `clinica`, `ao-vivo`, com
+`/:id` nas quatro primeiras listas que têm detalhe. A `folha` (19/10/2026) tem três
+filhas: `folha/contratos`, `folha/:folhaId/contracheques/:id` e
+`folha/rescisoes/:vinculoId`; o item aparece com a seção `folha` do painel (permissão
+Folha ou responsável). As telas estão em `docs/claude/folha-de-pagamento.md`. `/clinicas/nova` e
 `/clinicas/procurar` levam a `/dashboard` (criar e entrar viraram janelas).
 - **Aba Clínica** (até 19/10/2026, quando ganhou a cabeça de detalhe): as contagens levam às abas (Tratamentos sempre, porque todo
   profissional a vê); visibilidade na busca e responsável (só o nome) entraram na

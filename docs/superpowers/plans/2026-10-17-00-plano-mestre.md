@@ -149,7 +149,7 @@ Cada linha vira tarefa. "Resolve" é o plano e a tarefa.
 | D18 | Clínica sem `publica`, sem fuso e sem operante; qualquer pessoa com a tag pede vínculo; CNPJ obrigatório | Clínica pública ou privada, busca, fuso, operante; CNPJ opcional `[T]` `[R:CLI-Q1]` | Clínicas, tarefas 1 a 3 |
 | D19 | Vínculo sem `ativo`; desfazer vínculo com tratamento é bloqueado | Vínculo desativável; desvincular finaliza ou suspende `[R:CLI-Q6]` | Clínicas, tarefa 6 |
 | D20 | Convite só por link, sem e-mail alvo; solicitação sem expiração; posse sem passagem | Convite por e-mail com resposta uniforme, expiração em 30 dias, posse com aceite `[R:CLI-Q4]` `[R:CLI-Q8]` `[R:CLI-Q2]` | Clínicas, tarefas 4, 5 e 7 |
-| D21 | Permissões com `folha` e `tratamentos` | Sem folha; "acompanhamentos" `[D:V1]` `[D:V12]` | Clínicas, tarefa 1 |
+| D21 | Permissões com `folha` e `tratamentos` | **Revista em 19/10/2026:** a folha fica, atrás da permissão Folha; "tratamentos" virou "acompanhamentos" (migration V2) `[D:V1]` `[D:V12]` | Feito na integração da `integra/geral` |
 | D22 | Seis jogos de protótipo (`Jogo`) | Bolha e Dash `[D:MIN-Q1]` | Exercícios, tarefa 1 |
 | D23 | `ExercicioConfig`: `tempoDescanso` entre repetições e `tempoIntervalo` entre séries, em `double` | Descanso entre séries, intervalo em dias, inteiros `[D:ACO-Q2]` | Exercícios, tarefa 1 |
 | D24 | Vídeo é link livre; excluir exercício apaga as prescrições (cascata) | Só YouTube ou Vimeo; arquivar o já prescrito `[R:EXE-Q1]` `[R:EXE-Q3]` | Exercícios, tarefas 2 e 3 |

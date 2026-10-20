@@ -142,8 +142,9 @@ clínica:
 | Clínica | Os dados da clínica. Plano, conta de recebimento e reembolso são só do responsável |
 | Acompanhamentos | Acompanhamentos de outros profissionais |
 | Agenda | A agenda de outros profissionais |
+| Folha | Contratos de trabalho, folha do mês e rescisões (ver [folha.md](folha.md)) |
 
-A permissão de folha de pagamento do diagrama antigo não existe mais. `[D:V1]`
+A permissão de folha de pagamento voltou em 19/10/2026, com a folha isolada. `[D:V1]`
 Um profissional recém-vinculado nasce sem nenhuma permissão: ele cuida dos
 próprios acompanhamentos e da própria agenda. Só o responsável dá e tira a
 permissão de profissionais.
@@ -239,7 +240,7 @@ quase todo no modelo do diagrama de classes do grupo. O plano é o de
 | CLI-06, CLI-07 | Ausente | Não há clínica pública nem busca |
 | CLI-08 | Parcial | Convite por link com código, prazo e limite de usos; não há convite dirigido a um e-mail |
 | CLI-09, CLI-10 | Parcial | Solicitação por tag com aprovação, mas sem expiração e sem restrição a clínica pública |
-| CLI-11, CLI-12 | Atende | Permissões com três travas contra escalada; sobra a permissão de folha, que sai |
+| CLI-11, CLI-12 | Atende | Permissões com três travas contra escalada; a de folha fica desde 19/10/2026 (ver `folha.md`) |
 | CLI-13 | Parcial | Sair e remover existem, mas são bloqueados quando há tratamento; a spec desativa e finaliza |
 | CLI-14 | Parcial | Histórico existe; descrição em texto e tipos diferentes dos da spec |
 | CLI-15 | Parcial | O responsável exclui; falta recusar com acompanhamento em aberto e a passagem de posse |

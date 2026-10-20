@@ -165,9 +165,11 @@ erDiagram
 
 O que muda em relação ao diagrama de classes antigo:
 
-- **Sai:** folha de pagamento, contracheque, lançamento, contrato de trabalho e
-  rescisão `[D:V1]`; o campo de validação por gov.br `[D:P5]`; o CPF do paciente
+- **Sai:** o campo de validação por gov.br `[D:P5]`; o CPF do paciente
   `[R:IDE-Q2]`; os campos de Google Calendar `[R:AGE-Q3]`.
+- **Voltou em 19/10/2026, isolada:** folha de pagamento, contracheque, lançamento,
+  contrato de trabalho e rescisão `[D:V1]` (ver `modulos/folha.md`; fora do diagrama
+  acima, que é o núcleo do produto).
 - **Não é tabela nossa:** login e sessão pertencem ao Supabase Auth `[D:A1]`
   `[D:A9]`.
 - **Muda de nome:** Tratamento vira Acompanhamento `[D:V12]`; na configuração,

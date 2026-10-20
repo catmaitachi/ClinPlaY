@@ -1,0 +1,52 @@
+/* O formulário abre DENTRO do bloco, no lugar da linha ou do "Lançar": um poço claro,
+   área que recebe conteúdo. */
+.formulario {
+  display: grid;
+  gap: var(--cp-space-4);
+  padding: var(--cp-space-4);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--cp-space-4);
+  align-items: start;
+}
+
+.erro {
+  margin: var(--cp-space-2) 0 0;
+  color: var(--cp-danger-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-4);
+}
+
+.remover {
+  margin-inline-start: auto;
+  color: var(--cp-danger-text);
+}
+
+.pergunta {
+  color: var(--cp-ink);
+  font-weight: 700;
+}
+
+/* O conteúdo dos diálogos de confirmação que nascem destes formulários. */
+.janela {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.consequencia {
+  margin: 0;
+  color: var(--cp-text);
+}
