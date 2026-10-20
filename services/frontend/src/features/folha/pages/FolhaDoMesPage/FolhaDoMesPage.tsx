@@ -1,6 +1,6 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
+import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Valor } from '../../../../components/ui/Valor/Valor';
 import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
@@ -11,7 +11,7 @@ import { RetratoDoPaciente } from '../../../clinicas/components/RetratoDoPacient
 import { useClinicaAberta } from '../../../clinicas/contexto';
 import secoes from '../../../clinicas/pages/secoes.module.css';
 import { abrirFolha, caminhoFolhas } from '../../api';
-import { AbasDaFolha } from '../../components/AbasDaFolha/AbasDaFolha';
+import { Contratos } from '../../components/Contratos/Contratos';
 import { SeletorDeCompetencia } from '../../components/SeletorDeCompetencia/SeletorDeCompetencia';
 import { competenciaAtual, mudarCompetencia, nomeDaCompetencia } from '../../formato';
 import { mensagemDaFolha } from '../../mensagens';
@@ -26,10 +26,15 @@ import styles from '../folha.module.css';
  * tela quando ela existe. Abrir de novo um mês já aberto inclui quem foi contratado depois
  * (o servidor completa), e por isso a ação continua ao alcance, discreta, como `link`.
  *
+ * Os contratos (e a rescisão de cada um) abrem em janela pela pílula "Contratos" da barra:
+ * a Folha não tem submenu.
+ *
  * Os valores vêm prontos do servidor: a tela não refaz conta nenhuma.
  */
 export function FolhaDoMesPage() {
-  const { painel, clinicaId } = useClinicaAberta();
+  const aberta = useClinicaAberta();
+  const { painel, clinicaId } = aberta;
+  const [contratosAbertos, setContratosAbertos] = useState(false);
   /* O mês viaja na URL (`?mes=2026-09`): voltar do contracheque cai no mês de onde se
      saiu, e o link de um mês pode ser mandado a quem cuida da folha junto. */
   const [busca, setBusca] = useSearchParams();
@@ -60,7 +65,17 @@ export function FolhaDoMesPage() {
   return (
     <div className={secoes.pagina}>
       <BarraDaAba titulo="Folha">
-        <AbasDaFolha clinicaId={clinicaId} />
+        <Contratos
+          clinicaId={clinicaId}
+          semContrato={painel.folha.pessoasSemContrato}
+          aberto={contratosAbertos}
+          setAberto={setContratosAbertos}
+          aoMudar={() => {
+            folhas.recarregar();
+            detalhe.recarregar();
+            aberta.recarregar();
+          }}
+        />
       </BarraDaAba>
 
       <div className={styles.faixa}>
@@ -82,9 +97,9 @@ export function FolhaDoMesPage() {
         <Callout tom="erro" role="alert">
           {abertura.erro}{' '}
           {abertura.erro.includes('contrato') && (
-            <Link to={`/clinicas/${clinicaId}/folha/contratos`} className={styles.linkNoAviso}>
+            <Button type="button" variant="link" inline onClick={() => setContratosAbertos(true)}>
               Ver contratos
-            </Link>
+            </Button>
           )}
         </Callout>
       )}
@@ -165,7 +180,11 @@ export function FolhaDoMesPage() {
 
       {folha && folha.contracheques.length === 0 && (
         <p className={secoes.vazio}>
-          Ninguém nesta folha. <ButtonLink to={`/clinicas/${clinicaId}/folha/contratos`} variant="link" inline>Cadastre os contratos</ButtonLink> e inclua de novo.
+          Ninguém nesta folha.{' '}
+          <Button type="button" variant="link" inline onClick={() => setContratosAbertos(true)}>
+            Cadastre os contratos
+          </Button>{' '}
+          e inclua de novo.
         </p>
       )}
     </div>

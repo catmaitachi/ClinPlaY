@@ -1,0 +1,193 @@
+/* A contagem de quem está sem contrato, dentro da pílula: o mesmo selo de número do menu. */
+.pendentes {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.4rem;
+  block-size: 1.4rem;
+  padding: 0 var(--cp-space-1);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-primary-deep);
+  color: var(--cp-white);
+  font-size: var(--cp-step--2);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.janela {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.voltar {
+  gap: var(--cp-space-1);
+}
+
+.esqueleto {
+  min-height: 12rem;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+/* ---- A lista ---- */
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  border-bottom: 1px solid var(--cp-border-faint);
+}
+
+.item:last-child {
+  border-bottom: 0;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-4);
+  min-height: 4.5rem;
+  padding: var(--cp-space-3) 0;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+}
+
+.avatar[data-inativo] {
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text-soft);
+}
+
+.quem {
+  display: grid;
+  min-width: 0;
+}
+
+.nome {
+  color: var(--cp-ink);
+  font-weight: 700;
+}
+
+.detalhe {
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+}
+
+.detalhe :global(*) {
+  font-weight: inherit;
+  color: inherit;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--cp-space-3) var(--cp-space-4);
+}
+
+/* Janela estreita (celular): as ações descem para baixo do nome. */
+@container (max-width: 34rem) {
+  .linha {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+
+  .acoes {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}
+
+.chip {
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chip[data-tom='ok'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.formulario {
+  padding-bottom: var(--cp-space-4);
+}
+
+/* ---- A rescisão ---- */
+
+.vista {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.situacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+.desfazer {
+  margin-inline-start: auto;
+}
+
+/* Desligamento à esquerda, a conta à direita; estreito, a conta desce. */
+.colunas {
+  display: grid;
+  gap: var(--cp-space-5);
+  align-items: start;
+}
+
+@container (min-width: 40rem) {
+  .colunas {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.9fr);
+  }
+}
+
+.desligamento {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.ficha {
+  display: grid;
+  gap: var(--cp-space-3);
+  margin: 0;
+}
+
+.ficha div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.ficha dt {
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+}
+
+.ficha dd {
+  margin: 0;
+  color: var(--cp-ink);
+  font-weight: 600;
+}
