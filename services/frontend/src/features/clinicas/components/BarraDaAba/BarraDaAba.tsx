@@ -11,6 +11,8 @@ type Props = {
   /** Os filtros ficam recolhidos atrás de um botão; `ativos` conta quantos estão valendo. */
   filtros?: { ativos: number; conteudo: ReactNode; aoLimpar: () => void; resumo?: string };
   /** O que vai à direita da faixa: ações da aba, como "Editar". */
+  /** Logo à direita do título, antes da busca: o que qualifica a aba (o mês da Agenda e da Folha). */
+  aoLadoDoTitulo?: ReactNode;
   children?: ReactNode;
 };
 
@@ -19,7 +21,7 @@ type Props = {
  * toda aba, sempre na mesma ordem, o nome da aba, a busca e o filtro, com as
  * ações da aba à direita. O nome entra com o float do título da landing.
  */
-export function BarraDaAba({ titulo, busca, filtros, children }: Props) {
+export function BarraDaAba({ titulo, busca, filtros, aoLadoDoTitulo, children }: Props) {
   const [aberto, setAberto] = useState(false);
   const idPainel = useId();
   const ativos = filtros?.ativos ?? 0;
@@ -30,6 +32,7 @@ export function BarraDaAba({ titulo, busca, filtros, children }: Props) {
         <h1 className={styles.titulo}>
           <TextoFlutuante partes={[titulo]} aoMontar />
         </h1>
+        {aoLadoDoTitulo}
         {busca && <CampoDeBusca rotulo={busca.rotulo} placeholder={busca.placeholder} valor={busca.valor} aoMudar={busca.aoMudar} className={styles.busca} />}
         {filtros && (
           <button

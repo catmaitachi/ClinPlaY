@@ -22,9 +22,10 @@ o painel traz a seção `folha` (permissão Folha ou responsável); a rota sem p
 para Acompanhamentos. Sem mapa de áreas e sem "Em breve": o que não existe não aparece.
 
 - **`/clinicas/:id/folha`**: a página Folha. O painel de controle é uma linha só, como o
-  da Agenda: o título, o mês por setas (na URL, `?mes=`, até o mês que vem, no mesmo
-  desenho do seletor da Agenda), a situação, a pílula "Incluir contratos novos" (abre de
-  novo, que completa) e, por último, a pílula "Contratos", que leva à outra página. A
+  da Agenda: o título com o mês logo à direita dele (setas, na URL, `?mes=`, até o mês
+  que vem, no mesmo desenho do seletor da Agenda; entra pelo `aoLadoDoTitulo` da
+  `BarraDaAba`) e, no lado direito, a situação, a pílula "Incluir contratos novos" (abre
+  de novo, que completa) e a pílula "Contratos", que leva à outra página. A
   ação fica à esquerda do que troca de vista, na Folha e na Agenda ("Hoje" antes do
   "Minhas | Da equipe"). Mês sem folha é um poço com a tecla 3D "Abrir a folha"; aberto,
   uma linha por contracheque (benefícios, descontos e líquido em colunas, algarismos

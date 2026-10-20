@@ -59,11 +59,13 @@ export function FolhaDoMesPage() {
 
   return (
     <div className={secoes.pagina}>
-      {/* O painel de controle numa linha só, como o da Agenda: o nome e, à direita, o
-          mês com a situação dele, a ação de completar a folha e, por último, o botão que leva
-          à página de Contratos. */}
-      <BarraDaAba titulo="Folha">
-        <SeletorDeCompetencia competencia={competencia} limite={mudarCompetencia(competenciaAtual(), 1)} aoMudar={setCompetencia} />
+      {/* O painel de controle numa linha só, como o da Agenda: o nome com o mês ao lado e,
+          à direita, a situação do mês, a ação de completar a folha e o botão que leva à
+          página de Contratos. */}
+      <BarraDaAba
+        titulo="Folha"
+        aoLadoDoTitulo={<SeletorDeCompetencia competencia={competencia} limite={mudarCompetencia(competenciaAtual(), 1)} aoMudar={setCompetencia} />}
+      >
         {resumo && (
           <span className={styles.situacao} data-tom={resumo.fechada ? undefined : 'ok'}>
             {resumo.fechada ? 'Fechada' : 'Aberta'}

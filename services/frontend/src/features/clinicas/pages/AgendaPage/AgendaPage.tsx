@@ -44,19 +44,23 @@ export function AgendaPage() {
 
   return (
     <div className={styles.pagina}>
-      {/* O painel de controle da aba: o nome e, à direita, o mês, o "Hoje" e, por último, o switch de quem são as consultas. */}
-      <BarraDaAba titulo="Agenda">
-        <div className={styles.mes}>
-          <button type="button" className={styles.navegar} onClick={() => andar(-1)} aria-label="Mês anterior">
-            <Simbolo nome="chevron_right" tamanho={1.3} className={styles.voltar} />
-          </button>
-          <h2 className={styles.nomeDoMes} aria-live="polite">
-            {nomeDoMes(mes.ano, mes.mes)}
-          </h2>
-          <button type="button" className={styles.navegar} onClick={() => andar(1)} aria-label="Próximo mês">
-            <Simbolo nome="chevron_right" tamanho={1.3} />
-          </button>
-        </div>
+      {/* O painel de controle da aba: o nome com o mês ao lado e, à direita, o "Hoje" e o switch de quem são as consultas. */}
+      <BarraDaAba
+        titulo="Agenda"
+        aoLadoDoTitulo={
+          <div className={styles.mes}>
+            <button type="button" className={styles.navegar} onClick={() => andar(-1)} aria-label="Mês anterior">
+              <Simbolo nome="chevron_right" tamanho={1.3} className={styles.voltar} />
+            </button>
+            <h2 className={styles.nomeDoMes} aria-live="polite">
+              {nomeDoMes(mes.ano, mes.mes)}
+            </h2>
+            <button type="button" className={styles.navegar} onClick={() => andar(1)} aria-label="Próximo mês">
+              <Simbolo nome="chevron_right" tamanho={1.3} />
+            </button>
+          </div>
+        }
+      >
         <button
           type="button"
           className={styles.hoje}
