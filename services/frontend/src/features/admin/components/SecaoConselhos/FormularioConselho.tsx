@@ -1,5 +1,6 @@
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { AcoesDoDialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { BadgeIcon } from '../../../../components/ui/icons';
 import type { AdminConselhos } from '../../hooks/useConselhosAdmin';
@@ -10,13 +11,8 @@ type FormularioConselhoProps = {
 };
 
 /**
- * O painel de CRIAÇÃO.
- *
- * Ele já serviu também à edição, e deixou de servir: editar acontece na própria
- * linha da tabela, onde a pessoa está olhando quando decide corrigir. Criar não
- * tem linha para acontecer, então precisa de um lugar próprio, e o lugar é acima
- * da lista — abaixo dela, num painel que só aparece depois de rolar a tabela
- * inteira, ninguém acha.
+ * O formulário de conselho, na janela de criar e na de editar (desde 19/10/2026 os
+ * dois abrem em pop-up; antes a edição acontecia na própria linha da tabela).
  *
  * Componente interno da seção, e por isso mora na pasta dela e divide o CSS
  * module dela: ninguém fora daqui vai usar um formulário de conselho. No design
@@ -32,8 +28,6 @@ export function FormularioConselho({ admin }: FormularioConselhoProps) {
 
   return (
     <form className={styles.formulario} onSubmit={(e) => void admin.handleSubmit(e)}>
-      <h3 className={styles.formularioTitulo}>Novo conselho</h3>
-
       <div className={styles.grade}>
         <TextField
           label="Sigla"
@@ -78,21 +72,14 @@ export function FormularioConselho({ admin }: FormularioConselhoProps) {
         </Callout>
       )}
 
-      <div className={styles.acoesFormulario}>
-        <Button type="submit" variant="primary" compact inline disabled={enviando}>
-          {enviando ? 'Salvando…' : 'Criar conselho'}
-        </Button>
-        <Button
-          type="button"
-          variant="link"
-          compact
-          inline
-          onClick={admin.fechar}
-          disabled={enviando}
-        >
+      <AcoesDoDialogo>
+        <Button type="button" variant="link" inline onClick={admin.fechar} disabled={enviando}>
           Cancelar
         </Button>
-      </div>
+        <Button type="submit" variant="primary" compact inline disabled={enviando}>
+          {enviando ? 'Salvando…' : admin.editando ? 'Salvar' : 'Criar conselho'}
+        </Button>
+      </AcoesDoDialogo>
     </form>
   );
 }

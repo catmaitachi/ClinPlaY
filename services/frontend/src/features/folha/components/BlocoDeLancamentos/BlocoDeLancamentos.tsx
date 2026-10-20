@@ -1,3 +1,4 @@
+import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Pilula } from '../../../../components/ui/Pilula/Pilula';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { Valor } from '../../../../components/ui/Valor/Valor';
@@ -26,12 +27,13 @@ type Props = {
  * Os lançamentos de uma natureza no contracheque: cada um numa linha com a conta que o
  * gerou ("150% da hora × 10") e o total, para conferir DE ONDE veio o valor sem abrir nada.
  *
- * A linha é o botão de editar: tocar nela abre o formulário no lugar dela, que é a regra
- * das listas do painel (ação de linha abre na linha). Um formulário aberto por vez na
- * página inteira, para a pessoa nunca ter dois rascunhos e salvar o errado.
+ * A linha é o botão de editar, e "Lançar" fica no fim do bloco: os dois abrem o
+ * formulário em janela (pedido do Lucas, 19/10/2026: o que abre formulário é pop-up,
+ * não painel no meio da lista). Uma janela por vez na página inteira.
  */
 export function BlocoDeLancamentos({ natureza, lancamentos, fechada, edicao, editar, criar, atualizar, excluir, aoConcluir }: Props) {
   const daqui = edicao?.natureza === natureza ? edicao : null;
+  const emEdicao = daqui && daqui.id !== 'novo' ? lancamentos.find((l) => l.id === daqui.id) : undefined;
   const desconto = natureza === 'DESCONTO';
   const fechar = () => editar(null);
   const concluir = (c: Contracheque, mensagem: string) => {
@@ -41,45 +43,50 @@ export function BlocoDeLancamentos({ natureza, lancamentos, fechada, edicao, edi
 
   return (
     <div className={styles.bloco}>
-      {lancamentos.length === 0 && daqui?.id !== 'novo' && (
+      {lancamentos.length === 0 && (
         <p className={styles.vazio}>{desconto ? 'Nenhum desconto neste mês.' : 'Nenhum benefício ou adicional neste mês.'}</p>
       )}
 
       {lancamentos.length > 0 && (
         <ul className={styles.lista}>
-          {lancamentos.map((l) =>
-            daqui?.id === l.id ? (
-              <li key={l.id}>
-                <FormularioDeLancamento
-                  natureza={natureza}
-                  atual={l}
-                  enviar={(dados) => atualizar(l.id, dados)}
-                  remover={() => excluir(l.id)}
-                  aoConcluir={concluir}
-                  aoCancelar={fechar}
-                />
-              </li>
-            ) : (
-              <li key={l.id}>
-                <LinhaDoLancamento l={l} desconto={desconto} aoAbrir={fechada ? undefined : () => editar({ natureza, id: l.id })} />
-              </li>
-            ),
-          )}
+          {lancamentos.map((l) => (
+            <li key={l.id}>
+              <LinhaDoLancamento l={l} desconto={desconto} aoAbrir={fechada ? undefined : () => editar({ natureza, id: l.id })} />
+            </li>
+          ))}
         </ul>
       )}
 
-      {!fechada &&
-        (daqui?.id === 'novo' ? (
-          <FormularioDeLancamento natureza={natureza} enviar={criar} aoConcluir={concluir} aoCancelar={fechar} />
-        ) : (
-          <div>
-            <Pilula icone="add" onClick={() => editar({ natureza, id: 'novo' })}>
-              {desconto ? 'Lançar desconto' : 'Lançar benefício'}
-            </Pilula>
-          </div>
-        ))}
+      {!fechada && (
+        <div>
+          <Pilula icone="add" aria-haspopup="dialog" onClick={() => editar({ natureza, id: 'novo' })}>
+            {desconto ? 'Lançar desconto' : 'Lançar benefício'}
+          </Pilula>
+        </div>
+      )}
+
+      <Dialogo aberto={Boolean(daqui)} titulo={tituloDaJanela(desconto, emEdicao)} aoFechar={fechar}>
+        {daqui &&
+          (emEdicao ? (
+            <FormularioDeLancamento
+              natureza={natureza}
+              atual={emEdicao}
+              enviar={(dados) => atualizar(emEdicao.id, dados)}
+              remover={() => excluir(emEdicao.id)}
+              aoConcluir={concluir}
+              aoCancelar={fechar}
+            />
+          ) : (
+            <FormularioDeLancamento natureza={natureza} enviar={criar} aoConcluir={concluir} aoCancelar={fechar} />
+          ))}
+      </Dialogo>
     </div>
   );
+}
+
+function tituloDaJanela(desconto: boolean, l?: Lancamento) {
+  if (l) return `Editar ${l.descricao ?? CATEGORIAS[l.categoria].rotulo}`;
+  return desconto ? 'Lançar desconto' : 'Lançar benefício ou adicional';
 }
 
 function LinhaDoLancamento({ l, desconto, aoAbrir }: { l: Lancamento; desconto: boolean; aoAbrir?: () => void }) {
@@ -101,7 +108,7 @@ function LinhaDoLancamento({ l, desconto, aoAbrir }: { l: Lancamento; desconto: 
     </>
   );
   return aoAbrir ? (
-    <button type="button" className={styles.linha} onClick={aoAbrir} aria-label={`Editar ${l.descricao ?? rotulo}`}>
+    <button type="button" className={styles.linha} onClick={aoAbrir} aria-haspopup="dialog" aria-label={`Editar ${l.descricao ?? rotulo}`}>
       {conteudo}
     </button>
   ) : (

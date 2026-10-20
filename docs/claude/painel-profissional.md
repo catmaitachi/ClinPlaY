@@ -46,9 +46,15 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
 - **Item de menu que o cargo não libera some**, não fica cinza. Quem decide é o
   servidor: o menu sai de `itensDoMenu(painel)`, que olha as seções que vieram.
   Rota de seção não liberada redireciona para Pacientes.
-- **A ação do momento abre dentro da linha.** Nada de modal nem de tela nova para
-  ler feedback ou marcar consulta. Resolvida, a lista troca por View Transition
-  (`useListaComTransicao`), e a linha desliza para o bloco certo.
+- **O que abre formulário ou expande lista é pop-up** (pedido do Lucas, 19/10/2026,
+  que mudou a regra anterior de abrir dentro da linha). "Ver 2 feedbacks", "Marcar
+  consulta", "Execuções", "Lançar desconto", editar um lançamento, cadastrar um
+  contrato: tudo abre em `Dialogo`, a janela que desce do topo, com o botão marcado
+  `aria-haspopup="dialog"`. Nada de painel que desliza ou formulário que nasce no meio
+  da lista. Confirmação curta de uma ação (encerrar aparelho, desabilitar a conta)
+  não é formulário e continua no lugar. Resolvida a ação, a janela fecha e a lista
+  troca por View Transition (`useListaComTransicao`), com a linha deslizando para o
+  bloco certo.
 - **A prioridade de atenção é uma função pura** (`atencao.ts`, com teste):
   feedback não lido, consulta por marcar, atrás do previsto. "Quase em dia" não
   pede atenção; a barra já diz.
@@ -65,7 +71,7 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   ("Atrás do previsto", "Aguardando aceite").
 - **No celular, o seletor mostra só o nome da clínica**, que é o que diz onde a
   pessoa está; o ícone e o cargo ficam na lista aberta.
-- **A ação que fecha o painel da linha é a tecla 3D** pequena ("Marcar", "Marcar
+- **A ação que fecha a janela da linha é a tecla 3D** pequena ("Marcar", "Marcar
   como visto"): só um painel abre por vez, então há no máximo uma tecla na tela.
 
 - **O trilho recolhe por seção** (`clinplay:trilho-fechadas`, `localStorage`). O
@@ -165,8 +171,8 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   evolução é LINHA; barra fica para comparar coisas lado a lado.
 - **Execuções por exercício** (quinta rodada): a seção única saiu; cada
   `PrescricaoDetalhada` tem, ao lado de "Instruções e cuidados", o botão
-  "Execuções N" com "M novas" visível mesmo fechado, e a `ListaDeExecucoes`
-  (`semExercicio`) abre embaixo. A nova traz "novo" e o botão redondo de visto à
+  "Execuções N" com "M novas" visível no botão, e a `ListaDeExecucoes`
+  (`semExercicio`) abre em janela ("Execuções de Ponte de glúteo", desde 19/10/2026). A nova traz "novo" e o botão redondo de visto à
   esquerda da nota; "Marcar as M como vistas" só com mais de uma. O visto só
   aparece para o profissional do tratamento (`meu`, do servidor).
 - **Janelas que descem do topo** (`Dialogo`): renomear, marcar ou trocar a
@@ -220,8 +226,9 @@ Sétima rodada (18/10/2026):
   direita). Sem nota, o exercício usa a linha inteira.
 - **"Ver feedbacks" em colunas** (`FeedbacksNovos`, que deixou de usar a
   `ListaDeExecucoes`): dia, exercício, observação, nota e o visto à direita da
-  nota; estreito, o dia, a nota e o visto em cima e o resto embaixo. O painel da
-  linha começa no x do nome (`.dentro > *` recua o padding, a foto e o vão).
+  nota; estreito, o dia, a nota e o visto em cima e o resto embaixo. Desde
+  19/10/2026 abre em janela ("Feedbacks de Marina Duarte"), e não mais num painel
+  que deslizava dentro da linha.
   "Marcar todos como vistos" é `Pilula` com `done_all`.
 - **`MoldeDoExercicio`** (19/10/2026, substituiu o `FormularioComCelular`): o
   molde de todo exercício no painel, no desenho de uma página de vídeo (pedido

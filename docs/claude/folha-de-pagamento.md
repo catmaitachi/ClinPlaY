@@ -28,13 +28,14 @@ para Acompanhamentos. Sem mapa de áreas e sem "Em breve": o que não existe nã
 - **`/clinicas/:id/folha/:folhaId/contracheques/:id`**: o contracheque, no molde dos
   detalhes do painel. Resumo na ficha lateral (líquido em destaque); no corpo, os blocos
   "Benefícios e adicionais" e "Descontos". Cada lançamento mostra a conta
-  (`descreverCalculo`) e o total; tocar na linha abre a edição NO LUGAR dela; "Lançar"
-  abre o formulário no fim do bloco. Um formulário aberto por vez. Erro de valor (teto,
-  líquido negativo) aparece embaixo do campo. Remover troca a barra inteira por "Remover
-  este lançamento?", sem a tecla 3D ao lado do vermelho.
+  (`descreverCalculo`) e o total; tocar na linha abre a edição em janela, e "Lançar"
+  (no fim do bloco) também. Uma janela por vez. Erro de valor (teto, líquido negativo)
+  aparece embaixo do campo. Remover troca o rodapé da janela por "Remover este
+  lançamento?", sem a tecla 3D ao lado do vermelho.
 - **`/clinicas/:id/folha/contratos`**: uma linha por profissional: "Cadastrar" (sem
   contrato), "Editar" e "Rescisão" (vigente), "Desligado em" e "Ver rescisão" (encerrado).
-  O formulário abre na linha; excluir confirma em diálogo.
+  Cadastrar e editar abrem em janela; excluir confirma no rodapé da própria janela,
+  com a consequência escrita (nada de janela por cima de janela).
 - **`/clinicas/:id/folha/rescisoes/:vinculoId`**: desligamento à esquerda (data, motivo,
   aviso indenizado só nos motivos com aviso, FGTS só nos com multa) e o recibo em poço à
   direita. Uma ação por vez: "Calcular" (neumórfico) e, com a conta na tela, "Registrar

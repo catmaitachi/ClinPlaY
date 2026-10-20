@@ -142,13 +142,7 @@
   padding-top: var(--cp-space-6);
 }
 
-/* Embaixo do quadro, na largura toda, o que fica a um toque: as execuções deste
-   exercício. */
-.execucoes {
-  display: grid;
-  gap: var(--cp-space-3);
-}
-
+/* Embaixo do quadro, o botão das execuções deste exercício (abrem em janela). */
 .rodape {
   display: flex;
   flex-wrap: wrap;
@@ -176,7 +170,7 @@
   font-weight: 400;
 }
 
-/* Quantas execuções novas: visível com o painel fechado, para o olho achar. */
+/* Quantas execuções novas: no botão, para o olho achar antes de abrir. */
 .novas {
   margin-left: var(--cp-space-1);
   padding: 0 var(--cp-space-2);
@@ -191,21 +185,8 @@
   gap: var(--cp-space-2);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .painel {
-    animation: abrir var(--cp-dur-base) var(--cp-ease-out) both;
-  }
-}
-
-@keyframes abrir {
-  from {
-    opacity: 0;
-    transform: translateY(-0.5rem);
-  }
-}
-
 .todas {
-  margin-left: auto;
+  justify-self: end;
 }
 
 .abrir:focus-visible {
@@ -218,14 +199,6 @@
   .abrir:hover {
     color: var(--cp-ink);
   }
-}
-
-.seta {
-  transition: transform var(--cp-dur-fast) var(--cp-ease-out);
-}
-
-.abrir[aria-expanded='true'] .seta {
-  transform: rotate(180deg);
 }
 
 /* O gráfico enche a altura que recebe. */

@@ -1,5 +1,6 @@
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { FormularioUsuario } from '../FormularioUsuario/FormularioUsuario';
 import type { useUsuariosAdmin } from '../../hooks/useUsuariosAdmin';
 import type { Perfil } from '../../../auth/types';
@@ -8,8 +9,9 @@ import styles from './PainelUsuario.module.css';
 type Props = { gestao: ReturnType<typeof useUsuariosAdmin> };
 export function PainelUsuario({ gestao }: Props) {
   const { aberto, usuario, detalhe, acao, abrir, salvar, podeGerenciar, confirmando, setConfirmando, excluir } = gestao;
-  return aberto ? <section className={styles.painel} aria-label="Cadastro do usuário">
-        <div className={styles.cabecalho}><h2 className={styles.titulo}>{aberto === 'novo' ? 'Nova conta' : usuario?.nome ?? 'Carregando cadastro…'}</h2><Button inline variant="ghost" onClick={() => abrir(null)} disabled={acao.enviando}>Fechar cadastro</Button></div>
+  return <Dialogo aberto={aberto !== null} titulo={aberto === 'novo' ? 'Nova conta' : usuario?.nome ?? 'Carregando cadastro…'} largura="largo" aoFechar={() => abrir(null)}>
+      <div className={styles.painel}>
+        {acao.erro && <Callout tom="erro" role="alert">{acao.erro}</Callout>}
         {detalhe.erro && <Callout tom="erro" role="alert">{detalhe.erro} <Button variant="ghost" inline onClick={detalhe.recarregar}>Tentar novamente</Button></Callout>}
         {(aberto === 'novo' || usuario) && <FormularioUsuario key={aberto} usuario={usuario} enviando={acao.enviando} onSalvar={(email, dados) => void salvar(email, dados)} />}
         {podeGerenciar && usuario && <AcoesConta gestao={gestao} usuario={usuario} />}
@@ -17,7 +19,8 @@ export function PainelUsuario({ gestao }: Props) {
           <p>Excluir a conta de <strong>{usuario.nome}</strong>? O acesso será encerrado e a conta sairá das listagens. Esta ação não pode ser desfeita no painel.</p>
           <div className={styles.acoes}><Button inline variant="secondary" className={styles.perigo} disabled={acao.enviando} onClick={() => void excluir()}>Confirmar exclusão</Button><Button inline variant="ghost" disabled={acao.enviando} onClick={() => setConfirmando(false)}>Cancelar</Button></div>
         </div>}
-      </section> : null;
+      </div>
+    </Dialogo>;
 }
 
 function AcoesConta({ gestao, usuario }: Props & { usuario: Perfil }) {

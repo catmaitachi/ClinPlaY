@@ -224,11 +224,8 @@ export function useConselhosAdmin() {
   return {
     conselhos,
     filtrados,
-    /* `criando` é DERIVAÇÃO, e é o que separa os dois modos de escrita: criar
-       acontece num painel acima da lista, porque ainda não existe linha para
-       editar; editar acontece NA LINHA, onde a pessoa está olhando. Um mesmo
-       `aberto` para os dois abriria o painel também na edição, e a tela teria dois
-       lugares mostrando o mesmo conselho ao mesmo tempo. */
+    /* `criando` é DERIVAÇÃO: com `aberto` e sem `editando`, a janela é a de criar.
+       Criar e editar abrem a mesma janela (pop-up, desde 19/10/2026). */
     criando: aberto && editando === null,
     busca,
     /* Toda mudança de recorte volta para a primeira página: continuar na quarta

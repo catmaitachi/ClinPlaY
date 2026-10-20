@@ -192,8 +192,9 @@ não acende `loading` e portanto não apaga a tela no meio do envio.
 **A zona de risco reúne por consequência, não por assunto.** Sair, trocar senha e
 desabilitar a conta respondem à mesma pergunta ("e se eu não quiser mais esta
 conta como ela está"), e por isso dividem o único bloco vermelho da tela, no fim
-da página. O formulário da troca de senha fica FECHADO por padrão: ninguém abre o
-perfil para trocar senha, e um campo de senha sempre aberto convida ao engano.
+da página. O formulário da troca de senha abre em janela (desde 19/10/2026, quando o
+Lucas pediu pop-up para tudo o que abre formulário): ninguém abre o perfil para
+trocar senha, e um campo de senha sempre aberto convida ao engano.
 
 **"Excluir conta" NÃO existe, e a ausência é decisão de produto** (05/09/2026). O
 usuário não exclui a própria conta neste produto: ele desabilita, e quem apaga é

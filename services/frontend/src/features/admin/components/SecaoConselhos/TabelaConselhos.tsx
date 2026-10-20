@@ -1,12 +1,13 @@
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Paginacao } from '../../../../components/ui/Paginacao/Paginacao';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { CloseIcon, SearchIcon } from '../../../../components/ui/icons';
 import type { AdminConselhos } from '../../hooks/useConselhosAdmin';
 import { FormularioConselho } from './FormularioConselho';
 import { LinhaConselho } from './LinhaConselho';
-import { FORM_EDICAO } from './rotulo';
+import { rotuloConselho } from './rotulo';
 import styles from './SecaoConselhos.module.css';
 
 type TabelaConselhosProps = {
@@ -24,6 +25,7 @@ type TabelaConselhosProps = {
  */
 export function TabelaConselhos({ admin }: TabelaConselhosProps) {
   const { conselhos, filtrados, daPagina, carregando } = admin;
+  const editado = admin.editando ? conselhos.find((c) => c.id === admin.editando) : undefined;
 
   return (
     <div className={styles.tabelaBloco}>
@@ -90,11 +92,12 @@ export function TabelaConselhos({ admin }: TabelaConselhosProps) {
         </div>
       </div>
 
-      {/* O painel de criação nasce LOGO ABAIXO do botão que o abriu. Ele já ficou
-          acima do gráfico, a duas dobras de distância: o clique acontecia num
-          canto da tela e a resposta aparecia em outro, e quem não estava com a
-          página inteira à vista não via nada acontecer. */}
-      {admin.criando && <FormularioConselho admin={admin} />}
+      {/* Criar e editar abrem em janela (pedido do Lucas, 19/10/2026: o que abre
+          formulário é pop-up). A janela desce do topo, perto de onde a pessoa
+          clicou, e um formulário só serve aos dois modos. */}
+      <Dialogo aberto={admin.aberto} titulo={editado ? `Editar ${rotuloConselho(editado.nome, editado.numero)}` : 'Novo conselho'} aoFechar={admin.fechar}>
+        <FormularioConselho admin={admin} />
+      </Dialogo>
 
       {admin.erroExclusao && (
         <Callout tom="erro" role="alert" className={styles.recado}>
@@ -141,22 +144,8 @@ export function TabelaConselhos({ admin }: TabelaConselhosProps) {
             </thead>
             <tbody>
               {daPagina.map((conselho) => (
-                /* A CHAVE muda ao entrar em edição, e isso conserta um bug real,
-                   não é zelo. Sem ela, React reconcilia a linha de leitura com a
-                   de edição e REAPROVEITA o mesmo elemento `<button>`: o "Editar"
-                   que recebeu o clique era `type="button"`, e no meio do despacho
-                   do evento ele virava `type="submit"` com `form` apontando para o
-                   formulário da linha. O navegador decide a ação padrão do clique
-                   DEPOIS do despacho, olhando o estado atual do elemento — e
-                   submetia o formulário no mesmo clique que abriu a edição.
-
-                   Com chave diferente, React troca o elemento em vez de mutá-lo: o
-                   botão clicado sai do documento ainda como `type="button"` e não
-                   tem ação padrão nenhuma. Vale a lição além daqui: **elemento que
-                   troca de `type` entre dois estados precisa trocar de identidade
-                   também.** */
                 <LinhaConselho
-                  key={admin.editando === conselho.id ? `${conselho.id}:edicao` : conselho.id}
+                  key={conselho.id}
                   conselho={conselho}
                   admin={admin}
                 />
@@ -164,18 +153,6 @@ export function TabelaConselhos({ admin }: TabelaConselhosProps) {
             </tbody>
           </table>
         </div>
-      )}
-
-      {/* O formulário da linha em edição. Ele é VAZIO e fica aqui fora porque o
-          parser do HTML expulsa um `<form>` que seja filho de `<tr>` ou `<tbody>`;
-          os campos da linha se filiam a ele pelo atributo `form`, e é assim que a
-          validação nativa continua valendo dentro da tabela. */}
-      <form id={FORM_EDICAO} onSubmit={(e) => void admin.handleSubmit(e)} />
-
-      {admin.editando && admin.erro && (
-        <Callout tom="erro" role="alert" className={styles.recado}>
-          {admin.erro}
-        </Callout>
       )}
 
       <Paginacao

@@ -2,7 +2,7 @@ import { Button } from '../../../../components/ui/Button/Button';
 import { AlertIcon, PencilIcon } from '../../../../components/ui/icons';
 import type { AdminConselhos } from '../../hooks/useConselhosAdmin';
 import type { ConselhoAdmin } from '../../types';
-import { FORM_EDICAO, rotuloConselho } from './rotulo';
+import { rotuloConselho } from './rotulo';
 import styles from './SecaoConselhos.module.css';
 
 type LinhaConselhoProps = {
@@ -45,81 +45,8 @@ type LinhaConselhoProps = {
  */
 export function LinhaConselho({ conselho, admin }: LinhaConselhoProps) {
   const nome = rotuloConselho(conselho.nome, conselho.numero);
-  const editando = admin.editando === conselho.id;
   const confirmando = admin.confirmando === conselho.id;
-  const { campos, enviando } = admin;
-
-  if (editando) {
-    return (
-      <tr className={styles.linhaEditando}>
-        <th scope="row" className={styles.celulaNome}>
-          <div className={styles.camposNome}>
-            <input
-              form={FORM_EDICAO}
-              className={styles.campoLinha}
-              name="nome"
-              aria-label={`Sigla do conselho ${nome}`}
-              placeholder="Sigla"
-              required
-              maxLength={40}
-              value={campos.nome}
-              onChange={(e) => admin.setCampos({ ...campos, nome: e.target.value })}
-            />
-            <input
-              form={FORM_EDICAO}
-              className={`${styles.campoLinha} ${styles.campoCurto}`}
-              name="numero"
-              aria-label={`Região do conselho ${nome}`}
-              placeholder="Região"
-              required
-              maxLength={10}
-              value={campos.numero}
-              onChange={(e) => admin.setCampos({ ...campos, numero: e.target.value })}
-            />
-          </div>
-        </th>
-        <td className={styles.centrado}>
-          <input
-            form={FORM_EDICAO}
-            className={`${styles.campoLinha} ${styles.campoCurto}`}
-            name="uf"
-            aria-label={`UF do conselho ${nome}`}
-            placeholder="UF"
-            required
-            maxLength={2}
-            pattern="[A-Za-z]{2}"
-            value={campos.uf}
-            onChange={(e) => admin.setCampos({ ...campos, uf: e.target.value.toUpperCase() })}
-          />
-        </td>
-        <td className={`${styles.centrado} ${styles.numerico}`}>{conselho.fisioterapeutas}</td>
-        <td>
-          <div className={styles.acoesLinha}>
-            <Button
-              type="submit"
-              form={FORM_EDICAO}
-              variant="primary"
-              size="sm"
-              inline
-              disabled={enviando}
-            >
-              {enviando ? 'Salvando…' : 'Salvar'}
-            </Button>
-            <Button
-              type="button"
-              variant="link"
-              size="sm"
-              inline
-              onClick={admin.fechar}
-              disabled={enviando}
-            >
-              Cancelar
-            </Button>
-          </div>
-        </td>
-      </tr>
-    );
-  }
+  const { enviando } = admin;
 
   return (
     <tr>
@@ -171,6 +98,7 @@ export function LinhaConselho({ conselho, admin }: LinhaConselhoProps) {
               variant="secondary"
               size="sm"
               inline
+              aria-haspopup="dialog"
               onClick={() => admin.abrirEdicao(conselho)}
             >
               <PencilIcon size={15} aria-hidden="true" />

@@ -2,9 +2,6 @@
 .barra { composes: barra from '../../admin.module.css'; }
 .busca { composes: busca from '../../admin.module.css'; }
 .nota { composes: nota from '../../admin.module.css'; }
-.painel { composes: painel from '../../admin.module.css'; }
-.cabecalho { composes: cabecalho from '../../admin.module.css'; }
-.titulo { composes: titulo from '../../admin.module.css'; }
 .acoes { composes: acoes from '../../admin.module.css'; }
 .perigo { composes: perigo from '../../admin.module.css'; }
 .confirmacao { composes: confirmacao from '../../admin.module.css'; }

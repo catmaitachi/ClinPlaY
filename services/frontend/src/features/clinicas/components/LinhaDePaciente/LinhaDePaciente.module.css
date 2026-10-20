@@ -1,7 +1,7 @@
 /**
  * A linha é clicável inteira (leva ao acompanhamento), então tem relevo e reage ao
  * ponteiro. O link do nome se estica sobre a faixa de cima; o botão da ação fica
- * acima dele, e o painel aberto fica fora do alcance do link.
+ * acima dele.
  *
  * As colunas respondem à largura da LISTA (contêiner `pacientes`), não da tela: o
  * meio do painel muda de largura com o menu recolhido e com o trilho.
@@ -247,39 +247,8 @@
   box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
 }
 
-/* ---- Painel dentro da linha ----
-   Desliza abrindo e fechando: a altura vai de 0 ao conteúdo pela linha da grade
-   (0fr a 1fr), sem medir nada. Fechado, ele fica inerte (fora do foco e do
-   leitor de tela). O respiro e o fio ficam por dentro, para não aparecerem com
-   o painel fechado. */
-.painel {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows var(--cp-dur-slow) var(--cp-ease-out),
-    opacity var(--cp-dur-base) var(--cp-ease-out);
-}
-
-.painel[data-aberto] {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.dentro {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.dentro > * {
-  /* Começa onde começa o nome: o recuo da linha, a foto e o vão entre eles. */
-  margin: 0 var(--cp-space-4) var(--cp-space-4) calc(var(--cp-space-4) * 2 + 2.5rem);
-  padding-top: var(--cp-space-2);
-  border-top: 1px solid var(--cp-border-faint);
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .linha:not([data-aberta]):has(.nome:hover, .topo:hover) {
+  .linha:has(.nome:hover, .topo:hover) {
     transform: translateY(-2px);
     box-shadow: var(--cp-neu-sm);
   }

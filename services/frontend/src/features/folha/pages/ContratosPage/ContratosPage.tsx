@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { Navigate } from 'react-router-dom';
 import { ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Pilula } from '../../../../components/ui/Pilula/Pilula';
 import { Valor } from '../../../../components/ui/Valor/Valor';
 import { useConsulta } from '../../../../hooks/useConsulta';
@@ -22,7 +23,7 @@ import styles from '../folha.module.css';
  * contrato. A linha sem contrato é onde nasce o primeiro; a vigente edita e leva à
  * rescisão; a encerrada mostra o desligamento e leva à rescisão registrada.
  *
- * Cadastrar e editar abrem o formulário na própria linha (regra das listas do painel).
+ * Cadastrar e editar abrem o formulário em janela.
  */
 export function ContratosPage() {
   const aberta = useClinicaAberta();
@@ -81,17 +82,17 @@ export function ContratosPage() {
                   <span className={`${secoes.coluna} ${styles.dinheiro}`}>{c ? <Valor valor={c.salarioBase} /> : null}</span>
                   <span className={secoes.coluna}>{c ? dataCurta(c.admissao) : null}</span>
                   <span className={styles.acoesDaLinha}>
-                    {!c && editando !== f.vinculoId && (
-                      <Pilula icone="add" onClick={() => setEditando(f.vinculoId)}>
+                    {!c && (
+                      <Pilula icone="add" aria-haspopup="dialog" onClick={() => setEditando(f.vinculoId)}>
                         Cadastrar
                       </Pilula>
                     )}
-                    {c && !c.demissao && editando !== f.vinculoId && (
+                    {c && !c.demissao && (
                       <>
                         <ButtonLink to={rescisao(f.vinculoId)} variant="link" inline>
                           Rescisão
                         </ButtonLink>
-                        <Pilula icone="edit" onClick={() => setEditando(f.vinculoId)}>
+                        <Pilula icone="edit" aria-haspopup="dialog" onClick={() => setEditando(f.vinculoId)}>
                           Editar
                         </Pilula>
                       </>
@@ -106,18 +107,19 @@ export function ContratosPage() {
                     )}
                   </span>
                 </div>
-                {editando === f.vinculoId && (
-                  <div className={styles.formularioNaLinha}>
-                    <FormularioDeContrato
-                      nome={f.nome}
-                      atual={c}
-                      salvar={(dados) => salvarContrato(clinicaId, f.vinculoId, dados)}
-                      excluir={() => excluirContrato(clinicaId, f.vinculoId)}
-                      aoConcluir={concluir}
-                      aoCancelar={() => setEditando(null)}
-                    />
-                  </div>
-                )}
+                <Dialogo
+                  aberto={editando === f.vinculoId}
+                  titulo={c ? `Contrato de ${f.nome}` : `Cadastrar o contrato de ${f.nome}`}
+                  aoFechar={() => setEditando(null)}
+                >
+                  <FormularioDeContrato
+                    atual={c}
+                    salvar={(dados) => salvarContrato(clinicaId, f.vinculoId, dados)}
+                    excluir={() => excluirContrato(clinicaId, f.vinculoId)}
+                    aoConcluir={concluir}
+                    aoCancelar={() => setEditando(null)}
+                  />
+                </Dialogo>
               </li>
             );
           })}

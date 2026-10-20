@@ -27,9 +27,10 @@ export function UsuariosPage() {
       </form>
       {consulta.dados && !consulta.dados.credenciaisConfiguradas && <Callout tom="aviso">Criação de contas e recuperação de senha estão indisponíveis. Contate o responsável pelo sistema.</Callout>}
       <p className={styles.nota}>Administradores podem ser consultados. Criar ou promover uma conta a administrador encerra a gestão dela por este painel.</p>
-      {acao.erro && <Callout tom="erro" role="alert">{acao.erro}</Callout>}
+      {acao.erro && aberto === null && <Callout tom="erro" role="alert">{acao.erro}</Callout>}
       {acao.sucesso && <Callout tom="sucesso" role="status">{acao.sucesso}</Callout>}
-      {aberto === 'novo' && <PainelUsuario gestao={gestao} />}
+      {/* O cadastro abre em janela (pedido do Lucas, 19/10/2026: o que abre formulário é pop-up). */}
+      <PainelUsuario gestao={gestao} />
       {consulta.erro && <Callout tom="erro" role="alert">{consulta.erro} <Button inline variant="ghost" onClick={consulta.recarregar}>Tentar novamente</Button></Callout>}
       {consulta.carregando && <p role="status">Carregando usuários…</p>}
       {consulta.dados && <>
@@ -41,8 +42,8 @@ export function UsuariosPage() {
             <td><span className={styles.nome}>{u.nome}</span><span className={styles.email}>{u.email}</span><span className={styles.mobileResumo}>{ROTULO_PAPEL[u.papel as Papel]} · {ROTULO_SITUACAO[u.status === 'BLOQUEADO' ? 'BLOQUEADO' : u.desabilitadoEm ? 'DESABILITADO' : u.status]}</span></td>
             <td className={styles.colunaExtra}>{ROTULO_PAPEL[u.papel as Papel]}</td>
             <td className={styles.colunaExtra}><span className={styles.situacao}>{ROTULO_SITUACAO[u.status === 'BLOQUEADO' ? 'BLOQUEADO' : u.desabilitadoEm ? 'DESABILITADO' : u.status]}</span></td>
-            <td><Button variant="secondary" inline size="sm" disabled={acao.enviando} aria-label={`Consultar cadastro de ${u.nome}`} onClick={() => abrir(u.id)}>Consultar</Button></td>
-          </tr>{aberto === u.id && <tr><td colSpan={4}><PainelUsuario gestao={gestao} /></td></tr>}</Fragment>)}</tbody>
+            <td><Button variant="secondary" inline size="sm" disabled={acao.enviando} aria-haspopup="dialog" aria-label={`Consultar cadastro de ${u.nome}`} onClick={() => abrir(u.id)}>Consultar</Button></td>
+          </tr></Fragment>)}</tbody>
         </table></div> : <p className={styles.vazio}>Nenhuma conta encontrada. Ajuste a busca ou os filtros.</p>}
         <Paginacao pagina={filtros.pagina + 1} totalPaginas={Math.ceil(consulta.dados.total / consulta.dados.porPagina)} total={consulta.dados.total} porPagina={consulta.dados.porPagina} unidade="contas" onMudar={(p) => { setFiltros({ ...filtros, pagina: p - 1 }); abrir(null); }} />
       </>}

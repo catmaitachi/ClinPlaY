@@ -62,8 +62,7 @@ function Estado({ p, hoje }: { p: PrescricaoDto; hoje: string }) {
  * (`MoldeDoExercicio`), com o celular ao lado da janela.
  */
 export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje, podeEditar, aoMudar, aoVer, vendo = false }: Props) {
-  const [janela, setJanela] = useState<'ajustar' | 'previa' | null>(null);
-  const [execucoesAbertas, setExecucoesAbertas] = useState(false);
+  const [janela, setJanela] = useState<'ajustar' | 'previa' | 'execucoes' | null>(null);
   const r = resumoDaPrescricao(execucoes, p.id);
   const minhas = execucoes.filter((e) => e.prescricaoId === p.id);
   const novas = aoVer ? minhas.filter((e) => !e.vistoPeloProfissional && e.dificuldade !== null) : [];
@@ -205,28 +204,27 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
         </div>
       </div>
 
-      {/* As execuções abrem embaixo de tudo, na largura toda. */}
-      <div className={styles.execucoes}>
-        <div className={styles.rodape}>
-          <button type="button" className={styles.abrir} aria-expanded={execucoesAbertas} aria-controls={`${titulo}-execucoes`} onClick={() => setExecucoesAbertas((v) => !v)}>
-            <Simbolo nome="expand_more" tamanho={1.15} className={styles.seta} />
-            Execuções <span className={styles.quantas}>{minhas.length}</span>
-            {novas.length > 0 && <span className={styles.novas}>{novas.length === 1 ? '1 nova' : `${novas.length} novas`}</span>}
-          </button>
-          {execucoesAbertas && novas.length > 1 && aoVer && (
+      {/* As execuções abrem em janela (o que expande lista é pop-up, pedido do Lucas em
+          19/10/2026); o botão fica embaixo de tudo, com quantas são e quantas são novas. */}
+      <div className={styles.rodape}>
+        <button type="button" className={styles.abrir} aria-haspopup="dialog" onClick={() => setJanela('execucoes')}>
+          <Simbolo nome="history" tamanho={1.15} />
+          Execuções <span className={styles.quantas}>{minhas.length}</span>
+          {novas.length > 0 && <span className={styles.novas}>{novas.length === 1 ? '1 nova' : `${novas.length} novas`}</span>}
+        </button>
+      </div>
+
+      <Dialogo aberto={janela === 'execucoes'} titulo={`Execuções de ${p.exercicio.nome}`} largura="largo" aoFechar={fechar}>
+        <div className={styles.painel}>
+          {novas.length > 1 && aoVer && (
             <Button type="button" variant="link" inline size="sm" disabled={vendo} onClick={() => aoVer(novas.map((e) => e.id))} className={styles.todas}>
               <Simbolo nome="check" tamanho={1.05} />
               Marcar as {novas.length} como vistas
             </Button>
           )}
+          <ListaDeExecucoes execucoes={minhas} aoVer={aoVer && ((id) => aoVer([id]))} semExercicio />
         </div>
-
-        {execucoesAbertas && (
-          <div id={`${titulo}-execucoes`} className={styles.painel}>
-            <ListaDeExecucoes execucoes={minhas} aoVer={aoVer && ((id) => aoVer([id]))} semExercicio />
-          </div>
-        )}
-      </div>
+      </Dialogo>
     </article>
   );
 }

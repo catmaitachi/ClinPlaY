@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useAcao } from '../../../../hooks/useAcao';
 import { quandoEhAConsulta, situacaoDaBarra } from '../../../acompanhamentos/formato';
@@ -49,10 +50,10 @@ function Estado({ a, hoje, comAcao }: { a: AcompanhamentoNaClinica; hoje: string
 
 /**
  * Um paciente na lista do profissional. A linha inteira leva ao acompanhamento;
- * a ação do momento ("Ver feedback", "Marcar consulta") abre um painel dentro da
- * própria linha, que desliza abrindo e fechando, e resolvida ela some sem a
- * pessoa sair da lista. O painel aberto começa no alinhamento do nome do
- * paciente, com a foto à esquerda dele livre.
+ * a ação do momento ("Ver 2 feedbacks", "Marcar consulta") abre em janela
+ * (pedido do Lucas, 19/10/2026: o que abre formulário ou expande lista é pop-up,
+ * não painel dentro da linha). Resolvida, a janela fecha e a linha some da
+ * atenção sem a pessoa sair da lista.
  */
 export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConcluir, aoAtualizar, daEquipe = false }: Props) {
   const motivo = daEquipe ? null : motivoDeAtencao(a);
@@ -65,7 +66,6 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
       : motivo === 'consulta'
         ? { painel: 'consulta', rotulo: 'Marcar consulta', icone: 'event_available' }
         : null;
-  const idPainel = `painel-${a.id}`;
 
   async function ver(ids: string[]) {
     const r = await vistos.executar(() => marcarFeedbacksComoVistos(ids), '');
@@ -75,7 +75,7 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
   }
 
   return (
-    <div className={styles.linha} data-aberta={aberto ? true : undefined} data-encerrada={a.situacao !== 'ATIVO' && a.situacao !== 'PROPOSTO' ? true : undefined}>
+    <div className={styles.linha} data-encerrada={a.situacao !== 'ATIVO' && a.situacao !== 'PROPOSTO' ? true : undefined}>
       <div className={styles.topo}>
         <span className={styles.avatar} aria-hidden="true">
           <RetratoDoPaciente nome={a.paciente.nome} avatar={a.paciente.avatar} />
@@ -118,13 +118,7 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
             </span>
           )}
           {acao && (
-            <button
-              type="button"
-              className={styles.botao}
-              aria-expanded={aberto === acao.painel}
-              aria-controls={idPainel}
-              onClick={() => aoAbrir(aberto === acao.painel ? null : acao.painel)}
-            >
+            <button type="button" className={styles.botao} aria-haspopup="dialog" onClick={() => aoAbrir(acao.painel)}>
               <Simbolo nome={acao.icone} tamanho={1.05} />
               {acao.rotulo}
             </button>
@@ -132,16 +126,17 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
         </span>
       </div>
 
-      {/* O painel existe enquanto há ação e desliza entre fechado e aberto; fechado, fica inerte. */}
       {acao && (
-        <div id={idPainel} className={styles.painel} data-aberto={aberto === acao.painel || undefined} inert={aberto !== acao.painel}>
-          <div className={styles.dentro}>
-            {acao.painel === 'feedback' && <FeedbacksNovos feedbacks={a.feedbacksNovos} aoVer={(ids) => void ver(ids)} enviando={vistos.enviando} erro={vistos.erro} />}
-            {acao.painel === 'consulta' && (
-              <MarcarConsulta clinicaId={clinicaId} pacienteVinculoId={a.paciente.vinculoId} paciente={a.paciente.nome} hoje={hoje} aoConcluir={aoConcluir} />
-            )}
-          </div>
-        </div>
+        <Dialogo
+          aberto={aberto === acao.painel}
+          titulo={acao.painel === 'feedback' ? `Feedbacks de ${a.paciente.nome}` : `Marcar consulta com ${a.paciente.nome}`}
+          aoFechar={() => aoAbrir(null)}
+        >
+          {acao.painel === 'feedback' && <FeedbacksNovos feedbacks={a.feedbacksNovos} aoVer={(ids) => void ver(ids)} enviando={vistos.enviando} erro={vistos.erro} />}
+          {acao.painel === 'consulta' && (
+            <MarcarConsulta clinicaId={clinicaId} pacienteVinculoId={a.paciente.vinculoId} paciente={a.paciente.nome} hoje={hoje} aoConcluir={aoConcluir} />
+          )}
+        </Dialogo>
       )}
     </div>
   );

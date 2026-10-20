@@ -1,12 +1,8 @@
-/* O formulário abre DENTRO do bloco, no lugar da linha ou do "Lançar": um poço claro,
-   área que recebe conteúdo. */
+/* Os formulários da folha moram em janela (`Dialogo`): o painel já é a superfície, e o
+   formulário é só o arranjo dos campos e do rodapé. */
 .formulario {
   display: grid;
-  gap: var(--cp-space-4);
-  padding: var(--cp-space-4);
-  border-radius: var(--cp-radius-xl);
-  background: var(--cp-bg);
-  box-shadow: var(--cp-neu-inset);
+  gap: var(--cp-space-5);
 }
 
 .grade {
@@ -31,11 +27,12 @@
 }
 
 .remover {
-  margin-inline-start: auto;
+  margin-inline-end: auto;
   color: var(--cp-danger-text);
 }
 
 .pergunta {
+  margin-inline-end: auto;
   color: var(--cp-ink);
   font-weight: 700;
 }

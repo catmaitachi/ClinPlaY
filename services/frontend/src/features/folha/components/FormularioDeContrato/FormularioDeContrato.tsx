@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { CampoNumerico } from '../../../../components/ui/CampoNumerico/CampoNumerico';
 import { Callout } from '../../../../components/ui/Callout/Callout';
-import { AcoesDoDialogo, Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
+import { AcoesDoDialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { ApiError } from '../../../../lib/api';
 import { hojeIso, lerNumero, numeroParaCampo } from '../../formato';
@@ -11,7 +11,6 @@ import type { Contrato, ContratoRequest } from '../../types';
 import styles from '../FormularioDeLancamento/FormularioDeLancamento.module.css';
 
 type Props = {
-  nome: string;
   atual: Contrato | null;
   salvar: (dados: ContratoRequest) => Promise<unknown>;
   excluir: () => Promise<unknown>;
@@ -20,13 +19,14 @@ type Props = {
 };
 
 /**
- * Cadastrar ou editar o contrato de trabalho de uma pessoa da equipe, aberto na linha dela.
+ * Cadastrar ou editar o contrato de trabalho de uma pessoa da equipe, na janela que a
+ * linha dela abre.
  *
  * Excluir só existe para contrato que ainda não entrou em folha nenhuma (o servidor
- * recusa o resto), e confirma em diálogo: some com o registro, e a frase da consequência
- * precisa de espaço. Quem já recebeu sai da clínica por rescisão, não por exclusão.
+ * recusa o resto), e confirma no rodapé da própria janela, com a consequência escrita:
+ * nada de janela por cima de janela. Quem já recebeu sai da clínica por rescisão.
  */
-export function FormularioDeContrato({ nome, atual, salvar, excluir, aoConcluir, aoCancelar }: Props) {
+export function FormularioDeContrato({ atual, salvar, excluir, aoConcluir, aoCancelar }: Props) {
   const [cargo, setCargo] = useState(atual?.cargo ?? 'Fisioterapeuta');
   const [salario, setSalario] = useState(atual ? numeroParaCampo(atual.salarioBase, true) : '');
   const [admissao, setAdmissao] = useState(atual?.admissao ?? hojeIso());
@@ -63,7 +63,7 @@ export function FormularioDeContrato({ nome, atual, salvar, excluir, aoConcluir,
   }
 
   return (
-    <form className={styles.formulario} onSubmit={aoEnviar} noValidate aria-label={`Contrato de ${nome}`}>
+    <form className={styles.formulario} onSubmit={aoEnviar} noValidate>
       <div className={styles.grade}>
         <div>
           <TextField label="Cargo" value={cargo} maxLength={80} onChange={(e) => setCargo(e.target.value)} aria-invalid={erros.cargo ? true : undefined} />
@@ -76,40 +76,41 @@ export function FormularioDeContrato({ nome, atual, salvar, excluir, aoConcluir,
         </div>
       </div>
 
-      {erros.geral && !excluindo && (
+      {erros.geral && (
         <Callout tom="erro" role="alert">
           {erros.geral}
         </Callout>
       )}
 
-      <div className={styles.acoes}>
-        <Button type="submit" variant="primary" compact inline disabled={enviando}>
-          {enviando ? 'Salvando…' : atual ? 'Salvar contrato' : 'Cadastrar contrato'}
-        </Button>
-        <Button type="button" variant="link" inline onClick={aoCancelar} disabled={enviando}>
-          Cancelar
-        </Button>
-        {atual && (
-          <Button type="button" variant="link" inline className={styles.remover} onClick={() => setExcluindo(true)} disabled={enviando}>
-            Excluir contrato
-          </Button>
-        )}
-      </div>
-
-      <Dialogo aberto={excluindo} titulo={`Excluir o contrato de ${nome.split(' ')[0]}`} aoFechar={() => setExcluindo(false)}>
-        <div className={styles.janela}>
-          <p className={styles.consequencia}>O contrato some da folha. Só dá para excluir enquanto ele não entrou em nenhum mês; depois disso, o fim é pela rescisão.</p>
-          {erros.geral && <Callout tom="erro">{erros.geral}</Callout>}
+      {excluindo ? (
+        <>
+          <p className={styles.consequencia}>
+            O contrato some da folha. Só dá para excluir enquanto ele não entrou em nenhum mês; depois disso, o fim é pela rescisão.
+          </p>
           <AcoesDoDialogo>
             <Button type="button" variant="link" inline onClick={() => setExcluindo(false)} disabled={enviando}>
-              Cancelar
+              Manter
             </Button>
             <Button type="button" variant="perigo" size="sm" inline onClick={() => void executar(excluir, 'Contrato excluído.')} disabled={enviando}>
               {enviando ? 'Excluindo…' : 'Excluir contrato'}
             </Button>
           </AcoesDoDialogo>
-        </div>
-      </Dialogo>
+        </>
+      ) : (
+        <AcoesDoDialogo>
+          {atual && (
+            <Button type="button" variant="link" inline className={styles.remover} onClick={() => setExcluindo(true)} disabled={enviando}>
+              Excluir contrato
+            </Button>
+          )}
+          <Button type="button" variant="link" inline onClick={aoCancelar} disabled={enviando}>
+            Cancelar
+          </Button>
+          <Button type="submit" variant="primary" compact inline disabled={enviando}>
+            {enviando ? 'Salvando…' : atual ? 'Salvar contrato' : 'Cadastrar contrato'}
+          </Button>
+        </AcoesDoDialogo>
+      )}
     </form>
   );
 }

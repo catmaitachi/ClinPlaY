@@ -251,7 +251,13 @@ despacho, olhando o estado ATUAL do elemento, e submetia o formulário no mesmo
 clique que abriu a edição. Com chave diferente, o elemento é trocado em vez de
 mutado, e o botão clicado sai do documento ainda como `type="button"`.
 
-**Criar num painel, EDITAR NA LINHA.** Os dois já dividiram o mesmo painel acima
+**Criar e editar abrem em janela (19/10/2026).** O Lucas pediu que tudo o que abre
+formulário seja pop-up: conselhos, cupons e o cadastro de usuário abrem em
+`Dialogo`, e a edição em linha descrita abaixo (com o `<form>` filiado pelo atributo
+`form`) saiu. O texto fica como registro da armadilha do HTML, que vale para qualquer
+tabela com campo.
+
+**(Até 19/10/2026) Criar num painel, EDITAR NA LINHA.** Os dois já dividiram o mesmo painel acima
 da lista, e a edição desceu para a linha em 04/09/2026: a pessoa decide corrigir
 olhando para a linha, e mandar a edição para outro lugar da tela a obriga a
 confirmar de memória qual das dez linhas ela estava vendo. É a mesma regra que já

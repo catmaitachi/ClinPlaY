@@ -53,18 +53,12 @@
   gap: var(--cp-space-4);
 }
 
-/* ---- Painel da troca de senha ----
-   Nada de `overflow` recortando: o anel de foco dos campos é `box-shadow` e
-   vive fora da caixa do input. */
+/* ---- A troca de senha, na janela ----
+   O painel da janela já é a superfície; aqui só o arranjo. */
 .formulario {
   display: flex;
   flex-direction: column;
-  gap: var(--cp-space-4);
-  margin-top: var(--cp-space-5);
-  padding: var(--cp-space-4);
-  border-radius: var(--cp-radius-lg);
-  background: var(--cp-surface);
-  border: 1px solid var(--cp-border-soft);
+  gap: var(--cp-space-5);
 }
 
 .grade {
@@ -76,12 +70,6 @@
   align-items: start;
 }
 
-.barra {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cp-space-4);
-}
 
 .recado {
   margin: var(--cp-space-5) 0 0;

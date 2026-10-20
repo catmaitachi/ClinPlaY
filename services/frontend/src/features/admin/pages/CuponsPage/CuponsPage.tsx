@@ -1,6 +1,7 @@
 import { Fragment, useState, type FormEvent } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Paginacao } from '../../../../components/ui/Paginacao/Paginacao';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { excluirCupom, salvarCupom } from '../../api';
@@ -19,6 +20,7 @@ export function CuponsPage() {
   const [confirmando, setConfirmando] = useState<string | null>(null);
   const consulta = useAdminConsulta<PaginaAdmin<Cupom>>(`/api/admin/cupons?${new URLSearchParams({ busca: filtros.busca, pagina: String(filtros.pagina) })}`);
   const acao = useAdminAcao();
+  const editado = aberto && aberto !== 'novo' ? consulta.dados?.itens.find((c) => c.id === aberto) : undefined;
   function buscar(e: FormEvent<HTMLFormElement>) { e.preventDefault(); setFiltros({ busca: String(new FormData(e.currentTarget).get('busca') ?? ''), pagina: 0 }); setAberto(null); }
   async function salvar(cupom: Cupom | undefined, dados: CupomRequest) {
     if (await acao.executar(() => salvarCupom(cupom?.id, dados), cupom ? 'Cupom atualizado.' : 'Cupom criado.')) { setAberto(null); consulta.recarregar(); }
@@ -30,14 +32,15 @@ export function CuponsPage() {
     <form className={styles.barra} onSubmit={buscar} role="search" aria-label="Buscar cupons">
       <div className={styles.busca}><TextField label="Buscar por código ou descrição" type="search" name="busca" maxLength={100} /></div>
       <Button inline variant="link" type="submit">Buscar</Button>
-      <Button inline disabled={acao.enviando} onClick={() => { setAberto(aberto === 'novo' ? null : 'novo'); setConfirmando(null); acao.limpar(); }}>Novo cupom</Button>
+      <Button inline disabled={acao.enviando} aria-haspopup="dialog" onClick={() => { setAberto('novo'); setConfirmando(null); acao.limpar(); }}>Novo cupom</Button>
     </form>
-    {acao.erro && <Callout tom="erro" role="alert">{acao.erro}</Callout>}
+    {acao.erro && aberto === null && <Callout tom="erro" role="alert">{acao.erro}</Callout>}
     {acao.sucesso && <Callout tom="sucesso" role="status">{acao.sucesso}</Callout>}
-    {aberto === 'novo' && <section className={styles.painel} aria-label="Novo cupom">
-      <div className={styles.cabecalho}><h2 className={styles.titulo}>Novo cupom</h2><Button inline variant="ghost" disabled={acao.enviando} onClick={() => setAberto(null)}>Cancelar</Button></div>
-      <FormularioCupom enviando={acao.enviando} onSalvar={(dados) => void salvar(undefined, dados)} />
-    </section>}
+    {/* Criar e editar abrem em janela (pedido do Lucas, 19/10/2026: o que abre formulário é pop-up). */}
+    <Dialogo aberto={aberto !== null} titulo={editado ? `Editar ${editado.codigo}` : 'Novo cupom'} largura="largo" aoFechar={() => setAberto(null)}>
+      {acao.erro && <Callout tom="erro" role="alert">{acao.erro}</Callout>}
+      <FormularioCupom key={aberto ?? ''} cupom={editado} enviando={acao.enviando} onSalvar={(dados) => void salvar(editado, dados)} />
+    </Dialogo>
     {consulta.erro && <Callout tom="erro" role="alert">{consulta.erro} <Button inline variant="ghost" onClick={consulta.recarregar}>Tentar novamente</Button></Callout>}
     {consulta.carregando && <p role="status">Carregando cupons…</p>}
     {consulta.dados && <>
@@ -51,14 +54,10 @@ export function CuponsPage() {
             <td className={styles.colunaExtra}>{c.inicio ? `De ${data(c.inicio)}` : 'Sem início definido'}<br />{c.fim ? `Até ${data(c.fim)}` : 'Sem vencimento'}</td>
             <td className={styles.colunaExtra}><span className={styles.situacao}>{ROTULO_CUPOM[c.situacao]}</span></td>
             <td><div className={styles.acoes}>
-              <Button inline variant="secondary" size="sm" disabled={acao.enviando} aria-expanded={aberto === c.id} aria-label={`Editar ${c.codigo}`} onClick={() => { setAberto(aberto === c.id ? null : c.id); setConfirmando(null); acao.limpar(); }}>Editar</Button>
+              <Button inline variant="secondary" size="sm" disabled={acao.enviando} aria-haspopup="dialog" aria-label={`Editar ${c.codigo}`} onClick={() => { setAberto(c.id); setConfirmando(null); acao.limpar(); }}>Editar</Button>
               <Button inline variant="ghost" size="sm" className={styles.perigo} disabled={acao.enviando} aria-label={`Excluir ${c.codigo}`} onClick={() => { setConfirmando(c.id); setAberto(null); acao.limpar(); }}>Excluir</Button>
             </div></td>
           </tr>
-          {aberto === c.id && <tr><td colSpan={5}><section className={styles.painel} aria-label={`Editar cupom ${c.codigo}`}>
-            <div className={styles.cabecalho}><h2 className={styles.titulo}>{c.codigo}</h2><Button inline variant="ghost" disabled={acao.enviando} onClick={() => setAberto(null)}>Cancelar edição</Button></div>
-            <FormularioCupom cupom={c} enviando={acao.enviando} onSalvar={(dados) => void salvar(c, dados)} />
-          </section></td></tr>}
           {confirmando === c.id && <tr><td colSpan={5}><div className={styles.confirmacao} role="group" aria-label={`Confirmar exclusão de ${c.codigo}`}>
             <p>Excluir <strong>{c.codigo}</strong>? Esta ação não pode ser desfeita. Para preservar as regras, desative o cupom na edição.</p>
             <div className={styles.acoes}><Button inline variant="secondary" className={styles.perigo} disabled={acao.enviando} onClick={() => void excluir(c.id)}>Confirmar exclusão</Button><Button inline variant="ghost" disabled={acao.enviando} onClick={() => setConfirmando(null)}>Cancelar</Button></div>

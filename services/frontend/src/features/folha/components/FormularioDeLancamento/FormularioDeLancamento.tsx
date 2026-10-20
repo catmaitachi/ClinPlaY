@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { CampoNumerico } from '../../../../components/ui/CampoNumerico/CampoNumerico';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { AcoesDoDialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Segmentado } from '../../../../components/ui/Segmentado/Segmentado';
 import { SelectField } from '../../../../components/ui/SelectField/SelectField';
 import { TextField } from '../../../../components/ui/TextField/TextField';
@@ -33,8 +34,8 @@ const CAMPO_DO_ERRO: Record<string, 'valor' | 'descricao'> = {
 };
 
 /**
- * Lançar (ou editar) um benefício, adicional ou desconto, dentro do bloco dele no
- * contracheque.
+ * Lançar (ou editar) um benefício, adicional ou desconto, dentro da janela que o
+ * contracheque abre.
  *
  * A categoria decide o resto: o tipo e o valor já vêm sugeridos (falta é 100% do dia,
  * hora extra é 150% da hora), a quantidade só aparece quando a categoria conta alguma
@@ -123,7 +124,7 @@ export function FormularioDeLancamento({ natureza, atual, enviar, remover, aoCon
           }}
           opcoes={[
             { value: 'PERCENTUAL', label: 'Percentual' },
-            { value: 'FIXO', label: 'Valor em reais' },
+            { value: 'FIXO', label: 'Em reais' },
           ]}
         />
         {tipo === 'FIXO' ? (
@@ -142,10 +143,10 @@ export function FormularioDeLancamento({ natureza, atual, enviar, remover, aoCon
         </Callout>
       )}
 
-      {/* Confirmar a remoção troca a barra inteira, e a tecla 3D sai de cena: o vermelho
+      {/* Confirmar a remoção troca o rodapé inteiro, e a tecla 3D sai de cena: o vermelho
           nunca divide a linha com o verde (regra de vizinhança da tecla). */}
       {confirmandoRemocao && remover ? (
-        <div className={styles.acoes}>
+        <AcoesDoDialogo>
           <span className={styles.pergunta}>Remover este lançamento?</span>
           <Button type="button" variant="link" inline onClick={() => setConfirmandoRemocao(false)} disabled={enviando}>
             Manter
@@ -153,21 +154,21 @@ export function FormularioDeLancamento({ natureza, atual, enviar, remover, aoCon
           <Button type="button" variant="perigo" size="sm" inline onClick={() => void executar(remover, 'Lançamento removido.')} disabled={enviando}>
             {enviando ? 'Removendo…' : 'Remover'}
           </Button>
-        </div>
+        </AcoesDoDialogo>
       ) : (
-        <div className={styles.acoes}>
-          <Button type="submit" variant="primary" compact inline disabled={enviando}>
-            {enviando ? 'Salvando…' : atual ? 'Salvar' : natureza === 'DESCONTO' ? 'Lançar desconto' : 'Lançar'}
-          </Button>
-          <Button type="button" variant="link" inline onClick={aoCancelar} disabled={enviando}>
-            Cancelar
-          </Button>
+        <AcoesDoDialogo>
           {remover && (
             <Button type="button" variant="link" inline className={styles.remover} onClick={() => setConfirmandoRemocao(true)} disabled={enviando}>
               Remover lançamento
             </Button>
           )}
-        </div>
+          <Button type="button" variant="link" inline onClick={aoCancelar} disabled={enviando}>
+            Cancelar
+          </Button>
+          <Button type="submit" variant="primary" compact inline disabled={enviando}>
+            {enviando ? 'Salvando…' : atual ? 'Salvar' : natureza === 'DESCONTO' ? 'Lançar desconto' : 'Lançar'}
+          </Button>
+        </AcoesDoDialogo>
       )}
     </form>
   );

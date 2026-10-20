@@ -1,6 +1,5 @@
-.painel { composes: painel from "../../admin.module.css"; }
-.cabecalho { composes: cabecalho from "../../admin.module.css"; }
-.titulo { composes: titulo from "../../admin.module.css"; }
+/* Dentro da janela (desde 19/10/2026): o painel do diálogo já é a superfície. */
+.painel { display: grid; gap: var(--cp-space-5); min-width: 0; }
 .acoes { composes: acoes from "../../admin.module.css"; }
 .perigo { composes: perigo from "../../admin.module.css"; }
 .confirmacao { composes: confirmacao from "../../admin.module.css"; }

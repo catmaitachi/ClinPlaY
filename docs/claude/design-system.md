@@ -293,3 +293,14 @@ Nasceram na folha de pagamento e servem a qualquer tela com número digitado ou 
   escreve + ou − (cor sozinha não chega a quem não a distingue); zero vem sem sinal;
   `destaque` para o número que responde a tela (líquido, total). Coluna de dinheiro
   alinha à direita.
+
+### Formulário e lista que expandem abrem em pop-up (19/10/2026, pedido do dono)
+
+Clicar num botão que abre um formulário ("Lançar desconto", "Trocar senha", "Editar")
+ou que expande uma lista ("Ver 2 feedbacks", "Execuções") abre o `Dialogo`, nunca um
+painel no lugar ou embaixo do botão. O botão leva `aria-haspopup="dialog"`; o rodapé
+segue `AcoesDoDialogo` (link de cancelar antes, tecla 3D por último, ação destrutiva
+à esquerda). Uma janela por vez: confirmação de algo feito dentro da janela troca o
+rodapé dela, não abre outra por cima. Ficam no lugar: confirmação curta de uma ação
+(sem campos), menus de navegação (seletor de clínica, menu do usuário) e seções que
+recolhem (o trilho ao vivo).
