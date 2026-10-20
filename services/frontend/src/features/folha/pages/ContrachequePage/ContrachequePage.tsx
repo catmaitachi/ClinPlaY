@@ -34,7 +34,7 @@ export function ContrachequePage() {
   const folha = consulta.dados;
   const lido = folha?.contracheques.find((c) => c.id === contrachequeId);
   const c = atualizado?.id === contrachequeId ? atualizado : lido;
-  const voltar = folha ? `/clinicas/${clinicaId}/folha?mes=${folha.competencia}` : `/clinicas/${clinicaId}/folha`;
+  const voltar = folha ? `/clinicas/${clinicaId}/pagamentos?mes=${folha.competencia}` : `/clinicas/${clinicaId}/pagamentos`;
 
   const aoConcluir = (novo: Contracheque, mensagem: string) => {
     setAtualizado(novo);
@@ -44,7 +44,7 @@ export function ContrachequePage() {
 
   return (
     <div className={detalhe.pagina}>
-      <Voltar para={voltar}>{folha ? `Folha de ${nomeDaCompetencia(folha.competencia)}` : 'Folha'}</Voltar>
+      <Voltar para={voltar}>{folha ? `Pagamentos de ${nomeDaCompetencia(folha.competencia)}` : 'Pagamentos'}</Voltar>
 
       {consulta.carregando && <div className={detalhe.esqueleto} aria-busy="true" aria-label="Carregando o contracheque" />}
       {consulta.erro && <Callout tom="erro">{consulta.erro}</Callout>}
@@ -66,7 +66,7 @@ export function ContrachequePage() {
             }
           />
 
-          {folha.fechada && <Callout tom="info">Esta folha foi fechada e não aceita mais alterações.</Callout>}
+          {folha.fechada && <Callout tom="info">Este mês foi fechado e não aceita mais alterações.</Callout>}
           <p className="sr-only" role="status" aria-live="polite">
             {aviso}
           </p>

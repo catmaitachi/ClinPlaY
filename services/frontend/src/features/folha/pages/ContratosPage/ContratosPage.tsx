@@ -42,13 +42,13 @@ export function ContratosPage() {
     aberta.recarregar();
   };
   const achados = lista.dados?.filter((f) => combina(busca, f.nome, f.contrato?.cargo)) ?? [];
-  const rescisao = (vinculoId: string) => `/clinicas/${clinicaId}/folha/rescisoes/${vinculoId}`;
+  const rescisao = (vinculoId: string) => `/clinicas/${clinicaId}/pagamentos/rescisoes/${vinculoId}`;
 
   return (
     <div className={secoes.pagina}>
       <BarraDaAba titulo="Contratos" busca={{ rotulo: 'Buscar contratos', placeholder: 'Buscar pelo nome ou cargo', valor: busca, aoMudar: setBusca }}>
-        <PilulaLink icone="receipt_long" to={`/clinicas/${clinicaId}/folha`}>
-          Folha
+        <PilulaLink icone="receipt_long" to={`/clinicas/${clinicaId}/pagamentos`}>
+          Pagamentos
         </PilulaLink>
       </BarraDaAba>
 

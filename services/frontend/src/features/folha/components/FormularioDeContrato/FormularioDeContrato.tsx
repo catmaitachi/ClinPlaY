@@ -85,7 +85,7 @@ export function FormularioDeContrato({ atual, salvar, excluir, aoConcluir, aoCan
       {excluindo ? (
         <>
           <p className={styles.consequencia}>
-            O contrato some da folha. Só dá para excluir enquanto ele não entrou em nenhum mês; depois disso, o fim é pela rescisão.
+            O contrato some dos pagamentos. Só dá para excluir enquanto ele não entrou em nenhum mês; depois disso, o fim é pela rescisão.
           </p>
           <AcoesDoDialogo>
             <Button type="button" variant="link" inline onClick={() => setExcluindo(false)} disabled={enviando}>

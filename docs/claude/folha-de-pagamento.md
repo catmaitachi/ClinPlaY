@@ -1,7 +1,7 @@
 # Gestão da clínica e folha de pagamento
 
 Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão. Cobre a
-o item Folha do painel da clínica (`/clinicas/:id/folha`) e a folha de pagamento: contratos, folhas,
+o item Folha do painel da clínica (`/clinicas/:id/pagamentos`) e a folha de pagamento: contratos, folhas,
 contracheques, os lançamentos do RF24 (benefícios e adicionais) e do RF25 (descontos), e
 as rescisões do RF27. Os números de RF são os da lista de
 requisitos atual, `Artefatos/Requistos.pdf` no repositório da PUC, e não os do
@@ -16,12 +16,18 @@ fica, atrás da permissão Folha do cargo e fora do núcleo do produto. O módul
 
 ### Telas no painel (19/10/2026)
 
+**Na tela, a seção se chama "Pagamentos"** (pedido do Lucas, 20/10/2026): o item do menu,
+o título, a permissão no editor de cargos e a URL (`/clinicas/:id/pagamentos`). O código, a
+API (`painel.folha`, `/folhas`, `FOLHA`) e este documento continuam dizendo folha, que é o
+nome do domínio. Nas frases da tela, "a folha do mês" virou "o mês" ("Abrir o mês", "Este
+mês foi fechado").
+
 O front de teste da branch (página "Gestão" com o mapa de áreas, cartões de contracheque)
-saiu. A folha é um item do menu do painel, "Folha" (ícone `payments`), que aparece quando
+saiu. A folha é um item do menu do painel, "Pagamentos" (ícone `payments`), que aparece quando
 o painel traz a seção `folha` (permissão Folha ou responsável); a rota sem permissão manda
 para Acompanhamentos. Sem mapa de áreas e sem "Em breve": o que não existe não aparece.
 
-- **`/clinicas/:id/folha`**: a página Folha. O painel de controle é uma linha só, como o
+- **`/clinicas/:id/pagamentos`**: a página Pagamentos. O painel de controle é uma linha só, como o
   da Agenda: o título com o mês logo à direita dele (setas, na URL, `?mes=`, até o mês
   que vem, no mesmo desenho do seletor da Agenda; entra pelo `aoLadoDoTitulo` da
   `BarraDaAba`) e, no lado direito, a situação, a pílula "Incluir contratos novos" (abre
@@ -30,21 +36,21 @@ para Acompanhamentos. Sem mapa de áreas e sem "Em breve": o que não existe nã
   "Minhas | Da equipe"). Mês sem folha é um poço com a tecla 3D "Abrir a folha"; aberto,
   uma linha por contracheque (benefícios, descontos e líquido em colunas, algarismos
   tabulares) e a linha do total.
-- **`/clinicas/:id/folha/:folhaId/contracheques/:id`**: o contracheque, no molde dos
+- **`/clinicas/:id/pagamentos/:folhaId/contracheques/:id`**: o contracheque, no molde dos
   detalhes do painel. Resumo na ficha lateral (líquido em destaque); no corpo, os blocos
   "Benefícios e adicionais" e "Descontos". Cada lançamento mostra a conta
   (`descreverCalculo`) e o total; tocar na linha abre a edição em janela, e "Lançar"
   (no fim do bloco) também. Uma janela por vez. Erro de valor (teto, líquido negativo)
   aparece embaixo do campo. Remover troca o rodapé da janela por "Remover este
   lançamento?", sem a tecla 3D ao lado do vermelho.
-- **`/clinicas/:id/folha/contratos`**: a página Contratos (o menu continua em "Folha").
-  Barra com busca por nome ou cargo e a pílula "Folha" para voltar; não há switch entre
+- **`/clinicas/:id/pagamentos/contratos`**: a página Contratos (o menu continua em "Pagamentos").
+  Barra com busca por nome ou cargo e a pílula "Pagamentos" para voltar; não há switch entre
   as duas. Uma linha por profissional: "Cadastrar" (sem contrato), "Rescisão" e "Editar"
   (vigente), "Desligado em" e "Ver rescisão" (encerrado), todos pílulas; as que navegam
   são `PilulaLink`.
   Cadastrar e editar abrem em janela; excluir confirma no rodapé da própria janela,
   com a consequência escrita (nada de janela por cima de janela).
-- **`/clinicas/:id/folha/rescisoes/:vinculoId`**: desligamento à esquerda (data, motivo,
+- **`/clinicas/:id/pagamentos/rescisoes/:vinculoId`**: desligamento à esquerda (data, motivo,
   aviso indenizado só nos motivos com aviso, FGTS só nos com multa) e o recibo em poço à
   direita. Uma ação por vez: "Calcular" (neumórfico) e, com a conta na tela, "Registrar
   rescisão" (tecla 3D); mexer num campo apaga a conta. Registrada: a conta, "Recalcular" e
@@ -176,7 +182,7 @@ e o décimo terceiro é lançado como provento do mês, sem separar primeira e s
 
 O RF27 pede "inserir informações para calcular rescisões contratuais (saldo de salário, aviso
 prévio, férias proporcionais e multa rescisória)": os quatro valores da `Rescisao` do
-diagrama. A tela fica em `/clinicas/:id/folha/rescisoes/:vinculoId`, e a rescisão é do CONTRATO
+diagrama. A tela fica em `/clinicas/:id/pagamentos/rescisoes/:vinculoId`, e a rescisão é do CONTRATO
 (um por contrato), endereçada pelo vínculo como o contrato.
 
 **O que entra é o que a pessoa sabe; o que sai é conta.** Entram a data, o motivo, se o

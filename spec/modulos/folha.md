@@ -30,6 +30,9 @@ Profissional com a permissão Folha na clínica, e o responsável (que tem todas
 
 ## Regras
 
+- **Nome na tela:** "Pagamentos" (item do menu, título e permissão no editor de cargos;
+  20/10/2026). Não confundir com o módulo `pagamentos.md`, que é a cobrança do
+  acompanhamento ao paciente.
 - **Quem vê:** só a permissão Folha ou o responsável. Quem é da clínica sem a permissão
   recebe 403; quem não é, 404. O item "Folha" do painel some para quem não pode.
 - **O servidor faz toda conta**, em `BigDecimal`, arredondando meio centavo para cima uma

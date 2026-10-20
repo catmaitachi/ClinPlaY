@@ -46,7 +46,7 @@ export function RescisaoPage() {
   if (!painel) return null;
   if (!painel.folha) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
 
-  const voltar = `/clinicas/${clinicaId}/folha/contratos`;
+  const voltar = `/clinicas/${clinicaId}/pagamentos/contratos`;
   const f = contratos.dados?.find((x) => x.vinculoId === vinculoId);
   const registrada = rescisoes.dados?.find((r) => r.vinculoId === vinculoId) ?? null;
   const carregando = contratos.carregando || rescisoes.carregando;
@@ -273,7 +273,7 @@ function ConfirmarDesfazer({ aberto, nome, aoFechar, desfazer, aoConcluir }: { a
     <Dialogo aberto={aberto} titulo="Desfazer a rescisão" aoFechar={aoFechar}>
       <div className={form.janela}>
         <p className={form.consequencia}>
-          O contrato de {nome.split(' ')[0]} volta a vigorar. O contracheque do mês do desligamento não volta sozinho: abra a folha daquele mês de novo para incluí-lo.
+          O contrato de {nome.split(' ')[0]} volta a vigorar. O contracheque do mês do desligamento não volta sozinho: abra os pagamentos daquele mês de novo para incluí-lo.
         </p>
         {erro && <Callout tom="erro">{erro}</Callout>}
         <AcoesDoDialogo>

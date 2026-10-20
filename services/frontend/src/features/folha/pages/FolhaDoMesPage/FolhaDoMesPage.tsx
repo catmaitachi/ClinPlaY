@@ -46,7 +46,7 @@ export function FolhaDoMesPage() {
   if (!painel.folha) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
 
   async function abrir() {
-    const r = await abertura.executar(() => abrirFolha(clinicaId, competencia), `Folha de ${nomeDaCompetencia(competencia)} aberta.`);
+    const r = await abertura.executar(() => abrirFolha(clinicaId, competencia), `Pagamentos de ${nomeDaCompetencia(competencia)} abertos.`);
     if (r.ok) {
       folhas.recarregar();
       detalhe.recarregar();
@@ -63,7 +63,7 @@ export function FolhaDoMesPage() {
           à direita, a situação do mês, a ação de completar a folha e o botão que leva à
           página de Contratos. */}
       <BarraDaAba
-        titulo="Folha"
+        titulo="Pagamentos"
         aoLadoDoTitulo={<SeletorDeCompetencia competencia={competencia} limite={mudarCompetencia(competenciaAtual(), 1)} aoMudar={setCompetencia} />}
       >
         {resumo && (
@@ -76,7 +76,7 @@ export function FolhaDoMesPage() {
             {abertura.enviando ? 'Atualizando…' : 'Incluir contratos novos'}
           </Pilula>
         )}
-        <PilulaLink icone="contract" to={`/clinicas/${clinicaId}/folha/contratos`}>
+        <PilulaLink icone="contract" to={`/clinicas/${clinicaId}/pagamentos/contratos`}>
           Contratos
         </PilulaLink>
       </BarraDaAba>
@@ -86,7 +86,7 @@ export function FolhaDoMesPage() {
         <Callout tom="erro" role="alert">
           {abertura.erro}{' '}
           {abertura.erro.includes('contrato') && (
-            <Link to={`/clinicas/${clinicaId}/folha/contratos`} className={styles.linkNoAviso}>
+            <Link to={`/clinicas/${clinicaId}/pagamentos/contratos`} className={styles.linkNoAviso}>
               Ver contratos
             </Link>
           )}
@@ -98,17 +98,17 @@ export function FolhaDoMesPage() {
 
       {folhas.dados && !resumo && (
         <div className={styles.vazio}>
-          <p className={styles.vazioTexto}>A folha de {nomeDaCompetencia(competencia)} ainda não foi aberta.</p>
+          <p className={styles.vazioTexto}>Os pagamentos de {nomeDaCompetencia(competencia)} ainda não foram abertos.</p>
           <Button type="button" variant="primary" inline onClick={() => void abrir()} disabled={abertura.enviando}>
-            {abertura.enviando ? 'Abrindo…' : 'Abrir a folha'}
+            {abertura.enviando ? 'Abrindo…' : 'Abrir o mês'}
           </Button>
         </div>
       )}
 
-      {resumo?.fechada && <Callout tom="info">Esta folha foi fechada e não aceita mais alterações.</Callout>}
+      {resumo?.fechada && <Callout tom="info">Este mês foi fechado e não aceita mais alterações.</Callout>}
 
       {(folhas.carregando || (resumo && detalhe.carregando && !folha)) && (
-        <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando a folha" />
+        <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando os pagamentos" />
       )}
       {detalhe.erro && <Callout tom="erro">{detalhe.erro}</Callout>}
 
@@ -127,7 +127,7 @@ export function FolhaDoMesPage() {
           </li>
           {folha.contracheques.map((c) => (
             <li key={c.id}>
-              <Link to={`/clinicas/${clinicaId}/folha/${folha.id}/contracheques/${c.id}`} className={secoes.registro}>
+              <Link to={`/clinicas/${clinicaId}/pagamentos/${folha.id}/contracheques/${c.id}`} className={secoes.registro}>
                 <span className={secoes.avatar} aria-hidden="true">
                   <RetratoDoPaciente nome={c.funcionario.nome} avatar={c.funcionario.avatar} />
                 </span>
@@ -152,7 +152,7 @@ export function FolhaDoMesPage() {
           ))}
           <li className={`${secoes.registro} ${styles.total}`}>
             <span className={styles.rotuloDoTotal}>
-              Total da folha, {folha.contracheques.length} {folha.contracheques.length === 1 ? 'pessoa' : 'pessoas'}
+              Total do mês, {folha.contracheques.length} {folha.contracheques.length === 1 ? 'pessoa' : 'pessoas'}
             </span>
             <span className={`${secoes.coluna} ${styles.dinheiro}`}>
               <Valor valor={total('totalProventos')} sinal="mais" />
@@ -169,7 +169,7 @@ export function FolhaDoMesPage() {
 
       {folha && folha.contracheques.length === 0 && (
         <p className={secoes.vazio}>
-          Ninguém nesta folha. <ButtonLink to={`/clinicas/${clinicaId}/folha/contratos`} variant="link" inline>Cadastre os contratos</ButtonLink> e inclua de novo.
+          Ninguém neste mês. <ButtonLink to={`/clinicas/${clinicaId}/pagamentos/contratos`} variant="link" inline>Cadastre os contratos</ButtonLink> e inclua de novo.
         </p>
       )}
     </div>

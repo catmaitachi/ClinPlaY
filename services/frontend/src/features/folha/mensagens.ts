@@ -7,16 +7,16 @@ import { mensagemDeErro } from '../clinicas/api';
  * líquido negativo, que só o servidor sabe e que transformam um aviso numa instrução.
  */
 const MENSAGENS: Record<string, string> = {
-  FOLHA_NAO_ENCONTRADA: 'Esta folha não está mais disponível. Atualize a página.',
+  FOLHA_NAO_ENCONTRADA: 'Estes pagamentos não estão mais disponíveis. Atualize a página.',
   CONTRACHEQUE_NAO_ENCONTRADO: 'Este contracheque não está mais disponível. Atualize a página.',
   LANCAMENTO_NAO_ENCONTRADO: 'Este lançamento já saiu do contracheque. Atualize a página.',
   CONTRATO_NAO_ENCONTRADO: 'Esta pessoa não tem contrato de trabalho na clínica.',
-  FOLHA_FECHADA: 'Esta folha já foi fechada e não aceita mais alterações.',
+  FOLHA_FECHADA: 'Este mês já foi fechado e não aceita mais alterações.',
   COMPETENCIA_INVALIDA: 'Escolha uma competência entre janeiro de 2000 e o mês que vem.',
-  SEM_CONTRATOS: 'Nenhum contrato vigora neste mês. Cadastre os contratos antes de abrir a folha.',
+  SEM_CONTRATOS: 'Nenhum contrato vigora neste mês. Cadastre os contratos antes de abrir o mês.',
   CATEGORIA_INVALIDA: 'Esta categoria não pertence a este tipo de lançamento.',
   DESCRICAO_OBRIGATORIA: 'Descreva o lançamento: "outro" sozinho não diz o que ele é.',
-  CONTRATO_EM_USO: 'Este contrato já entrou numa folha e não pode ser excluído.',
+  CONTRATO_EM_USO: 'Este contrato já entrou nos pagamentos de um mês e não pode ser excluído.',
   ADMISSAO_INVALIDA: 'A admissão precisa ser uma data entre 1950 e o ano que vem.',
   CONTRATO_ENCERRADO: 'Este contrato foi encerrado por rescisão. Para alterá-lo, desfaça a rescisão antes.',
   RESCISAO_NAO_ENCONTRADA: 'Este contrato não tem rescisão registrada. Atualize a página.',
