@@ -1,0 +1,249 @@
+/*
+ * Padrões compartilhados pelas telas da área clínica.
+ *
+ * Os de lista (barra de busca, tabela, painel, confirmação) são OS MESMOS da
+ * administração e vêm de lá por `composes`, para as duas áreas não divergirem na
+ * primeira mudança. Quando uma terceira área precisar deles, o lugar é o design
+ * system, e esta ponte some.
+ */
+.pilha { composes: pilha from '../admin/admin.module.css'; }
+.barra { composes: barra from '../admin/admin.module.css'; }
+.busca { composes: busca from '../admin/admin.module.css'; }
+.painel { composes: painel from '../admin/admin.module.css'; }
+/* No máximo DUAS colunas, e não o `auto-fit` sem teto do admin: "largura sobrando vira
+   respiro, não mais colunas" (`docs/claude/landing.md`, "Formulário é sequência"). A
+   coluna mínima é a maior entre 16rem e metade da linha, então a terceira nunca cabe. */
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 16rem), calc(50% - var(--cp-space-5))), 1fr));
+  gap: var(--cp-space-5);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.cabecalho { composes: cabecalho from '../admin/admin.module.css'; }
+.titulo { composes: titulo from '../admin/admin.module.css'; }
+.nota { composes: nota from '../admin/admin.module.css'; }
+.acoes { composes: acoes from '../admin/admin.module.css'; }
+.perigo { composes: perigo from '../admin/admin.module.css'; }
+.confirmacao { composes: confirmacao from '../admin/admin.module.css'; }
+.rolagem { composes: rolagem from '../admin/admin.module.css'; }
+.tabela { composes: tabela from '../admin/admin.module.css'; }
+.nome { composes: nome from '../admin/admin.module.css'; }
+.email { composes: email from '../admin/admin.module.css'; }
+.situacao { composes: situacao from '../admin/admin.module.css'; }
+.checkbox { composes: checkbox from '../admin/admin.module.css'; }
+.vazio { composes: vazio from '../admin/admin.module.css'; }
+.mobileResumo { composes: mobileResumo from '../admin/admin.module.css'; }
+.colunaExtra { composes: colunaExtra from '../admin/admin.module.css'; }
+
+/* ---- Seção de formulário: o cartão branco com título em versalete dos protótipos.
+       Flat, porque a seção só agrupa; quem se manipula são os campos dentro dela. ---- */
+.secao {
+  display: grid;
+  gap: var(--cp-space-5);
+  padding: var(--cp-space-5);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  min-width: 0;
+}
+.secaoTitulo {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cp-text-soft);
+}
+.secaoCabecalho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cp-space-4); }
+
+/* Formulário em duas colunas quando cabe (conteúdo + resumo), uma quando não cabe.
+   `minmax(min(100%, …))` em vez de media query: a grade se resolve sozinha. */
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--cp-space-5);
+  align-items: start;
+}
+.formulario.semMoldura, .semMoldura { border: 0; padding: 0; margin: 0; min-width: 0; }
+.principal { display: grid; gap: var(--cp-space-5); min-width: 0; grid-column: span 2; }
+.lateral { display: grid; gap: var(--cp-space-5); min-width: 0; }
+@container (max-width: 46rem) { .principal { grid-column: auto; } }
+
+/* Barra de título de página com as ações à direita (Cancelar / Criar). */
+.topo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--cp-space-4); }
+.topo h2 { margin: 0; color: var(--cp-ink); font-size: var(--cp-step-3); line-height: var(--cp-leading-3); letter-spacing: var(--cp-tracking-3); }
+.trilha { margin: var(--cp-space-1) 0 0; color: var(--cp-text-soft); font-size: var(--cp-step--1); }
+.trilha a { color: inherit; }
+
+/* ---- Grade de cartões (clínicas, biblioteca) ---- */
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--cp-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cartao {
+  display: grid;
+  gap: var(--cp-space-3);
+  align-content: start;
+  height: 100%;
+  padding: var(--cp-space-4);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  color: var(--cp-text);
+  text-decoration: none;
+  min-width: 0;
+}
+/* Hover só no que leva a algum lugar (regra "Hover não mente"). */
+@media (hover: hover) and (pointer: fine) {
+  a.cartao:hover { border-color: var(--cp-primary); box-shadow: var(--cp-neu-xs); }
+}
+a.cartao:focus-visible { outline: none; box-shadow: var(--cp-ring-focus); }
+.cartaoTitulo { margin: 0; color: var(--cp-ink); font-size: var(--cp-step-1); font-weight: 800; overflow-wrap: anywhere; }
+.meta { margin: 0; color: var(--cp-text-soft); font-size: var(--cp-step--1); overflow-wrap: anywhere; }
+
+/* Etiquetas de leitura (flat): região, séries, situação. */
+.etiquetas { display: flex; flex-wrap: wrap; gap: var(--cp-space-2); margin: 0; padding: 0; list-style: none; }
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--cp-radius-pill);
+  padding: var(--cp-space-1) var(--cp-space-3);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+}
+.etiquetaForte { composes: etiqueta; background: var(--cp-bg); color: var(--cp-primary-text); border: 1px solid var(--cp-primary); }
+
+/* Palco do vídeo: 16:9 reservado antes de a miniatura carregar (sem salto de layout). */
+.midia {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: var(--cp-text-soft);
+}
+.midia img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---- Filtros em pílula (Todos / Ombro / Joelho …) ---- */
+.chips { display: flex; flex-wrap: wrap; gap: var(--cp-space-2); }
+.chip {
+  min-height: var(--cp-touch-target);
+  padding: var(--cp-space-2) var(--cp-space-4);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  font: inherit;
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  cursor: pointer;
+}
+/* Marcado = tecla afundada com o texto da marca, o mesmo `.selecionado` da navegação do
+   admin. Verde cheio com texto branco fica abaixo do AA nesse tamanho. */
+.chip[aria-pressed='true'] { background: var(--cp-bg-sunken); border-color: var(--cp-primary); color: var(--cp-primary-text); box-shadow: var(--cp-neu-inset); }
+.chip:focus-visible { outline: none; box-shadow: var(--cp-ring-focus); }
+@media (hover: hover) and (pointer: fine) {
+  .chip[aria-pressed='false']:hover { box-shadow: var(--cp-neu-xs); color: var(--cp-ink); }
+}
+
+/* ---- Lista ordenada editável (passo a passo, plano de exercícios) ---- */
+.lista { display: grid; gap: var(--cp-space-3); margin: 0; padding: 0; list-style: none; }
+.itemLista { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--cp-space-3); align-items: end; }
+.numero {
+  display: inline-grid;
+  place-items: center;
+  width: var(--cp-touch-target);
+  height: var(--cp-touch-target);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-ink);
+  font-weight: 800;
+}
+.botoesItem { display: flex; gap: var(--cp-space-1); }
+.botoesItem button { margin-bottom: 0; }
+
+/* Linha do plano de exercícios: o exercício em cima, os ajustes embaixo. */
+.prescricao {
+  display: grid;
+  gap: var(--cp-space-4);
+  padding: var(--cp-space-4);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg);
+}
+.prescricaoCampos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--cp-space-4); }
+
+/* Dias da semana: sete alternâncias. São checkboxes de verdade, desenhados como teclas:
+   o dia marcado é a tecla que ficou pressionada. */
+.dias { border: 0; margin: 0; padding: 0; min-width: 0; }
+.dias legend { padding: 0; margin-bottom: 6px; font-size: var(--cp-step--1); font-weight: 800; color: var(--cp-text); }
+.diasLista { display: flex; flex-wrap: wrap; gap: var(--cp-space-2); }
+.dia {
+  display: inline-grid;
+  place-items: center;
+  width: var(--cp-touch-target);
+  height: var(--cp-touch-target);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-md);
+  background: var(--cp-bg);
+  color: var(--cp-text-soft);
+  font-weight: 800;
+  cursor: pointer;
+}
+.dia:has(input:checked) { background: var(--cp-bg-sunken); border-color: var(--cp-primary); color: var(--cp-primary-text); box-shadow: var(--cp-neu-inset); }
+.dia:has(input:focus-visible) { box-shadow: var(--cp-ring-focus); }
+
+/* Resumo lateral (dl de pares rótulo/valor). */
+.resumo { display: grid; gap: var(--cp-space-3); margin: 0; }
+.resumo div { display: flex; justify-content: space-between; gap: var(--cp-space-4); }
+.resumo dt { color: var(--cp-text-soft); }
+.resumo dd { margin: 0; color: var(--cp-ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* Pessoa (avatar + nome + detalhe), usada em listas de membros e no paciente escolhido. */
+.pessoa { display: flex; align-items: center; gap: var(--cp-space-3); min-width: 0; }
+.avatar {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--cp-text-soft);
+  font-weight: 800;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Histórico: linha do tempo curta. */
+.eventos { display: grid; gap: var(--cp-space-3); margin: 0; padding: 0; list-style: none; }
+.eventos li { display: grid; gap: var(--cp-space-1); color: var(--cp-text); }
+.eventos time { color: var(--cp-text-soft); font-size: var(--cp-step--1); }
+
+/* Zona de exclusão: o mesmo tom de perigo da confirmação do admin. */
+.zona {
+  display: grid;
+  gap: var(--cp-space-4);
+  padding: var(--cp-space-5);
+  border: 1px dashed var(--cp-danger-border);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+}
+.zona h3 { margin: 0; color: var(--cp-ink); font-size: var(--cp-step-1); }
+.zona p { margin: 0; color: var(--cp-text-soft); }
+
+.link { color: var(--cp-primary-text); font-weight: 800; }
+.codigo { font-weight: 800; color: var(--cp-ink); overflow-wrap: anywhere; }

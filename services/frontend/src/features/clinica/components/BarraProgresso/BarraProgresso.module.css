@@ -1,0 +1,28 @@
+.barra { display: grid; gap: var(--cp-space-2); min-width: 0; }
+
+.cabecalho {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--cp-space-3);
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+}
+.cabecalho strong { color: var(--cp-ink); font-variant-numeric: tabular-nums; }
+
+/* O trilho é um poço (o que RECEBE conteúdo) e o preenchimento é a cor da marca. Os três
+   pseudo-elementos são necessários: WebKit pinta o fundo e o valor em peças separadas, e o
+   Firefox só tem a do valor. */
+.trilho {
+  appearance: none;
+  width: 100%;
+  height: 0.5rem;
+  border: 0;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  overflow: hidden;
+}
+.trilho::-webkit-progress-bar { background: transparent; }
+.trilho::-webkit-progress-value { background: var(--cp-primary); border-radius: var(--cp-radius-pill); }
+.trilho::-moz-progress-bar { background: var(--cp-primary); border-radius: var(--cp-radius-pill); }

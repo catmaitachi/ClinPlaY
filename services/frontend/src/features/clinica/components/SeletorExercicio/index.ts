@@ -1,0 +1,1 @@
+export { SeletorExercicio } from './SeletorExercicio';

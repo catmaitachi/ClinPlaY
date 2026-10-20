@@ -1,0 +1,1 @@
+export { SecaoHistoricoClinica } from './SecaoHistoricoClinica';

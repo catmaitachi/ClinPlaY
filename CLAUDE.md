@@ -22,9 +22,11 @@ commit. Módulo novo: leia o plano dele antes de escrever código.
 | `/admin`, `CabecalhoApp`, tabelas, paginação, cache, gráfico | `docs/claude/admin-e-listas.md` |
 | Tokens, tipografia, hover, raio, material, `Bezel`, skills de design | `docs/claude/design-system.md` |
 | React Compiler, `npm run doctor`, linha de base de achados | `docs/claude/react-compiler-e-doctor.md` |
-| Spring, Supabase, e-mail, FKs, RLS, Storage, pendências do painel | `docs/claude/auth-e-supabase.md` |
+| Spring, Supabase, e-mail, FKs, RLS, Storage, sessões e dispositivos, pendências do painel | `docs/claude/auth-e-supabase.md` |
 | Demonstração (`/demo`, `?demo=`), API de demonstração, perfis de teste, `lib/modulos.ts` | `docs/claude/demo.md` |
 | Painel do profissional (`/clinicas/{id}/…`), menu lateral, trilho ao vivo, seletor de clínica | `docs/claude/painel-profissional.md` |
+| Regras de clínica, vínculo, exercício e acompanhamento herdadas da branch da clínica (a spec vence onde divergir) | `docs/claude/clinica-exercicios-tratamentos.md` |
+| Folha de pagamento (contratos, descontos, benefícios, rescisões), item Folha do painel | `docs/claude/folha-de-pagamento.md` |
 
 ---
 

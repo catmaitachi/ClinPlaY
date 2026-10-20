@@ -1,0 +1,1 @@
+export { RescisoesPage } from './RescisoesPage';

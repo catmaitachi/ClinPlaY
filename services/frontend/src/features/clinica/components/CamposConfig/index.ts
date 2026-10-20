@@ -1,0 +1,1 @@
+export { CamposConfig } from './CamposConfig';

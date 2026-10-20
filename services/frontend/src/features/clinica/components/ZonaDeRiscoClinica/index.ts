@@ -1,0 +1,1 @@
+export { ZonaDeRiscoClinica } from './ZonaDeRiscoClinica';

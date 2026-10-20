@@ -1,0 +1,1 @@
+export { CartaoContracheque } from './CartaoContracheque';
