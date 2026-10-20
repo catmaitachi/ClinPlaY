@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Pilula, PilulaLink } from '../../../../components/ui/Pilula/Pilula';
 import { Valor } from '../../../../components/ui/Valor/Valor';
 import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import { useAcao } from '../../../../hooks/useAcao';
@@ -11,7 +12,6 @@ import { RetratoDoPaciente } from '../../../clinicas/components/RetratoDoPacient
 import { useClinicaAberta } from '../../../clinicas/contexto';
 import secoes from '../../../clinicas/pages/secoes.module.css';
 import { abrirFolha, caminhoFolhas } from '../../api';
-import { AbasDaFolha } from '../../components/AbasDaFolha/AbasDaFolha';
 import { SeletorDeCompetencia } from '../../components/SeletorDeCompetencia/SeletorDeCompetencia';
 import { competenciaAtual, mudarCompetencia, nomeDaCompetencia } from '../../formato';
 import { mensagemDaFolha } from '../../mensagens';
@@ -24,7 +24,7 @@ import styles from '../folha.module.css';
  * A competência é escolhida por setas (o mês corrente primeiro). Mês sem folha mostra o
  * vazio com a única ação possível, "Abrir a folha", como tecla 3D: é a ação principal da
  * tela quando ela existe. Abrir de novo um mês já aberto inclui quem foi contratado depois
- * (o servidor completa), e por isso a ação continua ao alcance, discreta, como `link`.
+ * (o servidor completa): é a pílula "Incluir contratos novos" da barra.
  *
  * Os valores vêm prontos do servidor: a tela não refaz conta nenhuma.
  */
@@ -59,11 +59,10 @@ export function FolhaDoMesPage() {
 
   return (
     <div className={secoes.pagina}>
+      {/* O painel de controle numa linha só, como o da Agenda: o nome e, à direita, o
+          mês com a situação dele, a ação de completar a folha e, por último, o botão que leva
+          à página de Contratos. */}
       <BarraDaAba titulo="Folha">
-        <AbasDaFolha clinicaId={clinicaId} />
-      </BarraDaAba>
-
-      <div className={styles.faixa}>
         <SeletorDeCompetencia competencia={competencia} limite={mudarCompetencia(competenciaAtual(), 1)} aoMudar={setCompetencia} />
         {resumo && (
           <span className={styles.situacao} data-tom={resumo.fechada ? undefined : 'ok'}>
@@ -71,11 +70,14 @@ export function FolhaDoMesPage() {
           </span>
         )}
         {resumo && !resumo.fechada && (
-          <Button type="button" variant="link" inline onClick={() => void abrir()} disabled={abertura.enviando} className={styles.depois}>
+          <Pilula icone="person_add" onClick={() => void abrir()} disabled={abertura.enviando}>
             {abertura.enviando ? 'Atualizando…' : 'Incluir contratos novos'}
-          </Button>
+          </Pilula>
         )}
-      </div>
+        <PilulaLink icone="contract" to={`/clinicas/${clinicaId}/folha/contratos`}>
+          Contratos
+        </PilulaLink>
+      </BarraDaAba>
 
       {folhas.erro && <Callout tom="erro">{folhas.erro}</Callout>}
       {abertura.erro && (

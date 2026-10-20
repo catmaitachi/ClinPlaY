@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Button } from '../../../../components/ui/Button/Button';
 import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Pilula } from '../../../../components/ui/Pilula/Pilula';
 import { LineChart, type PontoDaLinha } from '../../../../components/ui/LineChart/LineChart';
@@ -215,15 +214,7 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
       </div>
 
       <Dialogo aberto={janela === 'execucoes'} titulo={`Execuções de ${p.exercicio.nome}`} largura="largo" aoFechar={fechar}>
-        <div className={styles.painel}>
-          {novas.length > 1 && aoVer && (
-            <Button type="button" variant="link" inline size="sm" disabled={vendo} onClick={() => aoVer(novas.map((e) => e.id))} className={styles.todas}>
-              <Simbolo nome="check" tamanho={1.05} />
-              Marcar as {novas.length} como vistas
-            </Button>
-          )}
-          <ListaDeExecucoes execucoes={minhas} aoVer={aoVer && ((id) => aoVer([id]))} semExercicio />
-        </div>
+        <ListaDeExecucoes execucoes={minhas} aoVer={aoVer && ((id) => aoVer([id]))} aoVerTodas={aoVer} enviando={vendo} semExercicio />
       </Dialogo>
     </article>
   );

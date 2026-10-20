@@ -21,10 +21,14 @@ saiu. A folha é um item do menu do painel, "Folha" (ícone `payments`), que apa
 o painel traz a seção `folha` (permissão Folha ou responsável); a rota sem permissão manda
 para Acompanhamentos. Sem mapa de áreas e sem "Em breve": o que não existe não aparece.
 
-- **`/clinicas/:id/folha`**: a folha do mês. Competência por setas, na URL (`?mes=`), até o
-  mês que vem. Mês sem folha é um poço com a tecla 3D "Abrir a folha"; aberto, uma linha
-  por contracheque (benefícios, descontos e líquido em colunas, algarismos tabulares) e a
-  linha do total. "Incluir contratos novos" (link) abre de novo, que completa.
+- **`/clinicas/:id/folha`**: a página Folha. O painel de controle é uma linha só, como o
+  da Agenda: o título, o mês por setas (na URL, `?mes=`, até o mês que vem, no mesmo
+  desenho do seletor da Agenda), a situação, a pílula "Incluir contratos novos" (abre de
+  novo, que completa) e, por último, a pílula "Contratos", que leva à outra página. A
+  ação fica à esquerda do que troca de vista, na Folha e na Agenda ("Hoje" antes do
+  "Minhas | Da equipe"). Mês sem folha é um poço com a tecla 3D "Abrir a folha"; aberto,
+  uma linha por contracheque (benefícios, descontos e líquido em colunas, algarismos
+  tabulares) e a linha do total.
 - **`/clinicas/:id/folha/:folhaId/contracheques/:id`**: o contracheque, no molde dos
   detalhes do painel. Resumo na ficha lateral (líquido em destaque); no corpo, os blocos
   "Benefícios e adicionais" e "Descontos". Cada lançamento mostra a conta
@@ -32,8 +36,11 @@ para Acompanhamentos. Sem mapa de áreas e sem "Em breve": o que não existe nã
   (no fim do bloco) também. Uma janela por vez. Erro de valor (teto, líquido negativo)
   aparece embaixo do campo. Remover troca o rodapé da janela por "Remover este
   lançamento?", sem a tecla 3D ao lado do vermelho.
-- **`/clinicas/:id/folha/contratos`**: uma linha por profissional: "Cadastrar" (sem
-  contrato), "Editar" e "Rescisão" (vigente), "Desligado em" e "Ver rescisão" (encerrado).
+- **`/clinicas/:id/folha/contratos`**: a página Contratos (o menu continua em "Folha").
+  Barra com busca por nome ou cargo e a pílula "Folha" para voltar; não há switch entre
+  as duas. Uma linha por profissional: "Cadastrar" (sem contrato), "Rescisão" e "Editar"
+  (vigente), "Desligado em" e "Ver rescisão" (encerrado), todos pílulas; as que navegam
+  são `PilulaLink`.
   Cadastrar e editar abrem em janela; excluir confirma no rodapé da própria janela,
   com a consequência escrita (nada de janela por cima de janela).
 - **`/clinicas/:id/folha/rescisoes/:vinculoId`**: desligamento à esquerda (data, motivo,

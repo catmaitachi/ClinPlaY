@@ -304,3 +304,7 @@ segue `AcoesDoDialogo` (link de cancelar antes, tecla 3D por último, ação des
 rodapé dela, não abre outra por cima. Ficam no lugar: confirmação curta de uma ação
 (sem campos), menus de navegação (seletor de clínica, menu do usuário) e seções que
 recolhem (o trilho ao vivo).
+
+`Pilula` tem a irmã `PilulaLink` (20/10/2026): a mesma peça quando o gesto é navegar
+("Rescisão", "Contratos", "Folha"), um `<Link>` que abre em nova aba e é anunciado como
+link. Botão que navega, não: ver `ButtonLink` no `CLAUDE.md`.

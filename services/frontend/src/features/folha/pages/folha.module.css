@@ -6,14 +6,6 @@
  * o olho compara pelas casas, e casas desalinhadas obrigam a ler número por número.
  */
 
-/* A faixa da competência: o mês, a situação e a ação discreta de completar a folha. */
-.faixa {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cp-space-3) var(--cp-space-5);
-}
-
 .situacao {
   padding: var(--cp-space-1) var(--cp-space-3);
   border-radius: var(--cp-radius-pill);
@@ -26,10 +18,6 @@
 .situacao[data-tom='ok'] {
   background: var(--cp-tag-bg);
   color: var(--cp-tag-text);
-}
-
-.depois {
-  margin-inline-start: auto;
 }
 
 .linkNoAviso {

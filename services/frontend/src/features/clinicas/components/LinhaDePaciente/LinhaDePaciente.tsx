@@ -130,6 +130,7 @@ export function LinhaDePaciente({ a, clinicaId, hoje, aberto, aoAbrir, aoConclui
         <Dialogo
           aberto={aberto === acao.painel}
           titulo={acao.painel === 'feedback' ? `Feedbacks de ${a.paciente.nome}` : `Marcar consulta com ${a.paciente.nome}`}
+          largura={acao.painel === 'feedback' ? 'largo' : 'estreito'}
           aoFechar={() => aoAbrir(null)}
         >
           {acao.painel === 'feedback' && <FeedbacksNovos feedbacks={a.feedbacksNovos} aoVer={(ids) => void ver(ids)} enviando={vistos.enviando} erro={vistos.erro} />}

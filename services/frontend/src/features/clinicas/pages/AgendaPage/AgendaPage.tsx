@@ -44,7 +44,7 @@ export function AgendaPage() {
 
   return (
     <div className={styles.pagina}>
-      {/* O painel de controle da aba: o nome e, à direita, o mês, de quem são as consultas e o "Hoje". */}
+      {/* O painel de controle da aba: o nome e, à direita, o mês, o "Hoje" e, por último, o switch de quem são as consultas. */}
       <BarraDaAba titulo="Agenda">
         <div className={styles.mes}>
           <button type="button" className={styles.navegar} onClick={() => andar(-1)} aria-label="Mês anterior">
@@ -57,6 +57,16 @@ export function AgendaPage() {
             <Simbolo nome="chevron_right" tamanho={1.3} />
           </button>
         </div>
+        <button
+          type="button"
+          className={styles.hoje}
+          onClick={() => {
+            setMes({ ano: Number(hoje.slice(0, 4)), mes: Number(hoje.slice(5, 7)) - 1 });
+            setSelecionado(hoje);
+          }}
+        >
+          Hoje
+        </button>
         {painel.agendaDaEquipe && (
           <Segmentado<Escopo>
             legenda="Consultas"
@@ -70,16 +80,6 @@ export function AgendaPage() {
             compacto
           />
         )}
-        <button
-          type="button"
-          className={styles.hoje}
-          onClick={() => {
-            setMes({ ano: Number(hoje.slice(0, 4)), mes: Number(hoje.slice(5, 7)) - 1 });
-            setSelecionado(hoje);
-          }}
-        >
-          Hoje
-        </button>
       </BarraDaAba>
 
       <CalendarioDoMes ano={mes.ano} mes={mes.mes} consultas={consultas} hoje={hoje} selecionado={selecionado} aoSelecionar={setSelecionado} />

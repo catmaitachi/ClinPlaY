@@ -142,11 +142,12 @@
   padding-top: var(--cp-space-6);
 }
 
-/* Embaixo do quadro, o botão das execuções deste exercício (abrem em janela). */
+/* Embaixo do quadro, centrado, o botão das execuções deste exercício (abrem em janela). */
 .rodape {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 0 var(--cp-space-6);
 }
 
@@ -180,14 +181,7 @@
   font-weight: 800;
 }
 
-.painel {
-  display: grid;
-  gap: var(--cp-space-2);
-}
 
-.todas {
-  justify-self: end;
-}
 
 .abrir:focus-visible {
   outline: none;

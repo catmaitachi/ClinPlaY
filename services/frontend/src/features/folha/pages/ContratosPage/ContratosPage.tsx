@@ -1,17 +1,16 @@
 import { useState, type CSSProperties } from 'react';
 import { Navigate } from 'react-router-dom';
-import { ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
-import { Pilula } from '../../../../components/ui/Pilula/Pilula';
+import { Pilula, PilulaLink } from '../../../../components/ui/Pilula/Pilula';
 import { Valor } from '../../../../components/ui/Valor/Valor';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { BarraDaAba } from '../../../clinicas/components/BarraDaAba/BarraDaAba';
 import { RetratoDoPaciente } from '../../../clinicas/components/RetratoDoPaciente/RetratoDoPaciente';
+import { combina } from '../../../clinicas/busca';
 import { useClinicaAberta } from '../../../clinicas/contexto';
 import secoes from '../../../clinicas/pages/secoes.module.css';
 import { caminhoContratos, excluirContrato, salvarContrato } from '../../api';
-import { AbasDaFolha } from '../../components/AbasDaFolha/AbasDaFolha';
 import { FormularioDeContrato } from '../../components/FormularioDeContrato/FormularioDeContrato';
 import { dataCurta } from '../../formato';
 import { mensagemDaFolha } from '../../mensagens';
@@ -30,6 +29,7 @@ export function ContratosPage() {
   const { painel, clinicaId } = aberta;
   const lista = useConsulta<Funcionario[]>(painel?.folha ? caminhoContratos(clinicaId) : null, mensagemDaFolha);
   const [editando, setEditando] = useState<string | null>(null);
+  const [busca, setBusca] = useState('');
   const [aviso, setAviso] = useState('');
 
   if (!painel) return null;
@@ -41,12 +41,15 @@ export function ContratosPage() {
     lista.recarregar();
     aberta.recarregar();
   };
+  const achados = lista.dados?.filter((f) => combina(busca, f.nome, f.contrato?.cargo)) ?? [];
   const rescisao = (vinculoId: string) => `/clinicas/${clinicaId}/folha/rescisoes/${vinculoId}`;
 
   return (
     <div className={secoes.pagina}>
-      <BarraDaAba titulo="Folha">
-        <AbasDaFolha clinicaId={clinicaId} />
+      <BarraDaAba titulo="Contratos" busca={{ rotulo: 'Buscar contratos', placeholder: 'Buscar pelo nome ou cargo', valor: busca, aoMudar: setBusca }}>
+        <PilulaLink icone="receipt_long" to={`/clinicas/${clinicaId}/folha`}>
+          Folha
+        </PilulaLink>
       </BarraDaAba>
 
       {lista.carregando && !lista.dados && <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando os contratos" />}
@@ -55,7 +58,9 @@ export function ContratosPage() {
         {aviso}
       </p>
 
-      {lista.dados && (
+      {lista.dados && achados.length === 0 && <p className={secoes.vazio}>Ninguém da equipe com essa busca.</p>}
+
+      {lista.dados && achados.length > 0 && (
         <ul
           className={secoes.tabela}
           style={{ '--modelo': '2.5rem minmax(0, 1.6fr) minmax(max-content, 1fr) minmax(max-content, 1fr) minmax(max-content, 1.4fr)' } as CSSProperties}
@@ -67,7 +72,7 @@ export function ContratosPage() {
             <span className={secoes.coluna}>Admissão</span>
             <span />
           </li>
-          {lista.dados.map((f) => {
+          {achados.map((f) => {
             const c = f.contrato;
             return (
               <li key={f.vinculoId}>
@@ -89,9 +94,9 @@ export function ContratosPage() {
                     )}
                     {c && !c.demissao && (
                       <>
-                        <ButtonLink to={rescisao(f.vinculoId)} variant="link" inline>
+                        <PilulaLink icone="work_off" to={rescisao(f.vinculoId)}>
                           Rescisão
-                        </ButtonLink>
+                        </PilulaLink>
                         <Pilula icone="edit" aria-haspopup="dialog" onClick={() => setEditando(f.vinculoId)}>
                           Editar
                         </Pilula>
@@ -100,9 +105,9 @@ export function ContratosPage() {
                     {c?.demissao && (
                       <>
                         <span className={secoes.chip}>Desligado em {dataCurta(c.demissao)}</span>
-                        <ButtonLink to={rescisao(f.vinculoId)} variant="link" inline>
+                        <PilulaLink icone="work_off" to={rescisao(f.vinculoId)}>
                           Ver rescisão
-                        </ButtonLink>
+                        </PilulaLink>
                       </>
                     )}
                   </span>
