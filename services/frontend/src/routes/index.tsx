@@ -205,8 +205,7 @@ export const routes: RouteObject[] = [
                 }),
               },
               /* Folha de pagamento (`docs/claude/folha-de-pagamento.md`): só com a permissão
-                 Folha ou o responsável; a página manda embora quem não tem. Contratos e
-                 rescisões abrem em janela na própria folha: seção do painel não tem submenu. */
+                 Folha ou o responsável; a página manda embora quem não tem. */
               {
                 path: 'folha',
                 lazy: async () => ({
@@ -214,9 +213,21 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                path: 'folha/contratos',
+                lazy: async () => ({
+                  Component: (await import('../features/folha/pages/ContratosPage/ContratosPage')).ContratosPage,
+                }),
+              },
+              {
                 path: 'folha/:folhaId/contracheques/:contrachequeId',
                 lazy: async () => ({
                   Component: (await import('../features/folha/pages/ContrachequePage/ContrachequePage')).ContrachequePage,
+                }),
+              },
+              {
+                path: 'folha/rescisoes/:vinculoId',
+                lazy: async () => ({
+                  Component: (await import('../features/folha/pages/RescisaoPage/RescisaoPage')).RescisaoPage,
                 }),
               },
               {

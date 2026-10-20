@@ -32,6 +32,11 @@
   margin-inline-start: auto;
 }
 
+.linkNoAviso {
+  color: inherit;
+  font-weight: 800;
+}
+
 /* Mês sem folha: o poço com a frase e a única ação, centrados. */
 .vazio {
   display: grid;
@@ -98,3 +103,25 @@
   font-weight: 700;
 }
 
+/* As ações da linha do contrato. Estreita, a linha desce para baixo do nome em vez de
+   espremer o nome em três linhas; larga, vira a última coluna, à direita. */
+.acoesDaLinha {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--cp-space-3) var(--cp-space-4);
+}
+
+@container tabela (min-width: 46rem) {
+  .acoesDaLinha {
+    grid-column: auto;
+    justify-content: flex-end;
+  }
+}
+
+.formularioNaLinha {
+  padding: var(--cp-space-4) 0 var(--cp-space-5);
+  border-bottom: 1px solid var(--cp-border-faint);
+}

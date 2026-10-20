@@ -32,17 +32,14 @@ para Acompanhamentos. Sem mapa de áreas e sem "Em breve": o que não existe nã
   abre o formulário no fim do bloco. Um formulário aberto por vez. Erro de valor (teto,
   líquido negativo) aparece embaixo do campo. Remover troca a barra inteira por "Remover
   este lançamento?", sem a tecla 3D ao lado do vermelho.
-- **Janela "Contratos"** (pílula na barra da Folha, com o número de quem está sem
-  contrato; `components/Contratos`). Não é aba nem rota: seção do painel não tem submenu
-  (`docs/claude/painel-profissional.md`). Uma linha por profissional: "Cadastrar" (sem
-  contrato), "Editar" e "Rescisão" (vigente), "Desligado em" e "Ver rescisão"
-  (encerrado). O formulário abre na linha; excluir confirma em diálogo.
-- **A rescisão é uma vista da mesma janela** ("Rescisão de Ana Prado", com "Contratos"
-  para voltar): desligamento à esquerda (data, motivo, aviso indenizado só nos motivos
-  com aviso, FGTS só nos com multa) e o recibo em poço à direita. Uma ação por vez:
-  "Calcular" (neumórfico) e, com a conta na tela, "Registrar rescisão" (tecla 3D); mexer
-  num campo apaga a conta. Registrada: a conta, "Recalcular" e "Desfazer rescisão" com
-  diálogo que avisa do contracheque que não volta sozinho.
+- **`/clinicas/:id/folha/contratos`**: uma linha por profissional: "Cadastrar" (sem
+  contrato), "Editar" e "Rescisão" (vigente), "Desligado em" e "Ver rescisão" (encerrado).
+  O formulário abre na linha; excluir confirma em diálogo.
+- **`/clinicas/:id/folha/rescisoes/:vinculoId`**: desligamento à esquerda (data, motivo,
+  aviso indenizado só nos motivos com aviso, FGTS só nos com multa) e o recibo em poço à
+  direita. Uma ação por vez: "Calcular" (neumórfico) e, com a conta na tela, "Registrar
+  rescisão" (tecla 3D); mexer num campo apaga a conta. Registrada: a conta, "Recalcular" e
+  "Desfazer rescisão" com diálogo que avisa do contracheque que não volta sozinho.
 
 Peças novas do design system nascidas aqui: `CampoNumerico` (número em português com a
 unidade dentro do campo, erro embaixo) e `Valor` (dinheiro com centavos em tom de apoio e
@@ -170,7 +167,7 @@ e o décimo terceiro é lançado como provento do mês, sem separar primeira e s
 
 O RF27 pede "inserir informações para calcular rescisões contratuais (saldo de salário, aviso
 prévio, férias proporcionais e multa rescisória)": os quatro valores da `Rescisao` do
-diagrama. A tela é uma vista da janela "Contratos" da Folha, e a rescisão é do CONTRATO
+diagrama. A tela fica em `/clinicas/:id/folha/rescisoes/:vinculoId`, e a rescisão é do CONTRATO
 (um por contrato), endereçada pelo vínculo como o contrato.
 
 **O que entra é o que a pessoa sabe; o que sai é conta.** Entram a data, o motivo, se o

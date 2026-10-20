@@ -46,13 +46,6 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
 - **Item de menu que o cargo não libera some**, não fica cinza. Quem decide é o
   servidor: o menu sai de `itensDoMenu(painel)`, que olha as seções que vieram.
   Rota de seção não liberada redireciona para Pacientes.
-- **Seção do menu não tem submenu** (pedido do Lucas, 19/10/2026). Nada de abas,
-  segmentos de navegação ou sub-rotas dentro de uma seção: o que é secundário à tela
-  abre em janela (`Dialogo`) a partir de uma pílula na barra da aba, como
-  "Convidar", "Novo acompanhamento" e "Contratos" na Folha. Um fluxo que tem passos
-  (a rescisão dentro de Contratos) troca de VISTA dentro da mesma janela, com um
-  link para voltar, e não abre uma segunda janela por cima. Continua valendo a
-  lista que leva a uma página de detalhe (paciente, exercício, contracheque).
 - **A ação do momento abre dentro da linha.** Nada de modal nem de tela nova para
   ler feedback ou marcar consulta. Resolvida, a lista troca por View Transition
   (`useListaComTransicao`), e a linha desliza para o bloco certo.
@@ -438,9 +431,9 @@ Retorno da décima rodada (18/10/2026):
 clínica aberta (`clinicaAtiva.ts`, `localStorage`), em Tratamentos, ou à primeira;
 sem clínica, mostra criar ou entrar. As seções: `tratamentos`, `agenda`,
 `pacientes`, `profissionais`, `exercicios`, `folha`, `historico`, `clinica`, `ao-vivo`, com
-`/:id` nas quatro primeiras listas que têm detalhe. A `folha` (19/10/2026) tem um
-detalhe, `folha/:folhaId/contracheques/:id`; contratos e rescisões abrem em janela
-na própria folha. O item aparece com a seção `folha` do painel (permissão
+`/:id` nas quatro primeiras listas que têm detalhe. A `folha` (19/10/2026) tem três
+filhas: `folha/contratos`, `folha/:folhaId/contracheques/:id` e
+`folha/rescisoes/:vinculoId`; o item aparece com a seção `folha` do painel (permissão
 Folha ou responsável). As telas estão em `docs/claude/folha-de-pagamento.md`. `/clinicas/nova` e
 `/clinicas/procurar` levam a `/dashboard` (criar e entrar viraram janelas).
 - **Aba Clínica** (até 19/10/2026, quando ganhou a cabeça de detalhe): as contagens levam às abas (Tratamentos sempre, porque todo
