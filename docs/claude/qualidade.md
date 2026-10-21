@@ -45,3 +45,4 @@ sozinho passa verde sem ter testado nada.
 | Data | Unidade | Integração | Observação |
 |---|---|---|---|
 | 19/10/2026 | 191 verdes | 38 verdes (9 classes) | Depois de trazer a `integra/geral`, renomear os pacotes e ligar o Flyway |
+| 20/10/2026 | 233 verdes | 41 verdes (8 classes) | A área clínica no contrato do painel: saíram os testes do front de teste, entraram `AreaClinicaIT` (11 fluxos), as regras do engajamento e os limites dos tempos |

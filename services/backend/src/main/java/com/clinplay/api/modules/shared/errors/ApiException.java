@@ -1,5 +1,7 @@
 package com.clinplay.api.modules.shared.errors;
 
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 
 import lombok.Getter;
@@ -15,11 +17,23 @@ public class ApiException extends RuntimeException {
 
     private final String codigo;
     private final HttpStatus status;
+    /** Erros por campo, para a tela mostrar embaixo de cada um; nulo quando não há. */
+    private final Map<String, String> campos;
 
     public ApiException(HttpStatus status, String codigo, String mensagem) {
+        this(status, codigo, mensagem, null);
+    }
+
+    public ApiException(HttpStatus status, String codigo, String mensagem, Map<String, String> campos) {
         super(mensagem);
         this.status = status;
         this.codigo = codigo;
+        this.campos = campos == null || campos.isEmpty() ? null : Map.copyOf(campos);
+    }
+
+    /** "Confira os campos.", com a frase de cada um: o mesmo erro que a demo devolve. */
+    public static ApiException campos(Map<String, String> campos) {
+        return new ApiException(HttpStatus.BAD_REQUEST, "DADOS_INVALIDOS", "Confira os campos.", campos);
     }
 
     public static ApiException perfilNaoEncontrado() {

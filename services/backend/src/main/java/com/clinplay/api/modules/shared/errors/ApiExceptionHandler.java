@@ -20,7 +20,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ErroResponse> tratarApi(ApiException e) {
         return ResponseEntity.status(e.getStatus())
-                .body(new ErroResponse(e.getCodigo(), e.getMessage()));
+                .body(new ErroResponse(e.getCodigo(), e.getMessage(), e.getCampos()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

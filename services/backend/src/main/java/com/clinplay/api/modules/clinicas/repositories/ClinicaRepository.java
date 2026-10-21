@@ -1,5 +1,6 @@
 package com.clinplay.api.modules.clinicas.repositories;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,5 +19,7 @@ public interface ClinicaRepository extends JpaRepository<Clinica, UUID> {
     boolean existsByCnpj(String cnpj);
 
     boolean existsByCnpjAndIdNot(String cnpj, UUID id);
+
+    List<Clinica> findByPublicaTrueOrderByNome();
 
 }

@@ -262,6 +262,49 @@ exercícios e fisioterapeuta responsável". Rotas `/clinicas/:id/meus-tratamento
   paciente, a lista e o detalhe com a configuração do tratamento (diferente da padrão do
   exercício). O React Doctor não acusou nada nos arquivos novos.
 
+### O backend serve o contrato do painel (20/10/2026)
+
+A área clínica do servidor passou a responder **exatamente** o contrato que as telas já
+liam da demo: `features/clinicas/types.ts` e `features/acompanhamentos/types.ts`, com as
+rotas e as regras de `lib/demo/servidor.ts`. A demo continua sendo a especificação
+executável; o servidor é a mesma coisa contra o banco. Plano:
+`~/.claude/plans/meu-colega-isaias-junto-frolicking-journal.md` (fatias 3 e 4).
+
+- **Saíram os controllers do front de teste** (`ClinicaController`, `EquipeController`,
+  `VinculoController`, `ExercicioController`, `AcompanhamentoController` e
+  `MeusAcompanhamentosController` antigos) e os DTOs deles. **As regras ficaram**: o
+  `Vinculador` é a única porta de entrada, o `AcessoClinica` confere a cada requisição e
+  devolve 404 a quem não é da clínica, e cada profissional só vê e muda os acompanhamentos
+  dele sem a permissão de acompanhamentos.
+- **Migrations V5, V6 e V7.** V5: CNPJ opcional, clínica pública e fuso, vínculo com
+  `ativo` e `desde` (desativar não apaga, D20), modo seguro do profissional, convite com
+  e-mail, histórico no formato "[autor] [ação] [alvo]" e o recorde da sequência. V6: o
+  exercício e a prescrição com instruções, cuidados, vídeo, minijogo do catálogo (Bolha e
+  Dash, D22), os cinco tempos inteiros, os nomes da ida e da volta e o intervalo em dias;
+  os seis jogos antigos e os tempos fracionários saíram, convertidos e presos nos limites.
+  V7: o acompanhamento ganhou título e situação (os antigos viraram `ATIVO` ou
+  `FINALIZADO` pela progressão, sem situação nula), as consultas e as execuções.
+- **As regras de intervalo, barra e sequência são as da demo, portadas para Java**
+  (`engajamento.regras`: `LinhaDoTempo`, `Barra`, `Streak`), com os MESMOS casos de teste
+  de `lib/demo/regras/regras.test.ts` em `RegrasDoEngajamentoTest`. Mexeu numa, mexa na
+  outra e rode os dois testes.
+- **O ciclo do Isaias entrou aqui** (commit `816ea16` do repositório da disciplina):
+  propor nasce `PROPOSTO`, o paciente aceita ou recusa (`POST /api/acompanhamentos/{id}/aceitar|recusar`),
+  e o aceite com preço cria a cobrança na mesma transação, pela porta
+  `CobrancaDoAcompanhamento`. Até o módulo de pagamentos existir, a porta é `SemCobranca`:
+  nenhuma clínica recebe, e o preço é recusado (PAG-A02). Aceitar leva o início do
+  acompanhamento e das prescrições já adicionadas para o dia do aceite.
+- **Permissões no contrato**: `cargo { responsavel, permissoes[] }`. O responsável não se
+  edita por ninguém, ninguém edita a si mesmo, e só o responsável dá e tira a de
+  profissionais. Isso cobre as três travas de escalada da branch sem a passagem de posse,
+  que a tela ainda não tem.
+- **O histórico da folha** entra com o tipo `CLINICA_EDITADA` e uma frase de ação
+  ("cadastrou o contrato de trabalho de"), sem valor nem categoria, como antes.
+- **Testado** em `AreaClinicaIT` (11 fluxos pela API contra o Postgres do Testcontainers):
+  criar e o painel do responsável, fronteira, busca e pedidos, dados da clínica, permissões
+  e vínculos, convite, biblioteca, o ciclo da proposta, execução e feedback, consultas e
+  modo seguro.
+
 ### Pendências manuais
 
 - ~~Rodar o bloco de negação por padrão~~: aplicado em 11/10/2026, e desde então tabela

@@ -39,7 +39,8 @@ public class Clinica {
     private String nome;
 
     /** Só os 14 dígitos, sem máscara: a máscara é apresentação, e muda por tela. */
-    @Column(nullable = false, unique = true, length = 14)
+    /** Opcional (CLI-04); único quando informado. */
+    @Column(unique = true, length = 14)
     private String cnpj;
 
     @Column(nullable = false, unique = true, length = 40)
@@ -53,5 +54,19 @@ public class Clinica {
 
     @Column(nullable = false, length = 80)
     private String especialidade;
+
+    /** Pública aparece na busca e aceita pedido de vínculo; nasce privada (CLI-Q1). */
+    @Column(nullable = false)
+    private boolean publica;
+
+    /** O dia de um exercício vira à meia-noite deste fuso. */
+    @Column(nullable = false, length = 60)
+    private String fuso = FUSO_PADRAO;
+
+    public static final String FUSO_PADRAO = "America/Sao_Paulo";
+
+    public java.time.ZoneId zona() {
+        return java.time.ZoneId.of(fuso);
+    }
 
 }

@@ -154,4 +154,45 @@ public final class ClinicaErros {
                         + " por este profissional. Passe-os a outra pessoa da equipe antes de o vínculo terminar.");
     }
 
+    /* ---- Os do contrato do painel, com os códigos da demo (lib/demo/servidor.ts) ---- */
+
+    public static ApiException semPermissao(String mensagem) {
+        return new ApiException(HttpStatus.FORBIDDEN, "SEM_PERMISSAO", mensagem);
+    }
+
+    public static ApiException vinculoNaoEncontrado() {
+        return new ApiException(HttpStatus.NOT_FOUND, "NAO_ENCONTRADO", "Não encontramos o que você procurou.");
+    }
+
+    public static ApiException pedidoDuplicado() {
+        return new ApiException(HttpStatus.CONFLICT, "PEDIDO_DUPLICADO", "Você já pediu para entrar nesta clínica.");
+    }
+
+    public static ApiException prescricaoDuplicada() {
+        String frase = "Este exercício já está no acompanhamento.";
+        return new ApiException(HttpStatus.CONFLICT, "PRESCRICAO_DUPLICADA", frase, java.util.Map.of("exercicioId", frase));
+    }
+
+    public static ApiException situacaoInvalida(String mensagem) {
+        return new ApiException(HttpStatus.CONFLICT, "SITUACAO_INVALIDA", mensagem);
+    }
+
+    public static ApiException consultaSobreposta() {
+        return new ApiException(HttpStatus.CONFLICT, "CONSULTA_SOBREPOSTA", "Você já tem consulta nesse horário.",
+                java.util.Map.of("hora", "Já há consulta sua nesse horário."));
+    }
+
+    public static ApiException feedbackPendente() {
+        return new ApiException(HttpStatus.CONFLICT, "FEEDBACK_PENDENTE",
+                "Conte como foi a última vez antes de começar de novo.");
+    }
+
+    public static ApiException exercicioBloqueado() {
+        return new ApiException(HttpStatus.CONFLICT, "EXERCICIO_BLOQUEADO", "Este exercício ainda não liberou.");
+    }
+
+    public static ApiException execucaoNaoEncontrada() {
+        return new ApiException(HttpStatus.NOT_FOUND, "EXECUCAO_NAO_ENCONTRADA", "Não encontramos esta execução.");
+    }
+
 }

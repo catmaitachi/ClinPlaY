@@ -36,9 +36,13 @@ public class AcessoClinica {
     private final ClinPacienteRepository pacientes;
     private final UsuarioRepository usuarios;
 
-    /** O vínculo de equipe de quem chama, ou 404 se não houver (ver {@link ClinicaErros#clinicaNaoEncontrada}). */
+    /**
+     * O vínculo de equipe ATIVO de quem chama, ou 404 se não houver (ver
+     * {@link ClinicaErros#clinicaNaoEncontrada}): o vínculo desativado não dá acesso (CLI-Q6).
+     */
     public ClinProfissional profissional(UUID clinicaId, UUID usuarioId) {
         return profissionais.buscar(clinicaId, usuarioId)
+                .filter(ClinProfissional::isAtivo)
                 .orElseThrow(ClinicaErros::clinicaNaoEncontrada);
     }
 

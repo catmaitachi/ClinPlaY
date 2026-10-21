@@ -51,4 +51,10 @@ public interface ClinPacienteRepository extends JpaRepository<ClinPaciente, UUID
 
     long countByClinicaId(UUID clinicaId);
 
+    @Query("""
+            select cp from ClinPaciente cp join fetch cp.paciente p
+            where cp.clinica.id = :clinicaId and p.deletadoEm is null
+            """)
+    List<ClinPaciente> todosDaClinica(UUID clinicaId);
+
 }

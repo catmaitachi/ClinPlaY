@@ -56,6 +56,13 @@ public class ClinPaciente {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Paciente paciente;
 
+    /** Desativado pela clínica (D20, CLI-Q6): a linha fica, o acesso não. */
+    @Column(nullable = false)
+    private boolean ativo = true;
+
+    @Column(nullable = false)
+    private java.time.LocalDate desde = java.time.LocalDate.now();
+
     public ClinPaciente(Clinica clinica, Paciente paciente) {
         this.clinica = clinica;
         this.paciente = paciente;

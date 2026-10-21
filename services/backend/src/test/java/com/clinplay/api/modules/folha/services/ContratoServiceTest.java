@@ -32,7 +32,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.clinplay.api.modules.clinicas.models.ClinProfissional;
 import com.clinplay.api.modules.clinicas.models.Clinica;
-import com.clinplay.api.modules.clinicas.models.EventoHistorico.TipoEvento;
+import com.clinplay.api.modules.folha.services.HistoricoDaFolha.TipoEvento;
 import com.clinplay.api.modules.clinicas.models.Permissoes;
 import com.clinplay.api.modules.clinicas.models.Permissoes.Permissao;
 import com.clinplay.api.modules.clinicas.repositories.ClinProfissionalRepository;

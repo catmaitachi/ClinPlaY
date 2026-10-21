@@ -53,6 +53,13 @@ public class Fisioterapeuta extends Usuario {
     @JoinColumn(name = "conselho_id", nullable = false)
     private Conselho conselho;
 
+    /**
+     * Modo seguro (IDE-18): para atender com a tela à vista de outros, o painel mostra o
+     * paciente pelo primeiro nome e a inicial, sem foto, contato nem observação.
+     */
+    @Column(nullable = false)
+    private boolean modoSeguro;
+
     /** O profissional só é considerado verificado depois que o CPF é confirmado. */
     public boolean isVerificado() {
         return cpf != null;

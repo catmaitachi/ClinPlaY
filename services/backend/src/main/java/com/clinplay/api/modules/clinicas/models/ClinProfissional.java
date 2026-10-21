@@ -59,6 +59,13 @@ public class ClinProfissional {
     @Embedded
     private Permissoes permissoes = Permissoes.nenhuma();
 
+    /** Desativado pela clínica (D20, CLI-Q6): a linha fica, o acesso não. */
+    @Column(nullable = false)
+    private boolean ativo = true;
+
+    @Column(nullable = false)
+    private java.time.LocalDate desde = java.time.LocalDate.now();
+
     public ClinProfissional(Clinica clinica, Fisioterapeuta profissional, Permissoes permissoes) {
         this.clinica = clinica;
         this.profissional = profissional;

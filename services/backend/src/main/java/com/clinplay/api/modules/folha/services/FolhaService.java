@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.clinplay.api.modules.clinicas.models.ClinProfissional;
-import com.clinplay.api.modules.clinicas.models.EventoHistorico.TipoEvento;
+import com.clinplay.api.modules.folha.services.HistoricoDaFolha.TipoEvento;
 import com.clinplay.api.modules.clinicas.models.Permissoes.Permissao;
 import com.clinplay.api.modules.clinicas.services.AcessoClinica;
 import com.clinplay.api.modules.folha.dtos.AbrirFolhaRequest;
@@ -105,9 +105,9 @@ public class FolhaService {
 
         String nome = HistoricoDaFolha.nome(competencia);
         if (criada) {
-            historico.folha(quem, TipoEvento.CRIOU, "Folha de " + nome + " aberta com " + contagem(novos) + ".");
+            historico.folha(quem, TipoEvento.CRIOU, "abriu a folha de " + nome + " com " + contagem(novos));
         } else if (novos > 0) {
-            historico.folha(quem, TipoEvento.EDITOU, "Folha de " + nome + " recebeu " + contagem(novos) + " a mais.");
+            historico.folha(quem, TipoEvento.EDITOU, "acrescentou " + contagem(novos) + " à folha de " + nome);
         }
         return new Abertura(detalhe(folha), criada);
     }
@@ -160,7 +160,7 @@ public class FolhaService {
         }
         folha.setFechada(true);
 
-        historico.folha(quem, TipoEvento.FINALIZOU, "Folha de " + nome + " fechada com " + contagem(lista.size()) + ".");
+        historico.folha(quem, TipoEvento.FINALIZOU, "fechou a folha de " + nome + " com " + contagem(lista.size()));
         return detalhe(folha);
     }
 

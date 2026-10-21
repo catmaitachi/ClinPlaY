@@ -23,13 +23,14 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * O {@code EventoHistorico} do diagrama (RF13, RF14, RF18): tipo, entidade, descrição e
- * quando, registrado pela clínica e de autoria de um {@code ClinProfissional}.
+ * Um evento do histórico da clínica, lido como "[autor] [ação] [alvo]": "Ana propôs
+ * Joelho para Bruno". O tipo decide o ícone na tela ({@code TipoDeEvento} em
+ * {@code features/clinicas/types.ts}).
  *
- * <p>O autor é nulo em dois casos, e a FK é {@code set null} por causa do segundo: o
- * evento foi causado por um paciente (pedir vínculo, aceitar convite, sair), que não tem
- * vínculo de equipe; ou o profissional saiu da clínica depois. Histórico é registro, e
- * não pode sumir junto com quem o escreveu. Por isso a descrição já carrega os nomes.
+ * <p>O autor é o vínculo de equipe de quem agiu, {@code set null} quando o vínculo some: o
+ * histórico é registro e não pode sumir junto com quem o escreveu. Por isso o nome do autor
+ * e o do alvo ficam gravados. O alvo aponta para o vínculo (paciente ou profissional), o
+ * exercício ou o acompanhamento, para a tela levar à gestão dele; sem id, é só texto.
  */
 @Getter
 @Setter
@@ -38,15 +39,16 @@ import lombok.Setter;
 @Table(name = "eventos_historico", indexes = @Index(name = "ix_eventos_clinica_quando", columnList = "clinica_id, quando"))
 public class EventoHistorico {
 
-    public enum TipoEvento { CRIOU, EDITOU, EXCLUIU, SOLICITOU, APROVOU, RECUSOU, VINCULOU, DESVINCULOU, FINALIZOU }
+    public enum Tipo {
+        VINCULO_APROVADO, VINCULO_RECUSADO, VINCULO_DESATIVADO, VINCULO_REATIVADO, PERMISSAO_ALTERADA,
+        EXERCICIO_CRIADO, EXERCICIO_EDITADO, EXERCICIO_EXCLUIDO,
+        TRATAMENTO_PROPOSTO, TRATAMENTO_INICIADO, TRATAMENTO_EDITADO, TRATAMENTO_FINALIZADO,
+        PRESCRICAO_ADICIONADA, PRESCRICAO_ALTERADA, CLINICA_CRIADA, CLINICA_EDITADA
+    }
 
-    /** Valores de {@code entidade}. Texto no diagrama, então constantes e não enum. */
-    public static final String CLINICA = "CLINICA";
-    public static final String EXERCICIO = "EXERCICIO";
-    public static final String ACOMPANHAMENTO = "ACOMPANHAMENTO";
-    public static final String PACIENTE = "PACIENTE";
-    public static final String PROFISSIONAL = "PROFISSIONAL";
-    public static final String CONVITE = "CONVITE";
+    public enum TipoDeAlvo { PACIENTE, PROFISSIONAL, EXERCICIO, TRATAMENTO }
+
+    public static final int ACAO_TAMANHO_MAXIMO = 300;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -62,15 +64,24 @@ public class EventoHistorico {
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private ClinProfissional autor;
 
+    @Column(length = 120)
+    private String autorNome;
+
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private TipoEvento tipo;
-
     @Column(nullable = false, length = 40)
-    private String entidade;
+    private Tipo tipo;
 
-    @Column(nullable = false, length = 300)
-    private String descricao;
+    @Column(nullable = false, length = ACAO_TAMANHO_MAXIMO)
+    private String acao;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private TipoDeAlvo alvoTipo;
+
+    private UUID alvoId;
+
+    @Column(length = 160)
+    private String alvoNome;
 
     @Column(nullable = false, updatable = false)
     private Instant quando = Instant.now();

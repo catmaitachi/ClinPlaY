@@ -1,56 +1,70 @@
 package com.clinplay.api.modules.clinicas.services;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import com.clinplay.api.modules.clinicas.dtos.EventoResponse;
 import com.clinplay.api.modules.clinicas.models.ClinProfissional;
 import com.clinplay.api.modules.clinicas.models.Clinica;
 import com.clinplay.api.modules.clinicas.models.EventoHistorico;
-import com.clinplay.api.modules.clinicas.models.EventoHistorico.TipoEvento;
-import com.clinplay.api.modules.clinicas.models.Permissoes.Permissao;
+import com.clinplay.api.modules.clinicas.models.EventoHistorico.Tipo;
+import com.clinplay.api.modules.clinicas.models.EventoHistorico.TipoDeAlvo;
 import com.clinplay.api.modules.clinicas.repositories.EventoHistoricoRepository;
-import com.clinplay.api.modules.shared.dtos.Pagina;
-import com.clinplay.api.modules.shared.errors.ApiException;
 
 import lombok.RequiredArgsConstructor;
 
 /**
- * O histórico da clínica (RF13, RF14, RF18).
- *
- * <p>{@link #registrar} participa da transação de quem chama: o evento e a mudança que ele
- * descreve são gravados juntos ou não são gravados.
+ * O histórico da clínica. {@link #registrar} participa da transação de quem chama: o evento e
+ * a mudança que ele descreve são gravados juntos ou não são gravados.
  */
 @Service
 @RequiredArgsConstructor
 public class HistoricoService {
 
-    private final EventoHistoricoRepository eventos;
-    private final AcessoClinica acesso;
+    /** Quantos eventos o painel traz: a tela mostra os recentes, não um arquivo. */
+    public static final int LIMITE_DO_PAINEL = 100;
 
-    /** {@code autor} nulo: o evento foi causado por um paciente (ver {@link EventoHistorico}). */
-    public void registrar(Clinica clinica, ClinProfissional autor, TipoEvento tipo, String entidade, String descricao) {
+    private final EventoHistoricoRepository eventos;
+
+    /** O alvo do evento; {@code id} nulo deixa o nome como texto, sem levar a lugar nenhum. */
+    public record Alvo(TipoDeAlvo tipo, UUID id, String nome) {
+    }
+
+    /** "[autor] [ação] [alvo]". {@code autor} nulo: a própria pessoa agiu sem vínculo de equipe. */
+    public void registrar(Clinica clinica, ClinProfissional autor, Tipo tipo, String acao, Alvo alvo) {
+        gravar(clinica, autor, autor == null ? null : autor.getProfissional().getNome(), tipo, acao, alvo);
+    }
+
+    public void registrar(Clinica clinica, ClinProfissional autor, Tipo tipo, String acao) {
+        registrar(clinica, autor, tipo, acao, null);
+    }
+
+    /** Quem agiu foi o paciente (aceitar, recusar): sem vínculo de equipe, mas com nome. */
+    public void registrarDoPaciente(Clinica clinica, String nomeDoPaciente, Tipo tipo, String acao, Alvo alvo) {
+        gravar(clinica, null, nomeDoPaciente, tipo, acao, alvo);
+    }
+
+    private void gravar(Clinica clinica, ClinProfissional autor, String autorNome, Tipo tipo, String acao, Alvo alvo) {
         EventoHistorico evento = new EventoHistorico();
         evento.setClinica(clinica);
         evento.setAutor(autor);
+        evento.setAutorNome(autorNome);
         evento.setTipo(tipo);
-        evento.setEntidade(entidade);
-        evento.setDescricao(descricao.length() > 300 ? descricao.substring(0, 300) : descricao);
+        evento.setAcao(acao.length() > EventoHistorico.ACAO_TAMANHO_MAXIMO
+                ? acao.substring(0, EventoHistorico.ACAO_TAMANHO_MAXIMO) : acao);
+        if (alvo != null) {
+            evento.setAlvoTipo(alvo.tipo());
+            evento.setAlvoId(alvo.id());
+            evento.setAlvoNome(alvo.nome());
+        }
         eventos.save(evento);
     }
 
-    /** O histórico é dado de gestão: exige a permissão de administrar a clínica. */
-    @Transactional(readOnly = true)
-    public Pagina<EventoResponse> daClinica(UUID clinicaId, UUID usuarioId, int pagina, int porPagina) {
-        if (pagina < 0 || porPagina < 1 || porPagina > 100) {
-            throw ApiException.dadosInvalidos("Confira a paginação.");
-        }
-        acesso.exigir(clinicaId, usuarioId, Permissao.CLINICA);
-        return Pagina.de(eventos.findByClinicaIdOrderByQuandoDesc(clinicaId,
-                PageRequest.of(pagina, porPagina)).map(EventoResponse::de), pagina, porPagina);
+    /** Os mais recentes primeiro; quem pode ler decide o painel. */
+    public List<EventoHistorico> recentes(UUID clinicaId) {
+        return eventos.findByClinicaIdOrderByQuandoDesc(clinicaId, PageRequest.of(0, LIMITE_DO_PAINEL)).getContent();
     }
 
 }

@@ -35,7 +35,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.clinplay.api.modules.clinicas.models.ClinProfissional;
 import com.clinplay.api.modules.clinicas.models.Clinica;
-import com.clinplay.api.modules.clinicas.models.EventoHistorico.TipoEvento;
+import com.clinplay.api.modules.folha.services.HistoricoDaFolha.TipoEvento;
 import com.clinplay.api.modules.clinicas.models.Permissoes.Permissao;
 import com.clinplay.api.modules.clinicas.services.AcessoClinica;
 import com.clinplay.api.modules.folha.dtos.AbrirFolhaRequest;
@@ -248,7 +248,7 @@ class FolhaServiceTest {
         /* 3.000 − 100 de falta − 236,68 de INSS (2.900 × 9% − 24,32). */
         assertThat(daAna.getValorLiquido()).isEqualByComparingTo("2663.32");
         assertThat(resposta.contracheques().getFirst().valorLiquido()).isEqualByComparingTo("2663.32");
-        verify(historico).folha(gerente, TipoEvento.FINALIZOU, "Folha de outubro de 2026 fechada com 2 contracheques.");
+        verify(historico).folha(gerente, TipoEvento.FINALIZOU, "fechou a folha de outubro de 2026 com 2 contracheques");
     }
 
     @Test

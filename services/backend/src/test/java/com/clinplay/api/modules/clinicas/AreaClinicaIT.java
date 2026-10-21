@@ -1,7 +1,5 @@
 package com.clinplay.api.modules.clinicas;
 
-import com.clinplay.api.apoio.BancoDeTesteIT;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -10,10 +8,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,25 +26,20 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.clinplay.api.apoio.BancoDeTesteIT;
 import com.jayway.jsonpath.JsonPath;
 
 import jakarta.persistence.EntityManager;
 
 /**
- * Os fluxos da área clínica de ponta a ponta, pela API, contra o Postgres de verdade.
+ * A área clínica de ponta a ponta pelo contrato do painel ({@code features/clinicas/types.ts}
+ * e {@code features/acompanhamentos/types.ts}), contra o Postgres de verdade: as mesmas rotas
+ * e as mesmas regras que a demo ({@code lib/demo/servidor.ts}) aplica no navegador.
  *
- * <p>Cada teste roda numa transação desfeita no fim: clínicas, convites, exercícios e
- * acompanhamentos criados aqui não ficam no banco. As identidades são perfis que JÁ existem
- * (dois fisioterapeutas e um paciente), usados só como autor: nenhuma linha deles é
- * alterada. Sem esses perfis o teste é pulado, não reprovado.
- *
- * <p>Depois de cada requisição a sessão do Hibernate é descarregada e esvaziada
- * ({@link #chamar}), para cada chamada enxergar o banco como uma requisição separada
- * enxergaria, inclusive o efeito das cascatas {@code on delete cascade}, que acontecem no
- * banco e não na memória do Hibernate.
+ * <p>Cada teste roda numa transação desfeita no fim. As identidades são as das fixtures: dois
+ * fisioterapeutas (o dono e o colega) e um paciente.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -59,6 +53,7 @@ class AreaClinicaIT extends BancoDeTesteIT {
     private UUID dono;
     private UUID colega;
     private UUID paciente;
+    private final String hoje = LocalDate.now(ZoneId.of("America/Sao_Paulo")).toString();
 
     @BeforeEach
     void identidades() {
@@ -76,21 +71,10 @@ class AreaClinicaIT extends BancoDeTesteIT {
 
     // ---------------------------------------------------------------- apoio
 
-    private static RequestPostProcessor como(UUID id, String papel) {
-        return jwt().jwt(j -> j.subject(id.toString())).authorities(new SimpleGrantedAuthority("ROLE_" + papel));
-    }
-
-    private RequestPostProcessor fisio(UUID id) {
-        return como(id, "FISIOTERAPEUTA");
-    }
-
-    private RequestPostProcessor doPaciente() {
-        return como(paciente, "PACIENTE");
-    }
-
-    /** Executa, confere o status e esvazia a sessão (ver o Javadoc da classe). */
-    private String chamar(MockHttpServletRequestBuilder req, RequestPostProcessor quem, int status) throws Exception {
-        MvcResult r = mvc.perform(req.with(quem)).andReturn();
+    private String chamar(MockHttpServletRequestBuilder req, UUID quem, int status) throws Exception {
+        String papel = quem.equals(paciente) ? "PACIENTE" : "FISIOTERAPEUTA";
+        MvcResult r = mvc.perform(req.with(jwt().jwt(j -> j.subject(quem.toString()))
+                .authorities(new SimpleGrantedAuthority("ROLE_" + papel)))).andReturn();
         String corpo = r.getResponse().getContentAsString();
         assertThat(r.getResponse().getStatus()).as("%s %s -> %s", req.buildRequest(null).getMethod(),
                 req.buildRequest(null).getRequestURI(), corpo).isEqualTo(status);
@@ -107,257 +91,319 @@ class AreaClinicaIT extends BancoDeTesteIT {
         return JsonPath.read(corpo, caminho);
     }
 
-    /** CNPJ válido e aleatório, para não colidir com clínica que já exista no banco. */
-    private static String cnpj() {
-        int[] d = new int[14];
-        for (int i = 0; i < 12; i++) d[i] = ThreadLocalRandom.current().nextInt(10);
-        d[12] = dv(d, new int[] {5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2});
-        d[13] = dv(d, new int[] {6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2});
-        StringBuilder sb = new StringBuilder();
-        for (int x : d) sb.append(x);
-        return sb.toString();
+    private static String dadosDaClinica(String tag, boolean publica) {
+        return """
+                {"nome":"Clínica IT","cnpj":"","tag":"%s","uf":"MG","cidade":"Belo Horizonte","especialidade":"Ortopedia","publica":%s}
+                """.formatted(tag, publica);
     }
 
-    private static int dv(int[] d, int[] pesos) {
-        int soma = 0;
-        for (int i = 0; i < pesos.length; i++) soma += d[i] * pesos[i];
-        int resto = soma % 11;
-        return resto < 2 ? 0 : 11 - resto;
-    }
-
-    private record Cenario(String clinicaId, String tag) {}
-
-    /** O dono cria a clínica, o paciente entra por convite e o colega por pedido aprovado. */
-    private Cenario montar() throws Exception {
+    /** O dono cria e torna pública; o colega e o paciente entram por pedido aprovado. */
+    private String clinica() throws Exception {
         String tag = "it-" + UUID.randomUUID().toString().substring(0, 8);
-        String criada = chamar(json(post("/api/clinicas"), """
-                {"nome":"Clínica de Teste IT","cnpj":"%s","tag":"%s","uf":"MG","cidade":"Belo Horizonte","especialidade":"Ortopedia"}
-                """.formatted(cnpj(), tag.toUpperCase())), fisio(dono), 201);
-        String clinicaId = ler(criada, "$.clinica.id");
-        assertThat((String) ler(criada, "$.clinica.tag")).as("tag normalizada").isEqualTo(tag);
-        assertThat((Boolean) ler(criada, "$.permissoes.dono")).isTrue();
-
-        String convite = chamar(json(post("/api/clinicas/" + clinicaId + "/convites"),
-                "{\"tipo\":\"PACIENTE\",\"validadeDias\":7,\"usosMaximos\":1}"), fisio(dono), 201);
-        String codigo = ler(convite, "$.codigo");
-        String publico = chamar(get("/api/convites/" + codigo), doPaciente(), 200);
-        assertThat((Boolean) ler(publico, "$.tipoCompativel")).isTrue();
-        chamar(post("/api/convites/" + codigo + "/aceitar"), doPaciente(), 200);
-
-        chamar(json(post("/api/vinculos/solicitacoes"), "{\"tag\":\"@" + tag + "\",\"mensagem\":\"Quero atender\"}"), fisio(colega), 201);
-        String fila = chamar(get("/api/clinicas/" + clinicaId + "/solicitacoes"), fisio(dono), 200);
-        List<String> ids = ler(fila, "$[?(@.tipo == 'PROFISSIONAL')].id");
-        assertThat(ids).hasSize(1);
-        chamar(post("/api/clinicas/" + clinicaId + "/solicitacoes/" + ids.getFirst() + "/aprovar"), fisio(dono), 200);
-        return new Cenario(clinicaId, tag);
+        String criada = chamar(json(post("/api/clinicas"), dadosDaClinica(tag, false)), dono, 201);
+        String id = ler(criada, "$.id");
+        chamar(json(put("/api/clinicas/" + id), dadosDaClinica(tag, true)), dono, 200);
+        for (UUID quem : List.of(colega, paciente)) {
+            chamar(json(post("/api/vinculos/solicitacoes"), "{\"clinicaId\":\"" + id + "\"}"), quem, 201);
+        }
+        String aoVivo = chamar(get("/api/clinicas/" + id + "/ao-vivo"), dono, 200);
+        List<String> pedidos = ler(aoVivo, "$.solicitacoes[*].id");
+        for (String pedido : pedidos) {
+            chamar(post("/api/clinicas/" + id + "/solicitacoes/" + pedido + "/aprovar"), dono, 204);
+        }
+        return id;
     }
 
-    /** Corpo de exercício nos campos do diagrama; {@code vezes} distingue uma versão da outra. */
-    private static String exercicioJson(String nome, String jogo, int vezes, String mensagem) {
-        return """
-                {"nome":"%s","jogo":%s,"descricao":"Rotação externa com faixa","urlVideo":"https://youtu.be/abc",
-                 "config":{"vezes":%d,"repeticoes":12,"tempoAcao":3,"tempoSub":2,"tempoDescanso":5,"tempoIntervalo":45},
-                 "mensagem":%s}
-                """.formatted(nome, jogo == null ? "null" : "\"" + jogo + "\"", vezes,
-                mensagem == null ? "null" : "\"" + mensagem + "\"");
+    private String vinculoDoPaciente(String clinicaId) throws Exception {
+        List<String> ids = ler(chamar(get("/api/clinicas/" + clinicaId + "/painel"), dono, 200),
+                "$.pacientes[?(@.id == '" + paciente + "')].vinculoId");
+        return ids.getFirst();
     }
 
-    private String exercicio(String clinicaId, UUID autor, String nome, int status) throws Exception {
-        return chamar(json(post("/api/clinicas/" + clinicaId + "/exercicios"), exercicioJson(nome, "PENDULO", 3, "Uso muito")),
-                fisio(autor), status);
+    private String vinculoDoColega(String clinicaId) throws Exception {
+        List<String> ids = ler(chamar(get("/api/clinicas/" + clinicaId + "/painel"), dono, 200),
+                "$.equipe[?(@.id == '" + colega + "')].vinculoId");
+        return ids.getFirst();
     }
 
-    private String acompanhamentoJson(String exercicioId, String prescricaoId, int vezes) {
-        return """
-                {"pacienteId":"%s","profissionalId":null,"inicio":"2026-10-11","descricao":"Ombro direito, pós-cirúrgico",
-                 "valor":150.00,"dataRetorno":"2026-11-08","lembrete":{"sequencia":true,"exercicios":false},
-                 "prescricoes":[{"id":%s,"exercicioId":"%s","customizacao":{"vezes":%d,"repeticoes":10,"tempoAcao":30,
-                 "tempoSub":0,"tempoDescanso":10,"tempoIntervalo":60},"observacao":null}]}
-                """.formatted(paciente, prescricaoId == null ? "null" : "\"" + prescricaoId + "\"", exercicioId, vezes);
+    private String exercicio(String clinicaId, String nome) throws Exception {
+        String criado = chamar(json(post("/api/clinicas/" + clinicaId + "/exercicios"), """
+                {"nome":"%s","instrucoes":"Sente e estenda o joelho.","cuidados":null,"video":null,"minijogo":"BOLHA",
+                 "tempos":{"series":2,"repeticoes":3,"ida":4,"volta":2,"descanso":10},"acoes":{"ida":"Estenda","volta":""},
+                 "intervaloDias":1}""".formatted(nome)), dono, 200);
+        return ler(criado, "$.id");
+    }
+
+    /** Propõe, o paciente aceita e o dono prescreve: um acompanhamento ativo com um exercício. */
+    private String acompanhamentoAtivo(String clinicaId, String exercicioId) throws Exception {
+        String id = ler(chamar(json(post("/api/clinicas/" + clinicaId + "/acompanhamentos"),
+                "{\"pacienteVinculoId\":\"" + vinculoDoPaciente(clinicaId) + "\",\"titulo\":\"Joelho\"}"), dono, 201), "$.id");
+        chamar(post("/api/acompanhamentos/" + id + "/aceitar"), paciente, 200);
+        chamar(json(post("/api/acompanhamentos/" + id + "/prescricoes"), """
+                {"exercicioId":"%s","objetivo":null,"config":{"series":2,"repeticoes":3,"ida":4,"volta":2,"descanso":10},
+                 "acoes":{"ida":"","volta":""},"intervaloDias":1}""".formatted(exercicioId)), dono, 200);
+        return id;
     }
 
     // ---------------------------------------------------------------- fluxos
 
     @Test
-    @DisplayName("as duas portas: convite aceito e pedido aprovado põem cada um no lado certo, com histórico")
-    void entradaNaClinica() throws Exception {
-        Cenario c = montar();
+    @DisplayName("quem cria a clínica é o responsável: vê todas as seções do painel e a clínica em Minhas clínicas")
+    void criarClinica() throws Exception {
+        String id = clinica();
+        List<String> minhas = ler(chamar(get("/api/me/clinicas"), dono, 200), "$[*].id");
+        assertThat(minhas).contains(id);
 
-        String doPacienteVe = chamar(get("/api/clinicas"), doPaciente(), 200);
-        assertThat((List<String>) ler(doPacienteVe, "$[?(@.clinica.id == '" + c.clinicaId() + "')].vinculo")).containsExactly("PACIENTE");
-
-        String doColegaVe = chamar(get("/api/clinicas"), fisio(colega), 200);
-        assertThat((List<Boolean>) ler(doColegaVe, "$[?(@.clinica.id == '" + c.clinicaId() + "')].permissoes.adminExercicios")).containsExactly(false);
-
-        String convites = chamar(get("/api/clinicas/" + c.clinicaId() + "/convites"), fisio(dono), 200);
-        assertThat((List<String>) ler(convites, "$[*].estado")).containsExactly("ESGOTADO");
-        assertThat(chamar(get("/api/clinicas/" + c.clinicaId() + "/solicitacoes"), fisio(dono), 200)).isEqualTo("[]");
-
-        String pacientes = chamar(get("/api/clinicas/" + c.clinicaId() + "/pacientes?busca="), fisio(colega), 200);
-        assertThat((Integer) ler(pacientes, "$.total")).isEqualTo(1);
-        String porcento = chamar(get("/api/clinicas/" + c.clinicaId() + "/pacientes?busca=%25"), fisio(colega), 200);
-        assertThat((Integer) ler(porcento, "$.total")).as("%% digitado é texto, não curinga").isZero();
-
-        String historico = chamar(get("/api/clinicas/" + c.clinicaId() + "/historico"), fisio(dono), 200);
-        assertThat((List<String>) ler(historico, "$.itens[*].tipo")).contains("CRIOU", "VINCULOU", "SOLICITOU", "APROVOU");
+        String painel = chamar(get("/api/clinicas/" + id + "/painel"), dono, 200);
+        assertThat((Boolean) ler(painel, "$.clinica.cargo.responsavel")).isTrue();
+        Map<String, Object> raiz = ler(painel, "$");
+        assertThat(raiz).containsKeys("meusAcompanhamentos", "acompanhamentosDaEquipe", "minhaAgenda", "equipe", "pacientes",
+                "exercicios", "agendaDaEquipe", "historico", "dados", "folha");
+        assertThat((String) ler(painel, "$.dados.responsavel")).isEqualTo("Fisio Um");
+        assertThat((Integer) ler(painel, "$.dados.contagens.pacientes")).isEqualTo(1);
+        assertThat((List<String>) ler(painel, "$.historico[*].tipo")).contains("CLINICA_CRIADA", "VINCULO_APROVADO");
     }
 
     @Test
-    @DisplayName("quem não é da equipe não alcança nada, e o erro não confirma que a clínica existe")
-    void fronteiraDaClinica() throws Exception {
-        Cenario c = montar();
-        String r = chamar(get("/api/clinicas/" + c.clinicaId() + "/pacientes"), doPaciente(), 404);
-        assertThat((String) ler(r, "$.codigo")).isEqualTo("CLINICA_NAO_ENCONTRADA");
-        chamar(get("/api/clinicas/" + c.clinicaId() + "/historico"), fisio(colega), 403);
-
-        String outro = chamar(json(post("/api/clinicas/" + c.clinicaId() + "/convites"),
-                "{\"tipo\":\"PROFISSIONAL\",\"validadeDias\":null,\"usosMaximos\":null}"), fisio(dono), 201);
-        String recusado = chamar(post("/api/convites/" + ler(outro, "$.codigo") + "/aceitar"), doPaciente(), 403);
-        assertThat((String) ler(recusado, "$.codigo")).isEqualTo("CONVITE_DE_OUTRO_TIPO");
-        chamar(post("/api/clinicas/" + c.clinicaId() + "/convites/" + ler(outro, "$.id") + "/revogar"), fisio(dono), 200);
-        chamar(post("/api/convites/" + ler(outro, "$.codigo") + "/aceitar"), fisio(colega), 410);
-
-        String cnpjRuim = chamar(json(post("/api/clinicas"), """
-                {"nome":"X","cnpj":"11.222.333/0001-82","tag":"it-cnpj-ruim","uf":"MG","cidade":"BH","especialidade":"Geral"}
-                """), fisio(dono), 400);
-        assertThat((String) ler(cnpjRuim, "$.codigo")).isEqualTo("DADOS_INVALIDOS");
+    @DisplayName("o colega sem permissão vê só o que é dele; estranho recebe 404; o paciente não tem painel")
+    void fronteira() throws Exception {
+        String id = clinica();
+        String painel = chamar(get("/api/clinicas/" + id + "/painel"), colega, 200);
+        Map<String, Object> raiz = ler(painel, "$");
+        assertThat(raiz).containsOnlyKeys("clinica", "meusAcompanhamentos", "minhaAgenda");
+        chamar(get("/api/clinicas/" + id + "/pacientes/" + vinculoDoPaciente(id)), colega, 403);
+        chamar(get("/api/clinicas/" + UUID.randomUUID() + "/painel"), dono, 404);
+        chamar(get("/api/clinicas/" + id + "/painel"), paciente, 404);
+        assertThat((List<?>) ler(chamar(get("/api/me/clinicas"), paciente, 200), "$")).isEmpty();
     }
 
     @Test
-    @DisplayName("posse: o último dono não sai, e quem gerencia a equipe não se promove a dono")
-    void posseDaClinica() throws Exception {
-        Cenario c = montar();
-        String r = chamar(post("/api/clinicas/" + c.clinicaId() + "/sair"), fisio(dono), 409);
-        assertThat((String) ler(r, "$.codigo")).isEqualTo("ULTIMO_DONO");
+    @DisplayName("busca de clínica pública, pedido duplicado e a lista de pedidos de quem pediu")
+    void buscaEPedidos() throws Exception {
+        String tag = "it-busca-" + UUID.randomUUID().toString().substring(0, 6);
+        String id = ler(chamar(json(post("/api/clinicas"), dadosDaClinica(tag, false)), dono, 201), "$.id");
+        assertThat((List<String>) ler(chamar(get("/api/clinicas/busca?q=" + tag), paciente, 200), "$[*].id")).doesNotContain(id);
+        chamar(json(put("/api/clinicas/" + id), dadosDaClinica(tag, true)), dono, 200);
+        assertThat((List<String>) ler(chamar(get("/api/clinicas/busca?q=" + tag), paciente, 200), "$[*].id")).containsExactly(id);
+        // A busca não mostra a clínica a quem já está nela.
+        assertThat((List<?>) ler(chamar(get("/api/clinicas/busca?q=" + tag), dono, 200), "$")).isEmpty();
 
-        String equipe = chamar(get("/api/clinicas/" + c.clinicaId() + "/profissionais"), fisio(dono), 200);
-        String vinculoColega = ((List<String>) ler(equipe, "$[?(@.usuarioId == '" + colega + "')].id")).getFirst();
-        String semNada = "{\"dono\":false,\"adminExercicios\":false,\"adminPacientes\":false,\"adminProfissionais\":%s,\"adminClinica\":false,\"adminAcompanhamentos\":false,\"adminAgenda\":false,\"adminFolha\":false}";
-        String virarDono = semNada.formatted("true").replace("\"dono\":false", "\"dono\":true");
-        String caminho = "/api/clinicas/" + c.clinicaId() + "/profissionais/" + vinculoColega + "/permissoes";
+        chamar(json(post("/api/vinculos/solicitacoes"), "{\"clinicaId\":\"" + id + "\"}"), paciente, 201);
+        chamar(json(post("/api/vinculos/solicitacoes"), "{\"clinicaId\":\"" + id + "\"}"), paciente, 409);
+        assertThat((Boolean) ler(chamar(get("/api/clinicas/busca?q=" + tag), paciente, 200), "$[0].pedidoEnviado")).isTrue();
+        assertThat((List<String>) ler(chamar(get("/api/me/solicitacoes"), paciente, 200), "$[*].clinica.id")).containsExactly(id);
 
-        chamar(json(put(caminho), semNada.formatted("true")), fisio(colega), 403);
-        chamar(json(put(caminho), semNada.formatted("true")), fisio(dono), 200);
-        String escalada = chamar(json(put(caminho), virarDono), fisio(colega), 403);
-        assertThat((String) ler(escalada, "$.codigo")).isEqualTo("APENAS_DONO");
+        String fila = chamar(get("/api/clinicas/" + id + "/ao-vivo"), dono, 200);
+        String pedido = ((List<String>) ler(fila, "$.solicitacoes[*].id")).getFirst();
+        chamar(post("/api/clinicas/" + id + "/solicitacoes/" + pedido + "/recusar"), dono, 204);
+        assertThat((List<?>) ler(chamar(get("/api/me/solicitacoes"), paciente, 200), "$")).isEmpty();
     }
 
     @Test
-    @DisplayName("propostas: sem a permissão nada muda na biblioteca até aprovar, e quem aprova vê a versão proposta")
-    void propostasDeExercicio() throws Exception {
-        Cenario c = montar();
-        String base = "/api/clinicas/" + c.clinicaId();
-        String original = ler(exercicio(c.clinicaId(), dono, "Rotação externa", 201), "$.exercicio.id");
-
-        String edicao = chamar(json(put(base + "/exercicios/" + original),
-                exercicioJson("Rotação externa, versão nova", null, 2, "Carga menor")), fisio(colega), 202);
-        assertThat((Boolean) ler(edicao, "$.proposta")).isTrue();
-        chamar(json(put(base + "/exercicios/" + original), exercicioJson("De novo", null, 2, null)), fisio(colega), 409);
-        exercicio(c.clinicaId(), colega, "Exercício proposto", 202);
-
-        assertThat((String) ler(chamar(get(base + "/exercicios/" + original), fisio(colega), 200), "$.nome")).isEqualTo("Rotação externa");
-        assertThat((Integer) ler(chamar(get(base + "/exercicios?busca="), fisio(colega), 200), "$.total")).isEqualTo(1);
-
-        String fila = chamar(get(base + "/solicitacoes"), fisio(dono), 200);
-        Map<String, Object> pedidoEdicao = ((List<Map<String, Object>>) ler(fila, "$[?(@.alvoId == '" + original + "')]")).getFirst();
-        assertThat(pedidoEdicao.get("propostaId")).isNotEqualTo(original);
-        String versaoProposta = chamar(get(base + "/exercicios/" + pedidoEdicao.get("propostaId")), fisio(dono), 200);
-        assertThat((String) ler(versaoProposta, "$.nome")).isEqualTo("Rotação externa, versão nova");
-        assertThat((String) ler(versaoProposta, "$.origemId")).isEqualTo(original);
-
-        chamar(post(base + "/solicitacoes/" + pedidoEdicao.get("id") + "/aprovar"), fisio(dono), 200);
-        String depois = chamar(get(base + "/exercicios/" + original), fisio(colega), 200);
-        assertThat((String) ler(depois, "$.nome")).isEqualTo("Rotação externa, versão nova");
-        assertThat((Integer) ler(depois, "$.config.vezes")).isEqualTo(2);
-        assertThat((Object) ler(depois, "$.jogo")).isNull();
-
-        String pedidoCriacao = ((List<String>) ler(chamar(get(base + "/solicitacoes"), fisio(dono), 200), "$[*].id")).getFirst();
-        chamar(json(post(base + "/solicitacoes/" + pedidoCriacao + "/recusar"), "{\"resposta\":\"Já temos parecido\"}"), fisio(dono), 200);
-        String minhas = chamar(get(base + "/exercicios/propostas"), fisio(colega), 200);
-        assertThat((List<String>) ler(minhas, "$[*].situacao")).containsExactlyInAnyOrder("APROVADA", "RECUSADA");
-        assertThat((Integer) ler(chamar(get(base + "/exercicios?busca="), fisio(colega), 200), "$.total")).isEqualTo(1);
-
-        String jogos = chamar(get(base + "/jogos"), fisio(colega), 200);
-        assertThat((List<Integer>) ler(jogos, "$[?(@.id == 'PENDULO')].exercicios")).containsExactly(0);
-
-        chamar(post(base + "/exercicios/" + original + "/reutilizar"), fisio(colega), 403);
-        String copia = chamar(post(base + "/exercicios/" + original + "/reutilizar"), fisio(dono), 201);
-        assertThat((String) ler(copia, "$.origemId")).isEqualTo(original);
-        assertThat((String) ler(copia, "$.situacao")).isEqualTo("PUBLICADO");
-        assertThat((Integer) ler(chamar(get(base + "/exercicios?busca="), fisio(colega), 200), "$.total")).isEqualTo(2);
+    @DisplayName("os dados da clínica: tag única e CNPJ conferido, com a frase embaixo do campo")
+    void dadosDaClinica() throws Exception {
+        String id = clinica();
+        String tagDeOutra = "it-outra-" + UUID.randomUUID().toString().substring(0, 6);
+        chamar(json(post("/api/clinicas"), dadosDaClinica(tagDeOutra, false)), colega, 201);
+        String erro = chamar(json(put("/api/clinicas/" + id), dadosDaClinica(tagDeOutra, true)), dono, 400);
+        assertThat((String) ler(erro, "$.campos.tag")).isEqualTo("Essa tag já é de outra clínica.");
+        erro = chamar(json(post("/api/clinicas"), """
+                {"nome":"X","cnpj":"123","tag":"A","uf":"ZZ","cidade":"","especialidade":""}"""), dono, 400);
+        Map<String, String> campos = ler(erro, "$.campos");
+        assertThat(campos).containsOnlyKeys("nome", "cnpj", "tag", "uf", "cidade", "especialidade");
+        chamar(json(post("/api/clinicas"), dadosDaClinica("it-p-" + UUID.randomUUID().toString().substring(0, 6), false)), paciente, 403);
     }
 
     @Test
-    @DisplayName("acompanhamento: plano com identidade preservada, cada um vê o seu, finalizar guarda, e o vínculo não some por baixo")
-    void acompanhamentos() throws Exception {
-        Cenario c = montar();
-        String base = "/api/clinicas/" + c.clinicaId();
-        String exercicioId = ler(exercicio(c.clinicaId(), dono, "Isometria de deltoide", 201), "$.exercicio.id");
+    @DisplayName("permissões: só o responsável dá a de profissionais, ninguém mexe no responsável, desativar tira o acesso")
+    void permissoesEVinculos() throws Exception {
+        String id = clinica();
+        String vinculoColega = vinculoDoColega(id);
+        String vinculoDono = ((List<String>) ler(chamar(get("/api/clinicas/" + id + "/painel"), dono, 200),
+                "$.equipe[?(@.id == '" + dono + "')].vinculoId")).getFirst();
 
-        String criado = chamar(json(post(base + "/acompanhamentos"), acompanhamentoJson(exercicioId, null, 4)), fisio(colega), 201);
-        String acompanhamentoId = ler(criado, "$.id");
-        String prescricaoId = ler(criado, "$.prescricoes[0].id");
-        assertThat((Integer) ler(criado, "$.prescricoes[0].customizacao.vezes")).isEqualTo(4);
-        assertThat((Double) ler(criado, "$.prescricoes[0].customizacao.tempoAcao")).isEqualTo(30.0);
-        assertThat((Boolean) ler(criado, "$.lembrete.exercicios")).isFalse();
-        assertThat((Double) ler(criado, "$.progressao")).isZero();
-        assertThat((Double) ler(criado, "$.valor")).isEqualTo(150.0);
-        assertThat((String) ler(criado, "$.profissional.id")).isEqualTo(colega.toString());
+        String detalhe = chamar(json(put("/api/clinicas/" + id + "/profissionais/" + vinculoColega + "/permissoes"),
+                "{\"permissoes\":[\"PROFISSIONAIS\",\"FOLHA\",\"NAO_EXISTE\"]}"), dono, 200);
+        assertThat((List<String>) ler(detalhe, "$.cargo.permissoes")).containsExactly("PROFISSIONAIS", "FOLHA");
+        // Com a de profissionais, o colega vê a equipe, mas não mexe no responsável nem em si mesmo.
+        chamar(json(put("/api/clinicas/" + id + "/profissionais/" + vinculoDono + "/permissoes"), "{\"permissoes\":[]}"), colega, 403);
+        chamar(json(put("/api/clinicas/" + id + "/profissionais/" + vinculoColega + "/permissoes"), "{\"permissoes\":[]}"), colega, 403);
+        assertThat((Boolean) ler(chamar(get("/api/clinicas/" + id + "/profissionais/" + vinculoDono), colega, 200), "$.podeEditar")).isFalse();
 
-        String editado = chamar(json(put(base + "/acompanhamentos/" + acompanhamentoId), acompanhamentoJson(exercicioId, prescricaoId, 5)), fisio(colega), 200);
-        assertThat((String) ler(editado, "$.prescricoes[0].id")).as("identidade preservada").isEqualTo(prescricaoId);
-        assertThat((Integer) ler(editado, "$.prescricoes[0].customizacao.vezes")).isEqualTo(5);
+        chamar(post("/api/clinicas/" + id + "/profissionais/" + vinculoColega + "/desativar"), dono, 204);
+        chamar(get("/api/clinicas/" + id + "/painel"), colega, 404);
+        assertThat((List<?>) ler(chamar(get("/api/me/clinicas"), colega, 200), "$[?(@.id == '" + id + "')]")).isEmpty();
+        chamar(post("/api/clinicas/" + id + "/profissionais/" + vinculoColega + "/reativar"), dono, 204);
+        chamar(get("/api/clinicas/" + id + "/painel"), colega, 200);
 
-        chamar(get(base + "/acompanhamentos?todos=true"), fisio(colega), 403);
-        assertThat((Integer) ler(chamar(get(base + "/acompanhamentos?todos=true"), fisio(dono), 200), "$.total")).isEqualTo(1);
-        assertThat((Integer) ler(chamar(get(base + "/acompanhamentos"), fisio(dono), 200), "$.total")).as("os do dono").isZero();
-        chamar(get(base + "/acompanhamentos/" + acompanhamentoId), fisio(dono), 200);
-        String doDono = ler(chamar(json(post(base + "/acompanhamentos"), acompanhamentoJson(exercicioId, null, 3)), fisio(dono), 201), "$.id");
-        chamar(get(base + "/acompanhamentos/" + doDono), fisio(colega), 404);
-
-        String finalizado = chamar(post(base + "/acompanhamentos/" + acompanhamentoId + "/finalizar"), fisio(colega), 200);
-        assertThat((Boolean) ler(finalizado, "$.finalizado")).isTrue();
-        assertThat((Double) ler(finalizado, "$.progressao")).isEqualTo(100.0);
-        assertThat((Integer) ler(chamar(get(base + "/acompanhamentos?todos=true&situacao=FINALIZADO"), fisio(dono), 200), "$.total")).isEqualTo(1);
-        assertThat((Integer) ler(chamar(get(base + "/acompanhamentos?todos=true&situacao=EM_ANDAMENTO"), fisio(dono), 200), "$.total")).isEqualTo(1);
-
-        String pacienteBarrado = chamar(post(base + "/sair"), doPaciente(), 409);
-        assertThat((String) ler(pacienteBarrado, "$.codigo")).isEqualTo("PACIENTE_COM_ACOMPANHAMENTOS");
-        String colegaBarrado = chamar(post(base + "/sair"), fisio(colega), 409);
-        assertThat((String) ler(colegaBarrado, "$.codigo")).isEqualTo("PROFISSIONAL_COM_ACOMPANHAMENTOS");
-
-        chamar(delete(base + "/acompanhamentos/" + acompanhamentoId), fisio(colega), 204);
-        chamar(delete(base + "/acompanhamentos/" + doDono), fisio(dono), 204);
-        chamar(post(base + "/sair"), doPaciente(), 204);
-        String foraDaClinica = chamar(json(post(base + "/acompanhamentos"), acompanhamentoJson(exercicioId, null, 3)), fisio(colega), 422);
-        assertThat((String) ler(foraDaClinica, "$.codigo")).isEqualTo("PACIENTE_FORA_DA_CLINICA");
+        String vinculoPaciente = vinculoDoPaciente(id);
+        chamar(post("/api/clinicas/" + id + "/pacientes/" + vinculoPaciente + "/desativar"), dono, 204);
+        assertThat((Boolean) ler(chamar(get("/api/clinicas/" + id + "/pacientes/" + vinculoPaciente), dono, 200), "$.ativo")).isFalse();
+        assertThat((List<String>) ler(chamar(get("/api/clinicas/" + id + "/painel"), dono, 200), "$.historico[*].tipo"))
+                .contains("VINCULO_DESATIVADO", "VINCULO_REATIVADO", "PERMISSAO_ALTERADA");
     }
 
     @Test
-    @DisplayName("cascatas no banco: excluir o exercício tira-o do plano; excluir a clínica leva tudo junto")
-    void cascatas() throws Exception {
-        Cenario c = montar();
-        String base = "/api/clinicas/" + c.clinicaId();
-        String exercicioId = ler(exercicio(c.clinicaId(), dono, "Ponte glútea", 201), "$.exercicio.id");
-        String acompanhamentoId = ler(chamar(json(post(base + "/acompanhamentos"), acompanhamentoJson(exercicioId, null, 3)), fisio(dono), 201), "$.id");
-
-        assertThat((Integer) ler(chamar(get(base + "/exercicios/" + exercicioId), fisio(dono), 200), "$.acompanhamentosAtivos")).isEqualTo(1);
-        chamar(delete(base + "/exercicios/" + exercicioId), fisio(dono), 204);
-        assertThat((List<?>) ler(chamar(get(base + "/acompanhamentos/" + acompanhamentoId), fisio(dono), 200), "$.prescricoes")).isEmpty();
-
-        chamar(delete(base), fisio(dono), 204);
-        UUID clinica = UUID.fromString(c.clinicaId());
-        for (String tabela : List.of("clin_profissionais", "clin_pacientes", "solicitacoes", "convites",
-                "eventos_historico", "exercicios")) {
-            assertThat(jdbc.queryForObject("select count(*) from clinplay." + tabela + " where clinica_id = ?", Long.class, clinica))
-                    .as(tabela).isZero();
-        }
-        /* O acompanhamento não tem clinica_id (diagrama): ele cai pela cascata do vínculo, e o
-           lembrete e as prescrições caem com ele. */
-        UUID acompanhamento = UUID.fromString(acompanhamentoId);
-        assertThat(jdbc.queryForObject("select count(*) from clinplay.acompanhamentos where id = ?", Long.class, acompanhamento)).isZero();
-        assertThat(jdbc.queryForObject("select count(*) from clinplay.lembretes where acompanhamento_id = ?", Long.class, acompanhamento)).isZero();
-        assertThat(jdbc.queryForObject("select count(*) from clinplay.prescricoes where acompanhamento_id = ?", Long.class, acompanhamento)).isZero();
+    @DisplayName("o convite vai para um e-mail e vale 30 dias; e-mail inválido aparece no campo")
+    void convite() throws Exception {
+        String id = clinica();
+        String resposta = chamar(json(post("/api/clinicas/" + id + "/convites"), "{\"email\":\" Ana@Exemplo.com \",\"papel\":\"PACIENTE\"}"), dono, 201);
+        assertThat((String) ler(resposta, "$.email")).isEqualTo("ana@exemplo.com");
+        assertThat((String) ler(resposta, "$.expiraEm")).isEqualTo(LocalDate.parse(hoje).plusDays(30).toString());
+        String erro = chamar(json(post("/api/clinicas/" + id + "/convites"), "{\"email\":\"ana\",\"papel\":\"PACIENTE\"}"), dono, 400);
+        assertThat((String) ler(erro, "$.campos.email")).isEqualTo("Confira o e-mail.");
+        chamar(json(post("/api/clinicas/" + id + "/convites"), "{\"email\":\"b@exemplo.com\",\"papel\":\"PROFISSIONAL\"}"), colega, 403);
     }
 
+    @Test
+    @DisplayName("biblioteca: nome único sem acento, vídeo só YouTube ou Vimeo, e excluir o já prescrito arquiva")
+    void biblioteca() throws Exception {
+        String id = clinica();
+        String equilibrio = exercicio(id, "Equilíbrio");
+        String erro = chamar(json(post("/api/clinicas/" + id + "/exercicios"), """
+                {"nome":"equilibrio","instrucoes":"","video":"https://exemplo.com/v","minijogo":"PONG",
+                 "tempos":{"series":0,"repeticoes":3,"ida":2.5,"volta":2,"descanso":10},"intervaloDias":31}"""), dono, 400);
+        Map<String, String> campos = ler(erro, "$.campos");
+        assertThat(campos).containsOnlyKeys("nome", "instrucoes", "video", "minijogo", "series", "ida", "intervaloDias");
+        assertThat(campos.get("nome")).isEqualTo("Já há um exercício com esse nome nesta clínica.");
+
+        String detalhe = chamar(get("/api/clinicas/" + id + "/exercicios/" + equilibrio), dono, 200);
+        assertThat((String) ler(detalhe, "$.acoes.ida")).isEqualTo("Estenda");
+        assertThat((String) ler(detalhe, "$.acoes.volta")).isEqualTo("Volta");
+        assertThat((List<?>) ler(detalhe, "$.dificuldadePorSemana")).hasSize(8);
+        chamar(get("/api/clinicas/" + id + "/exercicios/" + equilibrio), colega, 403);
+        assertThat((List<String>) ler(chamar(get("/api/clinicas/" + id + "/exercicios"), colega, 200), "$[*].nome")).containsExactly("Equilíbrio");
+
+        String solto = exercicio(id, "Ponte");
+        assertThat((Boolean) ler(chamar(delete("/api/clinicas/" + id + "/exercicios/" + solto), dono, 200), "$.arquivado")).isFalse();
+        acompanhamentoAtivo(id, equilibrio);
+        assertThat((Boolean) ler(chamar(delete("/api/clinicas/" + id + "/exercicios/" + equilibrio), dono, 200), "$.arquivado")).isTrue();
+        assertThat((List<?>) ler(chamar(get("/api/clinicas/" + id + "/exercicios"), dono, 200), "$")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("o ciclo: proposta sem preço, aceite do paciente e nada liberado antes dele (ACO-A01)")
+    void cicloDaProposta() throws Exception {
+        String id = clinica();
+        String vinculo = vinculoDoPaciente(id);
+        // Sem módulo de pagamentos, nenhuma clínica recebe: o preço é recusado (PAG-A02).
+        String erro = chamar(json(post("/api/clinicas/" + id + "/acompanhamentos"),
+                "{\"pacienteVinculoId\":\"" + vinculo + "\",\"titulo\":\"Joelho\",\"preco\":150}"), dono, 400);
+        assertThat((String) ler(erro, "$.campos.preco")).contains("não recebe");
+
+        String acompanhamento = ler(chamar(json(post("/api/clinicas/" + id + "/acompanhamentos"),
+                "{\"pacienteVinculoId\":\"" + vinculo + "\",\"titulo\":\"Joelho\"}"), dono, 201), "$.id");
+        String exercicio = exercicio(id, "Extensão");
+        String comPrescricao = chamar(json(post("/api/acompanhamentos/" + acompanhamento + "/prescricoes"), """
+                {"exercicioId":"%s","objetivo":"Força","config":{"series":2,"repeticoes":3,"ida":4,"volta":2,"descanso":10},
+                 "acoes":{"ida":"Estenda","volta":"Solte"},"intervaloDias":1}""".formatted(exercicio)), dono, 200);
+        assertThat((String) ler(comPrescricao, "$.situacao")).isEqualTo("PROPOSTO");
+        assertThat((Boolean) ler(comPrescricao, "$.prescricoes[0].estado.disponivel")).isFalse();
+        chamar(json(post("/api/acompanhamentos/" + acompanhamento + "/prescricoes"), """
+                {"exercicioId":"%s","config":{"series":2,"repeticoes":3,"ida":4,"volta":2,"descanso":10},"intervaloDias":1}"""
+                .formatted(exercicio)), dono, 409);
+
+        // Só o paciente responde, e só uma vez.
+        chamar(post("/api/acompanhamentos/" + acompanhamento + "/aceitar"), colega, 404);
+        String aceito = chamar(post("/api/acompanhamentos/" + acompanhamento + "/aceitar"), paciente, 200);
+        assertThat((String) ler(aceito, "$.situacao")).isEqualTo("ATIVO");
+        assertThat((Boolean) ler(aceito, "$.prescricoes[0].estado.disponivel")).isTrue();
+        assertThat((Boolean) ler(aceito, "$.podeEditar")).isFalse();
+        chamar(post("/api/acompanhamentos/" + acompanhamento + "/recusar"), paciente, 409);
+
+        List<String> doPaciente = ler(chamar(get("/api/me/acompanhamentos"), paciente, 200), "$[*].id");
+        assertThat(doPaciente).contains(acompanhamento);
+        chamar(get("/api/acompanhamentos/" + acompanhamento), colega, 404);
+    }
+
+    @Test
+    @DisplayName("execução: o intervalo bloqueia o dia seguinte, o feedback é pedido antes da próxima, e o painel o mostra")
+    void execucaoEFeedback() throws Exception {
+        String id = clinica();
+        String acompanhamento = acompanhamentoAtivo(id, exercicio(id, "Agachamento"));
+        String prescricao = ler(chamar(get("/api/acompanhamentos/" + acompanhamento), paciente, 200), "$.prescricoes[0].id");
+
+        String inicio = chamar(post("/api/prescricoes/" + prescricao + "/execucoes/iniciar"), paciente, 200);
+        assertThat((String) ler(inicio, "$.minijogo")).isEqualTo("BOLHA");
+        String execucao = ler(inicio, "$.execucaoId");
+        chamar(post("/api/prescricoes/" + prescricao + "/execucoes/iniciar"), colega, 404);
+        chamar(json(post("/api/execucoes/concluir"), "{\"execucaoId\":\"" + execucao + "\"}"), paciente, 200);
+        chamar(json(post("/api/execucoes/concluir"), "{\"execucaoId\":\"" + execucao + "\"}"), paciente, 200);
+
+        // Feedback pendente vem antes do intervalo (ACO-A08).
+        chamar(post("/api/prescricoes/" + prescricao + "/execucoes/iniciar"), paciente, 409);
+        chamar(json(post("/api/execucoes/" + execucao + "/feedback"), "{\"dificuldade\":7}"), paciente, 400);
+        chamar(json(post("/api/execucoes/" + execucao + "/feedback"), "{\"dificuldade\":3,\"observacao\":\"Cansei\"}"), paciente, 200);
+        String bloqueado = chamar(post("/api/prescricoes/" + prescricao + "/execucoes/iniciar"), paciente, 409);
+        assertThat((String) ler(bloqueado, "$.codigo")).isEqualTo("EXERCICIO_BLOQUEADO");
+
+        // Sem consulta, o período da barra termina hoje sem contar hoje (como na demo); com a
+        // consulta de amanhã, hoje entra no período e a execução de hoje conta.
+        String amanha = LocalDate.parse(hoje).plusDays(1).toString();
+        chamar(json(put("/api/acompanhamentos/" + acompanhamento + "/consulta"), "{\"data\":\"" + amanha + "\",\"hora\":\"08:00\"}"), dono, 200);
+        String doPaciente = chamar(get("/api/acompanhamentos/" + acompanhamento), paciente, 200);
+        assertThat((String) ler(doPaciente, "$.prescricoes[0].ultimaExecucao")).isEqualTo(hoje);
+        assertThat(List.of((Integer) ler(doPaciente, "$.barra.feitas"), (Integer) ler(doPaciente, "$.barra.previstas"),
+                (Integer) ler(doPaciente, "$.barra.percentual"))).containsExactly(1, 1, 100);
+        assertThat((Integer) ler(chamar(get("/api/me/streak"), paciente, 200), "$.atual")).isEqualTo(1);
+
+        String painel = chamar(get("/api/clinicas/" + id + "/painel"), dono, 200);
+        assertThat((String) ler(painel, "$.meusAcompanhamentos[0].feedbacksNovos[0].observacao")).isEqualTo("Cansei");
+        assertThat((Integer) ler(painel, "$.clinica.atencao.feedbacksNaoVistos")).isEqualTo(1);
+        assertThat((List<String>) ler(chamar(get("/api/clinicas/" + id + "/ao-vivo"), dono, 200), "$.eventos[*].tipo"))
+                .containsExactly("FEEDBACK");
+        chamar(post("/api/feedbacks/" + execucao + "/visto"), colega, 404);
+        chamar(post("/api/feedbacks/" + execucao + "/visto"), dono, 204);
+        assertThat((Integer) ler(chamar(get("/api/clinicas/" + id + "/painel"), dono, 200), "$.clinica.atencao.feedbacksNaoVistos")).isZero();
+
+        chamar(get("/api/acompanhamentos/" + acompanhamento + "/graficos"), paciente, 403);
+        assertThat((List<?>) ler(chamar(get("/api/acompanhamentos/" + acompanhamento + "/graficos"), dono, 200), "$.adesaoPorSemana")).isNotEmpty();
+    }
+
+    @Test
+    @DisplayName("consulta: hoje em diante, sem sobrepor outra do mesmo profissional, e marcar de novo troca a data")
+    void consultas() throws Exception {
+        String id = clinica();
+        String exercicio = exercicio(id, "Ponte");
+        String primeiro = acompanhamentoAtivo(id, exercicio);
+        String amanha = LocalDate.parse(hoje).plusDays(1).toString();
+
+        String erro = chamar(json(put("/api/acompanhamentos/" + primeiro + "/consulta"), "{\"data\":\"2000-01-01\",\"hora\":\"25:00\"}"), dono, 400);
+        assertThat((Map<String, String>) ler(erro, "$.campos")).containsOnlyKeys("data", "hora");
+        String marcado = chamar(json(put("/api/acompanhamentos/" + primeiro + "/consulta"), "{\"data\":\"" + amanha + "\",\"hora\":\"09:00\"}"), dono, 200);
+        assertThat((String) ler(marcado, "$.proximaConsulta")).isEqualTo(amanha + "T09:00:00");
+
+        String vinculo = vinculoDoPaciente(id);
+        String segundo = ler(chamar(json(post("/api/clinicas/" + id + "/acompanhamentos"),
+                "{\"pacienteVinculoId\":\"" + vinculo + "\",\"titulo\":\"Ombro\"}"), dono, 201), "$.id");
+        chamar(post("/api/acompanhamentos/" + segundo + "/aceitar"), paciente, 200);
+        chamar(json(put("/api/acompanhamentos/" + segundo + "/consulta"), "{\"data\":\"" + amanha + "\",\"hora\":\"09:30\"}"), dono, 409);
+        chamar(json(put("/api/acompanhamentos/" + segundo + "/consulta"), "{\"data\":\"" + amanha + "\",\"hora\":\"10:00\"}"), dono, 200);
+        // Trocar a data da mesma consulta não conta como sobreposição consigo mesma.
+        chamar(json(put("/api/acompanhamentos/" + primeiro + "/consulta"), "{\"data\":\"" + amanha + "\",\"hora\":\"09:10\"}"), dono, 200);
+
+        String painel = chamar(get("/api/clinicas/" + id + "/painel"), dono, 200);
+        assertThat((List<String>) ler(painel, "$.minhaAgenda[*].quando")).containsExactly(amanha + "T09:10:00", amanha + "T10:00:00");
+        chamar(json(put("/api/acompanhamentos/" + primeiro + "/consulta"), "{\"data\":\"" + amanha + "\",\"hora\":\"11:00\"}"), colega, 404);
+
+        String finalizado = chamar(post("/api/acompanhamentos/" + primeiro + "/finalizar"), dono, 200);
+        assertThat((String) ler(finalizado, "$.situacao")).isEqualTo("FINALIZADO");
+        chamar(post("/api/acompanhamentos/" + primeiro + "/finalizar"), dono, 403);
+    }
+
+    @Test
+    @DisplayName("modo seguro: o paciente aparece pelo primeiro nome e a inicial, sem contato nem foto (IDE-18)")
+    void modoSeguro() throws Exception {
+        String id = clinica();
+        String vinculo = vinculoDoPaciente(id);
+        assertThat((String) ler(chamar(get("/api/clinicas/" + id + "/pacientes/" + vinculo), dono, 200), "$.email")).isNotNull();
+        assertThat((Boolean) ler(chamar(json(put("/api/me/modo-seguro"), "{\"ligado\":true}"), dono, 200), "$.ligado")).isTrue();
+        assertThat((Boolean) ler(chamar(get("/api/me"), dono, 200), "$.modoSeguro")).isTrue();
+
+        String detalhe = chamar(get("/api/clinicas/" + id + "/pacientes/" + vinculo), dono, 200);
+        assertThat((String) ler(detalhe, "$.nome")).isEqualTo("Paciente U.");
+        assertThat((Object) ler(detalhe, "$.email")).isNull();
+        assertThat((Object) ler(detalhe, "$.telefone")).isNull();
+        chamar(json(put("/api/me/modo-seguro"), "{\"ligado\":true}"), paciente, 403);
+    }
 }

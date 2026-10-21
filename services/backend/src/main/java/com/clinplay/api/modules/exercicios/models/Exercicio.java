@@ -6,9 +6,9 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import com.clinplay.api.modules.clinicas.models.Clinica;
+import com.clinplay.api.modules.minijogos.Minijogo;
+import com.clinplay.api.modules.minijogos.Tempos;
 
-import jakarta.persistence.AttributeOverride;
-import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -26,19 +26,16 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * O {@code Exercicio} do diagrama de classes (RF14): nome, jogo, descrição, vídeo,
- * clínica e configuração padrão, com {@code origem} para o "reutiliza" do modelo de dados.
+ * Um exercício da biblioteca da clínica ({@code spec/modulos/exercicios.md}, "Campos do
+ * exercício"): nome, instruções, cuidados, vídeo (YouTube ou Vimeo), o minijogo do
+ * catálogo e os tempos e nomes que a prescrição copia (EXE-Q4), mais o intervalo em dias.
  *
- * <p><b>Uma coluna fora do diagrama, por decisão do grupo: {@code situacao}.</b> Quem não
- * tem a permissão de exercícios PROPÕE, e a proposta é um exercício com
- * {@code situacao = PROPOSTO}, fora da biblioteca até alguém aprovar. Sem essa coluna não
- * haveria onde guardar a versão proposta. Proposta de edição usa {@code origem} para
- * apontar o original; o que separa uma proposta de uma cópia reutilizada é a situação
- * (cópia nasce PUBLICADA). A proposta termina ARQUIVADA, nunca apagada.
+ * <p>{@code situacao} vem da branch da clínica: {@code PROPOSTO} é a proposta de quem não
+ * tem a permissão de exercícios, e {@code ARQUIVADO} é o exercício excluído depois de já ter
+ * sido prescrito (EXE-Q3): ele sai da biblioteca e continua nos acompanhamentos que o usam.
  *
- * <p>A FK de {@code origem} é {@code set null}, e não cascata: excluir um exercício não
- * pode levar junto as cópias que outras pessoas fizeram dele. As PROPOSTAS de edição de
- * um exercício excluído são apagadas pelo serviço, que sabe distingui-las.
+ * <p>A FK de {@code origem} é {@code set null}: excluir um exercício não leva junto as
+ * cópias que outras pessoas fizeram dele.
  */
 @Getter
 @Setter
@@ -48,7 +45,10 @@ import lombok.Setter;
 public class Exercicio {
 
     public static final int NOME_TAMANHO_MAXIMO = 120;
-    public static final int DESCRICAO_TAMANHO_MAXIMO = 2000;
+    public static final int TEXTO_TAMANHO_MAXIMO = 2000;
+    public static final int NOME_DA_ACAO_MAXIMO = 16;
+    public static final String IDA_PADRAO = "Ida";
+    public static final String VOLTA_PADRAO = "Volta";
 
     public enum Situacao { PUBLICADO, PROPOSTO, ARQUIVADO }
 
@@ -56,7 +56,6 @@ public class Exercicio {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    /** Opcional no modelo de dados (linha tracejada); o serviço sempre preenche. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "clinica_id")
     @OnDelete(action = OnDeleteAction.CASCADE)
@@ -70,59 +69,49 @@ public class Exercicio {
     @Column(nullable = false, length = NOME_TAMANHO_MAXIMO)
     private String nome;
 
-    @Enumerated(EnumType.STRING)
-    @Column(length = 20)
-    private Jogo jogo;
+    @Column(nullable = false, length = TEXTO_TAMANHO_MAXIMO)
+    private String instrucoes;
 
-    @Column(length = DESCRICAO_TAMANHO_MAXIMO)
-    private String descricao;
+    @Column(length = TEXTO_TAMANHO_MAXIMO)
+    private String cuidados;
 
-    /** Link externo (YouTube e afins). */
     @Column(length = 500)
-    private String urlVideo;
+    private String video;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Minijogo minijogo = Minijogo.BOLHA;
 
     @Embedded
-    @AttributeOverrides({
-            @AttributeOverride(name = "vezes", column = @Column(name = "padrao_vezes", nullable = false)),
-            @AttributeOverride(name = "repeticoes", column = @Column(name = "padrao_repeticoes", nullable = false)),
-            @AttributeOverride(name = "tempoAcao", column = @Column(name = "padrao_tempo_acao", nullable = false)),
-            @AttributeOverride(name = "tempoSub", column = @Column(name = "padrao_tempo_sub", nullable = false)),
-            @AttributeOverride(name = "tempoDescanso", column = @Column(name = "padrao_tempo_descanso", nullable = false)),
-            @AttributeOverride(name = "tempoIntervalo", column = @Column(name = "padrao_tempo_intervalo", nullable = false))
-    })
-    private ExercicioConfig configPadrao = new ExercicioConfig();
+    private Tempos tempos = new Tempos(1, 10, 3, 3, 30);
+
+    @Column(nullable = false, length = NOME_DA_ACAO_MAXIMO)
+    private String acaoIda = IDA_PADRAO;
+
+    @Column(nullable = false, length = NOME_DA_ACAO_MAXIMO)
+    private String acaoVolta = VOLTA_PADRAO;
+
+    @Column(nullable = false)
+    private int intervaloDias = 1;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Situacao situacao = Situacao.PUBLICADO;
 
-    /**
-     * O {@code reutilizar()} do diagrama: uma cópia na mesma clínica, publicada, com
-     * {@code origem} apontando para este. Serve para criar uma variação sem mexer no
-     * exercício que outros acompanhamentos usam.
-     */
-    public Exercicio reutilizar() {
-        Exercicio copia = new Exercicio();
-        copia.setClinica(getClinica());
-        copia.setOrigem(this);
-        copia.copiarConteudoDe(this);
-        return copia;
+    public boolean isPublicado() {
+        return situacao == Situacao.PUBLICADO;
     }
 
-    /**
-     * Copia nome, jogo, descrição, vídeo e configuração de outro exercício.
-     *
-     * <p><b>Lê o outro pelos GETTERS, nunca pelos campos.</b> Na aprovação, a proposta
-     * chega pela associação LAZY da solicitação, como proxy do Hibernate, e campo lido
-     * direto num proxy é nulo: o original ficava sem nome e toda aprovação de edição
-     * terminava em violação de NOT NULL. Só o teste contra o banco real pegou.
-     */
     public void copiarConteudoDe(Exercicio outro) {
         nome = outro.getNome();
-        jogo = outro.getJogo();
-        descricao = outro.getDescricao();
-        urlVideo = outro.getUrlVideo();
-        configPadrao = outro.getConfigPadrao().copia();
+        instrucoes = outro.getInstrucoes();
+        cuidados = outro.getCuidados();
+        video = outro.getVideo();
+        minijogo = outro.getMinijogo();
+        tempos = outro.getTempos().copia();
+        acaoIda = outro.getAcaoIda();
+        acaoVolta = outro.getAcaoVolta();
+        intervaloDias = outro.getIntervaloDias();
     }
 
 }

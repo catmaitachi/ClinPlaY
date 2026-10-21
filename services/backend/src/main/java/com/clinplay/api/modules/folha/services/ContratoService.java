@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.clinplay.api.modules.clinicas.errors.ClinicaErros;
 import com.clinplay.api.modules.clinicas.models.ClinProfissional;
-import com.clinplay.api.modules.clinicas.models.EventoHistorico.TipoEvento;
+import com.clinplay.api.modules.folha.services.HistoricoDaFolha.TipoEvento;
 import com.clinplay.api.modules.clinicas.models.Permissoes.Permissao;
 import com.clinplay.api.modules.clinicas.repositories.ClinProfissionalRepository;
 import com.clinplay.api.modules.clinicas.services.AcessoClinica;

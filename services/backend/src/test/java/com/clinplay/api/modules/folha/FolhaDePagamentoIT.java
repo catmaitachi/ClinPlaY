@@ -117,23 +117,26 @@ class FolhaDePagamentoIT extends BancoDeTesteIT {
         return resto < 2 ? 0 : 11 - resto;
     }
 
-    /** O dono cria a clínica, o colega entra por pedido aprovado (sem permissão nenhuma). */
+    /** O dono cria a clínica, a torna pública, e o colega entra por pedido aprovado (sem permissão nenhuma). */
     private String clinica() throws Exception {
         String tag = "it-folha-" + UUID.randomUUID().toString().substring(0, 8);
-        String criada = chamar(json(post("/api/clinicas"), """
-                {"nome":"Clínica Folha IT","cnpj":"%s","tag":"%s","uf":"MG","cidade":"Belo Horizonte","especialidade":"Ortopedia"}
-                """.formatted(cnpj(), tag)), dono, 201);
-        String clinicaId = ler(criada, "$.clinica.id");
-        chamar(json(post("/api/vinculos/solicitacoes"), "{\"tag\":\"@" + tag + "\",\"mensagem\":null}"), colega, 201);
-        String fila = chamar(get("/api/clinicas/" + clinicaId + "/solicitacoes"), dono, 200);
-        List<String> ids = ler(fila, "$[?(@.tipo == 'PROFISSIONAL')].id");
-        chamar(post("/api/clinicas/" + clinicaId + "/solicitacoes/" + ids.getFirst() + "/aprovar"), dono, 200);
+        String dados = """
+                {"nome":"Clínica Folha IT","cnpj":"%s","tag":"%s","uf":"MG","cidade":"Belo Horizonte","especialidade":"Ortopedia"%s}
+                """;
+        String cnpj = cnpj();
+        String criada = chamar(json(post("/api/clinicas"), dados.formatted(cnpj, tag, "")), dono, 201);
+        String clinicaId = ler(criada, "$.id");
+        chamar(json(put("/api/clinicas/" + clinicaId), dados.formatted(cnpj, tag, ",\"publica\":true")), dono, 200);
+        chamar(json(post("/api/vinculos/solicitacoes"), "{\"clinicaId\":\"" + clinicaId + "\"}"), colega, 201);
+        String aoVivo = chamar(get("/api/clinicas/" + clinicaId + "/ao-vivo"), dono, 200);
+        List<String> ids = ler(aoVivo, "$.solicitacoes[?(@.tipo == 'PROFISSIONAL')].id");
+        chamar(post("/api/clinicas/" + clinicaId + "/solicitacoes/" + ids.getFirst() + "/aprovar"), dono, 204);
         return clinicaId;
     }
 
     private String vinculoDe(String clinicaId, UUID pessoa) throws Exception {
-        String equipe = chamar(get("/api/clinicas/" + clinicaId + "/profissionais"), dono, 200);
-        List<String> ids = ler(equipe, "$[?(@.usuarioId == '" + pessoa + "')].id");
+        String painel = chamar(get("/api/clinicas/" + clinicaId + "/painel"), dono, 200);
+        List<String> ids = ler(painel, "$.equipe[?(@.id == '" + pessoa + "')].vinculoId");
         return ids.getFirst();
     }
 
@@ -241,8 +244,8 @@ class FolhaDePagamentoIT extends BancoDeTesteIT {
         chamar(get(base + "/contracheques/" + cc + "/pdf"), colega, 403);
 
         List<String> eventos = jdbc.queryForList("""
-                select descricao from clinplay.eventos_historico
-                where clinica_id = ?::uuid and entidade in ('FOLHA', 'CONTRATO')""", String.class, clinicaId);
+                select acao || coalesce(' ' || alvo_nome, '') from clinplay.eventos_historico
+                where clinica_id = ?::uuid and (acao like '%folha%' or acao like '%contrato%')""", String.class, clinicaId);
         assertThat(eventos).isNotEmpty().noneMatch(e -> e.contains("R$") || e.toLowerCase().contains("falta"));
     }
 
@@ -256,9 +259,7 @@ class FolhaDePagamentoIT extends BancoDeTesteIT {
         chamar(get(base + "/folhas"), colega, 403);
         chamar(get(base + "/contratos"), colega, 403);
 
-        chamar(json(put(base + "/profissionais/" + vinculoColega + "/permissoes"), """
-                {"dono":false,"adminExercicios":false,"adminPacientes":false,"adminProfissionais":false,
-                 "adminClinica":false,"adminAcompanhamentos":false,"adminAgenda":false,"adminFolha":true}"""), dono, 200);
+        chamar(json(put(base + "/profissionais/" + vinculoColega + "/permissoes"), "{\"permissoes\":[\"FOLHA\"]}"), dono, 200);
         chamar(json(put(base + "/contratos/" + vinculoColega),
                 "{\"cargo\":\"Fisioterapeuta\",\"salarioBase\":2500.00,\"admissao\":\"2024-03-01\"}"), colega, 200);
         String folha = chamar(json(post(base + "/folhas"), "{\"competencia\":\"" + competencia + "\"}"), colega, 201);

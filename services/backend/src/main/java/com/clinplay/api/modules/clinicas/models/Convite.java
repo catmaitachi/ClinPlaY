@@ -67,6 +67,10 @@ public class Convite {
     @Column(nullable = false, updatable = false)
     private Instant criadoEm = Instant.now();
 
+    /** O convite dirigido (D19): só este e-mail, já normalizado, o aceita. */
+    @Column(length = 255)
+    private String email;
+
     /** Nulo: não expira. */
     private Instant expiraEm;
 

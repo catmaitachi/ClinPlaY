@@ -7,7 +7,8 @@ import java.util.Locale;
 import org.springframework.stereotype.Component;
 
 import com.clinplay.api.modules.clinicas.models.ClinProfissional;
-import com.clinplay.api.modules.clinicas.models.EventoHistorico.TipoEvento;
+import com.clinplay.api.modules.clinicas.models.EventoHistorico.Tipo;
+import com.clinplay.api.modules.clinicas.models.EventoHistorico.TipoDeAlvo;
 import com.clinplay.api.modules.clinicas.services.HistoricoService;
 
 import lombok.RequiredArgsConstructor;
@@ -26,10 +27,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class HistoricoDaFolha {
 
-    /** Valores de {@code EventoHistorico.entidade}, que é texto no diagrama. */
-    public static final String CONTRATO = "CONTRATO";
-    public static final String FOLHA = "FOLHA";
-    public static final String RESCISAO = "RESCISAO";
+    /**
+     * O que aconteceu, do ponto de vista da folha. O histórico da clínica não tem tipos de
+     * folha (o painel mostra os eventos dela com o ícone de "editou a clínica"); a frase da
+     * ação é que diz o que foi.
+     */
+    public enum TipoEvento { CRIOU, EDITOU, EXCLUIU, FINALIZOU }
 
     private static final Locale BRASIL = Locale.of("pt", "BR");
 
@@ -40,30 +43,37 @@ public class HistoricoDaFolha {
         return competencia.getMonth().getDisplayName(TextStyle.FULL, BRASIL) + " de " + competencia.getYear();
     }
 
+    /** "Ana cadastrou o contrato de trabalho de Bruno". */
     public void contrato(ClinProfissional autor, TipoEvento tipo, String pessoa) {
         String acao = switch (tipo) {
-            case CRIOU -> "cadastrado";
-            case EXCLUIU -> "excluído";
-            default -> "atualizado";
+            case CRIOU -> "cadastrou o contrato de trabalho de";
+            case EXCLUIU -> "excluiu o contrato de trabalho de";
+            default -> "atualizou o contrato de trabalho de";
         };
-        historico.registrar(autor.getClinica(), autor, tipo, CONTRATO, "Contrato de trabalho de " + pessoa + " " + acao + ".");
+        historico.registrar(autor.getClinica(), autor, Tipo.CLINICA_EDITADA, acao, alvo(pessoa));
     }
 
     public void rescisao(ClinProfissional autor, TipoEvento tipo, String pessoa) {
         String acao = switch (tipo) {
-            case CRIOU -> "registrada";
-            case EXCLUIU -> "desfeita";
-            default -> "recalculada";
+            case CRIOU -> "registrou a rescisão de";
+            case EXCLUIU -> "desfez a rescisão de";
+            default -> "recalculou a rescisão de";
         };
-        historico.registrar(autor.getClinica(), autor, tipo, RESCISAO, "Rescisão de " + pessoa + " " + acao + ".");
+        historico.registrar(autor.getClinica(), autor, Tipo.CLINICA_EDITADA, acao, alvo(pessoa));
     }
 
-    public void folha(ClinProfissional autor, TipoEvento tipo, String descricao) {
-        historico.registrar(autor.getClinica(), autor, tipo, FOLHA, descricao);
+    /** {@code acao} é a frase inteira depois do nome de quem fez: "abriu a folha de outubro de 2026". */
+    public void folha(ClinProfissional autor, TipoEvento tipo, String acao) {
+        historico.registrar(autor.getClinica(), autor, Tipo.CLINICA_EDITADA, acao);
     }
 
     public void contracheque(ClinProfissional autor, YearMonth competencia, String pessoa) {
-        folha(autor, TipoEvento.EDITOU, "Folha de " + nome(competencia) + ": contracheque de " + pessoa + " alterado.");
+        historico.registrar(autor.getClinica(), autor, Tipo.CLINICA_EDITADA,
+                "alterou o contracheque de " + nome(competencia) + " de", alvo(pessoa));
+    }
+
+    private static HistoricoService.Alvo alvo(String pessoa) {
+        return new HistoricoService.Alvo(TipoDeAlvo.PROFISSIONAL, null, pessoa);
     }
 
 }

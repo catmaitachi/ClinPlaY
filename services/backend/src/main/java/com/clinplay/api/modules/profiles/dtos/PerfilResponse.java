@@ -34,7 +34,9 @@ public record PerfilResponse(
            instante em que sabe quem é o usuário, e uma segunda requisição só atrasaria
            a aplicação, que já acontece depois da primeira pintura. */
         PreferenciasDto preferencias,
-        DadosProfissionaisResponse dadosProfissionais) {
+        DadosProfissionaisResponse dadosProfissionais,
+        /* Só do profissional (IDE-18); ausente para o paciente, como na demo. */
+        Boolean modoSeguro) {
 
     /** Presente apenas quando o usuário é fisioterapeuta. */
     public record DadosProfissionaisResponse(
@@ -57,7 +59,8 @@ public record PerfilResponse(
                 usuario.getDesabilitadoEm(),
                 usuario.getExclusaoPrevistaEm(),
                 PreferenciasDto.de(usuario.getPreferencias()),
-                usuario instanceof Fisioterapeuta fisio ? dadosDe(fisio) : null);
+                usuario instanceof Fisioterapeuta fisio ? dadosDe(fisio) : null,
+                usuario instanceof Fisioterapeuta fisio ? fisio.isModoSeguro() : null);
     }
 
     private static DadosProfissionaisResponse dadosDe(Fisioterapeuta fisio) {

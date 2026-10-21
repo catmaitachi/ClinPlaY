@@ -41,4 +41,23 @@ public interface ClinProfissionalRepository extends JpaRepository<ClinProfission
 
     long countByClinicaId(UUID clinicaId);
 
+    /** As clínicas em que a pessoa atende hoje: vínculo desativado não dá acesso (CLI-Q6). */
+    @Query("""
+            select cp from ClinProfissional cp join fetch cp.clinica c
+            where cp.profissional.id = :profissionalId and cp.ativo = true order by lower(c.nome)
+            """)
+    List<ClinProfissional> ativosDoProfissional(UUID profissionalId);
+
+    @Query("""
+            select cp from ClinProfissional cp join fetch cp.profissional join fetch cp.clinica
+            where cp.id = :id and cp.clinica.id = :clinicaId
+            """)
+    Optional<ClinProfissional> vinculoDaClinica(UUID clinicaId, UUID id);
+
+    @Query("""
+            select cp from ClinProfissional cp join fetch cp.profissional
+            where cp.clinica.id = :clinicaId and cp.permissoes.dono = true
+            """)
+    List<ClinProfissional> donos(UUID clinicaId);
+
 }

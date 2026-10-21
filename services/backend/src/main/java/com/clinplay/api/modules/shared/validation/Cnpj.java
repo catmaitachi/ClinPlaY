@@ -21,6 +21,14 @@ public final class Cnpj {
         return valor == null ? null : valor.replaceAll("\\D", "");
     }
 
+    /** "12.345.678/0001-95"; nulo continua nulo. */
+    public static String formatar(String digitos) {
+        if (digitos == null || !digitos.matches("\\d{14}")) {
+            return digitos;
+        }
+        return digitos.replaceFirst("(\\d{2})(\\d{3})(\\d{3})(\\d{4})(\\d{2})", "$1.$2.$3/$4-$5");
+    }
+
     public static boolean valido(String digitos) {
         if (digitos == null || !digitos.matches("\\d{14}") || digitos.chars().distinct().count() == 1) {
             return false;
