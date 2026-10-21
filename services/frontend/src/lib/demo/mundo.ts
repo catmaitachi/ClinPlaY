@@ -3,6 +3,7 @@ import type { FolhaDoMundo } from './folha.ts';
 import { paraISO, type Dia } from './regras/dias.ts';
 import type { Permissao, TipoDeEvento } from '../../features/clinicas/types.ts';
 import type { SituacaoDoAcompanhamento } from '../../features/acompanhamentos/types.ts';
+import type { MetodoPagamento, StatusPagamento } from '../../features/pagamentos/types.ts';
 
 /*
  * O mundo da demonstração (spec/frontend/demo.md, "Personagens e dados"). Tudo
@@ -120,6 +121,20 @@ export type Evento = {
   alvo?: { tipo: 'PACIENTE' | 'PROFISSIONAL' | 'EXERCICIO' | 'TRATAMENTO'; id: string | null; nome: string };
 };
 
+/** Uma cobrança no gateway simulado da demo; instantes em ISO completo. */
+export type PagamentoDoMundo = {
+  id: string;
+  acompanhamentoId: string;
+  valor: number;
+  status: StatusPagamento;
+  metodo: MetodoPagamento | null;
+  criadoEm: string;
+  expiraEm: string;
+  pagoEm: string | null;
+  reembolsoSolicitadoEm: string | null;
+  reembolsadoEm: string | null;
+};
+
 export type Mundo = {
   hoje: Dia;
   pessoas: Pessoa[];
@@ -136,6 +151,9 @@ export type Mundo = {
   recordes: Record<string, number>;
   modoSeguro: Record<string, boolean>;
   folha: FolhaDoMundo;
+  /** As clínicas com conta do Mercado Pago conectada, e desde quando (ISO). */
+  contasDeRecebimento: Record<string, string>;
+  pagamentos: PagamentoDoMundo[];
 };
 
 /* Gerador pseudoaleatório com semente fixa (mulberry32): a mesma demo sempre. */
@@ -393,6 +411,8 @@ export function criarMundo(hoje: Dia): Mundo {
     inicio: d(0),
     ultimaConsulta: null,
     proximaConsulta: null,
+    // Com preço: aceitar cria a cobrança, e ela começa quando o pagamento for confirmado (PAG-02).
+    preco: 180,
   });
   presc(propostaDaMarina.id, ponte, { series: 2, repeticoes: 8, ida: 3, volta: 3, descanso: 20 }, 2, d(0), 'Firmar o quadril antes de correr.');
 
@@ -406,6 +426,8 @@ export function criarMundo(hoje: Dia): Mundo {
     inicio: d(-26),
     ultimaConsulta: d(-2),
     proximaConsulta: null,
+    // Pago por Pix no começo: é o que a lista de Recebimentos mostra na demo.
+    preco: 450,
   });
   simular(presc(ombro.id, pendulo, { series: 3, repeticoes: 10, ida: 2, volta: 2, descanso: 30 }, 1, d(-26)), -1, 0.45, 11, -4);
   simular(presc(ombro.id, rotacao, { series: 3, repeticoes: 8, ida: 3, volta: 3, descanso: 30 }, 2, d(-26)), -1, 0.5, 12, -4);
@@ -613,6 +635,25 @@ export function criarMundo(hoje: Dia): Mundo {
     recordes: { marina: 30 },
     modoSeguro: { rafael: false },
     folha: folhaDaMovimento(hoje, d),
+    // A Movimento recebe pela plataforma; o que já começou com preço aparece pago no começo dele.
+    contasDeRecebimento: { movimento: `${paraISO(d(-40))}T13:00:00.000Z` },
+    pagamentos: acompanhamentos
+      .filter((a) => a.preco && (a.situacao === 'ATIVO' || a.situacao === 'FINALIZADO'))
+      .map((a) => {
+        const em = `${paraISO(a.inicio)}T13:00:00.000Z`;
+        return {
+          id: `pag-${a.id}`,
+          acompanhamentoId: a.id,
+          valor: a.preco!,
+          status: 'PAGO' as const,
+          metodo: 'PIX' as const,
+          criadoEm: em,
+          expiraEm: `${paraISO(a.inicio + 7)}T13:00:00.000Z`,
+          pagoEm: em,
+          reembolsoSolicitadoEm: null,
+          reembolsadoEm: null,
+        };
+      }),
   };
 }
 

@@ -1,0 +1,27 @@
+/* As duas telas de volta do Mercado Pago: uma coluna estreita com o título, o que
+   aconteceu e o caminho de volta. */
+.pagina {
+  display: grid;
+  gap: var(--cp-space-5);
+  max-width: 34rem;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  letter-spacing: var(--cp-tracking-3);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.esperando {
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-4);
+}

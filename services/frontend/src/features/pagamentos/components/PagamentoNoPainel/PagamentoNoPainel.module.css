@@ -1,0 +1,88 @@
+/* O pagamento no acompanhamento: o mesmo quadro de fio fino dos outros blocos da tela,
+   com a cabeça (ícone, título, situação e as ações à direita) e o resumo em linha. */
+.bloco {
+  display: grid;
+  gap: var(--cp-space-4);
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border-soft);
+}
+
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-3);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-2);
+  margin-inline-start: auto;
+}
+
+.resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-3) var(--cp-space-6);
+  margin: 0;
+}
+
+.resumo > div {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.resumo dt {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.resumo dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--cp-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.frase,
+.nota {
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+.nota {
+  font-size: var(--cp-step--1);
+}
+
+.janela {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.aviso {
+  margin: 0;
+  max-width: none;
+  color: var(--cp-text);
+}

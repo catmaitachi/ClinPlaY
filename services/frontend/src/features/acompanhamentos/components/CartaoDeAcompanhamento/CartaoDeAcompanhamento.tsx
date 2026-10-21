@@ -17,13 +17,14 @@ const SITUACAO = { 'em-dia': 'Em dia', quase: 'Quase em dia', atras: 'Atrás do 
 export function CartaoDeAcompanhamento({ acompanhamento: a, hoje }: CartaoProps) {
   const situacao = situacaoDaBarra(a.barra);
   /* A proposta ainda não tem barra nem consulta: o cartão diz que espera a resposta. */
-  if (a.situacao === 'PROPOSTO') {
+  if (a.situacao === 'PROPOSTO' || a.situacao === 'AGUARDANDO_PAGAMENTO') {
+    const pagar = a.situacao === 'AGUARDANDO_PAGAMENTO';
     return (
       <Link to={`/acompanhamentos/${a.id}`} className={styles.cartao}>
         <span className={styles.cabeca}>
           <span className={styles.titulo}>{a.titulo}</span>
           <span className={styles.situacao} data-situacao="proposta">
-            Proposta
+            {pagar ? 'Falta pagar' : 'Proposta'}
           </span>
         </span>
         <span className={styles.quem}>
@@ -38,7 +39,7 @@ export function CartaoDeAcompanhamento({ acompanhamento: a, hoje }: CartaoProps)
         </span>
         <span className={styles.consulta}>
           <Simbolo nome="chevron_right" tamanho={1.05} />
-          Veja os exercícios e responda
+          {pagar ? 'Pague para começar' : 'Veja os exercícios e responda'}
         </span>
       </Link>
     );

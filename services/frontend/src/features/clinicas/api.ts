@@ -44,7 +44,8 @@ export function marcarConsulta(clinicaId: string, pedido: { pacienteVinculoId: s
 /** Os pacientes ativos da clínica, para escolher a quem propor um acompanhamento. */
 export const caminhoDosPacientesParaAcompanhar = (clinicaId: string) => `/api/clinicas/${clinicaId}/pacientes-para-acompanhar`;
 
-export function proporAcompanhamento(clinicaId: string, proposta: { pacienteVinculoId: string; titulo: string }) {
+/** `preco` em reais, opcional (PAG-01): só com a conta de recebimento conectada (PAG-A02). */
+export function proporAcompanhamento(clinicaId: string, proposta: { pacienteVinculoId: string; titulo: string; preco?: number | null }) {
   return api<{ id: string }>(`/api/clinicas/${clinicaId}/acompanhamentos`, { method: 'POST', body: proposta });
 }
 

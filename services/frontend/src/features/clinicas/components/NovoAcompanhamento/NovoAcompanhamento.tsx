@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../../components/ui/Button/Button';
+import { CampoNumerico } from '../../../../components/ui/CampoNumerico/CampoNumerico';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { AcoesDoDialogo, Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Pilula } from '../../../../components/ui/Pilula/Pilula';
@@ -9,6 +10,9 @@ import { TextField } from '../../../../components/ui/TextField/TextField';
 import { useAcao } from '../../../../hooks/useAcao';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { ApiError } from '../../../../lib/api';
+import { lerNumero } from '../../../../lib/numero';
+import { caminhos as caminhosDePagamento } from '../../../pagamentos/api';
+import type { ContaDeRecebimento } from '../../../pagamentos/types';
 import { caminhoDosPacientesParaAcompanhar, mensagemDeErro, proporAcompanhamento } from '../../api';
 import styles from './NovoAcompanhamento.module.css';
 
@@ -16,8 +20,9 @@ type Props = { clinicaId: string; aoCriar: () => void };
 
 /**
  * "Novo acompanhamento", na barra da aba: a janela que desce do topo com o
- * paciente e o nome. Ele nasce proposto (o paciente aceita antes de começar,
- * ACO-Q3) e a tela dele abre em seguida, onde entram os exercícios.
+ * paciente, o nome e, se a clínica recebe pela plataforma, o preço (opcional,
+ * PAG-01). Ele nasce proposto (o paciente aceita antes de começar, ACO-Q3; com
+ * preço, aceita e paga) e a tela dele abre em seguida, onde entram os exercícios.
  */
 export function NovoAcompanhamento({ clinicaId, aoCriar }: Props) {
   const [aberto, setAberto] = useState(false);
@@ -39,6 +44,9 @@ function Formulario({ clinicaId, aoCriar, aoCancelar }: Props & { aoCancelar: ()
   const pacientes = useConsulta<Array<{ vinculoId: string; nome: string }>>(caminhoDosPacientesParaAcompanhar(clinicaId), mensagemDeErro);
   const [pacienteVinculoId, setPaciente] = useState('');
   const [titulo, setTitulo] = useState('');
+  const [preco, setPreco] = useState('');
+  /* O preço só aparece com a conta de recebimento conectada: sem ela, o servidor o recusa (PAG-A02). */
+  const conta = useConsulta<ContaDeRecebimento>(caminhosDePagamento.conta(clinicaId), mensagemDeErro);
   const [campos, setCampos] = useState<Record<string, string>>({});
   const acao = useAcao((erro) => {
     setCampos(erro instanceof ApiError && erro.campos ? erro.campos : {});
@@ -48,7 +56,7 @@ function Formulario({ clinicaId, aoCriar, aoCancelar }: Props & { aoCancelar: ()
   async function enviar(ev: FormEvent) {
     ev.preventDefault();
     setCampos({});
-    const r = await acao.executar(() => proporAcompanhamento(clinicaId, { pacienteVinculoId, titulo }), '');
+    const r = await acao.executar(() => proporAcompanhamento(clinicaId, { pacienteVinculoId, titulo, preco: preco.trim() ? lerNumero(preco) : null }), '');
     if (!r.ok) return;
     aoCriar();
     navigate(`/clinicas/${clinicaId}/tratamentos/${r.valor.id}`);
@@ -72,7 +80,23 @@ function Formulario({ clinicaId, aoCriar, aoCancelar }: Props & { aoCancelar: ()
         <TextField label="Nome do acompanhamento" placeholder="Reabilitação do joelho" value={titulo} maxLength={80} onChange={(e) => setTitulo(e.target.value)} />
         {campos.titulo && <p className={styles.erro}>{campos.titulo}</p>}
       </div>
-      <p className={styles.nota}>Começa proposto: o paciente aceita antes. Os exercícios você adiciona em seguida.</p>
+      {conta.dados?.conectada && (
+        <CampoNumerico
+          label="Preço"
+          hint="opcional"
+          prefixo="R$"
+          valor={preco}
+          aoMudar={setPreco}
+          placeholder="0,00"
+          erro={campos.preco}
+        />
+      )}
+      <p className={styles.nota}>
+        {preco.trim()
+          ? 'Começa proposto: o paciente aceita e paga em até 7 dias, e então começa.'
+          : 'Começa proposto: o paciente aceita antes. Os exercícios você adiciona em seguida.'}
+        {conta.dados && !conta.dados.conectada && ' Para cobrar pela plataforma, o responsável conecta a conta da clínica em Recebimentos.'}
+      </p>
       {acao.erro && Object.keys(campos).length === 0 && <Callout tom="erro">{acao.erro}</Callout>}
       <AcoesDoDialogo>
         <Button type="button" variant="link" inline onClick={aoCancelar} disabled={acao.enviando}>

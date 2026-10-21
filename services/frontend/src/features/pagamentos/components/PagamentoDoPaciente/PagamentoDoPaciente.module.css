@@ -1,0 +1,66 @@
+/* O que falta pagar: o mesmo bloco da resposta à proposta, com o ícone à esquerda, o valor
+   no título e as ações embaixo ("Pagar", a tecla 3D, sozinha; "Já paguei" como link). */
+.bloco {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--cp-space-4);
+  align-items: start;
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border-soft);
+}
+
+.bloco > :not(.icone):not(.texto) {
+  grid-column: 1 / -1;
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.texto {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.frase {
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-4);
+}
+
+.comprovante {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.comprovante > :first-child {
+  color: var(--cp-success-text);
+}

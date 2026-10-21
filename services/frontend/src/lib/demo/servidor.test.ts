@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import type { ContaDeRecebimento, MeuPagamento, PagamentoDaClinica } from '../../features/pagamentos/types.ts';
 import type { AcompanhamentoDto, ResumoDoAcompanhamento, StreakDto } from '../../features/acompanhamentos/types.ts';
 import type {
   AoVivoDaClinica,
@@ -83,18 +84,31 @@ describe('paciente na demonstração', () => {
     assert.deepEqual([porClinica.equilibrio.barra?.percentual, porClinica.equilibrio.barra?.esperadoHoje], [21, 21]);
   });
 
-  it('ACO-A01 a proposta não libera nada antes do aceite, e aceitar começa hoje', () => {
+  it('ACO-A01 e PAG-02 a proposta com preço não libera nada, e o aceite espera o pagamento', () => {
     const { api } = comoPaciente();
     const proposta = get<ResumoDoAcompanhamento[]>(api, '/api/me/acompanhamentos').find((a) => a.situacao === 'PROPOSTO')!;
     assert.ok(proposta.prescricoes.length > 0);
     assert.ok(proposta.prescricoes.every((p) => !p.estado.disponivel));
     assert.equal(proposta.barra, null);
-    assert.equal(proposta.preco, null);
-    const aceito = api({ metodo: 'POST', caminho: `/api/acompanhamentos/${proposta.id}/aceitar` }) as AcompanhamentoDto;
-    assert.equal(aceito.situacao, 'ATIVO');
-    assert.equal(aceito.inicio, hojeISO);
-    assert.ok(aceito.prescricoes.every((p) => p.estado.disponivel));
-    assert.throws(() => api({ metodo: 'POST', caminho: `/api/acompanhamentos/${proposta.id}/recusar` }), (e: unknown) => (e as { status: number }).status === 409);
+    assert.equal(proposta.preco, 180);
+    assert.equal(get(api, `/api/acompanhamentos/${proposta.id}/pagamento`), undefined);
+
+    const aceito = post(api, `/api/acompanhamentos/${proposta.id}/aceitar`) as AcompanhamentoDto;
+    assert.equal(aceito.situacao, 'AGUARDANDO_PAGAMENTO');
+    assert.ok(aceito.prescricoes.every((p) => !p.estado.disponivel));
+    assert.throws(() => post(api, `/api/acompanhamentos/${proposta.id}/recusar`), erroCom(409));
+
+    const cobranca = get<MeuPagamento>(api, `/api/acompanhamentos/${proposta.id}/pagamento`);
+    assert.equal(cobranca.status, 'PENDENTE');
+    assert.match(cobranca.linkDePagamento ?? '', /^\/pagamentos\/retorno\?external_reference=/);
+
+    // A volta da página confere no gateway simulado, e o pago começa hoje (PAG-A04).
+    const conferido = post(api, `/api/pagamentos/${cobranca.id}/conciliacao`) as MeuPagamento;
+    assert.equal(conferido.status, 'PAGO');
+    const ativo = get<AcompanhamentoDto>(api, `/api/acompanhamentos/${proposta.id}`);
+    assert.equal(ativo.situacao, 'ATIVO');
+    assert.equal(ativo.inicio, hojeISO);
+    assert.ok(ativo.prescricoes.every((p) => p.estado.disponivel));
   });
 
   it('recusar encerra a proposta, e só a própria paciente responde', () => {
@@ -105,6 +119,41 @@ describe('paciente na demonstração', () => {
     const { mundo } = comoPaciente();
     const deOutra = mundo.acompanhamentos.find((a) => a.situacao === 'PROPOSTO' && a.pacienteId !== 'marina')!;
     assert.throws(() => api({ metodo: 'POST', caminho: `/api/acompanhamentos/${deOutra.id}/aceitar` }), (e: unknown) => (e as { status: number }).status === 404);
+  });
+
+  it('PAG-A08 e PAG-A09 recebido por fora começa; só o responsável vê os recebimentos e reembolsa', () => {
+    const { mundo, api: marina } = comoPaciente();
+    const proposta = get<ResumoDoAcompanhamento[]>(marina, '/api/me/acompanhamentos').find((a) => a.situacao === 'PROPOSTO')!;
+    post(marina, `/api/acompanhamentos/${proposta.id}/aceitar`);
+    const rafael = criarServidor(mundo, 'rafael');
+    const pago = post(rafael, `/api/acompanhamentos/${proposta.id}/pagamento/recebido-por-fora`) as PagamentoDaClinica;
+    assert.equal(pago.metodo, 'FORA_DA_PLATAFORMA');
+    assert.equal(get<AcompanhamentoDto>(rafael, `/api/acompanhamentos/${proposta.id}`).situacao, 'ATIVO');
+    assert.throws(() => post(rafael, `/api/acompanhamentos/${proposta.id}/pagamento/recebido-por-fora`), erroCom(409));
+    assert.throws(() => post(rafael, `/api/acompanhamentos/${proposta.id}/pagamento/reembolso`), erroCom(409, 'SEM_REEMBOLSO_PELA_PLATAFORMA'));
+
+    const lista = get<{ itens: PagamentoDaClinica[]; total: number }>(rafael, '/api/clinicas/movimento/pagamentos?pagina=0&porPagina=20');
+    assert.ok(lista.total >= 2);
+    const ana = criarServidor(mundo, 'ana');
+    assert.throws(() => get(ana, '/api/clinicas/movimento/pagamentos'), erroCom(403));
+    const doOmbro = lista.itens.find((p) => p.status === 'PAGO' && p.metodo === 'PIX')!;
+    assert.throws(() => post(ana, `/api/acompanhamentos/${doOmbro.acompanhamentoId}/pagamento/reembolso`), erroCom(404));
+    const reembolsado = post(rafael, `/api/acompanhamentos/${doOmbro.acompanhamentoId}/pagamento/reembolso`) as PagamentoDaClinica;
+    assert.equal(reembolsado.status, 'REEMBOLSADO');
+    assert.equal(get<AcompanhamentoDto>(rafael, `/api/acompanhamentos/${doOmbro.acompanhamentoId}`).situacao, 'FINALIZADO');
+  });
+
+  it('PAG-A02 a clínica sem conta conectada não aceita preço, e conectar libera', () => {
+    const { mundo } = comoPaciente();
+    const livia = criarServidor(mundo, 'livia');
+    const vinculo = get<Array<{ vinculoId: string }>>(livia, '/api/clinicas/respira/pacientes-para-acompanhar')[0].vinculoId;
+    const proposta = { pacienteVinculoId: vinculo, titulo: 'Respiração', preco: 120 };
+    assert.equal(get<ContaDeRecebimento>(livia, '/api/clinicas/respira/conta-de-recebimento').conectada, false);
+    assert.throws(() => post(livia, '/api/clinicas/respira/acompanhamentos', proposta), erroCom(400));
+    const { url } = post(livia, '/api/clinicas/respira/conta-de-recebimento/autorizacao') as { url: string };
+    const estado = new URLSearchParams(url.split('?')[1]).get('state')!;
+    post(livia, '/api/pagamentos/mercadopago/conexao', { codigo: 'demo', estado });
+    assert.ok((post(livia, '/api/clinicas/respira/acompanhamentos', proposta) as { id: string }).id);
   });
 
   it('um exercício bloqueado até amanhã e um no último dia do prazo', () => {

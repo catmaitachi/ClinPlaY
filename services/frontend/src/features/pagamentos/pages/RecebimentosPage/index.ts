@@ -1,0 +1,1 @@
+export { RecebimentosPage } from './RecebimentosPage';

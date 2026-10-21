@@ -3,6 +3,7 @@ import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { AcoesDoDialogo, Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
+import { Valor } from '../../../../components/ui/Valor/Valor';
 import { useAcao } from '../../../../hooks/useAcao';
 import { mensagemDeErro, responderProposta } from '../../api';
 import type { AcompanhamentoDto } from '../../types';
@@ -38,12 +39,18 @@ export function RespostaDaProposta({ a, aoMudar }: Props) {
         <h2 id="proposta" className={styles.titulo}>
           {primeiroNome} propôs este acompanhamento
         </h2>
-        <p className={styles.frase}>Os exercícios passam a liberar a partir do dia em que você começar.</p>
+        {a.preco !== null ? (
+          <p className={styles.frase}>
+            <Valor valor={a.preco} />, por Pix ou cartão, em até 7 dias depois de aceitar. Os exercícios liberam quando o pagamento for confirmado.
+          </p>
+        ) : (
+          <p className={styles.frase}>Os exercícios passam a liberar a partir do dia em que você começar.</p>
+        )}
       </div>
       {acao.erro && !recusando && <Callout tom="erro">{acao.erro}</Callout>}
       <div className={styles.acoes}>
         <Button type="button" variant="primary" inline onClick={() => void responder(true)} disabled={acao.enviando}>
-          {acao.enviando && !recusando ? 'Começando…' : 'Começar'}
+          {acao.enviando && !recusando ? 'Enviando…' : a.preco !== null ? 'Aceitar' : 'Começar'}
         </Button>
         <Button type="button" variant="link" inline aria-haspopup="dialog" onClick={() => setRecusando(true)} disabled={acao.enviando}>
           Recusar

@@ -142,6 +142,36 @@ O paciente pagou, a tela disse que não, e ele pagou DE NOVO. Duas causas, as du
    entrando com a conta **comprador**. Use duas janelas (uma anônima), senão o login do
    Mercado Pago de uma conta atropela o da outra.
 
+## As telas (fatia 8, 20/10/2026)
+
+Refeitas no nosso design system a partir das do Isaias (`CartaoPagamento`,
+`RespostaDoPaciente`, `RecebimentosPage` e as duas voltas). A lógica pura dele veio inteira
+para `features/pagamentos` (`rotulos.ts` com o teste, `usePagamentoAoVivo`).
+
+| Quem | Onde | O quê |
+|---|---|---|
+| Profissional | `NovoAcompanhamento` | "Preço (opcional)" em `CampoNumerico` R$, só quando a clínica tem conta conectada; sem conta, uma frase diz que o responsável conecta em Recebimentos |
+| Profissional | acompanhamento no painel (`PagamentoNoPainel`) | situação (`EtiquetaDoPagamento`), valor, prazo ou quando foi pago, como; "Recebi por fora" e, para o responsável, "Reembolsar", as duas confirmando em `Dialogo` (dinheiro merece um segundo ato) |
+| Paciente | resposta à proposta | o preço na frase; o botão vira "Aceitar" quando há preço |
+| Paciente | acompanhamento (`PagamentoDoPaciente`) | "Falta pagar R$ X", o prazo, "Pagar" (a tecla 3D, sozinha) e "Já paguei" (link, que só pede a conferência); depois, o comprovante, o reembolso ou o prazo vencido |
+| Paciente | início | o que espera pagamento entra em "Aguardando você", com o cartão dizendo "Falta pagar" |
+| Paciente | `/pagamentos/retorno` | a volta do Checkout Pro: confere UMA vez (a `ref` trava o StrictMode) e leva ao acompanhamento |
+| Responsável | item **Recebimentos** (`receipt_long`, só com o cargo de responsável) | conta conectada no molde dos detalhes (ficha com a conta mascarada, desde quando e o ambiente), "Trocar de conta" e "Desconectar" (com `Dialogo`); sem conta, "Conectar Mercado Pago" é a tecla 3D; a lista dos pagamentos em linhas, com a situação e o valor, e `Paginacao` |
+| Responsável | `/mercadopago/retorno` | a volta do OAuth: envia `codigo` e `estado` UMA vez e leva a Recebimentos com o aviso |
+
+- **"Pagamentos" continua sendo a folha.** O que os pacientes pagaram é "Recebimentos" no
+  menu e na tela, para as duas coisas não se confundirem (decisão do Lucas, 20/10/2026).
+- **Só o pagamento é relido a cada 15 segundos**, nunca o acompanhamento inteiro: quando a
+  situação do pagamento muda (o Mercado Pago confirmou, a cobrança venceu), a tela relê o
+  acompanhamento uma vez, por efeito, e os exercícios liberados aparecem.
+- **Na demo, a página do Mercado Pago é pulada.** O gateway simulado
+  (`lib/demo/servidor.ts`, "As rotas de pagamento") devolve um link interno para a volta, e
+  a conferência confirma; a autorização da conta também volta direto. As contas e as
+  cobranças moram no mundo da demo (`contasDeRecebimento`, `pagamentos`), que os perfis
+  compartilham: o que a Marina paga, o Rafael vê. Link interno vai pelo roteador, porque a
+  recarga de página recriaria o mundo e perderia a cobrança. A Movimento começa com a conta
+  conectada, o ombro do Jorge pago e a proposta do quadril da Marina com preço.
+
 ## Testes
 
 - `PagamentoServiceTest` (28): as regras, com os ids de critério (PAG-A01 a A10) nos nomes,

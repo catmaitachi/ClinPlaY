@@ -132,6 +132,22 @@ export const routes: RouteObject[] = [
                     .AcompanhamentoPage,
                 }),
               },
+              /* As duas voltas do Mercado Pago (`docs/claude/pagamentos.md`): a do paciente depois
+                 de pagar, e a do responsável depois de autorizar a conta da clínica. */
+              {
+                path: '/pagamentos/retorno',
+                lazy: async () => ({
+                  Component: (await import('../features/pagamentos/pages/RetornoPagamentoPage/RetornoPagamentoPage'))
+                    .RetornoPagamentoPage,
+                }),
+              },
+              {
+                path: '/mercadopago/retorno',
+                lazy: async () => ({
+                  Component: (await import('../features/pagamentos/pages/RetornoMercadoPagoPage/RetornoMercadoPagoPage'))
+                    .RetornoMercadoPagoPage,
+                }),
+              },
             ],
           },
           /* Criar e entrar em clínica viraram janelas (sexta rodada): os endereços
@@ -234,6 +250,14 @@ export const routes: RouteObject[] = [
                 path: 'historico',
                 lazy: async () => ({
                   Component: (await import('../features/clinicas/pages/HistoricoPage/HistoricoPage')).HistoricoPage,
+                }),
+              },
+              /* Recebimentos: a conta do Mercado Pago e o que os pacientes pagaram, só do responsável
+                 (`docs/claude/pagamentos.md`). Pagamentos, acima, é a folha. */
+              {
+                path: 'recebimentos',
+                lazy: async () => ({
+                  Component: (await import('../features/pagamentos/pages/RecebimentosPage/RecebimentosPage')).RecebimentosPage,
                 }),
               },
               /* Estatísticas da clínica (RF22): da permissão de clínica, como os dados dela. */

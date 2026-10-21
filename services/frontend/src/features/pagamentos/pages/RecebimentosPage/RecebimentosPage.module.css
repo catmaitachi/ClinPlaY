@@ -1,0 +1,62 @@
+/* Recebimentos: sem conta, o convite a conectar (a tecla 3D sozinha, a ação da tela);
+   com conta, a lista em linhas do molde dos detalhes, o valor alinhado à direita. */
+.conectar {
+  display: grid;
+  gap: var(--cp-space-4);
+  padding: var(--cp-space-6);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border-soft);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.frase {
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+.linha {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.valor {
+  min-width: 6.5rem;
+  text-align: end;
+  font-weight: 700;
+}
+
+@media (max-width: 30rem) {
+  .linha {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .linha > :nth-child(2) {
+    grid-row: 2;
+    justify-self: start;
+  }
+}
+
+.esqueleto {
+  min-height: 12rem;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+}
+
+.janela {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.aviso {
+  margin: 0;
+  max-width: none;
+  color: var(--cp-text);
+}

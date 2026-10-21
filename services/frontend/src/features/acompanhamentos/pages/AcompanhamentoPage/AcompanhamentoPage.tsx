@@ -13,6 +13,8 @@ import { AteAConsulta } from '../../components/AteAConsulta/AteAConsulta';
 import { CabecaDoTratamento } from '../../components/CabecaDoTratamento/CabecaDoTratamento';
 import { ListaDeExecucoes } from '../../components/ListaDeExecucoes/ListaDeExecucoes';
 import { RespostaDaProposta } from '../../components/RespostaDaProposta/RespostaDaProposta';
+import { PagamentoDoPaciente } from '../../../pagamentos/components/PagamentoDoPaciente/PagamentoDoPaciente';
+import { PagamentoNoPainel } from '../../../pagamentos/components/PagamentoNoPainel/PagamentoNoPainel';
 import { caminhoDaExecucao } from '../../rotas';
 import {
   dataCurta,
@@ -87,6 +89,13 @@ export function AcompanhamentoPage() {
           />
 
           {ehPaciente && a.situacao === 'PROPOSTO' && <RespostaDaProposta a={a} aoMudar={mudou} />}
+          {ehPaciente && a.situacao === 'RECUSADO' && (
+            <Callout tom="info">Você recusou esta proposta. Para começar depois, fale com quem a propôs.</Callout>
+          )}
+          {ehPaciente && a.preco !== null && a.situacao !== 'PROPOSTO' && <PagamentoDoPaciente a={a} aoMudar={mudou} />}
+          {!ehPaciente && a.preco !== null && (
+            <PagamentoNoPainel a={a} responsavel={clinicaAberta?.painel?.clinica.cargo.responsavel ?? false} aoMudar={mudou} />
+          )}
 
           {ehPaciente && a.situacao === 'ATIVO' && (
             <section className={styles.bloco}>
@@ -101,13 +110,20 @@ export function AcompanhamentoPage() {
   );
 }
 
-function EstadoDaPrescricao({ p: prescricao, hoje, proposta }: { p: PrescricaoDto; hoje: string; proposta: boolean }) {
+/** Antes de começar, o exercício diz o que falta: o aceite, ou o pagamento. */
+const ESPERA: Partial<Record<AcompanhamentoDto['situacao'], string>> = {
+  PROPOSTO: 'Libera ao começar',
+  AGUARDANDO_PAGAMENTO: 'Libera ao pagar',
+};
+
+function EstadoDaPrescricao({ p: prescricao, hoje, situacao }: { p: PrescricaoDto; hoje: string; situacao: AcompanhamentoDto['situacao'] }) {
   const p = { ...prescricao, prazoAte: prescricao.estado.prazoAte };
-  if (proposta) {
+  const espera = ESPERA[situacao];
+  if (espera) {
     return (
       <span className={styles.estado} data-tom="bloqueado">
         <Simbolo nome="lock" tamanho={0.95} />
-        Libera ao começar
+        {espera}
       </span>
     );
   }
@@ -141,7 +157,7 @@ function VistaDaPaciente({ a, hoje }: { a: AcompanhamentoDto; hoje: string }) {
               <>
                 <span className={styles.prescricaoCabeca}>
                   <span className={styles.prescricaoNome}>{p.exercicio.nome}</span>
-                  <EstadoDaPrescricao p={p} hoje={hoje} proposta={a.situacao === 'PROPOSTO'} />
+                  <EstadoDaPrescricao p={p} hoje={hoje} situacao={a.situacao} />
                 </span>
                 {p.objetivo && <span className={styles.objetivo}>{p.objetivo}</span>}
                 <span className={styles.detalhes}>

@@ -55,7 +55,7 @@ export function InicioPacientePage() {
 
   const ativos = (acompanhamentos.dados ?? []).filter((a) => a.situacao === 'ATIVO');
   /* O que espera a resposta dela vem antes de tudo: sem ela, nada começa. */
-  const aguardando = (acompanhamentos.dados ?? []).filter((a) => a.situacao === 'PROPOSTO');
+  const aguardando = (acompanhamentos.dados ?? []).filter((a) => a.situacao === 'PROPOSTO' || a.situacao === 'AGUARDANDO_PAGAMENTO');
   const todos: ItemDaLista[] = ativos.flatMap((a) => a.prescricoes.map((p) => ({ a, p })));
 
   const liberados = ordenarParaHoje(

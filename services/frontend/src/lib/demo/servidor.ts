@@ -1,5 +1,6 @@
 import { MINIJOGOS } from '../../features/minijogo/catalogo.ts';
 import type { DispositivoConectado } from '../../features/profile/dispositivos.ts';
+import type { ContaDeRecebimento, MeuPagamento, PagamentoDaClinica } from '../../features/pagamentos/types.ts';
 import type {
   AcompanhamentoDto,
   BarraDto,
@@ -39,7 +40,7 @@ import { calcularBarra } from './regras/barra.ts';
 import { type Dia, deISO, paraISO } from './regras/dias.ts';
 import { estadoDaPrescricao, type Prescrito } from './regras/linhaDoTempo.ts';
 import { calcularStreak } from './regras/streak.ts';
-import type { Acompanhamento, Evento, Execucao, Mundo, Prescricao } from './mundo.ts';
+import type { Acompanhamento, Evento, Execucao, Mundo, PagamentoDoMundo, Prescricao } from './mundo.ts';
 
 /**
  * A API de demonstração (spec/frontend/demo.md, F11): responde no navegador, no
@@ -103,6 +104,14 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     { id: 'demo-aparelho-2', atual: false, dispositivo: { tipo: 'CELULAR', navegador: 'Safari', sistema: 'iOS' }, ip: '203.0.113.24', criadaEm: minutosAtras(60 * 24 * 6), ultimoAcesso: minutosAtras(60 * 3) },
     { id: 'demo-aparelho-3', atual: false, dispositivo: { tipo: 'TABLET', navegador: 'Chrome', sistema: 'Android' }, ip: '198.51.100.7', criadaEm: minutosAtras(60 * 24 * 20), ultimoAcesso: minutosAtras(60 * 24 * 4) },
   ];
+
+  /* Pagamentos: o gateway simulado da demo (spec de pagamentos, PAG-04). No servidor de
+     verdade o gateway é o Mercado Pago em sandbox; aqui a página dele é pulada: "Pagar"
+     volta direto para a conferência, e o gateway simulado confirma. As contas e as
+     cobranças moram no mundo, que os perfis compartilham, como a folha. */
+  const PRAZO_MS = 7 * 86_400_000;
+  type PagamentoDaDemo = PagamentoDoMundo;
+  const pagamentosDaDemo = mundo.pagamentos;
 
   const pessoa = (id: string) => mundo.pessoas.find((p) => p.id === id);
   const nomeDe = (id: string) => pessoa(id)?.nome ?? '';
@@ -907,12 +916,17 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
    */
   function proporAcompanhamento(clinicaId: string, corpo: unknown) {
     if (!cargoEm(clinicaId) || !ehProfissional) throw naoEncontrado();
-    const { pacienteVinculoId, titulo: bruto } = (corpo ?? {}) as { pacienteVinculoId?: string; titulo?: string };
+    const { pacienteVinculoId, titulo: bruto, preco } = (corpo ?? {}) as { pacienteVinculoId?: string; titulo?: string; preco?: number | null };
     const v = mundo.vinculosPaciente.find((x) => x.id === pacienteVinculoId && x.clinicaId === clinicaId && x.ativo);
     const titulo = (bruto ?? '').trim();
     const campos: Record<string, string> = {};
     if (!v) campos.pacienteVinculoId = 'Escolha o paciente.';
     if (titulo.length < 2 || titulo.length > 80) campos.titulo = 'De 2 a 80 caracteres.';
+    // Preço é opcional (PAG-01), e só com a conta de recebimento conectada (PAG-A02).
+    if (preco !== undefined && preco !== null) {
+      if (typeof preco !== 'number' || !(preco > 0) || Math.round(preco * 100) !== preco * 100) campos.preco = 'Use um valor maior que zero, em reais.';
+      else if (!mundo.contasDeRecebimento[clinicaId]) campos.preco = 'Esta clínica ainda não recebe pela plataforma.';
+    }
     if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
     const a: Acompanhamento = {
       id: novoId('aco'),
@@ -924,6 +938,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       inicio: hoje,
       ultimaConsulta: null,
       proximaConsulta: null,
+      preco: typeof preco === 'number' ? preco : null,
     };
     mundo.acompanhamentos.push(a);
     registrar(clinicaId, 'TRATAMENTO_PROPOSTO', `propôs ${titulo} para`, { tipo: 'PACIENTE', id: v!.id, nome: nomeDe(v!.pacienteId) });
@@ -1075,10 +1090,15 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const a = mundo.acompanhamentos.find((x) => x.id === id && x.pacienteId === pessoaId);
     if (!a) throw naoEncontrado();
     if (a.situacao !== 'PROPOSTO') throw new ErroDaDemo(409, 'SITUACAO_INVALIDA', 'Esta proposta já foi respondida.');
-    if (aceitar) {
-      a.situacao = 'ATIVO';
-      a.inicio = hoje;
-      for (const p of prescricoesDe(a)) p.inicio = Math.max(p.inicio, hoje);
+    if (aceitar && a.preco) {
+      // Com preço, a cobrança nasce no aceite, e o acompanhamento espera o pagamento (PAG-02).
+      a.situacao = 'AGUARDANDO_PAGAMENTO';
+      const criadoEm = agora().toISOString();
+      pagamentosDaDemo.push({ id: novoId('pag'), acompanhamentoId: a.id, valor: a.preco, status: 'PENDENTE', metodo: null, criadoEm,
+        expiraEm: new Date(agora().getTime() + PRAZO_MS).toISOString(), pagoEm: null, reembolsoSolicitadoEm: null, reembolsadoEm: null });
+      registrar(a.clinicaId, 'TRATAMENTO_EDITADO', 'aceitou e vai pagar', alvoDoTratamento(a));
+    } else if (aceitar) {
+      comecar(a);
       registrar(a.clinicaId, 'TRATAMENTO_INICIADO', 'aceitou e começou', alvoDoTratamento(a));
     } else {
       a.situacao = 'RECUSADO';
@@ -1086,6 +1106,182 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     }
     return acompanhamentoDto(a);
   }
+
+  /** Começar hoje: o início do acompanhamento e das prescrições que já estavam nele. */
+  function comecar(a: Acompanhamento) {
+    a.situacao = 'ATIVO';
+    a.inicio = hoje;
+    for (const p of prescricoesDe(a)) p.inicio = Math.max(p.inicio, hoje);
+  }
+
+  /* ---- As rotas de pagamento, no gateway simulado ---- */
+
+  const ultimoPagamentoDe = (acompanhamentoId: string) =>
+    pagamentosDaDemo.filter((p) => p.acompanhamentoId === acompanhamentoId).sort((x, y) => y.criadoEm.localeCompare(x.criadoEm))[0];
+
+  /** Na demo, o que venceu é visto como vencido na hora da leitura (o expirador do servidor roda de hora em hora). */
+  function expirarSeVencido(p: PagamentoDaDemo) {
+    if (p.status !== 'PENDENTE' || Date.parse(p.expiraEm) > agora().getTime()) return;
+    p.status = 'EXPIRADO';
+    const a = mundo.acompanhamentos.find((x) => x.id === p.acompanhamentoId);
+    if (a?.situacao === 'AGUARDANDO_PAGAMENTO') a.situacao = 'CANCELADO';
+  }
+
+  function pagamentoDaClinica(p: PagamentoDaDemo): PagamentoDaClinica {
+    expirarSeVencido(p);
+    const a = mundo.acompanhamentos.find((x) => x.id === p.acompanhamentoId)!;
+    return {
+      id: p.id,
+      acompanhamentoId: a.id,
+      status: p.status,
+      metodo: p.metodo,
+      valor: p.valor,
+      criadoEm: p.criadoEm,
+      expiraEm: p.expiraEm,
+      pagoEm: p.pagoEm,
+      reembolsoSolicitadoEm: p.reembolsoSolicitadoEm,
+      reembolsadoEm: p.reembolsadoEm,
+      recebidoForaDoFluxo: false,
+      reembolsavel: p.status === 'PAGO' && p.metodo !== 'FORA_DA_PLATAFORMA' && !p.reembolsadoEm,
+      modoTeste: true,
+      pagamentosExcedentes: 0,
+      paciente: { id: a.pacienteId, nome: nomeVisivel(a.pacienteId), avatar: avatarVisivel(a.pacienteId) },
+      profissionalNome: nomeDe(a.profissionalId),
+    };
+  }
+
+  function meuPagamento(p: PagamentoDaDemo): MeuPagamento {
+    expirarSeVencido(p);
+    const a = mundo.acompanhamentos.find((x) => x.id === p.acompanhamentoId)!;
+    const c = mundo.clinicas.find((x) => x.id === a.clinicaId)!;
+    return {
+      id: p.id,
+      clinicaId: c.id,
+      clinicaNome: c.nome,
+      acompanhamentoId: a.id,
+      acompanhamentoTitulo: a.titulo,
+      status: p.status,
+      metodo: p.metodo,
+      valor: p.valor,
+      criadoEm: p.criadoEm,
+      expiraEm: p.expiraEm,
+      pagoEm: p.pagoEm,
+      reembolsadoEm: p.reembolsadoEm,
+      // A página do Mercado Pago é pulada: "Pagar" volta direto para a conferência.
+      linkDePagamento: p.status === 'PENDENTE' ? `/pagamentos/retorno?external_reference=${p.id}` : null,
+      modoTeste: true,
+    };
+  }
+
+  function contaDe(clinicaId: string): ContaDeRecebimento {
+    const cargo = cargoEm(clinicaId);
+    if (!cargo) throw naoEncontrado();
+    const conectadaEm = mundo.contasDeRecebimento[clinicaId] ?? null;
+    return {
+      disponivel: true,
+      conectada: conectadaEm !== null,
+      detalhe: cargo.responsavel ? { conta: conectadaEm ? '•••• 4821' : null, modoTeste: true, conectadaEm, precisaReconectar: false } : null,
+    };
+  }
+
+  function soDoResponsavel(clinicaId: string, mensagem: string) {
+    const cargo = cargoEm(clinicaId);
+    if (!cargo) throw naoEncontrado();
+    if (!cargo.responsavel) throw new ErroDaDemo(403, 'SEM_PERMISSAO', mensagem);
+  }
+
+  function pagamentoDoAcompanhamento(id: string) {
+    const a = acompanhamento(id);
+    const p = ultimoPagamentoDe(a.id);
+    if (!p) return undefined;
+    return a.pacienteId === pessoaId ? meuPagamento(p) : pagamentoDaClinica(p);
+  }
+
+  function recebidoPorFora(id: string) {
+    const a = acompanhamento(id);
+    if (a.pacienteId === pessoaId) throw naoEncontrado();
+    const p = ultimoPagamentoDe(a.id);
+    if (p) expirarSeVencido(p);
+    if (!p || p.status !== 'PENDENTE') throw new ErroDaDemo(409, 'SEM_COBRANCA_PENDENTE', 'Não há cobrança aguardando pagamento.');
+    p.status = 'PAGO';
+    p.metodo = 'FORA_DA_PLATAFORMA';
+    p.pagoEm = agora().toISOString();
+    if (a.situacao === 'AGUARDANDO_PAGAMENTO') comecar(a);
+    registrar(a.clinicaId, 'TRATAMENTO_INICIADO', `marcou como recebido por fora o pagamento de ${reais(p.valor)} de`, alvoDoTratamento(a));
+    return pagamentoDaClinica(p);
+  }
+
+  /** O gateway simulado confirma o reembolso na hora; no servidor, a confirmação vem do Mercado Pago. */
+  function reembolsarNaDemo(id: string) {
+    const a = acompanhamento(id);
+    soDoResponsavel(a.clinicaId, 'Só o responsável pela clínica reembolsa.');
+    const p = ultimoPagamentoDe(a.id);
+    if (!p || p.status === 'REEMBOLSADO') throw new ErroDaDemo(409, 'PAGAMENTO_JA_REEMBOLSADO', 'Este pagamento já foi reembolsado.');
+    if (p.metodo === 'FORA_DA_PLATAFORMA') throw new ErroDaDemo(409, 'SEM_REEMBOLSO_PELA_PLATAFORMA', 'O que foi recebido por fora não tem reembolso pela plataforma.');
+    if (p.status !== 'PAGO') throw new ErroDaDemo(409, 'SEM_PAGAMENTO_PARA_REEMBOLSAR', 'Não há pagamento para reembolsar.');
+    p.reembolsoSolicitadoEm = agora().toISOString();
+    p.reembolsadoEm = p.reembolsoSolicitadoEm;
+    p.status = 'REEMBOLSADO';
+    if (a.situacao !== 'FINALIZADO') a.situacao = 'FINALIZADO';
+    registrar(a.clinicaId, 'TRATAMENTO_FINALIZADO', `reembolsou ${reais(p.valor)} e finalizou`, alvoDoTratamento(a));
+    return pagamentoDaClinica(p);
+  }
+
+  function conciliar(pagamentoId: string) {
+    const p = pagamentosDaDemo.find((x) => x.id === pagamentoId);
+    const a = p && mundo.acompanhamentos.find((x) => x.id === p.acompanhamentoId);
+    if (!p || !a || a.pacienteId !== pessoaId) throw new ErroDaDemo(404, 'PAGAMENTO_NAO_ENCONTRADO', 'Não encontramos este pagamento.');
+    expirarSeVencido(p);
+    if (p.status === 'PENDENTE') {
+      p.status = 'PAGO';
+      p.metodo = 'PIX';
+      p.pagoEm = agora().toISOString();
+      if (a.situacao === 'AGUARDANDO_PAGAMENTO') comecar(a);
+    }
+    return meuPagamento(p);
+  }
+
+  function pagamentosDaClinica(clinicaId: string, caminho: string) {
+    soDoResponsavel(clinicaId, 'Só o responsável pela clínica vê os recebimentos.');
+    const busca = new URLSearchParams(caminho.split('?')[1] ?? '');
+    const pagina = Number(busca.get('pagina') ?? 0);
+    const porPagina = Number(busca.get('porPagina') ?? 20);
+    const daClinica = pagamentosDaDemo
+      .filter((p) => mundo.acompanhamentos.find((a) => a.id === p.acompanhamentoId)?.clinicaId === clinicaId)
+      .sort((x, y) => y.criadoEm.localeCompare(x.criadoEm));
+    return { itens: daClinica.slice(pagina * porPagina, (pagina + 1) * porPagina).map(pagamentoDaClinica), total: daClinica.length, pagina, porPagina };
+  }
+
+  const reais = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  const rotasDePagamento: Array<[string, RegExp, (m: RegExpMatchArray, corpo: unknown, caminho: string) => unknown]> = [
+    ['GET', /^\/api\/clinicas\/([\w-]+)\/conta-de-recebimento$/, (m) => contaDe(m[1])],
+    ['POST', /^\/api\/clinicas\/([\w-]+)\/conta-de-recebimento\/autorizacao$/, (m) => {
+      soDoResponsavel(m[1], 'Só o responsável conecta a conta da clínica.');
+      // No servidor, a URL é a do Mercado Pago; aqui ela volta direto, como se a autorização tivesse sido dada.
+      return { url: `/mercadopago/retorno?code=demo&state=${m[1]}` };
+    }],
+    ['DELETE', /^\/api\/clinicas\/([\w-]+)\/conta-de-recebimento$/, (m) => {
+      soDoResponsavel(m[1], 'Só o responsável desconecta a conta da clínica.');
+      const pendente = pagamentosDaDemo.some((p) => p.status === 'PENDENTE' && mundo.acompanhamentos.find((a) => a.id === p.acompanhamentoId)?.clinicaId === m[1]);
+      if (pendente) throw new ErroDaDemo(409, 'COBRANCA_PENDENTE', 'Há cobrança aguardando pagamento nesta conta. Espere ela terminar.');
+      delete mundo.contasDeRecebimento[m[1]];
+      return contaDe(m[1]);
+    }],
+    ['POST', /^\/api\/pagamentos\/mercadopago\/conexao$/, (_, corpo) => {
+      const clinicaId = (corpo as { estado?: string })?.estado ?? '';
+      soDoResponsavel(clinicaId, 'Só o responsável conecta a conta da clínica.');
+      mundo.contasDeRecebimento[clinicaId] = agora().toISOString();
+      return { clinicaId, conta: contaDe(clinicaId) };
+    }],
+    ['GET', /^\/api\/clinicas\/([\w-]+)\/pagamentos$/, (m, _, caminho) => pagamentosDaClinica(m[1], caminho)],
+    ['GET', /^\/api\/acompanhamentos\/([\w-]+)\/pagamento$/, (m) => pagamentoDoAcompanhamento(m[1])],
+    ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/pagamento\/recebido-por-fora$/, (m) => recebidoPorFora(m[1])],
+    ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/pagamento\/reembolso$/, (m) => reembolsarNaDemo(m[1])],
+    ['GET', /^\/api\/me\/pagamentos$/, () =>
+      pagamentosDaDemo.filter((p) => mundo.acompanhamentos.find((a) => a.id === p.acompanhamentoId)?.pacienteId === pessoaId).map(meuPagamento)],
+    ['POST', /^\/api\/pagamentos\/([\w-]+)\/conciliacao$/, (m) => conciliar(m[1])],
+  ];
 
   /** A biblioteca para prescrever: todo profissional ativo da clínica lê; gerir é da permissão de exercícios. */
   function bibliotecaDaClinica(clinicaId: string) {
@@ -1218,6 +1414,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['POST', /^\/api\/execucoes\/concluir$/, (_, corpo) => concluir(corpo)],
     ['POST', /^\/api\/execucoes\/([\w-]+)\/feedback$/, (m, corpo) => feedback(m[1], corpo)],
     ['POST', /^\/api\/feedbacks\/([\w-]+)\/visto$/, (m) => marcarVisto(m[1])],
+    ...rotasDePagamento,
     ...rotasDaFolha({
       folha: mundo.folha,
       exigirFolha: (clinicaId) => void exigir(clinicaId, 'FOLHA'),
