@@ -305,6 +305,20 @@ executável; o servidor é a mesma coisa contra o banco. Plano:
   e vínculos, convite, biblioteca, o ciclo da proposta, execução e feedback, consultas e
   modo seguro.
 
+### Estatísticas da clínica (RF22, 20/10/2026)
+
+Vieram do Lucas Aguiar (commit `380d992` do repositório da disciplina), com o ajuste do
+Isaias para o ciclo (`14dc58b`): `GET /api/clinicas/{id}/estatisticas`, da permissão de
+clínica, contadas a cada pedido e tipadas (`EstatisticasDaClinica`). Na tela, item
+**Estatísticas** no menu, ao lado de Clínica e com a mesma permissão, no molde dos detalhes.
+
+Duas trocas para o nosso modelo, porque as colunas que ele contava não são mais as que o
+produto usa: a **progressão média** virou **adesão média** (a média das barras dos
+ativos), e o **retorno vencido** virou **falta marcar a consulta** (a consulta passou e
+nenhuma outra foi marcada). "Iniciado" é o que começou de fato: ativo ou finalizado. As
+contagens de pedidos pendentes seguem a permissão da lista que contam e vêm nulas para
+quem não as aprova. A demo responde a mesma rota com as mesmas contas.
+
 ### Pendências manuais
 
 - ~~Rodar o bloco de negação por padrão~~: aplicado em 11/10/2026, e desde então tabela

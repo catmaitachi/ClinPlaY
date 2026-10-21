@@ -236,6 +236,13 @@ export const routes: RouteObject[] = [
                   Component: (await import('../features/clinicas/pages/HistoricoPage/HistoricoPage')).HistoricoPage,
                 }),
               },
+              /* Estatísticas da clínica (RF22): da permissão de clínica, como os dados dela. */
+              {
+                path: 'estatisticas',
+                lazy: async () => ({
+                  Component: (await import('../features/clinicas/pages/EstatisticasPage/EstatisticasPage')).EstatisticasPage,
+                }),
+              },
               {
                 path: 'clinica',
                 lazy: async () => ({

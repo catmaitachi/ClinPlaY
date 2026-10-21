@@ -222,3 +222,26 @@ export type ClinicaPublica = { id: string; nome: string; tag: string; cidade: st
 export type NovaClinica = { nome: string; cnpj: string; tag: string; uf: string; cidade: string; especialidade: string };
 
 export type EdicaoDaClinica = NovaClinica & { publica: boolean };
+
+/**
+ * As estatísticas da clínica (RF22, da permissão de clínica), contadas na hora. Os pedidos
+ * pendentes vêm nulos para quem não aprova aquele tipo de pedido. `adesaoMedia` é a média das
+ * barras dos ativos, de 0 a 100; nula sem execução prevista.
+ */
+export type EstatisticasDaClinica = {
+  referencia: string;
+  pacientes: { total: number; emAcompanhamento: number; pedidosPendentes: number | null };
+  equipe: { total: number; atendendo: number; pedidosPendentes: number | null };
+  acompanhamentos: {
+    ativos: number;
+    finalizados: number;
+    iniciadosNoMes: number;
+    faltaMarcarConsulta: number;
+    adesaoMedia: number | null;
+    valorEmAndamento: number;
+  };
+  exercicios: { publicados: number };
+  porProfissional: Array<{ vinculoId: string; nome: string; avatar: string | null; ativos: number; finalizados: number }>;
+  /** Doze meses, sempre, do mais antigo ao atual (`AAAA-MM`). */
+  iniciadosPorMes: Array<{ mes: string; total: number }>;
+};

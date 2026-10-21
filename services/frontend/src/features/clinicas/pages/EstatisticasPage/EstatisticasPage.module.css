@@ -1,0 +1,33 @@
+/* Os números dos acompanhamentos, um por linha, como os da página da clínica: o ícone
+   num círculo, o nome e, à direita, o número grande. Só leitura: nada aqui é clicável. */
+.numero {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--cp-space-4);
+  min-height: 4rem;
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.valor {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: 1.15;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+  text-align: end;
+}
+
+.esqueleto {
+  min-height: 18rem;
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg-sunken);
+}

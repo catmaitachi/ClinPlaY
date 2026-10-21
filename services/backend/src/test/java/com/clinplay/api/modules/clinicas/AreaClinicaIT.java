@@ -406,4 +406,32 @@ class AreaClinicaIT extends BancoDeTesteIT {
         assertThat((Object) ler(detalhe, "$.telefone")).isNull();
         chamar(json(put("/api/me/modo-seguro"), "{\"ligado\":true}"), paciente, 403);
     }
+
+    @Test
+    @DisplayName("estatísticas (RF22): da permissão de clínica, contadas na hora, com doze meses sempre")
+    void estatisticas() throws Exception {
+        String id = clinica();
+        acompanhamentoAtivo(id, exercicio(id, "Ponte"));
+        String vinculo = vinculoDoPaciente(id);
+        chamar(json(post("/api/clinicas/" + id + "/acompanhamentos"),
+                "{\"pacienteVinculoId\":\"" + vinculo + "\",\"titulo\":\"Proposta\"}"), dono, 201);
+
+        String e = chamar(get("/api/clinicas/" + id + "/estatisticas"), dono, 200);
+        assertThat((Integer) ler(e, "$.acompanhamentos.ativos")).isEqualTo(1);
+        assertThat((Integer) ler(e, "$.acompanhamentos.iniciadosNoMes")).isEqualTo(1);
+        assertThat((Integer) ler(e, "$.pacientes.emAcompanhamento")).isEqualTo(1);
+        assertThat((Integer) ler(e, "$.equipe.total")).isEqualTo(2);
+        assertThat((Integer) ler(e, "$.equipe.atendendo")).isEqualTo(1);
+        assertThat((Integer) ler(e, "$.exercicios.publicados")).isEqualTo(1);
+        assertThat((List<?>) ler(e, "$.iniciadosPorMes")).hasSize(12);
+        assertThat((String) ler(e, "$.iniciadosPorMes[11].mes")).isEqualTo(hoje.substring(0, 7));
+        assertThat((Integer) ler(e, "$.porProfissional[0].ativos")).isEqualTo(1);
+        assertThat((Integer) ler(e, "$.pacientes.pedidosPendentes")).isZero();
+
+        chamar(get("/api/clinicas/" + id + "/estatisticas"), colega, 403);
+        chamar(json(put("/api/clinicas/" + id + "/profissionais/" + vinculoDoColega(id) + "/permissoes"),
+                "{\"permissoes\":[\"CLINICA\"]}"), dono, 200);
+        String doColega = chamar(get("/api/clinicas/" + id + "/estatisticas"), colega, 200);
+        assertThat((Object) ler(doColega, "$.pacientes.pedidosPendentes")).isNull();
+    }
 }

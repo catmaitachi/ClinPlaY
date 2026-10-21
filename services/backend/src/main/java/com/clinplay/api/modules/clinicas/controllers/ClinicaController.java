@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.clinplay.api.modules.auth.UsuarioAutenticado;
+import com.clinplay.api.modules.clinicas.dtos.EstatisticasDaClinica;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.AoVivoDaClinica;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.ClinicaPublica;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.DadosDaClinica;
@@ -30,6 +31,7 @@ import com.clinplay.api.modules.clinicas.services.GestaoService.DadosPedidos;
 import com.clinplay.api.modules.clinicas.services.GestaoService.PedidoDeConvite;
 import com.clinplay.api.modules.clinicas.services.GestaoService.PedidoDePermissoes;
 import com.clinplay.api.modules.clinicas.services.GestaoService.PedidoDeVinculo;
+import com.clinplay.api.modules.clinicas.services.EstatisticasService;
 import com.clinplay.api.modules.clinicas.services.PainelService;
 
 import lombok.RequiredArgsConstructor;
@@ -45,6 +47,7 @@ public class ClinicaController {
 
     private final PainelService painel;
     private final GestaoService gestao;
+    private final EstatisticasService estatisticas;
 
     /* ---- Eu ---- */
 
@@ -93,6 +96,12 @@ public class ClinicaController {
     @GetMapping("/api/clinicas/{clinicaId}/ao-vivo")
     AoVivoDaClinica aoVivo(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId) {
         return painel.aoVivo(clinicaId, UsuarioAutenticado.id(jwt));
+    }
+
+    /** As estatísticas da clínica (RF22): da permissão de clínica, como a página de dados. */
+    @GetMapping("/api/clinicas/{clinicaId}/estatisticas")
+    EstatisticasDaClinica estatisticas(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId) {
+        return estatisticas.daClinica(clinicaId, UsuarioAutenticado.id(jwt));
     }
 
     /* ---- Pedidos e convites ---- */

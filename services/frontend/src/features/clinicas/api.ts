@@ -22,6 +22,7 @@ export const caminhoDoAoVivo = (clinicaId: string) => `/api/clinicas/${clinicaId
 export const caminhoDaBusca = (q: string) => `/api/clinicas/busca?q=${encodeURIComponent(q)}`;
 export const caminhoDoPaciente = (clinicaId: string, vinculoId: string) => `/api/clinicas/${clinicaId}/pacientes/${vinculoId}`;
 export const caminhoDoProfissional = (clinicaId: string, vinculoId: string) => `/api/clinicas/${clinicaId}/profissionais/${vinculoId}`;
+export const caminhoDasEstatisticas = (clinicaId: string) => `/api/clinicas/${clinicaId}/estatisticas`;
 export const caminhoDoExercicio = (clinicaId: string, exercicioId: string) => `/api/clinicas/${clinicaId}/exercicios/${exercicioId}`;
 
 export function definirModoSeguro(ligado: boolean) {

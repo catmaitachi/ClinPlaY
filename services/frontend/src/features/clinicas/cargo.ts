@@ -28,7 +28,7 @@ export function iconeDoCargo(cargo: Cargo): NomeSimbolo {
 }
 
 /** Os destinos do menu lateral do painel do profissional. */
-export type ItemDoMenu = 'tratamentos' | 'agenda' | 'pacientes' | 'profissionais' | 'exercicios' | 'pagamentos' | 'historico' | 'clinica';
+export type ItemDoMenu = 'tratamentos' | 'agenda' | 'pacientes' | 'profissionais' | 'exercicios' | 'pagamentos' | 'historico' | 'estatisticas' | 'clinica';
 
 export const ITENS_DO_MENU: Record<ItemDoMenu, { rotulo: string; icone: NomeSimbolo }> = {
   tratamentos: { rotulo: 'Acompanhamentos', icone: 'clinical_notes' },
@@ -38,6 +38,7 @@ export const ITENS_DO_MENU: Record<ItemDoMenu, { rotulo: string; icone: NomeSimb
   exercicios: { rotulo: 'Exercícios', icone: 'physical_therapy' },
   pagamentos: { rotulo: 'Pagamentos', icone: 'payments' },
   historico: { rotulo: 'Histórico', icone: 'history' },
+  estatisticas: { rotulo: 'Estatísticas', icone: 'monitoring' },
   clinica: { rotulo: 'Clínica', icone: 'domain' },
 };
 
@@ -54,7 +55,8 @@ export function itensDoMenu(painel: Partial<PainelDaClinica>): ItemDoMenu[] {
   if (painel.exercicios) itens.push('exercicios');
   if (painel.folha) itens.push('pagamentos');
   if (painel.historico) itens.push('historico');
-  if (painel.dados) itens.push('clinica');
+  // Estatísticas e Clínica são a mesma permissão (Clínica): os números dela e os dados dela.
+  if (painel.dados) itens.push('estatisticas', 'clinica');
   return itens;
 }
 

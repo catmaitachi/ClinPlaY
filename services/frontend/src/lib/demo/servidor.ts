@@ -24,6 +24,7 @@ import type {
   EdicaoDaClinica,
   EdicaoDeExercicio,
   EventoAoVivo,
+  EstatisticasDaClinica,
   EventoDoHistorico,
   ExercicioDaBiblioteca,
   MinhaClinica,
@@ -486,6 +487,51 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     }
     if (pode(cargo, 'CLINICA')) resposta.dados = dadosDaClinica(clinicaId);
     return resposta;
+  }
+
+  /**
+   * As estatísticas da clínica (RF22), com as mesmas contas do servidor: ativo é a
+   * situação ativa, a adesão é a média das barras, e os inícios cobrem doze meses.
+   */
+  function estatisticas(clinicaId: string): EstatisticasDaClinica {
+    const cargo = exigir(clinicaId, 'CLINICA');
+    const todos = mundo.acompanhamentos.filter((a) => a.clinicaId === clinicaId);
+    const ativos = todos.filter(ativo);
+    const equipe = mundo.vinculos.filter((v) => v.clinicaId === clinicaId && v.ativo);
+    const pedidos = (tipo: 'PACIENTE' | 'PROFISSIONAL', permissao: Permissao) =>
+      pode(cargo, permissao) ? mundo.solicitacoes.filter((s) => s.clinicaId === clinicaId && s.tipo === tipo).length : null;
+    const barras = ativos.map((a) => barraDto(a)?.percentual).filter((p): p is number => typeof p === 'number');
+    const mesDe = (dia: Dia) => paraISO(dia).slice(0, 7);
+    const iniciados = todos.filter((a) => a.situacao === 'ATIVO' || a.situacao === 'FINALIZADO').map((a) => mesDe(a.inicio));
+    const [ano, mes] = paraISO(hoje).slice(0, 7).split('-').map(Number);
+    const meses = Array.from({ length: 12 }, (_, i) => {
+      const data = new Date(Date.UTC(ano, mes - 12 + i, 1));
+      return data.toISOString().slice(0, 7);
+    });
+    const finalizadosDe = (pessoaId: string) => todos.filter((a) => a.profissionalId === pessoaId && a.situacao === 'FINALIZADO').length;
+    const ativosDe = (pessoaId: string) => ativos.filter((a) => a.profissionalId === pessoaId).length;
+    return {
+      referencia: paraISO(hoje),
+      pacientes: {
+        total: mundo.vinculosPaciente.filter((v) => v.clinicaId === clinicaId && v.ativo).length,
+        emAcompanhamento: new Set(ativos.map((a) => a.pacienteId)).size,
+        pedidosPendentes: pedidos('PACIENTE', 'PACIENTES'),
+      },
+      equipe: { total: equipe.length, atendendo: new Set(ativos.map((a) => a.profissionalId)).size, pedidosPendentes: pedidos('PROFISSIONAL', 'PROFISSIONAIS') },
+      acompanhamentos: {
+        ativos: ativos.length,
+        finalizados: todos.filter((a) => a.situacao === 'FINALIZADO').length,
+        iniciadosNoMes: iniciados.filter((m) => m === paraISO(hoje).slice(0, 7)).length,
+        faltaMarcarConsulta: ativos.filter((a) => !a.proximaConsulta && a.ultimaConsulta !== null).length,
+        adesaoMedia: barras.length ? Math.round((10 * barras.reduce((x, y) => x + y, 0)) / barras.length) / 10 : null,
+        valorEmAndamento: ativos.reduce((soma, a) => soma + (a.preco ?? 0), 0),
+      },
+      exercicios: { publicados: mundo.exercicios.filter((x) => x.clinicaId === clinicaId && !x.arquivado).length },
+      porProfissional: equipe
+        .map((v) => ({ vinculoId: v.id, nome: nomeDe(v.pessoaId), avatar: pessoa(v.pessoaId)?.avatar ?? null, ativos: ativosDe(v.pessoaId), finalizados: finalizadosDe(v.pessoaId) }))
+        .sort((x, y) => y.ativos - x.ativos || x.nome.localeCompare(y.nome, 'pt-BR')),
+      iniciadosPorMes: meses.map((m) => ({ mes: m, total: iniciados.filter((x) => x === m).length })),
+    };
   }
 
   /* ---- O trilho ao vivo ---- */
@@ -1152,6 +1198,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['POST', /^\/api\/vinculos\/solicitacoes$/, (_, corpo) => pedirVinculo(corpo)],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/painel$/, (m) => painel(m[1])],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/ao-vivo$/, (m) => aoVivo(m[1])],
+    ['GET', /^\/api\/clinicas\/([\w-]+)\/estatisticas$/, (m) => estatisticas(m[1])],
     ['POST', /^\/api\/clinicas\/([\w-]+)\/solicitacoes\/([\w-]+)\/(aprovar|recusar)$/, (m) => responderSolicitacao(m[1], m[2], m[3] === 'aprovar')],
     ['POST', /^\/api\/clinicas\/([\w-]+)\/agenda\/consultas$/, (m, corpo) => marcarConsulta(m[1], corpo)],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/pacientes-para-acompanhar$/, (m) => pacientesParaAcompanhar(m[1])],
