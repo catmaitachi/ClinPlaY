@@ -77,6 +77,8 @@ export type Acompanhamento = {
   /** Última consulta realizada, se houve; abre o período da barra. */
   ultimaConsulta: Dia | null;
   proximaConsulta: { dia: Dia; hora: string } | null;
+  /** Preço em reais (PAG-01); ausente é sem preço. */
+  preco?: number | null;
 };
 
 export type Prescricao = {
@@ -379,6 +381,20 @@ export function criarMundo(hoje: Dia): Mundo {
   const pMarcha = presc(equilibrio.id, marcha, { series: 3, repeticoes: 4, ida: 4, volta: 4, descanso: 15 }, 1, d(-3), null);
   executou(pUnipodal, [-3, -2, -1], [[3, null], [3, null], [2, 'Menos tontura.']]);
   executou(pMarcha, [-3, -2, -1], [[3, null], [3, null], [3, null]]);
+
+  /* Uma proposta do Rafael esperando a resposta dela (ACO-Q3): os exercícios já estão
+     lá, e nada libera antes do aceite (ACO-A01). */
+  const propostaDaMarina = acomp({
+    clinicaId: 'movimento',
+    pacienteId: 'marina',
+    profissionalId: 'rafael',
+    titulo: 'Fortalecimento do quadril',
+    situacao: 'PROPOSTO',
+    inicio: d(0),
+    ultimaConsulta: null,
+    proximaConsulta: null,
+  });
+  presc(propostaDaMarina.id, ponte, { series: 2, repeticoes: 8, ida: 3, volta: 3, descanso: 20 }, 2, d(0), 'Firmar o quadril antes de correr.');
 
   // ---- Os outros pacientes do Rafael ----
   const ombro = acomp({

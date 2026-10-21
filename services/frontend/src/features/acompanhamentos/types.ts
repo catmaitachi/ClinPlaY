@@ -65,6 +65,8 @@ export type ResumoDoAcompanhamento = {
   proximaConsulta: string | null;
   barra: BarraDto | null;
   prescricoes: PrescricaoDto[];
+  /** O preço em reais que o profissional registrou (PAG-01); `null` sem preço. */
+  preco: number | null;
 };
 
 export type ExecucaoDto = {

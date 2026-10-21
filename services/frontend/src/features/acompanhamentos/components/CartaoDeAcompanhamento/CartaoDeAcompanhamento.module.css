@@ -46,6 +46,11 @@
   color: var(--cp-ink);
 }
 
+.situacao[data-situacao='proposta'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
 .situacao[data-situacao='atras'] {
   background: var(--cp-warn-bg);
   color: var(--cp-warn-text);

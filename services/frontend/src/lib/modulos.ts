@@ -9,8 +9,10 @@ import { perfilDaDemo } from './demo/sessao';
  * Quem fecha o backend de um módulo liga a chave dele aqui, no mesmo commit.
  */
 const NO_SERVIDOR = {
-  acompanhamentos: false,
-  clinicas: false,
+  // Ligados em 20/10/2026: o backend serve o contrato do painel e o dos acompanhamentos,
+  // inclusive execução e feedback (docs/claude/clinica-exercicios-tratamentos.md).
+  acompanhamentos: true,
+  clinicas: true,
 } as const;
 
 export type ModuloComTela = keyof typeof NO_SERVIDOR;

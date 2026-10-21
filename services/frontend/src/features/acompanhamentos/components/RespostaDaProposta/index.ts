@@ -1,0 +1,1 @@
+export { RespostaDaProposta } from './RespostaDaProposta';

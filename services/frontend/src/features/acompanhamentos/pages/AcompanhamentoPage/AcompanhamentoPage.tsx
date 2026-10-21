@@ -12,6 +12,7 @@ import { caminhoDoAcompanhamento, mensagemDeErro } from '../../api';
 import { AteAConsulta } from '../../components/AteAConsulta/AteAConsulta';
 import { CabecaDoTratamento } from '../../components/CabecaDoTratamento/CabecaDoTratamento';
 import { ListaDeExecucoes } from '../../components/ListaDeExecucoes/ListaDeExecucoes';
+import { RespostaDaProposta } from '../../components/RespostaDaProposta/RespostaDaProposta';
 import { caminhoDaExecucao } from '../../rotas';
 import {
   dataCurta,
@@ -85,7 +86,9 @@ export function AcompanhamentoPage() {
             }
           />
 
-          {ehPaciente && (
+          {ehPaciente && a.situacao === 'PROPOSTO' && <RespostaDaProposta a={a} aoMudar={mudou} />}
+
+          {ehPaciente && a.situacao === 'ATIVO' && (
             <section className={styles.bloco}>
               <AteAConsulta a={a} hoje={hoje} />
             </section>
@@ -98,8 +101,16 @@ export function AcompanhamentoPage() {
   );
 }
 
-function EstadoDaPrescricao({ p: prescricao, hoje }: { p: PrescricaoDto; hoje: string }) {
+function EstadoDaPrescricao({ p: prescricao, hoje, proposta }: { p: PrescricaoDto; hoje: string; proposta: boolean }) {
   const p = { ...prescricao, prazoAte: prescricao.estado.prazoAte };
+  if (proposta) {
+    return (
+      <span className={styles.estado} data-tom="bloqueado">
+        <Simbolo nome="lock" tamanho={0.95} />
+        Libera ao começar
+      </span>
+    );
+  }
   if (p.estado.feedbackPendente) return <span className={styles.estado} data-tom="atencao">Conte como foi</span>;
   if (p.estado.disponivel) {
     return (
@@ -130,7 +141,7 @@ function VistaDaPaciente({ a, hoje }: { a: AcompanhamentoDto; hoje: string }) {
               <>
                 <span className={styles.prescricaoCabeca}>
                   <span className={styles.prescricaoNome}>{p.exercicio.nome}</span>
-                  <EstadoDaPrescricao p={p} hoje={hoje} />
+                  <EstadoDaPrescricao p={p} hoje={hoje} proposta={a.situacao === 'PROPOSTO'} />
                 </span>
                 {p.objetivo && <span className={styles.objetivo}>{p.objetivo}</span>}
                 <span className={styles.detalhes}>

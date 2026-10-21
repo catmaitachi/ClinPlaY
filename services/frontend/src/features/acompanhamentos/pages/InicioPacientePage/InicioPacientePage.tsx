@@ -54,6 +54,8 @@ export function InicioPacientePage() {
   }, [assentou, acompanhamentos.dados, movimentoReduzido]);
 
   const ativos = (acompanhamentos.dados ?? []).filter((a) => a.situacao === 'ATIVO');
+  /* O que espera a resposta dela vem antes de tudo: sem ela, nada começa. */
+  const aguardando = (acompanhamentos.dados ?? []).filter((a) => a.situacao === 'PROPOSTO');
   const todos: ItemDaLista[] = ativos.flatMap((a) => a.prescricoes.map((p) => ({ a, p })));
 
   const liberados = ordenarParaHoje(
@@ -123,6 +125,17 @@ export function InicioPacientePage() {
             <div className={styles.esqueletoSemana} aria-hidden={!streak.erro}>
               {streak.erro && <Callout tom="erro">{streak.erro}</Callout>}
             </div>
+          )}
+
+          {aguardando.length > 0 && (
+            <section className={styles.secao} aria-labelledby="aguardando-voce">
+              <h2 id="aguardando-voce" className={styles.subtitulo}>
+                Aguardando você
+              </h2>
+              {aguardando.map((a) => (
+                <CartaoDeAcompanhamento key={a.id} acompanhamento={a} hoje={hoje} />
+              ))}
+            </section>
           )}
 
           <section className={styles.secao} aria-labelledby="para-hoje">

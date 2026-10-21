@@ -201,6 +201,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       proximaConsulta: consultaIso(a),
       barra: barraDto(a),
       prescricoes: prescricoesDe(a).map((p) => prescricaoDto(a, p)),
+      preco: a.preco ?? null,
     };
   }
 
@@ -1019,6 +1020,27 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     return acompanhamentoDto(a);
   }
 
+  /**
+   * A paciente responde à proposta (ACO-Q3). Aceitar começa hoje: o início do
+   * acompanhamento e o das prescrições que já estavam nele passam a ser o dia do
+   * aceite, porque o intervalo só conta dali.
+   */
+  function responderProposta(id: string, aceitar: boolean) {
+    const a = mundo.acompanhamentos.find((x) => x.id === id && x.pacienteId === pessoaId);
+    if (!a) throw naoEncontrado();
+    if (a.situacao !== 'PROPOSTO') throw new ErroDaDemo(409, 'SITUACAO_INVALIDA', 'Esta proposta já foi respondida.');
+    if (aceitar) {
+      a.situacao = 'ATIVO';
+      a.inicio = hoje;
+      for (const p of prescricoesDe(a)) p.inicio = Math.max(p.inicio, hoje);
+      registrar(a.clinicaId, 'TRATAMENTO_INICIADO', 'aceitou e começou', alvoDoTratamento(a));
+    } else {
+      a.situacao = 'RECUSADO';
+      registrar(a.clinicaId, 'TRATAMENTO_EDITADO', 'recusou a proposta', alvoDoTratamento(a));
+    }
+    return acompanhamentoDto(a);
+  }
+
   /** A biblioteca para prescrever: todo profissional ativo da clínica lê; gerir é da permissão de exercícios. */
   function bibliotecaDaClinica(clinicaId: string) {
     if (!cargoEm(clinicaId)) throw naoEncontrado();
@@ -1112,6 +1134,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['PUT', /^\/api\/acompanhamentos\/([\w-]+)$/, (m, corpo) => editarTratamento(m[1], corpo)],
     ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/prescricoes$/, (m, corpo) => adicionarPrescricao(m[1], corpo)],
     ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/finalizar$/, (m) => finalizarTratamento(m[1])],
+    ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/(aceitar|recusar)$/, (m) => responderProposta(m[1], m[2] === 'aceitar')],
     ['PUT', /^\/api\/acompanhamentos\/([\w-]+)\/consulta$/, (m, corpo) => alterarConsulta(m[1], corpo)],
     ['PUT', /^\/api\/prescricoes\/([\w-]+)$/, (m, corpo) => alterarPrescricao(m[1], corpo)],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/exercicios$/, (m) => bibliotecaDaClinica(m[1])],

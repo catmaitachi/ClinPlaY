@@ -75,12 +75,36 @@ describe('paciente na demonstração', () => {
 
   it('três acompanhamentos ativos com andamentos diferentes', () => {
     const { api } = comoPaciente();
-    const lista = get<ResumoDoAcompanhamento[]>(api, '/api/me/acompanhamentos');
+    const lista = get<ResumoDoAcompanhamento[]>(api, '/api/me/acompanhamentos').filter((a) => a.situacao === 'ATIVO');
     const porClinica = Object.fromEntries(lista.map((a) => [a.clinica.id, a]));
     assert.equal(lista.length, 3);
     assert.deepEqual([porClinica.movimento.barra?.percentual, porClinica.movimento.barra?.esperadoHoje], [86, 86]);
     assert.deepEqual([porClinica.respira.barra?.percentual, porClinica.respira.barra?.esperadoHoje], [23, 45]);
     assert.deepEqual([porClinica.equilibrio.barra?.percentual, porClinica.equilibrio.barra?.esperadoHoje], [21, 21]);
+  });
+
+  it('ACO-A01 a proposta não libera nada antes do aceite, e aceitar começa hoje', () => {
+    const { api } = comoPaciente();
+    const proposta = get<ResumoDoAcompanhamento[]>(api, '/api/me/acompanhamentos').find((a) => a.situacao === 'PROPOSTO')!;
+    assert.ok(proposta.prescricoes.length > 0);
+    assert.ok(proposta.prescricoes.every((p) => !p.estado.disponivel));
+    assert.equal(proposta.barra, null);
+    assert.equal(proposta.preco, null);
+    const aceito = api({ metodo: 'POST', caminho: `/api/acompanhamentos/${proposta.id}/aceitar` }) as AcompanhamentoDto;
+    assert.equal(aceito.situacao, 'ATIVO');
+    assert.equal(aceito.inicio, hojeISO);
+    assert.ok(aceito.prescricoes.every((p) => p.estado.disponivel));
+    assert.throws(() => api({ metodo: 'POST', caminho: `/api/acompanhamentos/${proposta.id}/recusar` }), (e: unknown) => (e as { status: number }).status === 409);
+  });
+
+  it('recusar encerra a proposta, e só a própria paciente responde', () => {
+    const { api } = comoPaciente();
+    const proposta = get<ResumoDoAcompanhamento[]>(api, '/api/me/acompanhamentos').find((a) => a.situacao === 'PROPOSTO')!;
+    const recusado = api({ metodo: 'POST', caminho: `/api/acompanhamentos/${proposta.id}/recusar` }) as AcompanhamentoDto;
+    assert.equal(recusado.situacao, 'RECUSADO');
+    const { mundo } = comoPaciente();
+    const deOutra = mundo.acompanhamentos.find((a) => a.situacao === 'PROPOSTO' && a.pacienteId !== 'marina')!;
+    assert.throws(() => api({ metodo: 'POST', caminho: `/api/acompanhamentos/${deOutra.id}/aceitar` }), (e: unknown) => (e as { status: number }).status === 404);
   });
 
   it('um exercício bloqueado até amanhã e um no último dia do prazo', () => {
