@@ -51,22 +51,7 @@
 }
 
 /* Cabeçalho das colunas: só na lista larga, onde os valores viram colunas. */
-.cabecalho {
-  display: none;
-}
-
-@container tabela (min-width: 46rem) {
-  .cabecalho {
-    display: grid;
-    grid-template-columns: var(--modelo);
-    gap: var(--cp-space-2) var(--cp-space-4);
-    padding: 0 0 var(--cp-space-2);
-    border-bottom: 1px solid var(--cp-border-soft);
-    color: var(--cp-text-soft);
-    font-size: var(--cp-step--1);
-    font-weight: 700;
-  }
-}
+/* O cabeçalho das tabelas é o padrão do painel (`secoes.cabecalho`, 20/10/2026). */
 
 .dinheiro,
 .liquido {
@@ -93,24 +78,6 @@
   color: var(--cp-text-soft);
   font-size: var(--cp-step--1);
   font-weight: 700;
-}
-
-/* As ações da linha do contrato. Estreita, a linha desce para baixo do nome em vez de
-   espremer o nome em três linhas; larga, vira a última coluna, à direita. */
-.acoesDaLinha {
-  grid-column: 2 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--cp-space-3) var(--cp-space-4);
-}
-
-@container tabela (min-width: 46rem) {
-  .acoesDaLinha {
-    grid-column: auto;
-    justify-content: flex-end;
-  }
 }
 
 /* O depósito do FGTS embaixo do total: informativo, alinhado com a coluna do líquido. Sem

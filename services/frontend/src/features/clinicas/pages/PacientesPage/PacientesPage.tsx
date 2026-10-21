@@ -8,6 +8,7 @@ import { useClinicaAberta } from '../../contexto';
 import { dataAbreviada } from '../../tempo';
 import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import styles from '../secoes.module.css';
+import { SemResultado } from '../../../../components/ui/SemResultado/SemResultado';
 
 type Situacao = 'todos' | 'ativos' | 'desativados';
 type Acompanhamento = 'qualquer' | 'com' | 'sem';
@@ -77,9 +78,29 @@ export function PacientesPage() {
       </BarraDaAba>
 
       {achados.length === 0 ? (
-        <p className={styles.vazio}>{todos.length === 0 ? 'Nenhum paciente vinculado ainda.' : 'Nenhum paciente com essa busca ou filtro.'}</p>
+        todos.length === 0 ? (
+          <p className={styles.vazio}>Nenhum paciente vinculado ainda.</p>
+        ) : (
+          <SemResultado
+            termo={busca}
+            filtros={Number(situacao !== 'todos') + Number(acompanhamento !== 'qualquer')}
+            aoLimparBusca={() => setBusca('')}
+            aoLimparFiltros={() => {
+              setSituacao('todos');
+              setAcompanhamento('qualquer');
+            }}
+          />
+        )
       ) : (
-        <ul ref={realce.ref} className={`${styles.tabela} ${realce.classe}`} style={{ '--modelo': '2.5rem minmax(0, 1.5fr) minmax(0, 1fr) minmax(max-content, 1fr) auto' } as CSSProperties}>
+        <ul ref={realce.ref} className={`${styles.tabela} ${realce.classe}`} style={{ '--modelo': '2.5rem minmax(0, 1.5fr) minmax(7rem, 0.8fr) minmax(12rem, 1fr) 8rem' } as CSSProperties}>
+          <li className={styles.cabecalho} aria-hidden="true">
+            <span className={styles.rotulo}>Paciente</span>
+            <span className={styles.rotulo}>Desde</span>
+            <span className={styles.rotulo}>Acompanhamento</span>
+            <span className={styles.rotulo} data-direita>
+              Situação
+            </span>
+          </li>
           {achados.map((p) => (
             <li key={p.vinculoId}>
               <Link to={`/clinicas/${clinicaId}/pacientes/${p.vinculoId}`} className={styles.registro}>
@@ -90,7 +111,7 @@ export function PacientesPage() {
                   {p.nome}
                   <span className={`${styles.secundario} ${styles.soEstreita}`}>Desde {dataAbreviada(p.desde)}</span>
                 </span>
-                <span className={styles.coluna}>Desde {dataAbreviada(p.desde)}</span>
+                <span className={styles.coluna}>{dataAbreviada(p.desde)}</span>
                 <span className={styles.coluna}>
                   {/* "Em acompanhamento" já diz ativo; a coluna tem a largura do texto (`--modelo`). */}
                   {p.tratamentosAtivos === 0 ? (

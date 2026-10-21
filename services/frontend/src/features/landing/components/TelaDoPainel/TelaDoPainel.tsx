@@ -11,7 +11,7 @@ import styles from './TelaDoPainel.module.css';
  *
  * O mock anterior era um painel inventado, desenhado no tamanho do notebook, e
  * por isso não se parecia com o produto. Este é montado com as medidas do
- * painel (`PainelProfissional`, `MenuDaClinica`, `LinhaDePaciente`,
+ * painel (`PainelProfissional`, `MenuDaClinica`, `FichaDaSemana`, `ListaSimplificada`,
  * `TrilhoAoVivo`, `BarraDaAba`): os mesmos tokens, em `rem`, numa tela de
  * 1440px; depois a tela inteira encolhe por `transform: scale` até a largura da
  * tela do notebook. É um print vivo: nítido em qualquer densidade, sem peso de
@@ -47,74 +47,106 @@ const MENU: { icone: NomeSimbolo; rotulo: string; contagem?: number }[] = [
   { icone: 'badge', rotulo: 'Profissionais' },
   { icone: 'physical_therapy', rotulo: 'Exercícios' },
   { icone: 'payments', rotulo: 'Pagamentos' },
+  { icone: 'contract', rotulo: 'Contratos' },
   { icone: 'history', rotulo: 'Histórico' },
   { icone: 'domain', rotulo: 'Clínica' },
 ];
 
-type Linha = {
+type Ficha = {
   nome: string;
   titulo: string;
-  retrato?: { fundo: string; pele: string };
-  progresso?: number;
-  esperado?: number;
+  retrato: { fundo: string; pele: string };
+  dia: string;
+  numero: number;
+  hora: string;
+  hoje?: boolean;
+  feitas: number;
+  previstas: number;
+  progresso: number;
+  esperado: number;
+  nota: number;
+  quando: string;
   feedbacks?: number;
-  etiqueta?: { texto: string; tom?: 'aviso' };
+  atrasado?: boolean;
+  /** A adesão das últimas semanas, em %, e o rótulo da primeira e da última. */
+  adesao: number[];
+  semanas: [string, string];
 };
 
-const ATENCAO: Linha[] = [
-  { nome: 'Eduardo Farias', titulo: 'Dor cervical e postura', retrato: { fundo: '#dbe4f3', pele: '#8a5a3c' }, progresso: 67, esperado: 75, feedbacks: 4 },
-  { nome: 'Jorge Almeida', titulo: 'Pós-operatório do ombro esquerdo', progresso: 47, esperado: 100, feedbacks: 3 },
-  { nome: 'Marina Duarte', titulo: 'Reabilitação do joelho direito', retrato: { fundo: '#cfe8df', pele: '#b07a5c' }, progresso: 86, esperado: 90, feedbacks: 3 },
-  { nome: 'Carla Mendes', titulo: 'Lombalgia aguda', retrato: { fundo: '#ece0f0', pele: '#c99372' }, progresso: 17, esperado: 60, etiqueta: { texto: 'Atrás do previsto', tom: 'aviso' } },
-  { nome: 'Gabriela Nunes', titulo: 'Artrose de quadril', retrato: { fundo: '#f3e6cf', pele: '#d0a07e' }, progresso: 81, esperado: 100, etiqueta: { texto: 'Atrás do previsto', tom: 'aviso' } },
+/** "Esta semana" da demonstração (`lib/demo`), copiada à mão. */
+const SEMANA: Ficha[] = [
+  { nome: 'Gabriela Nunes', titulo: 'Artrose de quadril', retrato: { fundo: '#f3e6cf', pele: '#d0a07e' }, dia: 'Hoje', numero: 20, hora: '10:30', hoje: true, feitas: 17, previstas: 21, progresso: 81, esperado: 100, nota: 2, quando: 'ontem', atrasado: true, adesao: [72, 100, 86, 80, 84, 78], semanas: ['15 set', '20 out'] },
+  { nome: 'Eduardo Farias', titulo: 'Dor cervical e postura', retrato: { fundo: '#dbe4f3', pele: '#8a5a3c' }, dia: 'Qui', numero: 22, hora: '17:00', feitas: 8, previstas: 12, progresso: 67, esperado: 75, nota: 2, quando: 'ontem', feedbacks: 4, adesao: [90, 82, 73], semanas: ['30 set', '14 out'] },
+  { nome: 'Marina Duarte', titulo: 'Reabilitação do joelho direito', retrato: { fundo: '#cfe8df', pele: '#b07a5c' }, dia: 'Sex', numero: 23, hora: '09:30', feitas: 18, previstas: 21, progresso: 86, esperado: 90, nota: 2, quando: 'ontem', feedbacks: 3, adesao: [88, 88, 75, 100, 67], semanas: ['18 set', '16 out'] },
 ];
 
-const ANDAMENTO: Linha[] = [
-  { nome: 'Sônia Ribeiro', titulo: 'Lombalgia crônica', etiqueta: { texto: 'Aguardando aceite' } },
-  { nome: 'Caio Tanaka', titulo: 'Entorse de tornozelo', retrato: { fundo: '#e4ecd8', pele: '#d8a882' }, progresso: 54, esperado: 55, etiqueta: { texto: 'Em dia' } },
-];
-
-const iniciais = (nome: string) =>
-  nome
-    .split(' ')
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join('');
-
-function LinhaDoAcompanhamento({ linha, i }: { linha: Linha; i: number }) {
+/** A linha de adesão, desenhada: decoração dentro da decoração, sem pontos (o SVG estica). */
+function Adesao({ valores, semanas }: { valores: number[]; semanas: [string, string] }) {
+  const x = (i: number) => 5 + (i * 90) / (valores.length - 1);
+  const y = (v: number) => 38 - (v / 100) * 34;
+  const linha = valores.map((v, i) => `${x(i)},${y(v)}`).join(' ');
   return (
-    <li className={styles.linha} style={{ '--i': i } as CSSProperties}>
-      <span className={styles.avatar}>{linha.retrato ? <Retrato {...linha.retrato} /> : iniciais(linha.nome)}</span>
-      <span className={styles.quem}>
-        <span className={styles.nome}>{linha.nome}</span>
-        <span className={styles.titulo}>{linha.titulo}</span>
+    <span className={styles.grafico}>
+      <span className={styles.rotuloGrafico}>Adesão por semana</span>
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none" className={styles.svgGrafico}>
+        <polygon points={`${x(0)},38 ${linha} ${x(valores.length - 1)},38`} className={styles.areaGrafico} />
+        <polyline points={linha} className={styles.linhaGrafico} />
+      </svg>
+      <span className={styles.semanasGrafico}>
+        <span>{semanas[0]}</span>
+        <span>{semanas[1]}</span>
       </span>
-      {linha.progresso === undefined ? (
-        <span className={styles.semDado}>Sem dado</span>
-      ) : (
+    </span>
+  );
+}
+
+/** `FichaDaSemana`: o calendário, o paciente com as feitas e a situação, e o gráfico. */
+function FichaDaSemana({ f, i }: { f: Ficha; i: number }) {
+  return (
+    <li className={`${styles.ficha} ${styles.entra}`} style={{ '--i': i } as CSSProperties}>
+      <span className={styles.calendario} data-hoje={f.hoje || undefined}>
+        <span className={styles.calendarioDia}>{f.dia}</span>
+        <span className={styles.calendarioNumero}>{f.numero}</span>
+        <span className={styles.calendarioHora}>{f.hora}</span>
+      </span>
+      <span className={styles.fichaPaciente}>
+        <span className={styles.identidade}>
+          <span className={styles.avatarGrande}>
+            <Retrato {...f.retrato} />
+          </span>
+          <span className={styles.quem}>
+            <span className={styles.nomeDaFicha}>{f.nome}</span>
+            <span className={styles.titulo}>{f.titulo}</span>
+          </span>
+        </span>
+        <span className={styles.linhaDasFeitas}>
+          <span className={styles.feitas}>
+            <strong>{f.feitas}</strong> de {f.previstas} feitas
+          </span>
+          {f.atrasado && (
+            <span className={styles.chip} data-tom="aviso">
+              Atrasado
+            </span>
+          )}
+        </span>
         <span className={styles.barra}>
           <span className={styles.trilhoBarra}>
-            <span className={styles.preenchido} style={{ width: `${linha.progresso}%` }} />
-            <span className={styles.esperado} style={{ left: `${linha.esperado}%` }} />
+            <span className={styles.preenchido} style={{ width: `${f.progresso}%` }} />
+            <span className={styles.esperado} style={{ left: `${f.esperado}%` }} />
           </span>
-          <span className={styles.numero}>{linha.progresso}%</span>
+          <span className={styles.numero}>{f.progresso}%</span>
         </span>
-      )}
-      <span className={styles.estado}>
-        {linha.etiqueta && (
-          <span className={styles.chip} data-tom={linha.etiqueta.tom}>
-            {linha.etiqueta.texto}
-          </span>
-        )}
-      </span>
-      <span className={styles.acao}>
-        {linha.feedbacks && (
+        <span className={styles.ultimo}>
+          Último feedback <Pontos n={f.nota} /> {f.nota} <span className={styles.discreto}>{f.quando}</span>
+        </span>
+        {f.feedbacks && (
           <span className={styles.botao}>
             <Simbolo nome="chat" tamanho={1.05} />
-            Ver {linha.feedbacks} feedbacks
+            Ver {f.feedbacks} feedbacks
           </span>
         )}
       </span>
+      <Adesao valores={f.adesao} semanas={f.semanas} />
     </li>
   );
 }
@@ -203,43 +235,62 @@ export function TelaDoPainel() {
 
         <div className={styles.conteudo}>
           <div className={styles.barraDaAba}>
-            <div className={styles.linhaDaAba}>
-              <span className={styles.tituloAba}>Acompanhamentos</span>
-              <span className={styles.busca}>
-                <Simbolo nome="search" tamanho={1.2} />
-                Paciente ou acompanhamento
+            <span className={styles.tituloAba}>Acompanhamentos</span>
+            <div className={styles.console}>
+              <span className={styles.modulo}>
+                <span className={styles.segmentado}>
+                  <span data-escolhida>Meus</span>
+                  <span>Da equipe</span>
+                </span>
               </span>
-              <span className={styles.botaoDaAba}>
-                <Simbolo nome="tune" tamanho={1.15} />
-                Filtros
-                <Simbolo nome="expand_more" tamanho={1.1} className={styles.setaSeletor} />
+              <span className={`${styles.modulo} ${styles.consulta}`}>
+                <span className={styles.busca}>
+                  <Simbolo nome="search" tamanho={1.2} />
+                  Paciente ou acompanhamento
+                </span>
+                <span className={styles.botaoDaAba}>
+                  <Simbolo nome="tune" tamanho={1.15} />
+                  Filtros
+                  <Simbolo nome="expand_more" tamanho={1.1} className={styles.setaSeletor} />
+                </span>
               </span>
-            </div>
-            <div className={styles.acoesDaAba}>
-              <span className={styles.botaoDaAba}>
-                <Simbolo nome="add" tamanho={1.15} className={styles.iconeVerde} />
-                Novo
-              </span>
-              <span className={styles.segmentado}>
-                <span data-escolhida>Meus</span>
-                <span>Da equipe</span>
+              <span className={styles.modulo}>
+                <span className={`${styles.botaoDaAba} ${styles.acao}`}>
+                  <Simbolo nome="add" tamanho={1.15} className={styles.iconeVerde} />
+                  Novo
+                </span>
               </span>
             </div>
           </div>
 
-          <p className={styles.bloco}>Pedem sua atenção</p>
-          <ul className={styles.lista}>
-            {ATENCAO.map((l, i) => (
-              <LinhaDoAcompanhamento key={l.nome} linha={l} i={i} />
+          <p className={styles.tituloDaSemana}>
+            Esta semana <span className={styles.contagemDaSemana}>4</span>
+          </p>
+          <ul className={styles.fichas}>
+            {SEMANA.map((f, i) => (
+              <FichaDaSemana key={f.nome} f={f} i={i} />
             ))}
           </ul>
 
-          <p className={styles.bloco}>Em andamento</p>
-          <ul className={styles.lista}>
-            {ANDAMENTO.map((l, i) => (
-              <LinhaDoAcompanhamento key={l.nome} linha={l} i={ATENCAO.length + i} />
-            ))}
-          </ul>
+          <p className={styles.bloco}>
+            <Simbolo nome="event_busy" tamanho={1.1} className={styles.iconeSemConsulta} />
+            Sem consulta marcada <span className={styles.contagemDaSemana}>1</span>
+          </p>
+          <span className={`${styles.linhaSimples} ${styles.entra}`} style={{ '--i': SEMANA.length } as CSSProperties}>
+            <span className={styles.avatar}>JA</span>
+            <span className={styles.quem}>
+              <span className={styles.nome}>Jorge Almeida</span>
+              <span className={styles.titulo}>Pós-operatório do ombro esquerdo</span>
+            </span>
+            <span className={styles.barra}>
+              <span className={styles.trilhoBarra}>
+                <span className={styles.preenchido} style={{ width: '47%' }} />
+                <span className={styles.esperado} style={{ left: '100%' }} />
+              </span>
+              <span className={styles.numero}>47%</span>
+            </span>
+            <span className={styles.discreto}>Por marcar</span>
+          </span>
         </div>
 
         <div className={styles.trilho}>

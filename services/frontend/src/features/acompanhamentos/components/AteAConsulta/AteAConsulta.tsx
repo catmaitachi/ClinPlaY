@@ -46,7 +46,7 @@ export function AteAConsulta({ a, hoje, aoMudar }: Props) {
       <BarraAteAConsulta barra={a.barra} tamanho="grande" />
 
       {pode && (
-        <Dialogo aberto={aberta} titulo={a.proximaConsulta ? 'Trocar a consulta' : 'Marcar a consulta'} aoFechar={() => setAberta(false)}>
+        <Dialogo aberto={aberta} titulo={a.proximaConsulta ? 'Trocar a consulta' : 'Marcar a consulta'} largura="largo" aoFechar={() => setAberta(false)}>
           <FormularioDeConsulta
             a={a}
             hoje={hoje}

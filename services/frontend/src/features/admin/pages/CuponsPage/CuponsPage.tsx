@@ -11,6 +11,7 @@ import { useAdminAcao } from '../../hooks/useAdminAcao';
 import { useAdminConsulta } from '../../hooks/useAdminConsulta';
 import type { Cupom, CupomRequest, PaginaAdmin } from '../../types';
 import styles from './CuponsPage.module.css';
+import { SemResultado } from '../../../../components/ui/SemResultado/SemResultado';
 
 const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const data = (valor: string | null) => valor ? new Date(`${valor}T12:00:00`).toLocaleDateString('pt-BR') : 'Sem prazo';
@@ -63,7 +64,7 @@ export function CuponsPage() {
             <div className={styles.acoes}><Button inline variant="secondary" className={styles.perigo} disabled={acao.enviando} onClick={() => void excluir(c.id)}>Confirmar exclusão</Button><Button inline variant="ghost" disabled={acao.enviando} onClick={() => setConfirmando(null)}>Cancelar</Button></div>
           </div></td></tr>}
         </Fragment>)}</tbody>
-      </table></div> : <p className={styles.vazio}>{filtros.busca ? 'Nenhum cupom encontrado. Ajuste a busca.' : 'Nenhum cupom cadastrado. Crie o primeiro acima.'}</p>}
+      </table></div> : filtros.busca ? <SemResultado termo={filtros.busca} dica="A busca casa com o código e a descrição do cupom." /> : <p className={styles.vazio}>Nenhum cupom cadastrado. Crie o primeiro acima.</p>}
       <Paginacao pagina={filtros.pagina + 1} totalPaginas={Math.ceil(consulta.dados.total / consulta.dados.porPagina)} total={consulta.dados.total} porPagina={consulta.dados.porPagina} unidade="cupons" onMudar={(p) => { setFiltros({ ...filtros, pagina: p - 1 }); setAberto(null); setConfirmando(null); }} />
     </>}
   </div>;

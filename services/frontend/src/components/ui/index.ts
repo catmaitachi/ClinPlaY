@@ -10,5 +10,6 @@ export { TextField } from './TextField';
 export { DateField } from './DateField';
 export { PasswordField } from './PasswordField';
 export { SelectField } from './SelectField';
+export { SemResultado } from './SemResultado';
 export { GoogleButton } from './GoogleButton';
 export { Divider } from './Divider';

@@ -1,0 +1,116 @@
+/* O mesmo poço do `SemResultado`: as duas são "a lista não tem linha", com saída. */
+.poco {
+  display: grid;
+  justify-items: center;
+  padding: clamp(var(--cp-space-6), 6vw, var(--cp-space-8)) var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  text-align: center;
+}
+
+.folha {
+  width: clamp(6rem, 22vw, 7.5rem);
+  height: auto;
+  margin-bottom: var(--cp-space-4);
+  overflow: visible;
+}
+
+.papel {
+  fill: var(--cp-surface);
+  stroke: var(--cp-border);
+  stroke-width: 1.5;
+}
+
+.faixa {
+  fill: var(--cp-primary-deep);
+}
+
+.argola {
+  fill: var(--cp-ink);
+}
+
+.mes {
+  fill: var(--cp-text-on-dark);
+  font-family: var(--cp-font-body);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.numero {
+  fill: var(--cp-ink);
+  font-family: var(--cp-font-display);
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Os horários em branco: tracejados, como as linhas fantasma da busca. */
+.horario {
+  stroke: var(--cp-text-faint);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 5;
+  stroke-linecap: round;
+}
+
+.play {
+  fill: var(--cp-accent);
+  stroke: var(--cp-accent);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.semana {
+  margin: 0 0 var(--cp-space-1);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  font-weight: 800;
+  line-height: 1.26;
+  letter-spacing: -0.014em;
+  color: var(--cp-ink);
+  text-wrap: balance;
+}
+
+.texto {
+  margin: var(--cp-space-2) 0 0;
+  max-width: 40ch;
+  color: var(--cp-text-soft);
+  text-wrap: pretty;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--cp-space-4);
+  margin-top: var(--cp-space-5);
+}
+
+.acoes:empty {
+  display: none;
+}
+
+/* A folha cai no lugar, como uma página de calendário virada. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduzir-movimento='true']) .folha {
+    animation: virar 0.6s var(--cp-ease-spring) both;
+    transform-origin: 50% 0;
+  }
+}
+
+@keyframes virar {
+  from {
+    opacity: 0;
+    transform: perspective(400px) rotateX(-55deg) translateY(-6px);
+  }
+}

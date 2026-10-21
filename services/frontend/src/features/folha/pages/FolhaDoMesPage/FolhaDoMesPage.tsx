@@ -3,7 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { AcoesDoDialogo, Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
-import { Pilula, PilulaLink } from '../../../../components/ui/Pilula/Pilula';
+import { Pilula } from '../../../../components/ui/Pilula/Pilula';
 import { Valor } from '../../../../components/ui/Valor/Valor';
 import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import { useAcao } from '../../../../hooks/useAcao';
@@ -13,7 +13,7 @@ import { RetratoDoPaciente } from '../../../clinicas/components/RetratoDoPacient
 import { useClinicaAberta } from '../../../clinicas/contexto';
 import secoes from '../../../clinicas/pages/secoes.module.css';
 import { abrirFolha, caminhoFolhas, fecharFolha } from '../../api';
-import { SeletorDeCompetencia } from '../../components/SeletorDeCompetencia/SeletorDeCompetencia';
+import { SeletorDeMes } from '../../../../components/ui/SeletorDeMes/SeletorDeMes';
 import { competenciaAtual, mudarCompetencia, nomeDaCompetencia } from '../../formato';
 import { mensagemDaFolha } from '../../mensagens';
 import type { Folha, FolhaResumo } from '../../types';
@@ -84,13 +84,23 @@ export function FolhaDoMesPage() {
           página de Contratos. */}
       <BarraDaAba
         titulo="Pagamentos"
-        aoLadoDoTitulo={<SeletorDeCompetencia competencia={competencia} limite={mudarCompetencia(competenciaAtual(), 1)} aoMudar={setCompetencia} />}
+        etiqueta={
+          resumo && (
+            <span className={styles.situacao} data-tom={resumo.fechada ? undefined : 'ok'}>
+              {resumo.fechada ? 'Fechado' : 'Aberto'}
+            </span>
+          )
+        }
+        periodo={
+          <SeletorDeMes
+            ano={Number(competencia.slice(0, 4))}
+            mes={Number(competencia.slice(5, 7)) - 1}
+            aoMudar={(passo) => setCompetencia(mudarCompetencia(competencia, passo))}
+            noLimite={competencia >= mudarCompetencia(competenciaAtual(), 1)}
+            aoHoje={() => setCompetencia(competenciaAtual())}
+          />
+        }
       >
-        {resumo && (
-          <span className={styles.situacao} data-tom={resumo.fechada ? undefined : 'ok'}>
-            {resumo.fechada ? 'Fechada' : 'Aberta'}
-          </span>
-        )}
         {resumo && !resumo.fechada && (
           <Pilula icone="person_add" onClick={() => void abrir()} disabled={abertura.enviando}>
             {abertura.enviando ? 'Atualizando…' : 'Incluir contratos novos'}
@@ -101,9 +111,6 @@ export function FolhaDoMesPage() {
             Fechar o mês
           </Pilula>
         )}
-        <PilulaLink icone="contract" to={`/clinicas/${clinicaId}/pagamentos/contratos`}>
-          Contratos
-        </PilulaLink>
       </BarraDaAba>
 
       {folhas.erro && <Callout tom="erro">{folhas.erro}</Callout>}
@@ -111,7 +118,7 @@ export function FolhaDoMesPage() {
         <Callout tom="erro" role="alert">
           {abertura.erro}{' '}
           {abertura.erro.includes('contrato') && (
-            <Link to={`/clinicas/${clinicaId}/pagamentos/contratos`} className={styles.linkNoAviso}>
+            <Link to={`/clinicas/${clinicaId}/contratos`} className={styles.linkNoAviso}>
               Ver contratos
             </Link>
           )}
@@ -143,14 +150,19 @@ export function FolhaDoMesPage() {
         <ul
           ref={realce.ref}
           className={`${secoes.tabela} ${realce.classe}`}
-          style={{ '--modelo': '2.5rem minmax(0, 1.6fr) repeat(2, minmax(max-content, 1fr)) minmax(max-content, 1fr)' } as CSSProperties}
+          style={{ '--modelo': '2.5rem minmax(0, 1.6fr) repeat(3, minmax(9rem, 1fr))' } as CSSProperties}
         >
-          <li className={styles.cabecalho} aria-hidden="true">
-            <span />
-            <span>Pessoa</span>
-            <span className={`${secoes.coluna} ${styles.dinheiro}`}>Proventos</span>
-            <span className={`${secoes.coluna} ${styles.dinheiro}`}>Descontos</span>
-            <span className={styles.liquido}>Líquido</span>
+          <li className={secoes.cabecalho} aria-hidden="true">
+            <span className={secoes.rotulo}>Pessoa</span>
+            <span className={secoes.rotulo} data-direita>
+              Proventos
+            </span>
+            <span className={secoes.rotulo} data-direita>
+              Descontos
+            </span>
+            <span className={secoes.rotulo} data-direita>
+              Líquido
+            </span>
           </li>
           {folha.contracheques.map((c) => (
             <li key={c.id}>
@@ -224,7 +236,7 @@ export function FolhaDoMesPage() {
 
       {folha && folha.contracheques.length === 0 && (
         <p className={secoes.vazio}>
-          Ninguém neste mês. <ButtonLink to={`/clinicas/${clinicaId}/pagamentos/contratos`} variant="link" inline>Cadastre os contratos</ButtonLink> e inclua de novo.
+          Ninguém neste mês. <ButtonLink to={`/clinicas/${clinicaId}/contratos`} variant="link" inline>Cadastre os contratos</ButtonLink> e inclua de novo.
         </p>
       )}
     </div>

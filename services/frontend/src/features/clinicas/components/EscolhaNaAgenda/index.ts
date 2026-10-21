@@ -1,0 +1,1 @@
+export { EscolhaNaAgenda } from './EscolhaNaAgenda';

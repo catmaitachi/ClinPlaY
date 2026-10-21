@@ -1,0 +1,41 @@
+/* O resumo da rescisão registrada: três números lado a lado, o rótulo em cima e o
+   valor embaixo, como a ficha da lateral (`MoldeDoDetalhe`). */
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--cp-space-4) var(--cp-space-6);
+  margin: 0;
+}
+
+.resumo div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.resumo dt {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.resumo dd {
+  margin: 0;
+  color: var(--cp-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.texto {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+/* Sem contrato: um poço que diz e aponta para onde cadastrar. */
+.semContrato {
+  margin: 0;
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-text-soft);
+}

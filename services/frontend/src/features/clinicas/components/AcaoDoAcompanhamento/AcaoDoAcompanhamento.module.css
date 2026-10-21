@@ -1,0 +1,36 @@
+/* A ação da linha: peça que se manipula, em relevo discreto, acima do link que
+   cobre a linha inteira (`z-index`). */
+.botao {
+  position: relative;
+  z-index: var(--cp-z-raised);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-4);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  color: var(--cp-primary-text);
+  font: inherit;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.botao:active {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.botao:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .botao:hover {
+    border-color: var(--cp-primary);
+  }
+}

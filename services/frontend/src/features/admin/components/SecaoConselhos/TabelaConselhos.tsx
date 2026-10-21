@@ -9,6 +9,7 @@ import { FormularioConselho } from './FormularioConselho';
 import { LinhaConselho } from './LinhaConselho';
 import { rotuloConselho } from './rotulo';
 import styles from './SecaoConselhos.module.css';
+import { SemResultado } from '../../../../components/ui/SemResultado/SemResultado';
 
 type TabelaConselhosProps = {
   admin: AdminConselhos;
@@ -115,12 +116,7 @@ export function TabelaConselhos({ admin }: TabelaConselhosProps) {
       )}
 
       {!carregando && conselhos.length > 0 && filtrados.length === 0 && (
-        <p className={styles.carregando}>
-          Nenhum conselho corresponde à busca.{' '}
-          <button type="button" className={styles.limpar} onClick={admin.limparBusca}>
-            Limpar busca
-          </button>
-        </p>
+        <SemResultado termo={admin.busca} aoLimparBusca={admin.limparBusca} dica="A busca casa com a sigla, o nome e a UF do conselho." />
       )}
 
       {filtrados.length > 0 && (

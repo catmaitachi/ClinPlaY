@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router-dom';
+import { RescisaoNoEnderecoAntigo } from './RescisaoNoEnderecoAntigo';
 import { LandingPage } from '../features/landing';
 import { ProtectedRoute } from './ProtectedRoute';
 
@@ -228,24 +229,35 @@ export const routes: RouteObject[] = [
                   Component: (await import('../features/folha/pages/FolhaDoMesPage/FolhaDoMesPage')).FolhaDoMesPage,
                 }),
               },
+              /* Contratos é aba própria do menu desde 20/10/2026; o endereço de antes leva até ela. */
               {
-                path: 'pagamentos/contratos',
+                path: 'contratos',
                 lazy: async () => ({
                   Component: (await import('../features/folha/pages/ContratosPage/ContratosPage')).ContratosPage,
                 }),
               },
+              { path: 'pagamentos/contratos', element: <Navigate to="../contratos" replace /> },
               {
                 path: 'pagamentos/:folhaId/contracheques/:contrachequeId',
                 lazy: async () => ({
                   Component: (await import('../features/folha/pages/ContrachequePage/ContrachequePage')).ContrachequePage,
                 }),
               },
+              /* Uma página por contrato (20/10/2026); a rescisão mora dentro dele. */
               {
-                path: 'pagamentos/rescisoes/:vinculoId',
+                path: 'contratos/:vinculoId',
+                lazy: async () => ({
+                  Component: (await import('../features/folha/pages/ContratoPage/ContratoPage')).ContratoPage,
+                }),
+              },
+              {
+                path: 'contratos/:vinculoId/rescisao',
                 lazy: async () => ({
                   Component: (await import('../features/folha/pages/RescisaoPage/RescisaoPage')).RescisaoPage,
                 }),
               },
+              { path: 'contratos/rescisoes/:vinculoId', Component: RescisaoNoEnderecoAntigo },
+              { path: 'pagamentos/rescisoes/:vinculoId', Component: RescisaoNoEnderecoAntigo },
               {
                 path: 'historico',
                 lazy: async () => ({

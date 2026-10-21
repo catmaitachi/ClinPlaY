@@ -11,6 +11,8 @@ type Props = {
   hoje: string;
   selecionado: string;
   aoSelecionar: (iso: string) => void;
+  /** Ao escolher o dia de uma consulta: os dias antes deste ficam desligados. */
+  aPartirDe?: string;
 };
 
 const DIA_POR_EXTENSO = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -22,7 +24,7 @@ const MAXIMO_NA_CELULA = 3;
  * dia mostra a lista dele embaixo. As consultas de outros profissionais vêm
  * flat; as do próprio, verdes.
  */
-export function CalendarioDoMes({ ano, mes, consultas, hoje, selecionado, aoSelecionar }: Props) {
+export function CalendarioDoMes({ ano, mes, consultas, hoje, selecionado, aoSelecionar, aPartirDe }: Props) {
   const porDia = new Map<string, ConsultaMarcada[]>();
   for (const c of consultas) {
     const dia = c.quando.slice(0, 10);
@@ -57,6 +59,7 @@ export function CalendarioDoMes({ ano, mes, consultas, hoje, selecionado, aoSele
                       aria-pressed={d.iso === selecionado}
                       aria-current={d.iso === hoje ? 'date' : undefined}
                       aria-label={rotulo}
+                      disabled={aPartirDe !== undefined && d.iso < aPartirDe}
                       onClick={() => aoSelecionar(d.iso)}
                     >
                       <span className={styles.numero}>{d.dia}</span>

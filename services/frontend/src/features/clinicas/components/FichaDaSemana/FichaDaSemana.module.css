@@ -1,0 +1,269 @@
+/* A ficha da semana: a linha toda, clicável inteira (o nome cobre), relevo
+   discreto que sobe no hover. Três colunas: calendário, paciente e gráfico. As
+   colunas respondem à largura da LISTA (contêiner `ficha`), não da tela. */
+.ficha {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5rem minmax(15rem, 1.2fr) minmax(15rem, 1.4fr);
+  align-items: stretch;
+  gap: var(--cp-space-4) var(--cp-space-6);
+  padding: var(--cp-space-4) var(--cp-space-5);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  transition:
+    transform var(--cp-dur-fast) var(--cp-ease-out),
+    box-shadow var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ficha:has(.nome:hover) {
+    transform: translateY(-2px);
+    box-shadow: var(--cp-neu-sm);
+  }
+}
+
+/* ---- O bloco de calendário: o dia da semana, o número e a hora ---- */
+
+.calendario {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--cp-space-3) var(--cp-space-2);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-surface);
+  text-align: center;
+}
+
+.calendarioDia {
+  font-size: var(--cp-step--2);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  text-transform: capitalize;
+}
+
+.calendarioNumero {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-3);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+.calendarioHora {
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-primary-text);
+}
+
+/* Hoje, o bloco se preenche: é a consulta que vem primeiro. Verde fundo no tom em
+   que o texto branco passa em contraste. */
+.calendario[data-hoje] {
+  border-color: transparent;
+  background: var(--cp-primary-deep);
+}
+
+.calendario[data-hoje] > * {
+  color: var(--cp-white);
+}
+
+/* ---- O paciente ---- */
+
+.paciente {
+  display: grid;
+  align-content: start;
+  gap: var(--cp-space-3);
+  min-width: 0;
+}
+
+.identidade {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-width: 0;
+}
+
+.retrato {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+}
+
+.retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quem {
+  display: grid;
+  min-width: 0;
+}
+
+.nome {
+  color: var(--cp-ink);
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+/* O nome é o link e cobre a ficha inteira; a ação fica acima dele. */
+.nome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--cp-radius-xl);
+}
+
+.nome:focus-visible {
+  outline: none;
+}
+
+.nome:focus-visible::after {
+  box-shadow: var(--cp-ring-focus);
+}
+
+.titulo {
+  overflow: hidden;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.andamento {
+  display: grid;
+  align-content: center;
+  gap: var(--cp-space-2);
+  min-width: 0;
+}
+
+/* "17 de 21 feitas" e a situação na mesma linha (pedido do Lucas). */
+.linhaDasFeitas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-3);
+}
+
+.linhaDasFeitas:empty {
+  display: none;
+}
+
+.feitas {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.feitas strong {
+  font-size: var(--cp-step-1);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+.sinal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sinal[data-tom='novo'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.sinal[data-tom='aviso'] {
+  background: var(--cp-warn-bg);
+  color: var(--cp-warn-text);
+}
+
+.ultimo {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-2);
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  color: var(--cp-text-soft);
+}
+
+.discreto {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.acao {
+  display: flex;
+}
+
+.acao:empty {
+  display: none;
+}
+
+/* ---- O gráfico de engajamento: a legenda em cima e a linha esticada na altura
+   que sobra (o `LineChart preencher` precisa de um contêiner com altura) ---- */
+
+.engajamento {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--cp-space-1);
+  min-width: 0;
+  min-height: 8rem;
+  margin: 0;
+}
+
+.rotuloDoGrafico {
+  font-size: var(--cp-step--2);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.caixaDoGrafico {
+  display: grid;
+  min-height: 6rem;
+}
+
+.esperando {
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+}
+
+.aviso {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+/* Estreita: o calendário ao lado do paciente e o gráfico embaixo, de ponta a ponta. */
+@container ficha (max-width: 46rem) {
+  .ficha {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+  }
+
+  .engajamento {
+    grid-column: 1 / -1;
+  }
+}

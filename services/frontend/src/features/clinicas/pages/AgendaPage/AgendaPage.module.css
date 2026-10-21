@@ -9,67 +9,6 @@
   background: var(--cp-bg-sunken);
 }
 
-.mes {
-  display: flex;
-  align-items: center;
-  gap: var(--cp-space-2);
-}
-
-.nomeDoMes {
-  min-width: 11rem;
-  margin: 0;
-  font-family: var(--cp-font-body);
-  font-size: var(--cp-step-1);
-  font-weight: 700;
-  color: var(--cp-ink);
-  text-align: center;
-}
-
-.navegar,
-.hoje {
-  display: grid;
-  place-items: center;
-  min-width: var(--cp-touch-target);
-  min-height: var(--cp-touch-target);
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--cp-radius-pill);
-  background: none;
-  color: var(--cp-text);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.voltar {
-  transform: rotate(180deg);
-}
-
-.hoje {
-  padding-inline: var(--cp-space-4);
-  border-color: var(--cp-border-soft);
-  font-size: var(--cp-step--1);
-}
-
-.navegar:active,
-.hoje:active {
-  background: var(--cp-bg-sunken);
-}
-
-.navegar:focus-visible,
-.hoje:focus-visible {
-  outline: none;
-  box-shadow: var(--cp-ring-focus);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .navegar:hover,
-  .hoje:hover {
-    border-color: var(--cp-primary);
-    color: var(--cp-ink);
-  }
-}
-
 .doDia {
   display: grid;
   gap: var(--cp-space-3);

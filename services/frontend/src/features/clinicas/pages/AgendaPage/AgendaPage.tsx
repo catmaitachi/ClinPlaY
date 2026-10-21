@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Segmentado } from '../../../../components/ui/Segmentado/Segmentado';
-import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
+import { SeletorDeMes } from '../../../../components/ui/SeletorDeMes/SeletorDeMes';
 import { hojeISO } from '../../../acompanhamentos/formato';
-import { nomeDoMes } from '../../calendario';
 import { CalendarioDoMes, type ConsultaMarcada } from '../../components/CalendarioDoMes/CalendarioDoMes';
+import { DiaSemConsulta } from '../../components/DiaSemConsulta/DiaSemConsulta';
 import { ListaDeConsultas } from '../../components/ListaDeConsultas/ListaDeConsultas';
 import { useClinicaAberta } from '../../contexto';
 import { BarraDaAba } from '../../components/BarraDaAba/BarraDaAba';
@@ -35,6 +35,16 @@ export function AgendaPage() {
   const fonte = escopo === 'equipe' && painel.agendaDaEquipe ? painel.agendaDaEquipe : painel.minhaAgenda;
   const consultas: ConsultaMarcada[] = fonte.map((c) => ({ ...c, minha: minhas.has(c.id) }));
   const doDia = consultas.filter((c) => c.quando.startsWith(selecionado));
+  // O primeiro dia com consulta depois do escolhido: a saída do dia livre.
+  const proximo = consultas.reduce<string | null>((menor, c) => {
+    const d = c.quando.slice(0, 10);
+    return d > selecionado && (!menor || d < menor) ? d : menor;
+  }, null);
+
+  function irPara(dia: string) {
+    setSelecionado(dia);
+    setMes({ ano: Number(dia.slice(0, 4)), mes: Number(dia.slice(5, 7)) - 1 });
+  }
 
   const andar = (passo: number) =>
     setMes(({ ano, mes: m }) => {
@@ -44,47 +54,39 @@ export function AgendaPage() {
 
   return (
     <div className={styles.pagina}>
-      {/* O painel de controle da aba: o nome com o mês ao lado e, à direita, o "Hoje" e o switch de quem são as consultas. */}
+      {/* O painel de controle da aba: o nome e, no console, de quem são as consultas à
+          esquerda e o mês com o "Hoje" à direita (pedido do Lucas, 20/10/2026), no
+          mesmo `SeletorDeMes` dos Pagamentos. */}
       <BarraDaAba
         titulo="Agenda"
-        aoLadoDoTitulo={
-          <div className={styles.mes}>
-            <button type="button" className={styles.navegar} onClick={() => andar(-1)} aria-label="Mês anterior">
-              <Simbolo nome="chevron_right" tamanho={1.3} className={styles.voltar} />
-            </button>
-            <h2 className={styles.nomeDoMes} aria-live="polite">
-              {nomeDoMes(mes.ano, mes.mes)}
-            </h2>
-            <button type="button" className={styles.navegar} onClick={() => andar(1)} aria-label="Próximo mês">
-              <Simbolo nome="chevron_right" tamanho={1.3} />
-            </button>
-          </div>
+        contexto={
+          painel.agendaDaEquipe && (
+            <Segmentado<Escopo>
+              legenda="Consultas"
+              legendaOculta
+              valor={escopo}
+              opcoes={[
+                { value: 'minhas', label: 'Minhas' },
+                { value: 'equipe', label: 'Da equipe' },
+              ]}
+              onMudar={setEscopo}
+              compacto
+            />
+          )
         }
-      >
-        <button
-          type="button"
-          className={styles.hoje}
-          onClick={() => {
-            setMes({ ano: Number(hoje.slice(0, 4)), mes: Number(hoje.slice(5, 7)) - 1 });
-            setSelecionado(hoje);
-          }}
-        >
-          Hoje
-        </button>
-        {painel.agendaDaEquipe && (
-          <Segmentado<Escopo>
-            legenda="Consultas"
-            legendaOculta
-            valor={escopo}
-            opcoes={[
-              { value: 'minhas', label: 'Minhas' },
-              { value: 'equipe', label: 'Da equipe' },
-            ]}
-            onMudar={setEscopo}
-            compacto
+        periodo={
+          <SeletorDeMes
+            ano={mes.ano}
+            mes={mes.mes}
+            aoMudar={andar}
+            aoHoje={() => {
+              setMes({ ano: Number(hoje.slice(0, 4)), mes: Number(hoje.slice(5, 7)) - 1 });
+              setSelecionado(hoje);
+            }}
+            titulo
           />
-        )}
-      </BarraDaAba>
+        }
+      />
 
       <CalendarioDoMes ano={mes.ano} mes={mes.mes} consultas={consultas} hoje={hoje} selecionado={selecionado} aoSelecionar={setSelecionado} />
 
@@ -94,7 +96,16 @@ export function AgendaPage() {
           consultas={doDia}
           clinicaId={clinicaId}
           hoje={hoje}
-          vazio="Nenhuma consulta neste dia. Marque pela linha do acompanhamento, em Acompanhamentos."
+          vazio={
+            <DiaSemConsulta
+              dia={selecionado}
+              hoje={hoje}
+              proximo={proximo}
+              aoIrPara={irPara}
+              clinicaId={clinicaId}
+              daEquipe={escopo === 'equipe' && Boolean(painel.agendaDaEquipe)}
+            />
+          }
         />
       </section>
     </div>

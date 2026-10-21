@@ -18,6 +18,7 @@ import {
 } from '../../historico';
 import type { EventoDoHistorico, PainelDaClinica } from '../../types';
 import styles from './HistoricoPage.module.css';
+import { SemResultado } from '../../../../components/ui/SemResultado/SemResultado';
 
 const DIA = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -85,7 +86,8 @@ export function HistoricoPage() {
             ? {
                 ativos: Number(filtro.categoria !== 'tudo') + Number(filtro.autor !== ''),
                 aoLimpar: () => mudar({ categoria: 'tudo', autor: '' }),
-                resumo: filtrando ? (achados.length === 0 ? 'Nada com esses filtros' : achados.length === 1 ? '1 registro' : `${achados.length} registros`) : undefined,
+                // Zerado, quem fala é o `SemResultado` embaixo; o resumo repetiria a frase.
+                resumo: filtrando && achados.length > 0 ? (achados.length === 1 ? '1 registro' : `${achados.length} registros`) : undefined,
                 conteudo: (
                   <>
                     <GrupoDeFiltro<FiltroDoHistorico['categoria']>
@@ -122,6 +124,16 @@ export function HistoricoPage() {
       />
 
       {todos.length === 0 && <p className={styles.vazio}>Nada registrado ainda.</p>}
+
+      {todos.length > 0 && achados.length === 0 && (
+        <SemResultado
+          termo={filtro.busca}
+          filtros={Number(filtro.categoria !== 'tudo') + Number(filtro.autor !== '')}
+          aoLimparBusca={() => mudar({ busca: '' })}
+          aoLimparFiltros={() => mudar({ categoria: 'tudo', autor: '' })}
+          dica={filtro.busca.trim() ? 'A busca casa com quem fez, a ação e o nome de quem ou do que mudou.' : undefined}
+        />
+      )}
 
       {porDia(achados).map(([dia, eventos]) => (
         <section key={dia} className={styles.dia} aria-labelledby={`dia-${dia}`}>

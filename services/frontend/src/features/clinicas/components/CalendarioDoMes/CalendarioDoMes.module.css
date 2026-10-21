@@ -55,6 +55,12 @@ tr:last-child .celula {
 }
 
 /* O dia escolhido afunda num poço: é a área que recebeu a escolha. */
+/* Dia que já passou, quando se escolhe o dia de uma consulta: apagado e sem toque. */
+.dia:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .dia[aria-pressed='true'] {
   background: var(--cp-bg-sunken);
   box-shadow: var(--cp-neu-inset);
@@ -66,7 +72,7 @@ tr:last-child .celula {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .dia:not([aria-pressed='true']):hover {
+  .dia:not([aria-pressed='true'], :disabled):hover {
     background: var(--cp-surface);
   }
 }

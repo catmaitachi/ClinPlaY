@@ -1,0 +1,1 @@
+export { SemResultado } from './SemResultado';

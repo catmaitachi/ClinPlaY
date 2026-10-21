@@ -60,17 +60,66 @@ a.registro:focus-visible {
   font-weight: 700;
 }
 
+/* O CABEÇALHO PADRÃO das tabelas do painel (pedido do Lucas, 20/10/2026): Pacientes,
+   Profissionais, Exercícios, Pagamentos e Contratos, e a `ListaSimplificada` de
+   Acompanhamentos com os mesmos valores. Uma linha na MESMA grade dos registros,
+   para os rótulos ficarem em cima dos dados; o rótulo é pequeno, forte e quieto,
+   e um fio um tom acima do das linhas fecha o cabeçalho. Decorativo para o leitor
+   de tela (`aria-hidden`): cada dado já diz o que é. Estreita, as colunas viram
+   texto embaixo do nome, e o cabeçalho some com elas. */
+.cabecalho {
+  display: none;
+}
+
+.rotulo {
+  min-width: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  white-space: nowrap;
+}
+
+.rotulo[data-direita] {
+  justify-self: end;
+  text-align: right;
+}
+
+/* O primeiro rótulo ("Paciente", "Profissional") começa no início da linha, em cima
+   da foto, e ocupa a coluna dela e a do nome (pedido do Lucas, 20/10/2026). */
+.cabecalho > .rotulo:first-child {
+  grid-column: 1 / span 2;
+}
+
 @container tabela (min-width: 46rem) {
-  .registro {
-    /* `--modelo` deixa uma página dar a própria grade quando uma coluna precisa caber inteira. */
+  .registro,
+  .cabecalho {
+    /* `--modelo` deixa uma página dar a própria grade quando uma coluna precisa caber
+       inteira. NUNCA `auto` nem `max-content`: cada linha é uma grade própria, e uma
+       coluna que mede o próprio texto muda de largura de linha para linha (o "Ativo"
+       e o "Desativado") e desalinha a tabela do cabeçalho. Mínimo fixo e `fr`. */
     grid-template-columns: var(--modelo, 2.5rem minmax(0, 1.6fr) repeat(var(--colunas, 2), minmax(0, 1fr)));
+  }
+
+  /* Espaço confortável entre os textos das colunas: 24px. */
+  .registro {
+    column-gap: var(--cp-space-6);
+  }
+
+  .cabecalho {
+    display: grid;
+    align-items: end;
+    column-gap: var(--cp-space-6);
+    padding: 0 0 var(--cp-space-3);
+    border-bottom: 1px solid var(--cp-border-soft);
   }
 
   .coluna {
     display: block;
   }
 
-  .soEstreita {
+  /* Mais específica que `.chips` (declarada depois): o que é só do estreito some no largo. */
+  .soEstreita,
+  .registro > .soEstreita {
     display: none;
   }
 

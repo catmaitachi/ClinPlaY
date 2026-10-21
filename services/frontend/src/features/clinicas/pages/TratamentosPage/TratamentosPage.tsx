@@ -3,15 +3,17 @@ import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Segmentado } from '../../../../components/ui/Segmentado/Segmentado';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { hojeISO, situacaoDaBarra } from '../../../acompanhamentos/formato';
-import { porAtencao } from '../../atencao';
 import { combina } from '../../busca';
+import type { PainelDaLinha } from '../../components/AcaoDoAcompanhamento/AcaoDoAcompanhamento';
 import { BarraDaAba, GrupoDeFiltro } from '../../components/BarraDaAba/BarraDaAba';
+import { FichaDaSemana } from '../../components/FichaDaSemana/FichaDaSemana';
+import { ListaSimplificada } from '../../components/ListaSimplificada/ListaSimplificada';
 import { NovoAcompanhamento } from '../../components/NovoAcompanhamento/NovoAcompanhamento';
-import { LinhaDePaciente, type PainelDaLinha } from '../../components/LinhaDePaciente/LinhaDePaciente';
 import { useClinicaAberta } from '../../contexto';
-import type { AcompanhamentoNaClinica } from '../../types';
+import { porSemana } from '../../semana';
 import { useListaComTransicao } from '../../useListaComTransicao';
 import styles from './TratamentosPage.module.css';
+import { SemResultado } from '../../../../components/ui/SemResultado/SemResultado';
 
 type Escopo = 'meus' | 'equipe';
 type Engajamento = 'todos' | ReturnType<typeof situacaoDaBarra>;
@@ -19,19 +21,23 @@ type Engajamento = 'todos' | ReturnType<typeof situacaoDaBarra>;
 const ENGAJAMENTOS: ReadonlyArray<{ id: Exclude<Engajamento, 'todos'>; nome: string }> = [
   { id: 'em-dia', nome: 'Em dia' },
   { id: 'quase', nome: 'Quase em dia' },
-  { id: 'atras', nome: 'Atrás do previsto' },
+  { id: 'atras', nome: 'Atrasado' },
   { id: 'sem-dado', nome: 'Sem dado' },
 ];
 
 /**
- * A tela de abertura da clínica (decisão F12): os acompanhamentos do profissional, com
- * quem pede atenção no topo e a ação do momento na própria linha. Resolvida a
- * ação, a linha desce para o bloco certo, deslizando (View Transitions; na hora
- * com menos movimento), como o exercício feito no início da paciente.
+ * A tela de abertura da clínica (decisão F12): os acompanhamentos do profissional,
+ * organizados pela próxima consulta, que é até onde vai a barra de cada paciente
+ * (pedido do Lucas, 20/10/2026; escolhido num ensaio de seis layouts). Em
+ * destaque, as consultas desta semana, cada uma numa ficha com o gráfico de
+ * engajamento do tratamento e a ação do momento; depois, em lista simplificada, quem
+ * está sem consulta marcada, o que vem mais adiante e os encerrados. Resolvida uma
+ * ação, a ficha muda de lugar deslizando (View Transitions; na hora com menos
+ * movimento).
  *
  * Com a permissão de acompanhamentos, "Da equipe" mostra os acompanhamentos da
- * clínica inteira, cada um com a foto e o nome de quem conduz; a busca acha
- * também pelo profissional. O filtro de engajamento é a situação da barra.
+ * clínica inteira, com quem conduz ao lado do título; a busca acha também pelo
+ * profissional. O filtro de engajamento é a situação da barra.
  */
 export function TratamentosPage() {
   const { painel, carregando, erro, recarregar, clinicaId } = useClinicaAberta();
@@ -49,43 +55,37 @@ export function TratamentosPage() {
 
   const buscados = lista.filter((a) => combina(busca, a.paciente.nome, a.titulo, a.profissional.nome));
   const achados = buscados.filter((a) => engajamento === 'todos' || situacaoDaBarra(a.barra) === engajamento);
-  const { atencao, demais, encerrados } = porAtencao(achados);
+  const { daSemana, semConsulta, adiante, encerrados } = porSemana(achados, hoje);
   const contagem = (id: Engajamento) => buscados.filter((a) => situacaoDaBarra(a.barra) === id).length;
+  const emCurso = daSemana.length + semConsulta.length + adiante.length;
 
   function concluir() {
     setAberto(null);
     recarregar();
   }
 
-  const linha = (a: AcompanhamentoNaClinica) => (
-    <li key={a.id} style={{ viewTransitionName: `paciente-${a.id}` }}>
-      <LinhaDePaciente
-        a={a}
-        clinicaId={clinicaId}
-        hoje={hoje}
-        daEquipe={daEquipe}
-        aberto={aberto?.id === a.id ? aberto.painel : null}
-        aoAbrir={(p) => setAberto(p ? { id: a.id, painel: p } : null)}
-        aoConcluir={concluir}
-        aoAtualizar={recarregar}
-      />
-    </li>
-  );
-
-  const bloco = (id: string, titulo: string, itens: AcompanhamentoNaClinica[]) =>
-    itens.length > 0 && (
-      <section className={styles.bloco} aria-labelledby={id}>
-        <h2 id={id} className={styles.subtitulo}>
-          {titulo}
-        </h2>
-        <ul className={styles.lista}>{itens.map(linha)}</ul>
-      </section>
-    );
-
   return (
     <div className={styles.pagina}>
       <BarraDaAba
         titulo="Acompanhamentos"
+        contexto={
+          painel.acompanhamentosDaEquipe && (
+            <Segmentado<Escopo>
+              legenda="Acompanhamentos"
+              legendaOculta
+              valor={escopo}
+              opcoes={[
+                { value: 'meus', label: 'Meus' },
+                { value: 'equipe', label: 'Da equipe' },
+              ]}
+              onMudar={(novo) => {
+                setAberto(null);
+                setEscopo(novo);
+              }}
+              compacto
+            />
+          )
+        }
         busca={
           lista.length > 0
             ? { rotulo: 'Buscar acompanhamentos', placeholder: daEquipe ? 'Paciente ou profissional' : 'Paciente ou acompanhamento', valor: busca, aoMudar: setBusca }
@@ -111,26 +111,16 @@ export function TratamentosPage() {
         }
       >
         <NovoAcompanhamento clinicaId={clinicaId} aoCriar={recarregar} />
-        {painel.acompanhamentosDaEquipe && (
-          <Segmentado<Escopo>
-            legenda="Acompanhamentos"
-            legendaOculta
-            valor={escopo}
-            opcoes={[
-              { value: 'meus', label: 'Meus' },
-              { value: 'equipe', label: 'Da equipe' },
-            ]}
-            onMudar={(novo) => {
-              setAberto(null);
-              setEscopo(novo);
-            }}
-            compacto
-          />
-        )}
       </BarraDaAba>
 
       {lista.length > 0 && achados.length === 0 && (
-        <p className={styles.nadaAchado}>{busca.trim() ? `Nenhum acompanhamento com “${busca.trim()}”.` : 'Nenhum acompanhamento com esse engajamento.'}</p>
+        <SemResultado
+          termo={busca}
+          filtros={Number(engajamento !== 'todos')}
+          aoLimparBusca={() => setBusca('')}
+          aoLimparFiltros={() => setEngajamento('todos')}
+          dica={busca.trim() ? (daEquipe ? 'Busque pelo paciente, pelo acompanhamento ou por quem conduz.' : 'Busque pelo paciente ou pelo nome do acompanhamento.') : undefined}
+        />
       )}
 
       {lista.length === 0 && (
@@ -140,24 +130,63 @@ export function TratamentosPage() {
         </div>
       )}
 
-      {/* Na equipe não há "sua atenção": a ação do momento é de quem conduz. */}
-      {daEquipe ? (
-        bloco('bloco-andamento', 'Em andamento', [...atencao, ...demais])
-      ) : (
-        <>
-          {bloco('bloco-atencao', 'Pedem sua atenção', atencao)}
-          {bloco('bloco-andamento', 'Em andamento', demais)}
-        </>
+      {/* A semana manda na tela: o título dela é maior que o das outras seções. */}
+      {emCurso > 0 && (
+        <section className={styles.secao} aria-labelledby="secao-semana">
+          <h2 id="secao-semana" className={styles.tituloDaSemana}>
+            Esta semana <span className={styles.contagem}>{daSemana.length}</span>
+          </h2>
+          {daSemana.length === 0 ? (
+            <p className={styles.semanaVazia}>Nenhuma consulta nos próximos sete dias.</p>
+          ) : (
+            <ul className={styles.fichas}>
+              {daSemana.map((a) => (
+                <li key={a.id} style={{ viewTransitionName: `paciente-${a.id}` }}>
+                  <FichaDaSemana
+                    a={a}
+                    clinicaId={clinicaId}
+                    hoje={hoje}
+                    daEquipe={daEquipe}
+                    aberto={aberto?.id === a.id ? aberto.painel : null}
+                    aoAbrir={(p) => setAberto(p ? { id: a.id, painel: p } : null)}
+                    aoConcluir={concluir}
+                    aoAtualizar={recarregar}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {semConsulta.length > 0 && (
+        <section className={styles.secaoDeLista} aria-labelledby="secao-sem-consulta">
+          <h2 id="secao-sem-consulta" className={styles.subtitulo}>
+            <Simbolo nome="event_busy" tamanho={1.1} className={styles.iconeSemConsulta} />
+            Sem consulta marcada <span className={styles.contagem}>{semConsulta.length}</span>
+          </h2>
+          <ListaSimplificada itens={semConsulta} clinicaId={clinicaId} daEquipe={daEquipe} rotuloId="secao-sem-consulta" />
+        </section>
+      )}
+
+      {adiante.length > 0 && (
+        <section className={styles.secaoDeLista} aria-labelledby="secao-adiante">
+          <h2 id="secao-adiante" className={styles.subtitulo}>
+            <Simbolo nome="event_upcoming" tamanho={1.1} className={styles.iconeAdiante} />
+            Mais adiante <span className={styles.contagem}>{adiante.length}</span>
+          </h2>
+          <ListaSimplificada itens={adiante} clinicaId={clinicaId} daEquipe={daEquipe} rotuloId="secao-adiante" />
+        </section>
       )}
 
       {encerrados.length > 0 && (
         // Com busca ou filtro, o encerrado achado já aparece aberto: senão ele ficaria escondido.
         <details className={styles.encerrados} open={busca || engajamento !== 'todos' ? true : undefined}>
-          <summary className={styles.resumoEncerrados}>
-            <Simbolo nome="expand_more" tamanho={1.2} className={styles.seta} />
+          <summary className={styles.subtitulo} id="secao-encerrados">
+            <Simbolo nome="expand_more" tamanho={1.1} className={styles.seta} />
             Encerrados <span className={styles.contagem}>{encerrados.length}</span>
           </summary>
-          <ul className={styles.lista}>{encerrados.map(linha)}</ul>
+          <ListaSimplificada itens={encerrados} clinicaId={clinicaId} daEquipe={daEquipe} rotuloId="secao-encerrados" encerrados />
         </details>
       )}
     </div>

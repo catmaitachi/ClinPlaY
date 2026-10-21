@@ -28,7 +28,7 @@ export function iconeDoCargo(cargo: Cargo): NomeSimbolo {
 }
 
 /** Os destinos do menu lateral do painel do profissional. */
-export type ItemDoMenu = 'tratamentos' | 'agenda' | 'pacientes' | 'profissionais' | 'exercicios' | 'pagamentos' | 'recebimentos' | 'historico' | 'estatisticas' | 'clinica';
+export type ItemDoMenu = 'tratamentos' | 'agenda' | 'pacientes' | 'profissionais' | 'exercicios' | 'pagamentos' | 'contratos' | 'recebimentos' | 'historico' | 'estatisticas' | 'clinica';
 
 export const ITENS_DO_MENU: Record<ItemDoMenu, { rotulo: string; icone: NomeSimbolo }> = {
   tratamentos: { rotulo: 'Acompanhamentos', icone: 'clinical_notes' },
@@ -37,6 +37,7 @@ export const ITENS_DO_MENU: Record<ItemDoMenu, { rotulo: string; icone: NomeSimb
   profissionais: { rotulo: 'Profissionais', icone: 'badge' },
   exercicios: { rotulo: 'Exercícios', icone: 'physical_therapy' },
   pagamentos: { rotulo: 'Pagamentos', icone: 'payments' },
+  contratos: { rotulo: 'Contratos', icone: 'contract' },
   recebimentos: { rotulo: 'Recebimentos', icone: 'receipt_long' },
   historico: { rotulo: 'Histórico', icone: 'history' },
   estatisticas: { rotulo: 'Estatísticas', icone: 'monitoring' },
@@ -54,7 +55,8 @@ export function itensDoMenu(painel: Partial<PainelDaClinica>): ItemDoMenu[] {
   if (painel.pacientes) itens.push('pacientes');
   if (painel.equipe) itens.push('profissionais');
   if (painel.exercicios) itens.push('exercicios');
-  if (painel.folha) itens.push('pagamentos');
+  // Pagamentos e Contratos são a mesma permissão (Folha): o mês e quem entra nele.
+  if (painel.folha) itens.push('pagamentos', 'contratos');
   // O que os pacientes pagaram é do responsável, e não de uma permissão (spec de pagamentos).
   if (painel.clinica?.cargo.responsavel) itens.push('recebimentos');
   if (painel.historico) itens.push('historico');

@@ -1,0 +1,1 @@
+export { SeletorDeMes } from './SeletorDeMes';

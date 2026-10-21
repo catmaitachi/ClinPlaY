@@ -133,7 +133,7 @@ em vez de esperar.
   número da paciente.
 - **A situação do cartão tem três níveis**, e nunca contradiz a barra: "Em dia" só
   com o percentual na marca ou acima dela, "Quase em dia" (neutro) até 5 pontos
-  abaixo, "Atrás do previsto" (aviso) além disso. A regra é `situacaoDaBarra`, em
+  abaixo, "Atrás do previsto" (aviso; "Atrasado" no painel do profissional) além disso. A regra é `situacaoDaBarra`, em
   `features/acompanhamentos/formato.ts`. Nasceu de um "Em dia" mostrado a 81% com
   a marca em 86%.
 - **Feedback pendente não se anuncia duas vezes.** No destaque, a tecla diz

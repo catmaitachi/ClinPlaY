@@ -23,8 +23,9 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
 - **O menu responde à própria largura**, por container query (`menu-da-clinica`),
   e não à tela: ele estreita pela escolha da pessoa e pela faixa de 60 a 75rem, e
   a regra de "só ícones" é uma só. O `AlternarModoSeguro` também lê esse contêiner.
-- **A linha do paciente responde à largura da lista** (contêiner `pacientes`): o
-  meio muda de largura com o menu recolhido e com o trilho.
+- **A ficha e a lista simplificada respondem à largura da lista** (contêineres
+  `ficha` e `lista-simplificada`): o meio muda de largura com o menu recolhido e
+  com o trilho.
 - **Criar e entrar em clínica são janelas** (`PortasDaClinica`, sexta rodada),
   abertas pelo seletor de clínica e pelo início sem clínica. A casca
   `PainelSemClinica` e o `MenuSemClinica` da quarta rodada saíram; os endereços
@@ -45,8 +46,10 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
 
 - **A landing tem uma réplica desta tela** (`features/landing/components/TelaDoPainel`,
   20/10/2026): a aba Acompanhamentos em 1440 por 900, com os valores de
-  `PainelProfissional`, `MenuDaClinica`, `LinhaDePaciente`, `TrilhoAoVivo` e
-  `BarraDaAba` copiados à mão. Mudou o desenho de uma dessas peças, mude a réplica.
+  `PainelProfissional`, `MenuDaClinica`, `FichaDaSemana`, `ListaSimplificada`,
+  `TrilhoAoVivo` e `BarraDaAba` copiados à mão (o console em `linha` e a tela
+  organizada pela semana desde 20/10/2026; o gráfico de adesão ali é um SVG
+  desenhado, sem dados). Mudou o desenho de uma dessas peças, mude a réplica.
   O cabeçalho público também é esta barra, pelo mesmo token de altura
   (`--cp-altura-cabecalho`).
 
@@ -60,11 +63,13 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   `aria-haspopup="dialog"`. Nada de painel que desliza ou formulário que nasce no meio
   da lista. Confirmação curta de uma ação (encerrar aparelho, desabilitar a conta)
   não é formulário e continua no lugar. Resolvida a ação, a janela fecha e a lista
-  troca por View Transition (`useListaComTransicao`), com a linha deslizando para o
-  bloco certo.
+  troca por View Transition (`useListaComTransicao`), com a ficha ou a linha
+  deslizando para a seção certa.
 - **A prioridade de atenção é uma função pura** (`atencao.ts`, com teste):
-  feedback não lido, consulta por marcar, atrás do previsto. "Quase em dia" não
-  pede atenção; a barra já diz.
+  feedback não lido, consulta por marcar, atrasado. "Quase em dia" não pede
+  atenção; a barra já diz. Desde 20/10/2026 ela não organiza mais a tela de
+  Acompanhamentos (ver "A tela de Acompanhamentos é a semana"): decide a ação da
+  ficha e a contagem do item no menu.
 - **O trilho relê sozinho** (`useAoVivo`, a cada 6 s, só com a aba à vista). Com o
   backend, o tempo real do plano 01 troca o relógio por aviso; a tela não muda.
   O que chega novo acende por um instante e é anunciado numa região `aria-live`.
@@ -73,13 +78,17 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
 - **O cargo não leva dourado.** A coroa do responsável usa o verde dos outros
   cargos; a forma do ícone já os distingue. O dourado da tela fica com o que pede
   ação (as etiquetas de aviso), e um selo de identidade não é recompensa.
-- **A linha não repete.** Com ação ("Ver 4 feedbacks", "Marcar consulta"), o
-  botão diz o motivo e a etiqueta some; a etiqueta fica só para quem não tem ação
-  ("Atrás do previsto", "Aguardando aceite").
+- **A ficha não repete.** Com ação ("Ver 4 feedbacks", "Marcar consulta"), o
+  botão diz o motivo e a etiqueta some; a etiqueta fica só para o que o botão não
+  diz ("Atrasado", "Aguardando aceite"). No painel o rótulo é "Atrasado" (pedido do
+  Lucas, 20/10/2026); o cartão do paciente continua "Atrás do previsto", mais
+  gentil com quem está sendo cobrado.
 - **No celular, o seletor mostra só o nome da clínica**, que é o que diz onde a
   pessoa está; o ícone e o cargo ficam na lista aberta.
-- **A ação que fecha a janela da linha é a tecla 3D** pequena ("Marcar", "Marcar
-  como visto"): só um painel abre por vez, então há no máximo uma tecla na tela.
+- **A ação que fecha a janela da ficha é a tecla 3D** pequena ("Marcar", "Marcar
+  como visto"): só uma janela abre por vez, então há no máximo uma tecla na tela.
+  A ação mora em `AcaoDoAcompanhamento` (o botão e a janela), fora de qualquer
+  desenho de lista.
 
 - **O trilho recolhe por seção** (`clinplay:trilho-fechadas`, `localStorage`). O
   anúncio do que chegou fica FORA das seções, para valer mesmo com elas recolhidas.
@@ -120,32 +129,109 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   (`ListaDeConsultas`). A lista por dia saiu na quarta rodada; a chave
   `clinplay:agenda-modo` ficou órfã nos navegadores, sem efeito. Consulta de outro
   profissional é só leitura.
+- **Dia sem consulta na Agenda é `DiaSemConsulta`** (20/10/2026, pedido do Lucas),
+  e não o `SemResultado`: nada foi escondido, o dia está livre. A peça é a folha
+  do próprio dia (mês e número escolhidos, horários tracejados, o play da marca no
+  canto), que cai no lugar a cada dia escolhido. O título muda com o tempo ("Hoje
+  está livre", "Dia livre", "Nenhuma consulta neste dia" no passado). A saída é
+  andar: "Próxima: qui, 22 de out" pula ao primeiro dia com consulta depois do
+  escolhido (trocando o mês se preciso), e "Ir para Acompanhamentos" aparece só
+  em dia que ainda vem, porque é lá que se marca consulta. `ListaDeConsultas`
+  aceita `vazio` como nó por isso.
+- **Histórico e Acompanhamentos zerados pela busca usam o `SemResultado`** (ver
+  `design-system.md`). No Histórico, o resumo "N registros" do cabeçalho some
+  quando zera, para não repetir a frase do estado.
 - **Toda aba começa pela `BarraDaAba`** (`components/BarraDaAba`), Agenda
-  inclusive: o nome da aba como h1 visível (quinta rodada; na quarta ele tinha
-  saído), com `TextoFlutuante aoMontar`, e depois, na ordem fixa, busca,
-  "Filtros", "Limpar filtros" (ao lado do botão, quando algum vale; pedido do
-  Lucas no meio da rodada) e ações à direita. A busca é quem encolhe (`flex-basis`
-  8rem) para nada quebrar linha. Os filtros ficam recolhidos atrás do botão;
-  `GrupoDeFiltro` (radiogroup, não fieldset, porque legenda de fieldset não entra
-  na grade) e `LinhaDeFiltro` (para um select) põem o nome numa coluna de 8rem e
-  as opções ao lado. No celular o botão fica só no ícone e o título ocupa a linha.
-  Sem resumo nem contagem.
+  inclusive. Desde 20/10/2026 (pedido do Lucas: "título numa linha, comandos em
+  outra, cara de painel de controle") ela tem DUAS linhas. Em cima, o nome da aba
+  como h1 (`TextoFlutuante aoMontar`), com a `etiqueta` do estado ao lado (a folha
+  "Aberto" dos Pagamentos: lê-se, não se toca) e, à direita, o mostrador do filtro
+  (`filtros.resumo`, "4 registros", fora do console para a resposta aparecer sem
+  mexer no arranjo). Embaixo, o **console**: uma placa no fundo da página
+  (`--cp-bg`, para o neumorfismo das peças valer), com fio `--cp-border-soft`,
+  brilho fino na borda de cima e raio concêntrico ao das pílulas. Dentro, até
+  quatro **módulos** na ordem fixa, separados por uma divisória vertical:
+  `contexto` (Meus/Da equipe), `consulta` (busca, "Filtros" e o × de limpar), as
+  ações (`children`: "Novo", "Convidar") e o `periodo`. A busca é a parte
+  elástica (base 0 no flex: com a base natural, o `flex-wrap` quebrava a linha
+  mesmo cabendo) e, no console, tem a altura das peças (44px, não os 46.5 do
+  campo de formulário), para toda placa medir o mesmo. Sem consulta, o último
+  módulo vai para a ponta direita. A prop `aoLadoDoTitulo` saiu.
+- **Agenda e Pagamentos têm o mesmo console** (pedido do Lucas: "padronizar"): o
+  `SeletorDeMes` do design system (setas, o nome e a pílula "Hoje") no módulo
+  `periodo`, sempre na ponta direita; à esquerda, "Minhas/Da equipe" na Agenda e as
+  ações da folha em Pagamentos. O `SeletorDeCompetencia` da folha e o seletor
+  próprio da Agenda saíram. Na Agenda, o "Hoje" também escolhe o dia; nos
+  Pagamentos, volta à competência atual.
+- **O console não quebra linha por acaso** (pedido do Lucas: "evitar saltos para
+  duas linhas, ou ao menos ficar bonito nesses casos"). `useArranjo` mede a
+  largura natural de cada módulo em quatro níveis de compacto (a placa passa um
+  instante a `data-medindo`, tudo numa linha e a busca em 9rem, e volta antes da
+  pintura) e `escolherArranjo` (`arranjo.ts`, puro e testado) escolhe o desenho.
+  Antes de sair da linha, o console ENCOLHE (escolha do Lucas, segunda rodada do
+  dia: "tudo no console, compacta"; e "isso deve valer para todos os consoles"):
+  nível 1, "Filtros" só no ícone; nível 2, as ações e o "Hoje" também, cada um
+  um alvo redondo de 44px com a dica embaixo ao apontar ou focar (`data-dica` da
+  `Pilula`, tinta invertida); nível 3, o nome do mês encurta ("Out 2026"). Vale
+  para toda pílula nos módulos de ações e de período, então aba nova que use
+  `Pilula` já encolhe. Assim, com menu e trilho abertos em 1280, toda aba fica
+  numa linha. Só se nem o nível 3 couber (abaixo de ~420 a 560px de placa,
+  conforme a aba) vêm os outros desenhos, com os rótulos de volta: `andares` (contexto e ações em cima, a consulta embaixo, de ponta a
+  ponta, só quando há os três e nenhum período); `pilha` (um módulo por andar).
+  Entre andares, um fio de ponta a ponta da placa no lugar da divisória. Nos
+  andares e na pilha a placa é grade SEM `row-gap`: o vão iria também para a
+  linha da gaveta fechada (uma trilha não encolhe abaixo de zero) e a placa saía
+  20px mais alta; quem abre o vão é a margem de cima de cada módulo. Na pilha estreita (placa
+  com menos de 40rem) as peças de contexto e ações esticam para fechar a linha; o
+  que só se lê (`span`) não estica. A consulta já reserva 5rem para a contagem e
+  o ×, para escolher um filtro não trocar o arranjo. Entre módulos, 8px de cada
+  lado da divisória.
+- **Os filtros são uma gaveta dentro da placa**, depois de um fio, e deslizam
+  (pedido do Lucas: "com animação, não seco"): a linha da grade vai de 0fr a 1fr
+  em `--cp-dur-slow`, o conteúdo esmaece junto, e fechada ela mede zero e fica
+  `inert`. O respiro da gaveta mora num filho (`.painel` dentro de `.recorte`),
+  senão o padding não colapsa. Na linha, a base da gaveta passa 1px da placa: com
+  ela exata, a gaveta cabia na primeira linha do flex ao lado de uma consulta de
+  base 0 e a esmagava (o Histórico, que só tem consulta, ficou sem console). Ao medir, a gaveta NÃO pode ganhar `display: none`:
+  isso apaga o ponto de partida da transição e ela abre seca. `GrupoDeFiltro`
+  (radiogroup, não fieldset, porque legenda de fieldset não entra na grade) e
+  `LinhaDeFiltro` (para um select) põem o nome numa coluna de 8rem e as opções
+  ao lado; com a placa estreita, o nome sobe. No celular o botão fica só no
+  ícone.
 - **Hover das listas desliza** (`useRealceDeslizante`): menu, menu sem clínica,
   seletor, trilho (consultas e "Feito em casa"), Pacientes, Profissionais,
   Exercícios e `AcompanhamentosVinculados`. Os cartões de Tratamentos mantêm o
   levantar, porque são cartões separados, não linhas de uma lista.
+- **A tela de Acompanhamentos é a semana** (pedido do Lucas, 20/10/2026, escolhida
+  num ensaio de seis layouts, o "Semana" com a ficha "Agenda"). A lista se organiza
+  pela próxima consulta, que é até onde vai a barra de cada paciente
+  (`porSemana`, em `semana.ts`, puro e testado), em quatro seções:
+  - **Esta semana** (hoje e os seis dias seguintes, da consulta mais próxima),
+    título maior que o das outras, uma `FichaDaSemana` por paciente na largura
+    toda: à esquerda o bloco de calendário (o dia, o número e a hora; o de hoje
+    preenchido em `--cp-primary-deep`), no meio o paciente, "17 de 21 feitas" com
+    a situação AO LADO ("Atrasado", "Aguardando aceite", "N feedbacks novos" quando
+    não há botão que diga), a barra até a consulta, o último feedback em pontos e a
+    ação; à direita o gráfico de engajamento DO TRATAMENTO, a adesão por semana
+    (`LineChart`, os `GraficosDto` de cada acompanhamento, carregados por ficha).
+    Estreita, o calendário fica ao lado do paciente e o gráfico desce.
+  - **Sem consulta marcada** (ícone âmbar): a última passou ou nunca houve uma.
+  - **Mais adiante** (ícone `event_upcoming`, verde: ali está tudo em ordem):
+    consulta depois da semana.
+  - **Encerrados**, recolhidos (abrem sozinhos com busca ou filtro).
+  As três últimas são a `ListaSimplificada`, com o título a `--cp-space-5` da
+  tabela (mais que os 12px da semana: a tabela traz o próprio cabeçalho logo
+  abaixo, e colados os dois títulos se embolavam): uma tabela só com o paciente, a barra
+  e a data da próxima consulta ("Por marcar", "Aguardando aceite"); nos encerrados,
+  como terminou. Sem botão de ação nela (pedido do Lucas): a ação fica na ficha,
+  e quem está ali abre o acompanhamento pelo nome. Quem aguarda aceite e já tem
+  consulta entra pela data. A `LinhaDePaciente` e os blocos "Pedem sua atenção" e
+  "Em andamento" saíram.
 - **Acompanhamentos, Meus e Da equipe:** `acompanhamentosDaEquipe` só vem com a
   permissão de acompanhamentos, e o `Segmentado compacto` só aparece com ela. Na
-  equipe não há "Pedem sua atenção" (a ação é de quem conduz): um bloco "Em
-  andamento" e os encerrados; a linha (`daEquipe`) troca a ação pelo nome
-  do profissional, com a foto à direita dele, e a etiqueta passa a dizer o que o botão diria ("3 feedbacks
-  novos", "Consulta por marcar"). A foto do profissional não some no modo seguro,
-  que protege o paciente. Filtro de engajamento = `situacaoDaBarra`.
-- **Feedbacks na linha:** o painel fica montado enquanto há ação e desliza de 0fr
-  a 1fr (abre e fecha), inerte quando fechado. A lista começa alinhada com a foto
-  do paciente e é a `ListaDeExecucoes` (`semMarcaDeNovo`: todos são novos); o
-  visto de cada um relê sem fechar, e "Marcar todos como vistos" fecha a lista, à
-  direita (sexta rodada; na quinta ele ficava ao lado do botão).
+  equipe, a ficha e a lista põem quem conduz no título ("Lombalgia crônica, com
+  Rafael Moreira") e a ação, que é dele, some; o feedback novo vira etiqueta.
+  Filtro de engajamento = `situacaoDaBarra`.
 - **Novo acompanhamento** (`NovoAcompanhamento`, "Novo" na barra): paciente ativo
   da clínica (`GET .../pacientes-para-acompanhar`, que todo profissional lê) e
   nome. Nasce proposto (ACO-Q3) e a tela dele abre, para entrarem os exercícios.
@@ -154,19 +240,43 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   existe; o convite vale 30 dias.
 - **Busca nas listas**: `busca.ts` (pura, testada) filtra no navegador o que o
   painel trouxe, sem acento e por palavras. Profissionais também acha pela
-  permissão; Exercícios, pelo minijogo. Em Tratamentos, com busca, o bloco de
-  encerrados abre sozinho. Filtros: situação (Pacientes), situação e o que gere
+  permissão; Exercícios, pelo minijogo. Em Acompanhamentos, com busca, a seção de
+  encerrados abre sozinha. Filtros: situação (Pacientes), situação e o que gere
   (Profissionais), minijogo (Exercícios, só com mais de um).
 - **As listas usam a largura do meio**: nada de `max-width` na página; a linha
   responde à largura da lista (contêiner `tabela`, `--colunas`) e, larga, espalha
   os dados em colunas alinhadas de linha a linha. Cada linha tem 4.5rem de altura
   mínima: respiro pedido na quarta rodada.
+- **Toda tabela tem o cabeçalho padrão** (pedido do Lucas, 20/10/2026): Pacientes,
+  Profissionais, Exercícios, Pagamentos, Contratos e a `ListaSimplificada` de
+  Acompanhamentos. Nas listas em grade é `secoes.cabecalho` (um `li` com
+  `aria-hidden`, na MESMA grade dos registros, um `secoes.rotulo` por coluna e
+  `data-direita` nas colunas alinhadas à direita); na `ListaSimplificada` são os
+  `th`, com os mesmos valores. O primeiro rótulo ("Paciente", "Profissional",
+  "Pessoa") começa no início da linha, em cima da foto, ocupando a coluna dela e a
+  do nome (pedido do Lucas). O rótulo é `--cp-step--1`, 700, `--cp-text-soft`, e
+  um fio `--cp-border-soft` fecha o cabeçalho. Estreito, as colunas viram texto embaixo do nome e o cabeçalho some.
+  Entre colunas, 24px (`--cp-space-6`): "espaço confortável entre os textos". O
+  dado não repete o rótulo (Pacientes mostra "9 ago 2026" sob "Desde").
+  Profissionais tem as colunas de Pacientes (Desde, Acompanhamentos com "5
+  ativos", Situação com Ativo ou Desativado) e a mesma grade; o cargo e as
+  permissões ficam no detalhe, e a busca e o filtro continuam achando por elas.
+  Exercícios tem só Minijogo e Prescrições ("2 ativas"); séries e intervalo ficam
+  no detalhe. Estreito, o minijogo volta para baixo do nome e as prescrições
+  dizem do que são ("2 prescrições ativas"), porque ali não há cabeçalho. O
+  `.soEstreita` é mais específico dentro do `.registro`, senão o `.chips`,
+  declarado depois, o mostraria no largo.
+- **O `--modelo` nunca usa `auto` nem `max-content`**: cada linha é uma grade
+  própria, e uma coluna que mede o próprio texto muda de largura de linha para
+  linha ("Ativo" e "Desativado") e desalinha a tabela do cabeçalho. Mínimo fixo e
+  `fr` (Pacientes, Pagamentos e Contratos foram corrigidos assim).
 - **Histórico** (`historico.ts`, puro e testado): termo na barra; categoria em
   pílulas com contagem (só as que têm evento) e quem fez, dentro dos filtros.
-  Filtrando, quantos registros sobraram aparece na barra, logo depois de "Limpar
-  filtros" (`filtros.resumo` da `BarraDaAba`). Entre o dia e os eventos, `space-5`; entre dias, `space-6`. O
+  Filtrando, quantos registros sobraram aparece à direita do título
+  (`filtros.resumo` da `BarraDaAba`). Entre o dia e os eventos, `space-5`; entre dias, `space-6`. O
   tratamento como alvo vira link quando o cargo o abre.
-- **Agenda**: "Minhas/Da equipe" é o `Segmentado` `compacto`, na altura do "Hoje".
+- **Agenda**: "Minhas/Da equipe" é o `Segmentado` `compacto`, no contexto do
+  console; o mês e o "Hoje" ficam na ponta direita (`SeletorDeMes`).
 - **Tratamento visto pelo profissional** (`VistaDoProfissional`): barra até a
   consulta de ponta a ponta e a adesão por semana embaixo, em coluna. Cada
   exercício (`PrescricaoDetalhada`): minijogo, estado de hoje e tendência
@@ -187,6 +297,16 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   quem conduz) e finalizar são pílulas iguais na cabeça (finalizar só muda a
   tinta); ajustar e adicionar exercício usam a janela larga. A regra "nada de
   modal" continua valendo para a ação do momento na lista de Tratamentos.
+- **O dia da consulta se escolhe na agenda** (`EscolhaNaAgenda`, pedido do Lucas,
+  20/10/2026), ao marcar a primeira vez (`MarcarConsulta`, pela ficha) e ao trocar
+  (`FormularioDeConsulta`, pela tela do acompanhamento), sempre em janela larga: à
+  esquerda o mês do profissional no `CalendarioDoMes` com o `SeletorDeMes`, os dias
+  passados desligados (`aPartirDe`); à direita, depois de um fio, o dia escolhido
+  por extenso, o que já está marcado nele ("esta consulta" na que está sendo
+  trocada) e o horário. O campo de data saiu; o botão fica desligado até haver dia.
+  A agenda vem da `minhaAgenda` do painel (`useClinicaAbertaSeHouver`); fora do
+  painel o calendário vem vazio e a escolha funciona igual. A grade é filha do
+  contêiner (`.escolha` > `.grade`): um contêiner não consulta a si mesmo.
 - **Prévia ao prescrever**: `FormularioDePrescricao` põe o formulário à esquerda
   e, à direita, `PreviaDoExercicio formato="celular"` dentro do `Celular` (que
   saiu da landing para o design system), com os tempos e os nomes da ida e da

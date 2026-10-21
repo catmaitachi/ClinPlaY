@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import type { ConsultaMarcada } from '../CalendarioDoMes/CalendarioDoMes';
 import styles from './ListaDeConsultas.module.css';
 
-type Props = { consultas: ConsultaMarcada[]; clinicaId: string; hoje: string; vazio: string };
+type Props = { consultas: ConsultaMarcada[]; clinicaId: string; hoje: string; vazio: ReactNode };
 
 const DIA = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -23,7 +24,7 @@ function rotuloDoDia(dia: string, hoje: string) {
  * de agenda não abre o acompanhamento de outro profissional.
  */
 export function ListaDeConsultas({ consultas, clinicaId, hoje, vazio }: Props) {
-  if (consultas.length === 0) return <p className={styles.vazio}>{vazio}</p>;
+  if (consultas.length === 0) return typeof vazio === 'string' ? <p className={styles.vazio}>{vazio}</p> : vazio;
   const dias = new Map<string, ConsultaMarcada[]>();
   for (const c of [...consultas].sort((x, y) => x.quando.localeCompare(y.quando))) {
     const dia = c.quando.slice(0, 10);

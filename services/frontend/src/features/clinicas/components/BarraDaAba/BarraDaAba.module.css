@@ -1,21 +1,29 @@
-/* A primeira linha de toda aba: o nome, a busca, o filtro (com "Limpar filtros" ao
-   lado quando algum vale) e, à direita, as ações. */
+/* O painel de controle da aba: o nome numa linha e, embaixo, o console. */
 .barra {
-  container: barra-da-aba / inline-size;
   display: grid;
   gap: var(--cp-space-4);
 }
 
-.linha {
+/* O nome (com a etiqueta do estado) à esquerda; o mostrador do filtro à direita. */
+.cabeca {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--cp-space-3);
+  justify-content: space-between;
+  gap: var(--cp-space-2) var(--cp-space-5);
+}
+
+.nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-3);
+  min-width: 0;
 }
 
 .titulo {
-  flex: none;
-  margin: 0 var(--cp-space-3) 0 0;
+  min-width: 0;
+  margin: 0;
   font-size: var(--cp-step-3);
   line-height: var(--cp-leading-3);
   letter-spacing: var(--cp-tracking-3);
@@ -23,21 +31,289 @@
   color: var(--cp-ink);
 }
 
-/* A busca é quem cede, até a medida em que ainda dá para ler o que se digita;
-   abaixo disso, as ações descem para a linha de baixo, à direita. */
-.busca {
-  flex: 1 1 12rem;
-  max-width: 24rem;
+/* O mostrador do filtro: quantos registros sobraram, lido ao lado do nome. */
+.resumo {
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A placa. Fica no fundo da página (o neumorfismo das peças dentro dela só
+   funciona sobre --cp-bg), desenhada por um fio e um brilho fino na borda de
+   cima, como uma placa usinada. O raio acompanha o das pílulas: o canto da
+   placa e o da peça dentro dele ficam concêntricos. */
+.console {
+  --respiro: var(--cp-space-2);
+  --separa: var(--cp-space-2);
+  --vao: calc(var(--respiro) * 2 + 1px);
+  --busca-minima: 9rem;
+  container: console / inline-size;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: var(--respiro);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: calc(var(--cp-touch-target) / 2 + var(--respiro));
+  background: var(--cp-bg);
+  box-shadow: inset 0 1px 0 var(--cp-neu-light);
+}
+
+.modulo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
   min-width: 0;
 }
 
-/* Estreita (celular): o botão de filtro fica só no ícone para caber ao lado da
-   busca; o nome continua para o leitor de tela. */
-@container barra-da-aba (max-width: 30rem) {
-  .titulo {
-    flex-basis: 100%;
+/* Em linha (e na medida, que é a linha sem quebra): uma divisória vertical entre
+   módulos vizinhos, no meio do vão, mais curta que as peças. */
+.modulo + .modulo {
+  margin-left: var(--separa);
+  padding-left: var(--separa);
+}
+
+.modulo + .modulo::before {
+  content: '';
+  position: absolute;
+  top: var(--cp-space-2);
+  bottom: var(--cp-space-2);
+  left: 0;
+  width: 1px;
+  background: var(--cp-border-soft);
+}
+
+/* A consulta toma o que sobra: a busca é a parte elástica do console. Base 0, e
+   não a largura natural da busca: o `flex-wrap` decide a quebra pela base, e com
+   ela o módulo desceria de linha mesmo cabendo (quem decide se cabe é o arranjo). */
+[data-modulo='consulta'] {
+  flex: 1 1 0%;
+}
+
+.busca {
+  flex: 1 1 var(--busca-minima);
+  min-width: 0;
+}
+
+/* O campo de formulário mede 46.5px; no console ele fica na altura das peças
+   vizinhas (o alvo de toque), senão a placa da aba com busca sai mais alta que a
+   das outras. */
+.busca input {
+  height: var(--cp-touch-target);
+  padding-block: 0;
+}
+
+/* Sem consulta (a parte elástica), o último módulo vai para a ponta direita (o
+   período da Agenda e dos Pagamentos) e a divisória dele sairia solta no meio
+   do vão. Sozinho, ele também fica à direita. */
+.console[data-arranjo='linha']:not([data-medindo], :has(> [data-modulo='consulta'])) > .modulo:last-of-type {
+  margin-left: auto;
+}
+
+.console:not(:has(> [data-modulo='consulta'])) > .modulo + .modulo:last-of-type::before {
+  display: none;
+}
+
+/* Encolhido, antes de sair da linha: no nível 1 o "Filtros" fica só no ícone; no 2,
+   as ações e o "Hoje" do período também; no 3, o nome do mês encurta. O rótulo sai da vista e continua para o leitor de tela (fora do
+   fluxo, para o ícone ficar no centro), e a pílula vira um alvo redondo de 44px. */
+.console:is([data-compacto='1'], [data-compacto='2'], [data-compacto='3']) .filtrar [data-rotulo],
+.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='acoes'], [data-modulo='periodo']) [data-dica] > [data-rotulo] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.console:is([data-compacto='1'], [data-compacto='2'], [data-compacto='3']) .filtrar {
+  padding-inline: var(--cp-space-3) var(--cp-space-2);
+}
+
+.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='acoes'], [data-modulo='periodo']) [data-dica]:has(> [data-rotulo]) {
+  justify-content: center;
+  width: var(--cp-touch-target);
+  padding-inline: 0;
+}
+
+/* O mês na forma curta ("Out 2026"); a longa sai da vista e fica para o leitor
+   de tela, que é quem ouve a troca de mês. */
+.console[data-compacto='3'] [data-nome-do-mes] {
+  min-width: 5.5rem;
+}
+
+.console[data-compacto='3'] [data-nome-do-mes] [data-longo] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.console[data-compacto='3'] [data-nome-do-mes] [data-curto] {
+  display: inline;
+}
+
+/* A dica: o nome que saiu da vista, embaixo da peça, ao apontar ou focar. Tinta
+   invertida (texto da página como fundo), então vale nos dois temas. */
+.console:is([data-compacto='1'], [data-compacto='2'], [data-compacto='3']) .filtrar,
+.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='acoes'], [data-modulo='periodo']) [data-dica] {
+  position: relative;
+}
+
+.console:is([data-compacto='1'], [data-compacto='2'], [data-compacto='3']) .filtrar::after,
+.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='acoes'], [data-modulo='periodo']) [data-dica]::after {
+  content: attr(data-dica);
+  position: absolute;
+  top: calc(100% + var(--cp-space-2));
+  left: 50%;
+  z-index: 3;
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-sm);
+  background: var(--cp-ink);
+  color: var(--cp-bg);
+  font-size: var(--cp-step--2);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity var(--cp-dur-fast) var(--cp-ease-out),
+    transform var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+/* A última ação encosta na borda direita da placa: a dica alinha pela direita. */
+.console:is([data-compacto='2'], [data-compacto='3']) > [data-modulo='acoes'] > [data-dica]:last-child::after {
+  right: 0;
+  left: auto;
+  transform: translateY(-4px);
+}
+
+.console:is([data-compacto='1'], [data-compacto='2'], [data-compacto='3']) .filtrar:focus-visible::after,
+.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='acoes'], [data-modulo='periodo']) [data-dica]:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.console:is([data-compacto='2'], [data-compacto='3']) > [data-modulo='acoes'] > [data-dica]:last-child:focus-visible::after {
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .console:is([data-compacto='1'], [data-compacto='2'], [data-compacto='3']) .filtrar:hover::after,
+  .console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='acoes'], [data-modulo='periodo']) [data-dica]:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 
+  .console:is([data-compacto='2'], [data-compacto='3']) > [data-modulo='acoes'] > [data-dica]:last-child:hover::after {
+    transform: none;
+  }
+}
+
+/* A medida: tudo numa linha, cada módulo na largura natural e a busca na mínima.
+   Dura só o tempo de ler as larguras (`useArranjo`), antes da pintura. A gaveta
+   fica como está: ela vem depois dos módulos e não entra na conta, e um
+   `display: none` aqui apagaria o ponto de partida da transição dela. */
+.console[data-medindo] {
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+.console[data-medindo] > .modulo {
+  flex: none;
+  width: max-content;
+}
+
+.console[data-medindo] .busca {
+  flex: none;
+  width: var(--busca-minima);
+}
+
+/* Os andares e a pilha trocam a divisória vertical por um fio de ponta a ponta
+   da placa entre um andar e outro: o console continua uma peça só. */
+/* Sem `row-gap`: o vão iria também para a linha da gaveta fechada, que não tem
+   como devolvê-lo (uma trilha não encolhe abaixo de zero). Quem abre o vão é a
+   margem de cima de cada módulo que vem depois de outro. */
+.console:is([data-arranjo='andares'], [data-arranjo='pilha']):not([data-medindo]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.console:not([data-arranjo='linha'], [data-medindo]) > .modulo {
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.console:not([data-arranjo='linha'], [data-medindo]) > .modulo + .modulo {
+  margin-top: var(--vao);
+}
+
+.console:not([data-arranjo='linha'], [data-medindo]) > .modulo::before {
+  display: none;
+}
+
+.console:not([data-arranjo='linha'], [data-medindo]) > .modulo + .modulo::after {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--respiro) - 1px);
+  right: calc(-1 * var(--respiro));
+  left: calc(-1 * var(--respiro));
+  height: 1px;
+  background: var(--cp-border-soft);
+}
+
+/* Andares: contexto e ações em cima, a consulta embaixo, de ponta a ponta. */
+.console[data-arranjo='andares']:not([data-medindo]) {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'contexto acoes'
+    'consulta consulta'
+    'gaveta gaveta';
+  column-gap: var(--separa);
+}
+
+.console[data-arranjo='andares']:not([data-medindo]) > [data-modulo='contexto'] {
+  grid-area: contexto;
+}
+
+.console[data-arranjo='andares']:not([data-medindo]) > [data-modulo='acoes'] {
+  grid-area: acoes;
+  justify-content: flex-end;
+  margin-top: 0;
+}
+
+.console[data-arranjo='andares']:not([data-medindo]) > [data-modulo='acoes']::after {
+  display: none;
+}
+
+.console[data-arranjo='andares']:not([data-medindo]) > [data-modulo='consulta'] {
+  grid-area: consulta;
+}
+
+/* Pilha: um módulo por andar. As peças quebram por dentro do módulo e, no
+   estreito, as que se tocam esticam para fechar a linha: o andar quebrado
+   continua cheio. O que só se lê (a etiqueta "Aberto", um `span`) não estica. */
+.console[data-arranjo='pilha']:not([data-medindo]) > .modulo {
+  flex-wrap: wrap;
+}
+
+@container console (max-width: 40rem) {
+  .console[data-arranjo='pilha']:not([data-medindo]) > :is([data-modulo='contexto'], [data-modulo='acoes'], [data-modulo='periodo']) > :not(span) {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+/* Estreita (celular): o botão de filtro fica só no ícone; o nome continua para o
+   leitor de tela. */
+@container console (max-width: 30rem) {
   .rotulo {
     position: absolute;
     width: 1px;
@@ -50,14 +326,6 @@
   .filtrar {
     padding-inline: var(--cp-space-3) var(--cp-space-2);
   }
-}
-
-.acoes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cp-space-3);
-  margin-left: auto;
 }
 
 /* O botão que abre os filtros: peça que se manipula, na altura do campo. */
@@ -118,16 +386,54 @@
   transform: rotate(180deg);
 }
 
-/* Os filtros abertos: uma linha por grupo, sem caixa, um fio embaixo. */
-.painel {
+/* Os filtros: uma gaveta dentro da placa, depois de um fio de ponta a ponta. Ela
+   desliza (a linha da grade vai de 0fr a 1fr, o conteúdo esmaece junto), no
+   mesmo gesto do painel de feedbacks. Fechada, mede zero e fica inerte. O fio e
+   o vão moram DENTRO da gaveta: fora dela, sobrariam com ela fechada. */
+/* A base passa 1px da largura da placa: com ela exata, a gaveta caberia na
+   primeira linha ao lado de uma consulta de base 0 (o Histórico, que só tem a
+   consulta) e a esmagaria. Um pixel a mais garante que ela sempre desce. */
+.gaveta {
+  flex: 0 0 calc(100% + var(--respiro) * 2 + 1px);
   display: grid;
-  gap: var(--cp-space-4);
-  padding-bottom: var(--cp-space-5);
-  border-bottom: 1px solid var(--cp-border-faint);
+  grid-template-rows: 0fr;
+  margin-inline: calc(-1 * var(--respiro));
+  opacity: 0;
+  transition:
+    grid-template-rows var(--cp-dur-slow) var(--cp-ease-out),
+    opacity var(--cp-dur-base) var(--cp-ease-out);
 }
 
-.painel[hidden] {
-  display: none;
+.gaveta[data-aberta] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.console[data-arranjo='andares']:not([data-medindo]) > .gaveta {
+  grid-area: gaveta;
+}
+
+/* O recorte é a linha que encolhe: sem respiro próprio, ele chega a zero. */
+.recorte {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.painel {
+  position: relative;
+  display: grid;
+  gap: var(--cp-space-4);
+  padding: calc(var(--vao) + var(--cp-space-2)) calc(var(--respiro) + var(--cp-space-2)) var(--cp-space-3);
+}
+
+.painel::before {
+  content: '';
+  position: absolute;
+  top: var(--respiro);
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--cp-border-soft);
 }
 
 /* Cada grupo é uma linha: o nome à esquerda, numa coluna da mesma largura para
@@ -139,12 +445,6 @@
   align-items: center;
   gap: var(--cp-space-2) var(--cp-space-4);
   min-width: 0;
-}
-
-@container barra-da-aba (max-width: 30rem) {
-  .grupo {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .legenda {
@@ -231,9 +531,10 @@
   box-shadow: var(--cp-ring-focus);
 }
 
-.resumo {
-  font-size: var(--cp-step--1);
-  color: var(--cp-text-soft);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+/* Estreito, o nome do grupo sobe para cima das opções. Fica depois de `.grupo`
+   para vencer a coluna de 8rem. */
+@container console (max-width: 30rem) {
+  .grupo {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -11,6 +11,7 @@ import { useUltimoValor } from '../../../../hooks/useUltimoValor';
 import { caminhoDaBusca, criarClinica, mensagemDeErro, pedirVinculo, type ClinicaPublica } from '../../api';
 import { FormularioDaClinica } from '../FormularioDaClinica/FormularioDaClinica';
 import styles from './PortasDaClinica.module.css';
+import { SemResultado } from '../../../../components/ui/SemResultado/SemResultado';
 
 export type Porta = 'criar' | 'entrar';
 
@@ -118,7 +119,7 @@ function EntrarEmClinica() {
     <div className={styles.entrar}>
       <CampoDeBusca rotulo="Procurar clínica" placeholder="Nome, cidade, especialidade ou tag" valor={texto} aoMudar={setTexto} />
       {resultado.erro && <Callout tom="erro">{resultado.erro}</Callout>}
-      {clinicas && clinicas.length === 0 && <p className={styles.vazio}>Nenhuma clínica pública encontrada com esse termo.</p>}
+      {clinicas && clinicas.length === 0 && <SemResultado termo={busca} aoLimparBusca={() => setTexto('')} dica="Tente a cidade, uma especialidade ou só parte do nome. Só clínicas públicas aparecem aqui." />}
       {clinicas && clinicas.length > 0 && (
         <ul className={styles.resultados} aria-live="polite">
           {clinicas.map((c) => (

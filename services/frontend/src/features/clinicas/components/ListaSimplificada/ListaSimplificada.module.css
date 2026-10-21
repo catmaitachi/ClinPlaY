@@ -1,0 +1,169 @@
+/* Uma tabela quieta: só fios entre as linhas, sem caixa. Responde à largura da
+   própria lista (contêiner `lista-simplificada`). */
+.caixa {
+  container: lista-simplificada / inline-size;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* O cabeçalho padrão das tabelas do painel (o mesmo de `secoes.cabecalho`): rótulo
+   pequeno, forte e quieto, e um fio um tom acima do das linhas. */
+.tabela th {
+  padding: 0 var(--cp-space-3) var(--cp-space-3);
+  border-bottom: 1px solid var(--cp-border-soft);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Espaço confortável entre os textos: 12px de cada lado da coluna, 24px entre elas. */
+.tabela td {
+  padding: var(--cp-space-4) var(--cp-space-3);
+  border-bottom: 1px solid var(--cp-border-faint);
+  vertical-align: middle;
+}
+
+/* O paciente leva a maior coluna; o resto se divide pelo que sobra. */
+.tabela td:first-child {
+  width: 42%;
+  max-width: 0;
+}
+
+/* A linha é posicionada para o link do nome cobrir a linha inteira. */
+.tabela tbody tr {
+  position: relative;
+  transition: background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.colunaDaBarra {
+  min-width: 9rem;
+}
+
+.paciente {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-width: 0;
+}
+
+.retrato {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step--2);
+  font-weight: 800;
+}
+
+.retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Encerrado lê mais apagado: o retrato perde a cor. */
+.tabela[data-encerrados] .retrato {
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text-soft);
+}
+
+.quem {
+  display: grid;
+  min-width: 0;
+}
+
+.nome {
+  overflow: hidden;
+  color: var(--cp-ink);
+  font-weight: 700;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.nome:focus-visible {
+  outline: none;
+}
+
+.nome:focus-visible::after {
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}
+
+.titulo {
+  overflow: hidden;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quieta {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tabela tbody tr:has(.nome:hover) {
+    background: var(--cp-bg-sunken);
+  }
+}
+
+/* Estreita, cada linha vira um bloco: o paciente em cima, os dados com o nome da
+   coluna ao lado. */
+@container lista-simplificada (max-width: 40rem) {
+  .tabela thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tabela tr {
+    display: grid;
+    gap: var(--cp-space-2);
+    padding: var(--cp-space-3) 0;
+    border-bottom: 1px solid var(--cp-border-soft);
+  }
+
+  .tabela td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--cp-space-3);
+    padding: 0;
+    border: none;
+  }
+
+  .tabela td:first-child {
+    width: auto;
+    max-width: none;
+  }
+
+  .tabela td:not(:first-child)::before {
+    content: attr(data-rotulo);
+    font-size: var(--cp-step--1);
+    color: var(--cp-text-muted);
+  }
+
+  .colunaDaBarra > * {
+    flex: 0 1 12rem;
+  }
+}

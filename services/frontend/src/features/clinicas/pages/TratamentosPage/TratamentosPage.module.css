@@ -3,7 +3,13 @@
   gap: var(--cp-space-6);
 }
 
-.nadaAchado {
+.esqueleto {
+  height: 24rem;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+}
+
+.semanaVazia {
   margin: 0;
   padding: var(--cp-space-5);
   border-radius: var(--cp-radius-lg);
@@ -12,18 +18,34 @@
   color: var(--cp-text-soft);
 }
 
-.esqueleto {
-  height: 24rem;
-  border-radius: var(--cp-radius-xl);
-  background: var(--cp-bg-sunken);
-}
-
-.bloco {
+.secao {
   display: grid;
   gap: var(--cp-space-3);
 }
 
+/* As seções de lista (sem consulta, mais adiante, encerrados): o título respira mais
+   da tabela, que traz o próprio cabeçalho logo abaixo (pedido do Lucas). */
+.secaoDeLista {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+/* A semana manda na tela: o título dela é maior que o das outras seções. */
+.tituloDaSemana {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
 .subtitulo {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
   margin: 0;
   font-family: var(--cp-font-body);
   font-size: var(--cp-step--1);
@@ -31,8 +53,22 @@
   color: var(--cp-text-soft);
 }
 
-.lista {
-  container: pacientes / inline-size;
+.contagem {
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-text-muted);
+}
+
+/* Sem consulta marcada: o ícone em âmbar diz que falta algo. Mais adiante: o
+   calendário com a seta, no verde da marca, porque ali está tudo em ordem. */
+.iconeSemConsulta {
+  color: var(--cp-warn-text);
+}
+
+.iconeAdiante {
+  color: var(--cp-primary-text);
+}
+
+.fichas {
   display: grid;
   gap: var(--cp-space-3);
   margin: 0;
@@ -40,50 +76,45 @@
   list-style: none;
 }
 
+/* A ficha responde à largura da lista, não da tela (`FichaDaSemana`). */
+.fichas > li {
+  container: ficha / inline-size;
+}
+
 :global(::view-transition-group(*)) {
   animation-duration: var(--cp-dur-slow);
   animation-timing-function: var(--cp-ease-out);
 }
 
+/* Encerrados: o mesmo título das outras seções, que abre e fecha; a seta gira. */
 .encerrados {
   display: grid;
-  gap: var(--cp-space-3);
+  gap: var(--cp-space-5);
 }
 
-.resumoEncerrados {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cp-space-2);
+.encerrados > summary {
   width: max-content;
   min-height: var(--cp-touch-target);
-  font-size: var(--cp-step--1);
-  font-weight: 700;
-  color: var(--cp-text-soft);
   list-style: none;
   cursor: pointer;
 }
 
-.resumoEncerrados::-webkit-details-marker {
+.encerrados > summary::-webkit-details-marker {
   display: none;
 }
 
-/* A seta gira quando abre: é o que diz que o bloco abre. */
+.encerrados > summary:focus-visible {
+  outline: none;
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}
+
 .seta {
   transition: transform var(--cp-dur-fast) var(--cp-ease-out);
 }
 
 .encerrados[open] .seta {
   transform: rotate(180deg);
-}
-
-.resumoEncerrados:focus-visible {
-  outline: none;
-  border-radius: var(--cp-radius-sm);
-  box-shadow: var(--cp-ring-focus);
-}
-
-.contagem {
-  font-variant-numeric: tabular-nums;
 }
 
 .vazio {

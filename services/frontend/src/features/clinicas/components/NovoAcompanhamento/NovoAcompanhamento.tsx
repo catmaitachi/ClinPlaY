@@ -29,7 +29,7 @@ export function NovoAcompanhamento({ clinicaId, aoCriar }: Props) {
   return (
     <>
       {/* "Novo" na faixa, onde o nome da aba já diz de quê; o nome inteiro vai ao leitor de tela. */}
-      <Pilula icone="add" onClick={() => setAberto(true)} aria-label="Novo acompanhamento" title="Novo acompanhamento">
+      <Pilula icone="add" onClick={() => setAberto(true)} aria-label="Novo acompanhamento">
         Novo
       </Pilula>
       <Dialogo aberto={aberto} titulo="Novo acompanhamento" aoFechar={() => setAberto(false)}>

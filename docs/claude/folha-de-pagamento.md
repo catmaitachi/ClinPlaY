@@ -35,13 +35,13 @@ saiu. A folha é um item do menu do painel, "Pagamentos" (ícone `payments`), qu
 o painel traz a seção `folha` (permissão Folha ou responsável); a rota sem permissão manda
 para Acompanhamentos. Sem mapa de áreas e sem "Em breve": o que não existe não aparece.
 
-- **`/clinicas/:id/pagamentos`**: a página Pagamentos. O painel de controle é uma linha só, como o
-  da Agenda: o título com o mês logo à direita dele (setas, na URL, `?mes=`, até o mês
-  que vem, no mesmo desenho do seletor da Agenda; entra pelo `aoLadoDoTitulo` da
-  `BarraDaAba`) e, no lado direito, a situação, a pílula "Incluir contratos novos" (abre
-  de novo, que completa), "Fechar o mês" (RF28) e a pílula "Contratos", que leva à outra
-  página. A ação fica à esquerda do que troca de vista, na Folha e na Agenda ("Hoje" antes
-  do "Minhas | Da equipe"). Mês sem folha é um poço com a tecla 3D "Abrir o mês"; aberto,
+- **`/clinicas/:id/pagamentos`**: a página Pagamentos. O painel de controle é o da
+  `BarraDaAba` (ver `painel-profissional.md`). Na linha do título, a situação
+  ("Aberto"/"Fechado", no masculino: é o mês) como `etiqueta` ao lado do nome (20/10/2026: o que não é comando
+  saiu do console). No console, à esquerda, "Incluir contratos novos" (abre de novo, que
+  completa) e "Fechar o mês" (RF28), que no console apertado ficam só no ícone, com a
+  dica; na ponta direita, o mês no `SeletorDeMes`, o mesmo da Agenda (setas, na URL,
+  `?mes=`, até o mês que vem, e "Hoje", que volta à competência atual). Mês sem folha é um poço com a tecla 3D "Abrir o mês"; aberto,
   uma linha por contracheque (proventos, descontos e líquido em colunas, algarismos
   tabulares), a linha do total e, embaixo dela, quieto, o "FGTS a depositar pela clínica".
   - **Os totais vêm do servidor** (`folha.totais`, 20/10/2026): a linha do total deixou de
@@ -84,14 +84,24 @@ para Acompanhamentos. Sem mapa de áreas e sem "Em breve": o que não existe nã
     de digitação diz o campo e aparece embaixo dele (`lerCampos` devolve `campo`). A
     descrição só aparece em "outro", onde é obrigatória, ou num lançamento antigo que já a
     tem.
-- **`/clinicas/:id/pagamentos/contratos`**: a página Contratos (o menu continua em "Pagamentos").
-  Barra com busca por nome ou cargo e a pílula "Pagamentos" para voltar; não há switch entre
-  as duas. Uma linha por profissional: "Cadastrar" (sem contrato), "Rescisão" e "Editar"
-  (vigente), "Desligado em" e "Ver rescisão" (encerrado), todos pílulas; as que navegam
-  são `PilulaLink`.
-  Cadastrar e editar abrem em janela; excluir confirma no rodapé da própria janela,
-  com a consequência escrita (nada de janela por cima de janela).
-- **`/clinicas/:id/pagamentos/rescisoes/:vinculoId`**: desligamento à esquerda (data no
+- **`/clinicas/:id/contratos`**: a aba Contratos, item próprio do menu logo depois de
+  Pagamentos (pedido do Lucas, 20/10/2026), com a mesma permissão (Folha). O endereço de
+  antes, `pagamentos/contratos`, leva até ela. No console, a busca por nome ou cargo e
+  "Cadastrar" (`CadastrarContrato`, desde 20/10/2026, pedido do Lucas: antes era um botão
+  em cada linha sem contrato), que abre em janela a escolha da pessoa entre as da equipe
+  sem contrato e, embaixo, o formulário. Uma linha por profissional, com Pessoa, Salário
+  base, Admissão e Situação (Vigente, Desligado, Sem contrato); a linha inteira leva à
+  página do contrato.
+- **`/clinicas/:id/contratos/:vinculoId`** (`ContratoPage`, 20/10/2026): uma página por
+  contrato, no molde dos detalhes do painel (`MoldeDoDetalhe`). Na cabeça, a foto, o
+  nome, o cargo e a situação, e as ações: "Editar" (o formulário em janela; excluir
+  confirma no rodapé da própria janela, com a consequência escrita) e "Rescisão", ou só
+  "Ver rescisão" para quem já saiu. No corpo, a ficha do contrato à direita e, à
+  esquerda, o desligamento (o resumo da rescisão registrada, ou o que ela calcula). Sem
+  contrato, a página diz isso e aponta o "Cadastrar" da aba. Não há rota de API por
+  contrato: a página relê a lista e acha pelo vínculo.
+- **`/clinicas/:id/contratos/:vinculoId/rescisao`** (antes `pagamentos/rescisoes/…` e
+  `contratos/rescisoes/…`, que redirecionam; o "voltar" leva ao contrato): desligamento à esquerda (data no
   `DateField`, motivo, aviso indenizado só nos motivos com aviso e, nos com multa, o saldo
   do FGTS num `Segmentado`: "Calcular pelo contrato", o padrão, ou "Informar o do
   extrato", que abre o campo) e o recibo em poço à direita. O recibo diz de onde veio a
@@ -454,7 +464,7 @@ valores refeitos à mão (Laura, 19/10/2026).
 
 O RF27 pede "inserir informações para calcular rescisões contratuais (saldo de salário, aviso
 prévio, férias proporcionais e multa rescisória)": os quatro valores da `Rescisao` do
-diagrama. A tela fica em `/clinicas/:id/pagamentos/rescisoes/:vinculoId`, e a rescisão é do CONTRATO
+diagrama. A tela fica em `/clinicas/:id/contratos/:vinculoId/rescisao`, e a rescisão é do CONTRATO
 (um por contrato), endereçada pelo vínculo como o contrato.
 
 **O que entra é o que a pessoa sabe; o que sai é conta.** Entram a data, o motivo e se o

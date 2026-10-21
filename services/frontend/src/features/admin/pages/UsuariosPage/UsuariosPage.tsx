@@ -10,6 +10,7 @@ import { OPCOES_PAPEL, OPCOES_SITUACAO, ROTULO_SITUACAO } from '../../constants'
 import { PainelUsuario } from '../../components/PainelUsuario/PainelUsuario';
 import { useUsuariosAdmin } from '../../hooks/useUsuariosAdmin';
 import styles from './UsuariosPage.module.css';
+import { SemResultado } from '../../../../components/ui/SemResultado/SemResultado';
 
 export function UsuariosPage() {
   const gestao = useUsuariosAdmin();
@@ -44,7 +45,7 @@ export function UsuariosPage() {
             <td className={styles.colunaExtra}><span className={styles.situacao}>{ROTULO_SITUACAO[u.status === 'BLOQUEADO' ? 'BLOQUEADO' : u.desabilitadoEm ? 'DESABILITADO' : u.status]}</span></td>
             <td><Button variant="secondary" inline size="sm" disabled={acao.enviando} aria-haspopup="dialog" aria-label={`Consultar cadastro de ${u.nome}`} onClick={() => abrir(u.id)}>Consultar</Button></td>
           </tr></Fragment>)}</tbody>
-        </table></div> : <p className={styles.vazio}>Nenhuma conta encontrada. Ajuste a busca ou os filtros.</p>}
+        </table></div> : <SemResultado termo={filtros.busca} dica="Busque pelo nome ou pelo e-mail, ou mude o papel e a situação nos filtros." />}
         <Paginacao pagina={filtros.pagina + 1} totalPaginas={Math.ceil(consulta.dados.total / consulta.dados.porPagina)} total={consulta.dados.total} porPagina={consulta.dados.porPagina} unidade="contas" onMudar={(p) => { setFiltros({ ...filtros, pagina: p - 1 }); abrir(null); }} />
       </>}
     </div>

@@ -1,0 +1,1 @@
+export { AcaoDoAcompanhamento } from './AcaoDoAcompanhamento';

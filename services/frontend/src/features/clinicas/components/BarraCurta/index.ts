@@ -1,0 +1,1 @@
+export { BarraCurta } from './BarraCurta';

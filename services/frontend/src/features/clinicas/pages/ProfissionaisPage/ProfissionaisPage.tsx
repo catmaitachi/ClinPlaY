@@ -11,6 +11,7 @@ import { iniciais } from '../iniciais';
 import { quantos } from '../quantos';
 import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import styles from '../secoes.module.css';
+import { SemResultado } from '../../../../components/ui/SemResultado/SemResultado';
 
 type Situacao = 'todos' | 'ativos' | 'desativados';
 type Gere = 'qualquer' | 'responsavel' | Permissao;
@@ -82,9 +83,31 @@ export function ProfissionaisPage() {
       </BarraDaAba>
 
       {achados.length === 0 ? (
-        <p className={styles.vazio}>Nenhum profissional com essa busca.</p>
+        <SemResultado
+          termo={busca}
+          filtros={Number(situacao !== 'todos') + Number(filtroGere !== 'qualquer')}
+          aoLimparBusca={() => setBusca('')}
+          aoLimparFiltros={() => {
+            setSituacao('todos');
+            setFiltroGere('qualquer');
+          }}
+        />
       ) : (
-        <ul ref={realce.ref} className={`${styles.tabela} ${realce.classe}`} style={{ '--colunas': 3 } as CSSProperties}>
+        // As mesmas colunas e a mesma grade de Pacientes (pedido do Lucas, 20/10/2026): o
+        // cargo e as permissões ficam no detalhe do profissional.
+        <ul
+          ref={realce.ref}
+          className={`${styles.tabela} ${realce.classe}`}
+          style={{ '--modelo': '2.5rem minmax(0, 1.5fr) minmax(7rem, 0.8fr) minmax(12rem, 1fr) 8rem' } as CSSProperties}
+        >
+          <li className={styles.cabecalho} aria-hidden="true">
+            <span className={styles.rotulo}>Profissional</span>
+            <span className={styles.rotulo}>Desde</span>
+            <span className={styles.rotulo}>Acompanhamentos</span>
+            <span className={styles.rotulo} data-direita>
+              Situação
+            </span>
+          </li>
           {achados.map((m) => (
             <li key={m.vinculoId}>
               <Link to={`/clinicas/${clinicaId}/profissionais/${m.vinculoId}`} className={styles.registro}>
@@ -93,27 +116,19 @@ export function ProfissionaisPage() {
                 </span>
                 <span className={styles.principal}>
                   {m.nome}
-                  <span className={styles.secundario}>Desde {dataAbreviada(m.desde)}</span>
+                  <span className={`${styles.secundario} ${styles.soEstreita}`}>Desde {dataAbreviada(m.desde)}</span>
                 </span>
+                <span className={styles.coluna}>{dataAbreviada(m.desde)}</span>
                 <span className={styles.coluna}>
-                  {m.tratamentosAtivos === 0 ? 'Sem acompanhamento ativo' : <strong>{quantos(m.tratamentosAtivos, 'acompanhamento ativo', 'acompanhamentos ativos')}</strong>}
-                </span>
-                <span className={styles.coluna}>
-                  {m.cargo.responsavel ? 'Gere tudo' : m.cargo.permissoes.length === 0 ? 'Sem permissões de gestão' : quantos(m.cargo.permissoes.length, 'permissão', 'permissões')}
+                  {m.tratamentosAtivos === 0 ? 'Nenhum ativo' : <strong>{quantos(m.tratamentosAtivos, 'ativo', 'ativos')}</strong>}
                 </span>
                 <span className={styles.chips}>
-                  {!m.ativo ? (
-                    <span className={styles.chip}>Desativado</span>
-                  ) : m.cargo.responsavel ? (
+                  {m.ativo ? (
                     <span className={styles.chip} data-tom="ok">
-                      Responsável
+                      Ativo
                     </span>
                   ) : (
-                    m.cargo.permissoes.map((p) => (
-                      <span key={p} className={styles.chip}>
-                        {NOME_DA_PERMISSAO[p]}
-                      </span>
-                    ))
+                    <span className={styles.chip}>Desativado</span>
                   )}
                 </span>
               </Link>

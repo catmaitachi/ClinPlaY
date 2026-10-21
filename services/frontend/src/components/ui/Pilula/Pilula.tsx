@@ -3,6 +3,16 @@ import { Link } from 'react-router-dom';
 import { Simbolo, type NomeSimbolo } from '../Simbolo/Simbolo';
 import styles from './Pilula.module.css';
 
+/**
+ * O rótulo mora num `span[data-rotulo]` e o nome da ação vai em `data-dica` (o
+ * `aria-label`, quando há, por ser o nome completo; senão o texto): quem põe a
+ * pílula num lugar apertado (o console da `BarraDaAba`) pode deixá-la só no ícone,
+ * com o nome ainda lido pelo leitor de tela e mostrado como dica.
+ */
+function dica(children: ReactNode, rotulo?: string) {
+  return rotulo ?? (typeof children === 'string' ? children : undefined);
+}
+
 type PilulaProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   icone: NomeSimbolo;
   children: ReactNode;
@@ -17,9 +27,9 @@ type PilulaProps = ButtonHTMLAttributes<HTMLButtonElement> & {
  */
 export function Pilula({ icone, children, tom, className, type = 'button', ...props }: PilulaProps) {
   return (
-    <button type={type} className={[styles.pilula, className].filter(Boolean).join(' ')} data-tom={tom} {...props}>
+    <button type={type} className={[styles.pilula, className].filter(Boolean).join(' ')} data-tom={tom} data-dica={dica(children, props['aria-label'])} {...props}>
       <Simbolo nome={icone} tamanho={1.05} className={styles.icone} />
-      {children}
+      <span data-rotulo>{children}</span>
     </button>
   );
 }
@@ -32,9 +42,9 @@ type PilulaLinkProps = { icone: NomeSimbolo; to: string; children: ReactNode; to
  */
 export function PilulaLink({ icone, to, children, tom, className }: PilulaLinkProps) {
   return (
-    <Link to={to} className={[styles.pilula, className].filter(Boolean).join(' ')} data-tom={tom}>
+    <Link to={to} className={[styles.pilula, className].filter(Boolean).join(' ')} data-tom={tom} data-dica={dica(children)}>
       <Simbolo nome={icone} tamanho={1.05} className={styles.icone} />
-      {children}
+      <span data-rotulo>{children}</span>
     </Link>
   );
 }

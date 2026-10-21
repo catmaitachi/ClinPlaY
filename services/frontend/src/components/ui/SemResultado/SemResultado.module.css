@@ -1,0 +1,114 @@
+/* O poço das listas (área que recebe conteúdo), com mais ar que a frase solta de antes. */
+.poco {
+  display: grid;
+  justify-items: center;
+  padding: clamp(var(--cp-space-6), 6vw, var(--cp-space-8)) var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  text-align: center;
+}
+
+.ilustracao {
+  width: clamp(8.5rem, 28vw, 11rem);
+  height: auto;
+  margin-bottom: var(--cp-space-5);
+  overflow: visible;
+}
+
+/* As linhas fantasma: o contorno da lista que não veio. */
+.linhas circle,
+.linhas rect {
+  fill: none;
+  stroke: var(--cp-text-faint);
+  stroke-width: 2;
+  stroke-dasharray: 4 5;
+  stroke-linecap: round;
+}
+
+.lente {
+  fill: var(--cp-surface);
+  fill-opacity: 0.55;
+  stroke: var(--cp-primary-bright);
+  stroke-width: 5;
+}
+
+.cabo {
+  stroke: var(--cp-ink);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+/* O reflexo no vidro, do lado da luz (canto superior esquerdo, como todo o resto). */
+.brilho {
+  fill: none;
+  stroke: var(--cp-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.titulo {
+  margin: 0;
+  max-width: 30ch;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  font-weight: 800;
+  line-height: 1.26;
+  letter-spacing: -0.014em;
+  color: var(--cp-ink);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.termo {
+  color: var(--cp-primary-text);
+  quotes: '“' '”';
+}
+
+.texto {
+  margin: var(--cp-space-2) 0 0;
+  max-width: 40ch;
+  color: var(--cp-text-soft);
+  text-wrap: pretty;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--cp-space-4);
+  margin-top: var(--cp-space-5);
+}
+
+/* A lupa procura uma vez: entra pela esquerda, passa pelas linhas e para.
+   Só existe sob a media query; o padrão é a lupa já no lugar. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduzir-movimento='true']) .lupa {
+    animation: procurar 1.4s var(--cp-ease-out) both;
+    transform-box: view-box;
+  }
+
+  html:not([data-reduzir-movimento='true']) .poco > :not(svg) {
+    animation: surgir var(--cp-dur-slow) var(--cp-ease-out) 0.35s both;
+  }
+}
+
+@keyframes procurar {
+  0% {
+    transform: translate(-58px, -30px) rotate(-8deg);
+  }
+  45% {
+    transform: translate(12px, 0) rotate(4deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

@@ -726,7 +726,7 @@ a ordem, o hero e as portas de cadastro.
   20/10/2026). O `MockPainel` inventado (lista de pacientes, equipe, modo seguro
   no topo) saiu a pedido do Lucas: não se parecia com o sistema. A tela nova é a
   aba Acompanhamentos montada com as medidas e os tokens do painel
-  (`PainelProfissional`, `MenuDaClinica`, `LinhaDePaciente`, `TrilhoAoVivo`,
+  (`PainelProfissional`, `MenuDaClinica`, `FichaDaSemana`, `ListaSimplificada`, `TrilhoAoVivo`,
   `BarraDaAba`) numa janela de 1440 por 900 e encolhida inteira por
   `transform: scale` até a tela do notebook. A escala vem de um `ResizeObserver`
   que escreve `--escala` no nó (CSS não divide comprimento por comprimento), com a

@@ -1,7 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
-import { intervaloPorExtenso, resumoDaConfig } from '../../../acompanhamentos/formato';
 import { metadadosDe } from '../../../minijogo/catalogo';
 import { combina } from '../../busca';
 import { BarraDaAba, GrupoDeFiltro } from '../../components/BarraDaAba/BarraDaAba';
@@ -10,6 +9,7 @@ import { useClinicaAberta } from '../../contexto';
 import { quantos } from '../quantos';
 import { useRealceDeslizante } from '../../../../components/ui/RealceDeslizante/useRealceDeslizante';
 import styles from '../secoes.module.css';
+import { SemResultado } from '../../../../components/ui/SemResultado/SemResultado';
 
 /**
  * A biblioteca de exercícios da clínica, para quem tem a permissão (plano 06).
@@ -77,9 +77,32 @@ export function ExerciciosPage() {
       </BarraDaAba>
 
       {achados.length === 0 ? (
-        <p className={styles.vazio}>{biblioteca.length === 0 ? 'A biblioteca ainda está vazia.' : 'Nenhum exercício com essa busca ou filtro.'}</p>
+        biblioteca.length === 0 ? (
+          <p className={styles.vazio}>A biblioteca ainda está vazia.</p>
+        ) : (
+          <SemResultado
+            termo={busca}
+            filtros={Number(minijogo !== 'todos') + Number(vinculo !== 'qualquer')}
+            aoLimparBusca={() => setBusca('')}
+            aoLimparFiltros={() => {
+              setMinijogo('todos');
+              setVinculo('qualquer');
+            }}
+          />
+        )
       ) : (
-        <ul ref={realce.ref} className={`${styles.tabela} ${realce.classe}`} style={{ '--colunas': 3 } as CSSProperties}>
+        // Só o minijogo e as prescrições (pedido do Lucas, 20/10/2026): séries e intervalo
+        // ficam no detalhe do exercício.
+        <ul
+          ref={realce.ref}
+          className={`${styles.tabela} ${realce.classe}`}
+          style={{ '--modelo': '2.5rem minmax(0, 1.6fr) minmax(8rem, 1fr) minmax(9rem, 1fr)' } as CSSProperties}
+        >
+          <li className={styles.cabecalho} aria-hidden="true">
+            <span className={styles.rotulo}>Exercício</span>
+            <span className={styles.rotulo}>Minijogo</span>
+            <span className={styles.rotulo}>Prescrições</span>
+          </li>
           {achados.map((e) => (
             <li key={e.id}>
               <Link to={`/clinicas/${clinicaId}/exercicios/${e.id}`} className={styles.registro}>
@@ -88,11 +111,14 @@ export function ExerciciosPage() {
                 </span>
                 <span className={styles.principal}>
                   {e.nome}
-                  <span className={styles.secundario}>{metadadosDe(e.minijogo)?.nome}</span>
+                  <span className={`${styles.secundario} ${styles.soEstreita}`}>{metadadosDe(e.minijogo)?.nome}</span>
                 </span>
-                <span className={styles.coluna}>{resumoDaConfig(e.tempos)}</span>
-                <span className={styles.coluna}>{intervaloPorExtenso(e.intervaloDias)}</span>
-                <span className={styles.chips}>
+                <span className={styles.coluna}>{metadadosDe(e.minijogo)?.nome}</span>
+                <span className={styles.coluna}>
+                  {e.prescricoesAtivas === 0 ? 'Nenhuma ativa' : <strong>{quantos(e.prescricoesAtivas, 'ativa', 'ativas')}</strong>}
+                </span>
+                {/* Estreita, sem o cabeçalho, o número precisa dizer do que é. */}
+                <span className={`${styles.chips} ${styles.soEstreita}`}>
                   <span className={styles.secundario}>
                     {e.prescricoesAtivas === 0 ? 'Nenhuma prescrição ativa' : quantos(e.prescricoesAtivas, 'prescrição ativa', 'prescrições ativas')}
                   </span>

@@ -330,3 +330,31 @@ recolhem (o trilho ao vivo).
 `Pilula` tem a irmã `PilulaLink` (20/10/2026): a mesma peça quando o gesto é navegar
 ("Rescisão", "Contratos", "Folha"), um `<Link>` que abre em nova aba e é anunciado como
 link. Botão que navega, não: ver `ButtonLink` no `CLAUDE.md`.
+
+As duas embrulham o rótulo num `span[data-rotulo]` e levam o nome em `data-dica` (o
+`aria-label`, quando há, senão o texto) (20/10/2026). É o que deixa o console da
+`BarraDaAba` encolher a pílula para só o ícone sem perder o nome: o rótulo sai da vista
+e fica para o leitor de tela, e a dica mostra o nome ao apontar ou focar. Pílula com
+`aria-label` não precisa de `title`: a dica nativa se sobreporia à desenhada.
+
+`SeletorDeMes` (20/10/2026) é o mês de toda tela que se lê por mês (Agenda e
+Pagamentos): setas sem caixa, o nome com largura fixa (as setas não andam de "Maio" para
+"Setembro") e a `Pilula` "Hoje" (ícone `today`). O nome tem a forma longa e a curta
+(`[data-longo]`, `[data-curto]`); a curta só aparece quando o console da `BarraDaAba`
+encolhe ao máximo, e a longa continua para o leitor de tela.
+
+### Busca sem resultado é `SemResultado` (20/10/2026, pedido do dono)
+
+Lista que zerou por causa de busca ou filtro usa `components/ui/SemResultado`, e
+não uma frase no poço. Ela é diferente da lista vazia ("nenhum paciente ainda"):
+lá não há o que procurar; aqui há, e o termo ou o filtro esconderam. Por isso:
+
+- o título repete o termo ("Nada com “x”", cortado em 28 caracteres) e diz se há
+  filtro junto; a dica fala o que tentar, e a tela pode trocá-la por `dica`;
+- os botões DESFAZEM o que escondeu: "Limpar a busca" (`neu`) e "Tirar o filtro"
+  (`link` ao lado dele, `neu` quando sozinho). Sem o callback, o botão não aparece:
+  as buscas de formulário do admin (Usuários, Cupons) só mostram o estado;
+- a ilustração é a lista que não veio: linhas fantasma tracejadas e a lupa
+  passando por elas uma vez. Com movimento reduzido ela já chega parada.
+
+A lista vazia de verdade continua sendo a frase no poço de cada tela.

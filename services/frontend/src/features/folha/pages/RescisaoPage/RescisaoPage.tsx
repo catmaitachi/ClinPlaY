@@ -60,7 +60,8 @@ export function RescisaoPage() {
   if (!painel) return null;
   if (!painel.folha) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
 
-  const voltar = `/clinicas/${clinicaId}/pagamentos/contratos`;
+  // A rescisão é do contrato: o voltar leva à página dele.
+  const voltar = `/clinicas/${clinicaId}/contratos/${vinculoId}`;
   const f = contratos.dados?.find((x) => x.vinculoId === vinculoId);
   const registrada = rescisoes.dados?.find((r) => r.vinculoId === vinculoId) ?? null;
   const carregando = contratos.carregando || rescisoes.carregando;
@@ -72,7 +73,7 @@ export function RescisaoPage() {
 
   return (
     <div className={detalhe.pagina}>
-      <Voltar para={voltar}>Contratos</Voltar>
+      <Voltar para={voltar}>Contrato</Voltar>
 
       {carregando && !f && <div className={detalhe.esqueleto} aria-busy="true" aria-label="Carregando o contrato" />}
       {(contratos.erro || rescisoes.erro) && <Callout tom="erro">{contratos.erro || rescisoes.erro}</Callout>}
