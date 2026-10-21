@@ -172,6 +172,11 @@ para `features/pagamentos` (`rotulos.ts` com o teste, `usePagamentoAoVivo`).
   recarga de página recriaria o mundo e perderia a cobrança. A Movimento começa com a conta
   conectada, o ombro do Jorge pago e a proposta do quadril da Marina com preço.
 
+- **Custo medido** (`vite build`, só o que está commitado): entrada JS 87,57 → 88,01 kB
+  gzip desde o commit anterior a este trabalho (`2f69121`), que é o registro das rotas novas
+  (estatísticas, recebimentos e as duas voltas) e dos itens de menu; entrada CSS
+  inalterada (15,20 kB). Cada tela nova é pedaço próprio.
+
 ## Testes
 
 - `PagamentoServiceTest` (28): as regras, com os ids de critério (PAG-A01 a A10) nos nomes,
