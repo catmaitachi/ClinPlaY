@@ -125,6 +125,21 @@ public class Acompanhamento {
         return situacao == SituacaoDoAcompanhamento.FINALIZADO;
     }
 
+    /**
+     * Começar: o dia de hoje vira o início do acompanhamento e de toda prescrição que entrou
+     * na proposta, porque a linha do tempo do intervalo só pode contar a partir dele. Vale
+     * para o aceite sem preço e para o pagamento confirmado.
+     */
+    public void ativar(LocalDate hoje) {
+        situacao = SituacaoDoAcompanhamento.ATIVO;
+        inicio = hoje;
+        for (Prescricao p : prescricoes) {
+            if (p.getInicio().isBefore(hoje)) {
+                p.setInicio(hoje);
+            }
+        }
+    }
+
     public void finalizar() {
         situacao = SituacaoDoAcompanhamento.FINALIZADO;
         progressao = PROGRESSAO_FINAL;

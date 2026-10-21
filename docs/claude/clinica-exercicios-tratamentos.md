@@ -291,8 +291,8 @@ executável; o servidor é a mesma coisa contra o banco. Plano:
 - **O ciclo do Isaias entrou aqui** (commit `816ea16` do repositório da disciplina):
   propor nasce `PROPOSTO`, o paciente aceita ou recusa (`POST /api/acompanhamentos/{id}/aceitar|recusar`),
   e o aceite com preço cria a cobrança na mesma transação, pela porta
-  `CobrancaDoAcompanhamento`. Até o módulo de pagamentos existir, a porta é `SemCobranca`:
-  nenhuma clínica recebe, e o preço é recusado (PAG-A02). Aceitar leva o início do
+  `CobrancaDoAcompanhamento`, implementada em `pagamentos` pelo Mercado Pago
+  (`pagamentos.md`); sem conta de recebimento conectada, o preço é recusado (PAG-A02). Aceitar leva o início do
   acompanhamento e das prescrições já adicionadas para o dia do aceite.
 - **Permissões no contrato**: `cargo { responsavel, permissoes[] }`. O responsável não se
   edita por ninguém, ninguém edita a si mesmo, e só o responsável dá e tira a de

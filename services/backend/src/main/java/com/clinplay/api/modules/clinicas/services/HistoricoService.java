@@ -41,9 +41,12 @@ public class HistoricoService {
         registrar(clinica, autor, tipo, acao, null);
     }
 
-    /** Quem agiu foi o paciente (aceitar, recusar): sem vínculo de equipe, mas com nome. */
-    public void registrarDoPaciente(Clinica clinica, String nomeDoPaciente, Tipo tipo, String acao, Alvo alvo) {
-        gravar(clinica, null, nomeDoPaciente, tipo, acao, alvo);
+    /**
+     * Quem agiu não tem vínculo de equipe, mas tem nome: o paciente (aceitar, recusar), o
+     * Mercado Pago (pagamento confirmado) ou o próprio ClinPlaY (cobrança vencida).
+     */
+    public void registrarSemEquipe(Clinica clinica, String autor, Tipo tipo, String acao, Alvo alvo) {
+        gravar(clinica, null, autor, tipo, acao, alvo);
     }
 
     private void gravar(Clinica clinica, ClinProfissional autor, String autorNome, Tipo tipo, String acao, Alvo alvo) {

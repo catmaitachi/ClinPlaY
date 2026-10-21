@@ -194,13 +194,13 @@ public class AcompanhamentoService {
     public AcompanhamentoDto aceitar(UUID usuarioId, UUID id) {
         Acompanhamento a = propostaDoPaciente(usuarioId, id);
         if (a.getValor() == null) {
-            ativar(a);
-            historico.registrarDoPaciente(a.getClinica(), LeituraDeAcompanhamentos.paciente(a).getNome(),
+            a.ativar(leitura.hoje(a.getClinica()));
+            historico.registrarSemEquipe(a.getClinica(), LeituraDeAcompanhamentos.paciente(a).getNome(),
                     Tipo.TRATAMENTO_INICIADO, "aceitou e começou", alvo(a));
         } else {
             a.setSituacao(SituacaoDoAcompanhamento.AGUARDANDO_PAGAMENTO);
             cobranca.cobrar(a);
-            historico.registrarDoPaciente(a.getClinica(), LeituraDeAcompanhamentos.paciente(a).getNome(),
+            historico.registrarSemEquipe(a.getClinica(), LeituraDeAcompanhamentos.paciente(a).getNome(),
                     Tipo.TRATAMENTO_EDITADO, "aceitou e vai pagar", alvo(a));
         }
         return detalhe(usuarioId, id);
@@ -210,25 +210,9 @@ public class AcompanhamentoService {
     public AcompanhamentoDto recusar(UUID usuarioId, UUID id) {
         Acompanhamento a = propostaDoPaciente(usuarioId, id);
         a.setSituacao(SituacaoDoAcompanhamento.RECUSADO);
-        historico.registrarDoPaciente(a.getClinica(), LeituraDeAcompanhamentos.paciente(a).getNome(),
+        historico.registrarSemEquipe(a.getClinica(), LeituraDeAcompanhamentos.paciente(a).getNome(),
                 Tipo.TRATAMENTO_EDITADO, "recusou a proposta", alvo(a));
         return detalhe(usuarioId, id);
-    }
-
-    /**
-     * Começar: o dia de hoje vira o início do acompanhamento e de toda prescrição que entrou
-     * na proposta, porque a linha do tempo do intervalo só pode contar a partir do aceite.
-     * O módulo de pagamentos chama isto quando o pagamento é confirmado.
-     */
-    public void ativar(Acompanhamento a) {
-        LocalDate hoje = leitura.hoje(a.getClinica());
-        a.setSituacao(SituacaoDoAcompanhamento.ATIVO);
-        a.setInicio(hoje);
-        for (Prescricao p : a.getPrescricoes()) {
-            if (p.getInicio().isBefore(hoje)) {
-                p.setInicio(hoje);
-            }
-        }
     }
 
     private Acompanhamento propostaDoPaciente(UUID usuarioId, UUID id) {

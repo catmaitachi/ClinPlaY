@@ -43,6 +43,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/conselhos").permitAll()
+                        /* O aviso do Mercado Pago não traz token nosso. Aberto, e por isso
+                           sem poder nenhum: ele só dispara uma CONSULTA ao Mercado Pago com a
+                           credencial da clínica, e é a resposta dela que muda o pagamento
+                           (`AvisosDoMercadoPago`). Só POST, só este caminho. */
+                        .requestMatchers(HttpMethod.POST, "/api/webhooks/mercadopago").permitAll()
                         // Provisionamento: quem ainda não tem perfil só alcança este endpoint.
                         .requestMatchers(HttpMethod.POST, "/api/perfil").authenticated()
                         // Ler o próprio estado é o que permite ao app dizer "conta em análise"

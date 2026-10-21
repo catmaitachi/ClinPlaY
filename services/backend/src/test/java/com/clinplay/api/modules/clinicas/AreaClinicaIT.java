@@ -286,7 +286,7 @@ class AreaClinicaIT extends BancoDeTesteIT {
     void cicloDaProposta() throws Exception {
         String id = clinica();
         String vinculo = vinculoDoPaciente(id);
-        // Sem módulo de pagamentos, nenhuma clínica recebe: o preço é recusado (PAG-A02).
+        // Sem conta de recebimento conectada, o preço é recusado (PAG-A02).
         String erro = chamar(json(post("/api/clinicas/" + id + "/acompanhamentos"),
                 "{\"pacienteVinculoId\":\"" + vinculo + "\",\"titulo\":\"Joelho\",\"preco\":150}"), dono, 400);
         assertThat((String) ler(erro, "$.campos.preco")).contains("não recebe");

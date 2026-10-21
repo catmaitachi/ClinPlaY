@@ -20,7 +20,7 @@ Profissional (registra o preço), paciente (paga), responsável pela clínica
 | PAG-01 | Registrar o preço do acompanhamento é opcional para o profissional | `[T]` |
 | PAG-02 | Havendo preço, ele é cobrado do paciente para o acompanhamento começar | `[T]` `[D:V11]` |
 | PAG-03 | O valor é enviado para a conta da clínica | `[T]` |
-| PAG-04 | A cobrança é real de ponta a ponta, mas no MVP roda sobre o gateway simulado | `[D:M1]` |
+| PAG-04 | A cobrança é real de ponta a ponta, sobre o Mercado Pago em sandbox: nenhum dinheiro circula enquanto as credenciais forem de teste | `[D:M1]` revista em 20/10/2026 |
 
 O texto original diz "cobrado do profissional". A leitura aprovada é cobrado do
 paciente. `[D:V11]`
@@ -29,19 +29,26 @@ paciente. `[D:V11]`
 
 ### Gateway
 
-`[D:M1]` `[R:PAG-Q1]` Este módulo usa a porta do gateway definida em
-[assinaturas](assinaturas.md). No MVP ela é simulada: a página de pagamento é de
-teste, nenhum dinheiro circula, e o sistema reage só ao aviso do gateway.
+`[D:M1]` `[R:PAG-Q1]` O gateway é o **Mercado Pago**, no modo marketplace com o
+Checkout Pro (a página de pagamento é a dele, com Pix e cartão). No MVP ele roda em
+**sandbox** (`MERCADOPAGO_TESTE=true`, credenciais de teste): nenhum dinheiro circula,
+e passar para produção é trocar credenciais. O sistema reage à confirmação do
+gateway, nunca ao clique nem à volta do paciente. A porta `GatewayDePagamento` nasce
+neste módulo; assinaturas a reaproveita. A demonstração (`?demo=`) segue com um
+gateway simulado no navegador. Decisão do grupo, aprovada pelo Lucas em 20/10/2026.
 
 ### Conta de recebimento
 
 `[R:PAG-Q4]`
 
-- O responsável cadastra a conta de recebimento da clínica: titular, documento e
-  chave Pix.
-- No gateway simulado ela é aprovada na hora. Com um gateway de verdade, a
-  aprovação passa a depender dele.
-- Sem conta de recebimento aprovada, o servidor recusa registrar preço em um
+- O responsável **conecta a conta do Mercado Pago da clínica** (autoriza o
+  aplicativo do ClinPlaY, por OAuth). O Mercado Pago não repassa a uma chave Pix
+  qualquer; é a conexão que faz o valor cair na conta da clínica (PAG-03). Titular e
+  documento são os da conta do Mercado Pago, verificados por ele. Autorizar já é a
+  aprovação.
+- A credencial da clínica só fica guardada cifrada. Trocar de conta não muda o
+  destino de uma cobrança já criada: ela guarda a conta que valia quando nasceu.
+- Sem conta de recebimento conectada, o servidor recusa registrar preço em um
   acompanhamento daquela clínica.
 
 ### Do preço ao início
@@ -98,9 +105,13 @@ o CPF passa a ser pedido na hora de pagar, não no cadastro.
 | Entidade | Campos |
 |---|---|
 | Pagamento | acompanhamento, valor, método (Pix, cartão, fora da plataforma), situação (pendente, pago, expirado, cancelado, reembolsado), pago em, identificação no gateway |
-| Conta de recebimento | clínica, titular, documento, chave Pix, situação, identificação no gateway |
+| Conta de recebimento | clínica, situação (aprovada, desconectada, revogada), identificação no gateway (a conta do Mercado Pago), credencial cifrada, quem conectou e quando |
 
 ## Tempo real
+
+Até o tempo real da fundação existir, as telas releem o pagamento a cada 15
+segundos enquanto há resposta do gateway a caminho; quando ele existir, o evento
+troca a pergunta e as telas não mudam.
 
 - O pagamento foi confirmado e o acompanhamento começou, para o paciente e para
   o profissional.
@@ -113,10 +124,10 @@ Respondidas por mim em 10/10/2026, a pedido do Lucas. Valem até ele reclamar.
 
 | Id | Assunto | Decisão |
 |---|---|---|
-| PAG-Q1 | Gateway | A mesma porta de `assinaturas`, simulada no MVP |
+| PAG-Q1 | Gateway | Mercado Pago em sandbox (revista em 20/10/2026); a porta nasce aqui e assinaturas a reaproveita |
 | PAG-Q2 | Taxa da plataforma | Nenhuma no MVP |
 | PAG-Q3 | Meios de pagamento | Pix e cartão |
-| PAG-Q4 | Conta de recebimento | O responsável cadastra titular, documento e chave Pix; sem ela aprovada não há preço |
+| PAG-Q4 | Conta de recebimento | O responsável conecta a conta do Mercado Pago da clínica (OAuth); sem ela não há preço (revista em 20/10/2026) |
 | PAG-Q5 | Única ou recorrente | Única, no início |
 | PAG-Q6 | Reembolso | Integral, só pelo responsável, e finaliza o acompanhamento |
 | PAG-Q7 | CPF do paciente | Não é pedido no MVP |
@@ -148,6 +159,9 @@ Cada critério tem um id, e o teste que o cobre cita esse id.
 
 ## Situação no código
 
-Medida em 17/10/2026 sobre `services/`: **módulo ausente**. Não há entidade, rota
-de API nem tela. O que se aproveita: nada de domínio. O plano é o de
-[pagamentos](../../docs/superpowers/plans/2026-10-17-10-pagamentos.md).
+**Implementado em 20/10/2026**, portado do Isaias (repositório da disciplina, commits
+`816ea16`, `b1061f8`, `a10962d` e `14dc58b`): `modules/pagamentos` no servidor (migration
+V8), a porta `CobrancaDoAcompanhamento` em `acompanhamentos`, e as telas no painel e no
+lado do paciente. Os critérios PAG-A01 a PAG-A10 estão em `PagamentoServiceTest` e o
+fluxo pelas rotas em `PagamentosIT`. Detalhes em
+[`docs/claude/pagamentos.md`](../../docs/claude/pagamentos.md).

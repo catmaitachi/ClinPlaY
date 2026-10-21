@@ -154,7 +154,7 @@ Cada linha vira tarefa. "Resolve" é o plano e a tarefa.
 | D23 | `ExercicioConfig`: `tempoDescanso` entre repetições e `tempoIntervalo` entre séries, em `double` | Descanso entre séries, intervalo em dias, inteiros `[D:ACO-Q2]` | Exercícios, tarefa 1 |
 | D24 | Vídeo é link livre; excluir exercício apaga as prescrições (cascata) | Só YouTube ou Vimeo; arquivar o já prescrito `[R:EXE-Q1]` `[R:EXE-Q3]` | Exercícios, tarefas 2 e 3 |
 | D25 | Sem limite do plano, sem cache, sem tempo real nas três áreas | Limite no servidor, cache da biblioteca, eventos `[T]` | Clínicas, exercícios e acompanhamentos |
-| D26 | `Tratamento` sem situação nem aceite; `valor`, `dataRetorno`, `googleEventId`, `progressao`, `sequencia` e `ultimaAcao` guardados; `Lembrete` por tratamento | Acompanhamento com situações, proposta e aceite; próxima consulta da agenda; números calculados; lembrete em `notificacoes` `[D:V3]` `[R:AGE-Q1]` `[R:ENG-P2]` | Acompanhamentos, tarefa 1 |
+| D26 | `Tratamento` sem situação nem aceite; `valor`, `dataRetorno`, `googleEventId`, `progressao`, `sequencia` e `ultimaAcao` guardados; `Lembrete` por tratamento | Acompanhamento com situações, proposta e aceite; próxima consulta da agenda; números calculados; lembrete em `notificacoes` `[D:V3]` `[R:AGE-Q1]` `[R:ENG-P2]` | Acompanhamentos, tarefa 1. **Resolvida em parte em 20/10/2026**: situações, proposta e aceite, consultas e números calculados das execuções (migrations V5 a V7); o lembrete segue no `Lembrete` |
 | D27 | Sem execução, feedback, intervalo, perda, streak; sem tela do paciente | Tudo isso `[T]` | Acompanhamentos, engajamento e minijogos |
 
 ## 4. Arquitetura-alvo
