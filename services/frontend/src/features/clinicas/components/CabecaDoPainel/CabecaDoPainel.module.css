@@ -28,9 +28,21 @@
 /* A marca encolhe no celular para o nome da clínica caber: é ele que diz onde a
    pessoa está. */
 @media (max-width: 59.99rem) {
+  .inicio {
+    gap: var(--cp-space-2);
+  }
+
   .marca svg {
     width: auto;
     height: 1.5rem;
+  }
+
+  /* As ações ficam com o resto da linha, encostadas à direita: o seletor encolhe
+     e corta o nome, em vez de empurrar o retrato para fora da tela. */
+  .acoes {
+    flex: 1;
+    justify-content: flex-end;
+    gap: var(--cp-space-2);
   }
 }
 

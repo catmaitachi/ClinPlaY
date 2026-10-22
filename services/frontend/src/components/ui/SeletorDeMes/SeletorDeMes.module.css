@@ -18,7 +18,8 @@
 /* Largura fixa para as setas não andarem quando o mês muda de "Maio" para
    "Setembro". `max-width: none`: é um `p` (ou `h2`), e o global limita parágrafo. */
 .nome {
-  min-width: 11rem;
+  /* "Novembro de 2026", o mais longo, mede 9rem. */
+  min-width: 9.5rem;
   max-width: none;
   margin: 0;
   font-family: var(--cp-font-body);

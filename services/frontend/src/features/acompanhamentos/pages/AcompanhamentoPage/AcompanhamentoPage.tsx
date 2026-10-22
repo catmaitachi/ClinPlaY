@@ -7,7 +7,9 @@ import { useConsulta } from '../../../../hooks/useConsulta';
 import { useUltimoValor } from '../../../../hooks/useUltimoValor';
 import { useAuth } from '../../../auth/useAuth';
 import { Bento, Celula } from '../../../clinicas/components/MoldeDoDetalhe/MoldeDoDetalhe';
+import { RetratoDoPaciente } from '../../../clinicas/components/RetratoDoPaciente/RetratoDoPaciente';
 import { useClinicaAbertaSeHouver } from '../../../clinicas/contexto';
+import { tempoDesde } from '../../../clinicas/tempo';
 import { metadadosDe } from '../../../minijogo/catalogo';
 import { caminhoDoAcompanhamento, mensagemDeErro } from '../../api';
 import { AteAConsulta } from '../../components/AteAConsulta/AteAConsulta';
@@ -46,6 +48,10 @@ export function AcompanhamentoPage() {
   const a = useUltimoValor(consulta.dados);
   const hoje = hojeISO();
   const esperandoEntrar = a?.situacao === 'AGUARDANDO_PACIENTE';
+  // A foto e o cadastro do paciente vêm do painel aberto: o acompanhamento só traz o nome.
+  const painel = clinicaAberta?.painel;
+  const naLista = a && [...(painel?.meusAcompanhamentos ?? []), ...(painel?.acompanhamentosDaEquipe ?? [])].find((x) => x.id === a.id);
+  const cadastro = a?.pacienteVinculoId ? painel?.pacientes?.find((p) => p.vinculoId === a.pacienteVinculoId) : undefined;
 
   /** Mudou o acompanhamento (nome, prescrição, fim, feedback visto): relê ele e, dentro do painel, a lista da clínica. */
   function mudou() {
@@ -74,19 +80,38 @@ export function AcompanhamentoPage() {
             a={a}
             aoMudar={mudou}
             quem={
-              <p className={styles.quem}>
-                {/* No painel, a clínica é a que está aberta: dizer de novo só pesa. */}
-                {ehPaciente && (
+              ehPaciente && (
+                <p className={styles.quem}>
                   <span>
                     <Simbolo nome="domain" tamanho={1.05} />
                     {a.clinica.nome}
                   </span>
-                )}
-                <span>
-                  <Simbolo nome="person" tamanho={1.05} />
-                  {ehPaciente ? a.profissional.nome : a.paciente.nome}
-                </span>
-              </p>
+                  <span>
+                    <Simbolo nome="person" tamanho={1.05} />
+                    {a.profissional.nome}
+                  </span>
+                </p>
+              )
+            }
+            paciente={
+              ehPaciente
+                ? undefined
+                : {
+                    nome: a.paciente.nome,
+                    retrato: <RetratoDoPaciente nome={a.paciente.nome} avatar={naLista?.paciente.avatar ?? cadastro?.avatar ?? null} />,
+                    // O cadastro só vem com a permissão de pacientes: sem ela, não há ficha para abrir.
+                    detalhe: cadastro && (
+                      <p className={styles.quem}>
+                        <span>
+                          <Simbolo nome="event_available" tamanho={1.05} />
+                          Paciente há {tempoDesde(cadastro.desde, new Date())}
+                        </span>
+                        <Link to={`/clinicas/${a.clinica.id}/pacientes/${cadastro.vinculoId}`} className={styles.ficha}>
+                          Ficha do paciente
+                        </Link>
+                      </p>
+                    ),
+                  }
             }
           />
 

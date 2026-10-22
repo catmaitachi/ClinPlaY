@@ -99,6 +99,48 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   gentil com quem está sendo cobrado.
 - **No celular, o seletor mostra só o nome da clínica**, que é o que diz onde a
   pessoa está; o ícone e o cargo ficam na lista aberta.
+- **O cabeçalho logado tem altura fixa** (22/10/2026): 4.5rem no desktop e
+  `--cp-altura-cabecalho-celular` (3.75rem) abaixo de 60rem, no painel, na
+  administração e no `CabecalhoApp`. No celular a grade do painel é
+  `var(--cabeca) 1fr`, e NUNCA `auto auto`: com o `min-height: 100dvh`, a sobra de
+  uma página curta ou carregando se dividia entre as duas linhas e o cabeçalho
+  chegava a 225px. Na linha do celular, marca de 1.5rem, retrato de 44px, o
+  seletor fica com o que sobra e corta o nome, e abaixo de 30rem o selo da demo
+  vira só o play (a palavra fica para o leitor de tela).
+- **A lista do seletor de clínica, no celular, se pendura na barra do cabeçalho**
+  (a `.area` fica `static` e a barra, que é sticky, a contém), de margem a margem.
+  Pendurada na borda direita do gatilho, que termina antes do retrato, ela
+  crescia para a esquerda e saía da tela.
+- **O console da aba (`BarraDaAba`) na pilha não fica sempre no nível 0**
+  (22/10/2026): os outros módulos quebram por dentro, mas o período (setas, mês e
+  "Hoje") não, e na Agenda ele media 371px num andar de 325. `escolherArranjo`
+  pega o primeiro nível em que o período cabe sozinho (com teste), e na pilha o
+  compacto só alcança o período: as ações têm o andar inteiro e ficam com o nome.
+  O nome do mês reserva 9.5rem ("Novembro de 2026" mede 9rem), não mais 11.
+- **Acompanhamentos no celular** (22/10/2026, escolhidas num ensaio): a ficha da
+  semana é a "Faixa do dia" e a lista simplificada é a "Coluna de números" (o
+  desenho está no DESIGN.md). Tudo mora nas container queries que já existiam
+  (`ficha` abaixo de 46rem, `lista-simplificada` abaixo de 40rem); o desktop não
+  mudou. O que o TSX ganhou para isso: o ícone da faixa (escondido no
+  calendário de pé), `data-vazio` no gráfico sem ponto e `data-situacao` no
+  invólucro do `AdesaoCurta`, que a lista lê para colorir o número. A legenda da
+  lista é conteúdo gerado com texto alternativo vazio: quem lê a tabela é o
+  `thead`. Mudou a ficha, a réplica da landing (`TelaDoPainel`) é de 1440px e não
+  precisa acompanhar.
+- **No acompanhamento, quem conduz vê o paciente primeiro** (22/10/2026): a foto
+  grande, o nome do paciente como `h1` e embaixo o nome do acompanhamento com a
+  situação (`CabecaDoTratamento` com `paciente`). O DTO do acompanhamento só traz o
+  nome, então a foto vem do painel aberto (a linha da lista, ou o cadastro) e, com a
+  permissão de pacientes, a linha "Paciente há N" e o link "Ficha do paciente".
+  Fora do painel, ou sem foto, o círculo cai nas iniciais. A vista do paciente não
+  mudou: o título é o acompanhamento e a linha embaixo diz a clínica e quem conduz.
+- **O modo seguro relê TODAS as consultas abertas** (22/10/2026). O interruptor
+  relia só o painel (`aberta.recarregar`), e a página de detalhe (paciente,
+  acompanhamento) tem a própria `useConsulta`: ligado o modo, ela seguia com foto,
+  contato e observação. Agora ele chama também `relerConsultas()`
+  (`hooks/useConsulta.ts`), que faz toda `useConsulta` montada reler; com
+  `useUltimoValor`, a tela troca o dado sem piscar o esqueleto. O que muda a
+  resposta do servidor sem mudar o caminho usa o mesmo aviso.
 - **A ação que fecha a janela da ficha é a tecla 3D** pequena ("Marcar", "Marcar
   como visto"): só uma janela abre por vez, então há no máximo uma tecla na tela.
   A ação mora em `AcaoDoAcompanhamento` (o botão e a janela), fora de qualquer

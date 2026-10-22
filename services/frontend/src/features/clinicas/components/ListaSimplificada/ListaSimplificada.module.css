@@ -126,9 +126,27 @@
   }
 }
 
-/* Estreita, cada linha vira um bloco: o paciente em cima, os dados com o nome da
-   coluna ao lado. */
+/* ---- Estreita: a "Coluna de números" (pedido do Lucas, 22/10/2026, escolhida
+   num ensaio de duas listas para o celular) ----
+   O paciente à esquerda e, à direita, numa coluna, a adesão e embaixo dela a
+   consulta. O nome das colunas aparece uma vez, em cima, e não em cada linha; o
+   `thead` segue para o leitor de tela, então a legenda visível não é lida. */
 @container lista-simplificada (max-width: 40rem) {
+  .caixa::before {
+    content: 'Adesão 7 dias · consulta' / '';
+    display: block;
+    padding-bottom: var(--cp-space-2);
+    border-bottom: 1px solid var(--cp-border-soft);
+    font-size: var(--cp-step--2);
+    font-weight: 700;
+    color: var(--cp-text-muted);
+    text-align: right;
+  }
+
+  .caixa:has(> [data-encerrados])::before {
+    content: 'Como terminou' / '';
+  }
+
   .tabela thead {
     position: absolute;
     width: 1px;
@@ -139,31 +157,61 @@
 
   .tabela tr {
     display: grid;
-    gap: var(--cp-space-2);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px var(--cp-space-3);
     padding: var(--cp-space-3) 0;
-    border-bottom: 1px solid var(--cp-border-soft);
+    border-bottom: 1px solid var(--cp-border-faint);
   }
 
   .tabela td {
     display: flex;
-    justify-content: space-between;
-    gap: var(--cp-space-3);
+    justify-content: flex-end;
     padding: 0;
     border: none;
   }
 
   .tabela td:first-child {
+    grid-row: 1 / span 2;
+    justify-content: flex-start;
     width: auto;
     max-width: none;
   }
 
-  .tabela td:not(:first-child)::before {
-    content: attr(data-rotulo);
-    font-size: var(--cp-step--1);
-    color: var(--cp-text-muted);
+  .colunaDaBarra {
+    min-width: 0;
+    align-self: end;
   }
 
-  .colunaDaBarra > * {
-    flex: 0 1 12rem;
+  .colunaDaBarra + .quieta {
+    align-self: start;
+  }
+
+  .tabela[data-encerrados] td:first-child {
+    grid-row: 1;
+  }
+
+  /* A adesão é o número; a situação vira cor (aviso quando atrasado) e o nome
+     dela continua para o leitor de tela. */
+  .colunaDaBarra [data-situacao] {
+    font-weight: 800;
+  }
+
+  .colunaDaBarra [data-situacao] > :first-child {
+    min-width: 0;
+    font-weight: 800;
+  }
+
+  .colunaDaBarra [data-situacao='atras'] > :first-child {
+    color: var(--cp-warn-text);
+  }
+
+  .colunaDaBarra [data-situacao] > :last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

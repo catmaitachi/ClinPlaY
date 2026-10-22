@@ -56,4 +56,11 @@ describe('escolherArranjo', () => {
   it('um módulo só que não cabe também empilha (quebra por dentro)', () => {
     assert.equal(escolherArranjo(um({ largura: 340, contexto: 430 })).arranjo, 'pilha');
   });
+
+  it('na pilha, encolhe até o período caber sozinho no andar', () => {
+    const niveis = [370, 370, 304, 240].map((periodo) => ({ ...base, largura: 325, contexto: 300, acoes: 300, periodo }));
+    assert.deepEqual(escolherArranjo(niveis), { arranjo: 'pilha', compacto: 2 });
+    assert.deepEqual(escolherArranjo(niveis.map((m) => ({ ...m, largura: 270 }))), { arranjo: 'pilha', compacto: 3 });
+    assert.deepEqual(escolherArranjo(niveis.map((m) => ({ ...m, largura: 200 }))), { arranjo: 'pilha', compacto: 3 });
+  });
 });

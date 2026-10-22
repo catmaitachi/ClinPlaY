@@ -119,9 +119,10 @@
 
 /* Encolhido, antes de sair da linha: no nível 1 o "Filtros" fica só no ícone; no 2,
    as ações e o "Hoje" do período também; no 3, o nome do mês encurta. O rótulo sai da vista e continua para o leitor de tela (fora do
-   fluxo, para o ícone ficar no centro), e a pílula vira um alvo redondo de 44px. */
+   fluxo, para o ícone ficar no centro), e a pílula vira um alvo redondo de 44px.
+   Na pilha só o período encolhe: as ações têm o andar inteiro e ficam com o nome. */
 .console:is([data-compacto='1'], [data-compacto='2'], [data-compacto='3']) .filtrar [data-rotulo],
-.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='acoes'], [data-modulo='periodo']) [data-dica] > [data-rotulo] {
+.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='periodo'], .console:not([data-arranjo='pilha']) > [data-modulo='acoes']) [data-dica] > [data-rotulo] {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -134,7 +135,7 @@
   padding-inline: var(--cp-space-3) var(--cp-space-2);
 }
 
-.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='acoes'], [data-modulo='periodo']) [data-dica]:has(> [data-rotulo]) {
+.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='periodo'], .console:not([data-arranjo='pilha']) > [data-modulo='acoes']) [data-dica]:has(> [data-rotulo]) {
   justify-content: center;
   width: var(--cp-touch-target);
   padding-inline: 0;
@@ -162,12 +163,12 @@
 /* A dica: o nome que saiu da vista, embaixo da peça, ao apontar ou focar. Tinta
    invertida (texto da página como fundo), então vale nos dois temas. */
 .console:is([data-compacto='1'], [data-compacto='2'], [data-compacto='3']) .filtrar,
-.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='acoes'], [data-modulo='periodo']) [data-dica] {
+.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='periodo'], .console:not([data-arranjo='pilha']) > [data-modulo='acoes']) [data-dica] {
   position: relative;
 }
 
 .console:is([data-compacto='1'], [data-compacto='2'], [data-compacto='3']) .filtrar::after,
-.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='acoes'], [data-modulo='periodo']) [data-dica]::after {
+.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='periodo'], .console:not([data-arranjo='pilha']) > [data-modulo='acoes']) [data-dica]::after {
   content: attr(data-dica);
   position: absolute;
   top: calc(100% + var(--cp-space-2));
@@ -196,7 +197,7 @@
 }
 
 .console:is([data-compacto='1'], [data-compacto='2'], [data-compacto='3']) .filtrar:focus-visible::after,
-.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='acoes'], [data-modulo='periodo']) [data-dica]:focus-visible::after {
+.console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='periodo'], .console:not([data-arranjo='pilha']) > [data-modulo='acoes']) [data-dica]:focus-visible::after {
   opacity: 1;
   transform: translate(-50%, 0);
 }
@@ -207,7 +208,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .console:is([data-compacto='1'], [data-compacto='2'], [data-compacto='3']) .filtrar:hover::after,
-  .console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='acoes'], [data-modulo='periodo']) [data-dica]:hover::after {
+  .console:is([data-compacto='2'], [data-compacto='3']) > :is([data-modulo='periodo'], .console:not([data-arranjo='pilha']) > [data-modulo='acoes']) [data-dica]:hover::after {
     opacity: 1;
     transform: translate(-50%, 0);
   }

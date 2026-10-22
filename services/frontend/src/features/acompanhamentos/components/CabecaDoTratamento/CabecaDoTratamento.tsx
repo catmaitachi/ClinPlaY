@@ -13,7 +13,12 @@ import styles from './CabecaDoTratamento.module.css';
 type Props = {
   a: AcompanhamentoDto;
   /** A linha de quem, onde e quando, que a página monta para cada lado. */
-  quem: ReactNode;
+  quem?: ReactNode;
+  /**
+   * Para quem conduz: o paciente vira o título, com a foto, e o nome do
+   * acompanhamento desce para baixo dele. O profissional pensa pelo paciente.
+   */
+  paciente?: { nome: string; retrato: ReactNode; detalhe?: ReactNode };
   aoMudar: (a: AcompanhamentoDto) => void;
 };
 
@@ -35,7 +40,7 @@ const SITUACAO: Partial<Record<AcompanhamentoDto['situacao'], string>> = {
  * topo; finalizar diz a consequência antes, e o resto do acompanhamento continua na
  * tela, agora só para consulta.
  */
-export function CabecaDoTratamento({ a, quem, aoMudar }: Props) {
+export function CabecaDoTratamento({ a, quem, paciente, aoMudar }: Props) {
   const [janela, setJanela] = useState<Janela>(null);
   const ativo = a.situacao === 'ATIVO';
   /* O que ainda espera o paciente ou o pagamento não começou: ele se cancela, não se finaliza (ACO-P3). */
@@ -47,26 +52,48 @@ export function CabecaDoTratamento({ a, quem, aoMudar }: Props) {
   };
   const fechar = () => setJanela(null);
 
+  const etiqueta = situacao && <span className={styles.situacao}>{situacao}</span>;
+  const acoes = a.podeEditar && (
+    <div className={styles.acoes}>
+      <Pilula icone="edit" onClick={() => setJanela('renomear')}>
+        Renomear
+      </Pilula>
+      {(ativo || esperando) && (
+        <Pilula icone="flag" tom="perigo" onClick={() => setJanela('finalizar')}>
+          {esperando ? 'Cancelar' : 'Finalizar'}
+        </Pilula>
+      )}
+    </div>
+  );
+
   return (
     <header className={styles.cabeca}>
-      <div className={styles.linha}>
-        <h1 className={styles.titulo}>
-          {a.titulo}
-          {situacao && <span className={styles.situacao}>{situacao}</span>}
-        </h1>
-        {a.podeEditar && (
-          <div className={styles.acoes}>
-            <Pilula icone="edit" onClick={() => setJanela('renomear')}>
-              Renomear
-            </Pilula>
-            {(ativo || esperando) && (
-              <Pilula icone="flag" tom="perigo" onClick={() => setJanela('finalizar')}>
-                {esperando ? 'Cancelar' : 'Finalizar'}
-              </Pilula>
-            )}
+      {paciente ? (
+        <div className={styles.linha}>
+          <div className={styles.identidade}>
+            <span className={styles.retrato} aria-hidden="true">
+              {paciente.retrato}
+            </span>
+            <div className={styles.quem}>
+              <h1 className={styles.titulo}>{paciente.nome}</h1>
+              <p className={styles.tratamento}>
+                {a.titulo}
+                {etiqueta}
+              </p>
+              {paciente.detalhe}
+            </div>
           </div>
-        )}
-      </div>
+          {acoes}
+        </div>
+      ) : (
+        <div className={styles.linha}>
+          <h1 className={styles.titulo}>
+            {a.titulo}
+            {etiqueta}
+          </h1>
+          {acoes}
+        </div>
+      )}
 
       {quem}
 

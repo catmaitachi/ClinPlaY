@@ -15,11 +15,11 @@
   width: 100%;
   max-width: var(--cp-container);
   margin: 0 auto;
-  padding: var(--cp-space-4) var(--cp-gutter);
-  /* Reserva a altura do retrato flutuante: sem ela, o conteúdo da página começaria
-     debaixo dele em telas curtas. É o mesmo papel do `padding-top` do hero em
-     relação ao cabeçalho fixo da landing. */
-  min-height: calc(var(--avatar-tamanho) + 2 * var(--cp-space-4));
+  padding: 0 var(--cp-gutter);
+  /* A MESMA altura da barra do painel e da administração: andar entre as telas
+     logadas não faz o topo pular. Ela também reserva o lugar do retrato
+     flutuante, que sem isso cobriria o começo da página em telas curtas. */
+  min-height: var(--altura);
   /* Espaço para o retrato: ele é fixo, então não ocupa lugar no fluxo, e sem esta
      reserva um conteúdo longo à esquerda passaria por baixo dele. */
   padding-inline-end: calc(var(--cp-gutter) + var(--avatar-tamanho) + var(--cp-space-5));
@@ -30,7 +30,15 @@
    desenhá-lo. São subárvores irmãs, então a variável não pode nascer numa e ser
    herdada pela outra — o `:where` as cobre sem somar especificidade. */
 :where(.faixa, .trilho) {
+  --altura: var(--cp-altura-cabecalho);
   --avatar-tamanho: 3rem;
+}
+
+@media (max-width: 59.99rem) {
+  :where(.faixa, .trilho) {
+    --altura: var(--cp-altura-cabecalho-celular);
+    --avatar-tamanho: var(--cp-touch-target);
+  }
 }
 
 .esquerda {
@@ -70,7 +78,8 @@
   width: 100%;
   max-width: var(--cp-container);
   margin: 0 auto;
-  padding: var(--cp-space-4) var(--cp-gutter);
+  /* Centra o retrato na altura da faixa. */
+  padding: calc((var(--altura) - var(--avatar-tamanho)) / 2) var(--cp-gutter);
 }
 
 .area {

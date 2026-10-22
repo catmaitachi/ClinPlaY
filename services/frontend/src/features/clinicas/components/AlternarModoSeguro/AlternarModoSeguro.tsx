@@ -1,6 +1,7 @@
 import { Interruptor } from '../../../../components/ui/Interruptor/Interruptor';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useAcao } from '../../../../hooks/useAcao';
+import { relerConsultas } from '../../../../hooks/useConsulta';
 import { useAuth } from '../../../auth/useAuth';
 import { definirModoSeguro, mensagemDeErro } from '../../api';
 import styles from './AlternarModoSeguro.module.css';
@@ -14,7 +15,8 @@ type Props = {
  * O modo seguro do profissional (spec/modulos/identidade.md, IDE-18): para
  * quando a tela pode ser vista por outra pessoa. Quem esconde os dados é o
  * servidor; o interruptor só pede, relê o perfil (de onde vem o estado dele) e
- * pede à tela que releia os dados.
+ * pede à tela que releia os dados: o painel por `aoMudar` e as páginas de detalhe,
+ * que têm consulta própria, por `relerConsultas`.
  */
 export function AlternarModoSeguro({ aoMudar }: Props) {
   const { usuario, recarregarPerfil } = useAuth();
@@ -26,6 +28,7 @@ export function AlternarModoSeguro({ aoMudar }: Props) {
     if (r.ok) {
       await recarregarPerfil();
       aoMudar();
+      relerConsultas();
     }
   }
 

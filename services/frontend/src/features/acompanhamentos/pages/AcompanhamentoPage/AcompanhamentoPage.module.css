@@ -35,6 +35,24 @@
   color: var(--cp-primary-text);
 }
 
+/* O link da ficha do paciente: texto sublinhado, como as ações das fichas, com o alvo de 44px. */
+.ficha {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cp-touch-target);
+  margin-block: calc((var(--cp-touch-target) - 1.5em) / -2);
+  color: var(--cp-primary-text);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ficha:focus-visible {
+  outline: none;
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}
+
 .prescricoes {
   display: grid;
   gap: var(--cp-space-3);

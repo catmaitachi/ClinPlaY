@@ -49,6 +49,25 @@
   color: var(--cp-accent);
 }
 
+/* Telefone estreito, no cabeçalho: o selo vira só o play num círculo, e a
+   palavra fica para o leitor de tela. É a linha que o nome da clínica precisa. */
+@media (max-width: 29.99rem) {
+  .area[data-ancora='marca'] .selo {
+    justify-content: center;
+    width: 1.75rem;
+    padding: 0;
+  }
+
+  .area[data-ancora='marca'] .rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .selo:focus-visible {
   outline: none;
   box-shadow: var(--cp-ring-focus);

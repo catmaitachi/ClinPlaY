@@ -9,7 +9,8 @@
   display: flex;
   align-items: center;
   gap: var(--cp-space-2);
-  max-width: min(20rem, 60vw);
+  /* `100%`: no celular quem limita é a sobra da linha do cabeçalho. */
+  max-width: min(20rem, 100%);
   min-height: var(--cp-touch-target);
   padding: 0 var(--cp-space-3) 0 var(--cp-space-4);
   border: 1px solid var(--cp-border-soft);
@@ -208,5 +209,21 @@
 @media (hover: hover) and (pointer: fine) {
   .acao:hover {
     background: var(--cp-bg);
+  }
+}
+
+/* No celular a lista se ancora na barra do cabeçalho (sticky, que a contém), de
+   margem a margem. Pendurada na borda direita do gatilho, que termina antes do
+   retrato, ela crescia para a esquerda e passava da tela. */
+@media (max-width: 59.99rem) {
+  .area {
+    position: static;
+  }
+
+  .painel {
+    top: calc(100% - var(--cp-space-1));
+    right: var(--cp-space-4);
+    left: var(--cp-space-4);
+    width: auto;
   }
 }

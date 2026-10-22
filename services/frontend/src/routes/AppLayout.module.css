@@ -29,3 +29,12 @@
   outline: none;
   box-shadow: var(--cp-ring-focus);
 }
+
+/* No celular, o tamanho da marca do painel e da administração: o topo não muda
+   de uma tela logada para outra. */
+@media (max-width: 59.99rem) {
+  .marca svg {
+    width: auto;
+    height: 1.5rem;
+  }
+}

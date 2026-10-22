@@ -368,6 +368,9 @@
      trocar. O cabeçalho público é fixo, então o topo de toda página pública soma
      onde ele termina (`--cp-fim-cabecalho-publico`) ao próprio respiro. */
   --cp-altura-cabecalho: 4.5rem;
+  /* Abaixo de 60rem, nas telas logadas: a barra fica com os controles de 44px e
+     8px de respiro em cima e embaixo, e não muda de página para página. */
+  --cp-altura-cabecalho-celular: 3.75rem;
   --cp-fim-cabecalho-publico: var(--cp-altura-cabecalho);
 
   /* ================= Raios =================

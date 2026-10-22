@@ -14,7 +14,7 @@ export function AdesaoCurta({ a }: { a: AcompanhamentoNaClinica }) {
   const s = situacaoDaAdesao(a.adesao);
   if (s === 'sem-dado' || !a.adesao) return <span className={styles.semDado}>Sem dado</span>;
   return (
-    <span className={styles.adesao}>
+    <span className={styles.adesao} data-situacao={s}>
       <span className={styles.numero}>{a.adesao.percentual}%</span>
       <span className={styles.situacao} data-situacao={s}>
         {SITUACAO[s]}

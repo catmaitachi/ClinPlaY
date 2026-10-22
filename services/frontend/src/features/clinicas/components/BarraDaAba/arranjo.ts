@@ -10,7 +10,9 @@
  * Antes de sair da linha, o console encolhe: no nível 1 o "Filtros" fica só no
  * ícone; no 2, as ações e o "Hoje" do período também (com a dica ao passar o
  * mouse ou focar); no 3, o nome do mês encurta ("Out 2026"). Andares
- * e pilha usam o nível 0: com um andar para cada coisa, os rótulos cabem.
+ * usam o nível 0. Na pilha os outros módulos quebram por dentro, mas o período
+ * (setas, mês e "Hoje") não: ela usa o primeiro nível em que ele cabe sozinho no
+ * andar, e no celular é ele que encolhe (o estilo poupa as ações na pilha).
  */
 export type Arranjo = 'linha' | 'andares' | 'pilha';
 export type Compacto = 0 | 1 | 2 | 3;
@@ -41,5 +43,6 @@ export function escolherArranjo(niveis: readonly Medidas[]): Escolha {
   const { largura, contexto, consulta, acoes, periodo, separacao } = niveis[0];
   // Os andares só fazem sentido quando há o que pôr em cima e a busca para ir embaixo.
   if (consulta > 0 && contexto > 0 && acoes > 0 && periodo === 0 && contexto + separacao + acoes <= largura) return { arranjo: 'andares', compacto: 0 };
-  return { arranjo: 'pilha', compacto: 0 };
+  const cabe = niveis.findIndex((m) => m.periodo <= m.largura);
+  return { arranjo: 'pilha', compacto: (cabe === -1 ? niveis.length - 1 : cabe) as Compacto };
 }

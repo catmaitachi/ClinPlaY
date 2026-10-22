@@ -186,15 +186,23 @@
 /* ---- Celular e tablet em pé: abas embaixo ---- */
 
 @media (max-width: 59.99rem) {
+  /* A linha do cabeçalho tem altura fixa e o conteúdo fica com a sobra (`1fr`).
+     Com `auto auto` e o `min-height: 100dvh`, a sobra de uma página curta (ou
+     ainda carregando) se dividia entre as duas linhas e o cabeçalho inchava. */
   .painel {
+    --cabeca: var(--cp-altura-cabecalho-celular);
+
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto;
+    grid-template-rows: var(--cabeca) 1fr;
     grid-template-areas:
       'cabeca'
       'conteudo';
   }
 
+  /* O retrato desce ao alvo de toque, da altura do seletor ao lado. */
   .cabeca {
+    --avatar-tamanho: var(--cp-touch-target);
+
     gap: var(--cp-space-3);
     padding-inline: var(--cp-space-4);
   }

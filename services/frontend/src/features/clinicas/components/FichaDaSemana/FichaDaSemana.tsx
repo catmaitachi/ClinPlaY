@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { LineChart, type PontoDaLinha } from '../../../../components/ui/LineChart/LineChart';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { caminhoDosGraficos, mensagemDeErro } from '../../../acompanhamentos/api';
@@ -41,7 +42,7 @@ function Engajamento({ a }: { a: AcompanhamentoNaClinica }) {
   const pontos: PontoDaLinha[] | null =
     graficos.dados?.adesaoPorSemana.map((p) => ({ id: p.semana, rotulo: rotuloDaSemana(p.semana), valor: p.percentual, descricao: `Semana de ${dataCurta(p.semana)}` })) ?? null;
   return (
-    <figure className={styles.engajamento}>
+    <figure className={styles.engajamento} data-vazio={pontos?.every((p) => p.valor === null) || undefined}>
       <figcaption className={styles.rotuloDoGrafico}>Adesão por semana</figcaption>
       <div className={styles.caixaDoGrafico}>
         {graficos.erro ? (
@@ -121,6 +122,7 @@ export function FichaDaSemana({ a, clinicaId, hoje, daEquipe, aberto, aoAbrir, a
   return (
     <article className={styles.ficha}>
       <span className={styles.calendario} data-hoje={dias <= 0 || undefined}>
+        <Simbolo nome="today" tamanho={1.1} className={styles.calendarioIcone} />
         <span className={styles.calendarioDia}>{dias <= 0 ? 'Hoje' : dias === 1 ? 'Amanhã' : DIA_DA_SEMANA.format(dia).replace('.', '')}</span>
         <span className={styles.calendarioNumero}>{dia.getUTCDate()}</span>
         <span className={styles.calendarioHora}>{quando.slice(11, 16)}</span>

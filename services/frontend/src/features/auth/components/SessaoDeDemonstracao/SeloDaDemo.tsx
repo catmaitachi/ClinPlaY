@@ -38,7 +38,7 @@ export function SeloDaDemo({ ancora = 'marca' }: { ancora?: 'marca' | 'selo' }) 
     <div className={styles.area} data-ancora={ancora} ref={d.areaRef}>
       <button type="button" className={styles.selo} onClick={d.alternar} {...d.gatilho}>
         <PlayMark size={12} aria-hidden="true" className={styles.marca} />
-        {demo.publico ? 'Demo' : 'Teste'}
+        <span className={styles.rotulo}>{demo.publico ? 'Demo' : 'Teste'}</span>
         <span className="sr-only">: dados fictícios. Ver opções</span>
       </button>
 
