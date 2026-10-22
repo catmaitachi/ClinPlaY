@@ -93,6 +93,14 @@ export const routes: RouteObject[] = [
         }),
       },
       {
+        /* O link do convite (CLI-L1): abre antes de a pessoa ter conta, então fica no
+           `AuthShell` (precisa saber se há sessão) e fora do `ProtectedRoute`. */
+        path: '/convite/:codigo',
+        lazy: async () => ({
+          Component: (await import('../features/convites/pages/ConvitePage/ConvitePage')).ConvitePage,
+        }),
+      },
+      {
         path: '/esqueci-senha',
         lazy: async () => ({
           Component: (await import('../features/auth/pages/EsqueciSenhaPage/EsqueciSenhaPage'))
@@ -124,6 +132,13 @@ export const routes: RouteObject[] = [
                 lazy: async () => ({
                   Component: (await import('../features/dashboard/pages/DashboardPage/DashboardPage'))
                     .DashboardPage,
+                }),
+              },
+              {
+                /* As consultas do paciente, de todas as clínicas (spec de agenda, AGE-L5). */
+                path: '/consultas',
+                lazy: async () => ({
+                  Component: (await import('../features/agenda/pages/MinhasConsultasPage/MinhasConsultasPage')).MinhasConsultasPage,
                 }),
               },
               {
@@ -182,7 +197,7 @@ export const routes: RouteObject[] = [
               {
                 path: 'agenda',
                 lazy: async () => ({
-                  Component: (await import('../features/clinicas/pages/AgendaPage/AgendaPage')).AgendaPage,
+                  Component: (await import('../features/agenda/pages/AgendaPage/AgendaPage')).AgendaPage,
                 }),
               },
               {
@@ -272,13 +287,8 @@ export const routes: RouteObject[] = [
                   Component: (await import('../features/pagamentos/pages/RecebimentosPage/RecebimentosPage')).RecebimentosPage,
                 }),
               },
-              /* Estatísticas da clínica (RF22): da permissão de clínica, como os dados dela. */
-              {
-                path: 'estatisticas',
-                lazy: async () => ({
-                  Component: (await import('../features/clinicas/pages/EstatisticasPage/EstatisticasPage')).EstatisticasPage,
-                }),
-              },
+              /* As estatísticas (RF22) moram na aba Clínica desde 21/10/2026; o endereço antigo leva lá. */
+              { path: 'estatisticas', element: <Navigate to="../clinica" replace /> },
               {
                 path: 'clinica',
                 lazy: async () => ({
@@ -321,7 +331,11 @@ export const routes: RouteObject[] = [
               { index: true, lazy: async () => ({ Component: (await import('../features/admin/pages/AdminPage/AdminPage')).AdminPage }) },
               { path: 'usuarios', lazy: async () => ({ Component: (await import('../features/admin/pages/UsuariosPage/UsuariosPage')).UsuariosPage }) },
               { path: 'cupons', lazy: async () => ({ Component: (await import('../features/admin/pages/CuponsPage/CuponsPage')).CuponsPage }) },
-              { path: 'estatisticas', lazy: async () => ({ Component: (await import('../features/admin/pages/EstatisticasPage/EstatisticasPage')).EstatisticasPage }) },
+              { path: 'conselhos', lazy: async () => ({ Component: (await import('../features/admin/pages/ConselhosPage/ConselhosPage')).ConselhosPage }) },
+              { path: 'clinicas', lazy: async () => ({ Component: (await import('../features/admin/pages/ClinicasPage/ClinicasPage')).ClinicasPage }) },
+              { path: 'receita', lazy: async () => ({ Component: (await import('../features/admin/pages/ReceitaPage/ReceitaPage')).ReceitaPage }) },
+              /* As estatísticas moram na visão geral desde 21/10/2026; o endereço antigo leva lá. */
+              { path: 'estatisticas', element: <Navigate to="/admin" replace /> },
             ],
           },
           {

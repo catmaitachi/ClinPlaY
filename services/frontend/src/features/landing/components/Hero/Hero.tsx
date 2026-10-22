@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { ButtonLink } from '../../../../components/ui/Button/Button';
 import { PlayMark } from '../../../../components/ui/icons';
 import { hifenizar } from '../../../../lib/hifenizacao';
-import { HERO_MIDIA } from '../../content';
+import { HERO, HERO_MIDIA } from '../../content';
 import { MediaFrame } from '../MediaFrame/MediaFrame';
 import { TextoFlutuante } from '../../../../components/ui/TextoFlutuante/TextoFlutuante';
 import styles from './Hero.module.css';
@@ -13,10 +13,10 @@ const ordem = (n: number) => ({ '--ordem': n }) as CSSProperties;
 /**
  * Primeira dobra, CENTRALIZADA: a promessa em cima, sobre a lava lamp da página
  * (ver `LandingPage`), e embaixo o notebook com o painel de gestão, apoiado num
- * campo de verde vivo. A landing fala com a CLÍNICA (17/10/2026), e o que ela
- * compra é ver o tratamento acontecer fora do consultório; o mini-jogo, que
- * morava aqui, desceu para a vitrine do paciente. As entradas seguem a
- * coreografia única das cenas (`useCenas`).
+ * campo de verde vivo. A landing fala com a CLÍNICA (17/10/2026), que compra um
+ * CRM (21/10/2026): o título diz o que o produto é, e a frase embaixo, o que só
+ * ele faz. O texto mora em `content.ts`. As entradas seguem a coreografia única
+ * das cenas (`useCenas`).
  */
 export function Hero() {
   return (
@@ -25,15 +25,13 @@ export function Hero() {
         {/* As letras do título flutuam uma a uma; o bloco não entra junto. */}
         <h1 id="hero-titulo" className={styles.titulo}>
           <TextoFlutuante
-            partes={['Veja o tratamento acontecer ', { texto: 'em casa', className: styles.destaque }, '.']}
+            partes={[HERO.titulo.antes, { texto: HERO.titulo.destaque, className: styles.destaque }, HERO.titulo.depois]}
           />
         </h1>
 
         <div className={styles.prosa} data-entra="subir" style={ordem(1)}>
           <p className={styles.subtitulo}>
-            {hifenizar(
-              'Gestão para clínicas de fisioterapia. O paciente faz o exercício em casa, jogando, e a clínica vê cada execução sem esperar a próxima consulta.',
-            )}
+            {hifenizar(HERO.subtitulo)}
           </p>
         </div>
 

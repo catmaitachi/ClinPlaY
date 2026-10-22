@@ -2,6 +2,7 @@ package com.clinplay.api.modules.clinicas.services;
 
 import java.util.UUID;
 
+import com.clinplay.api.modules.clinicas.models.ClinPaciente;
 import com.clinplay.api.modules.profiles.models.Fisioterapeuta;
 import com.clinplay.api.modules.profiles.models.Usuario;
 
@@ -32,6 +33,19 @@ public record Leitor(UUID id, boolean profissional, boolean modoSeguro) {
 
     public String avatarDoPaciente(UUID pacienteId, String avatar) {
         return modoSeguro && !eu(pacienteId) ? null : avatar;
+    }
+
+    /** O nome do paciente da clínica, com ou sem conta (CLI-L1), como este leitor pode ver. */
+    public String nomeDe(ClinPaciente v) {
+        if (v.isSemConta()) {
+            return modoSeguro ? abreviado(v.getNome()) : v.getNome();
+        }
+        return nomeDoPaciente(v.getPaciente().getId(), v.getPaciente().getNome());
+    }
+
+    /** O paciente sem conta não tem foto. */
+    public String avatarDe(ClinPaciente v) {
+        return v.isSemConta() ? null : avatarDoPaciente(v.getPaciente().getId(), v.getPaciente().getAvatar());
     }
 
     /** Contato, nascimento e observação do paciente: nada disso aparece com o modo seguro. */

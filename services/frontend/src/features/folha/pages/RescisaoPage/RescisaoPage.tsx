@@ -11,7 +11,7 @@ import { Segmentado } from '../../../../components/ui/Segmentado/Segmentado';
 import { SelectField } from '../../../../components/ui/SelectField/SelectField';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { ApiError } from '../../../../lib/api';
-import { Bloco, CabecaDoDetalhe, Chip, DuasColunas, Ficha, Voltar } from '../../../clinicas/components/MoldeDoDetalhe/MoldeDoDetalhe';
+import { Bento, CabecaDoDetalhe, Celula, Chip, Ficha, Voltar } from '../../../clinicas/components/MoldeDoDetalhe/MoldeDoDetalhe';
 import { RetratoDoPaciente } from '../../../clinicas/components/RetratoDoPaciente/RetratoDoPaciente';
 import { useClinicaAberta } from '../../../clinicas/contexto';
 import detalhe from '../../../clinicas/pages/detalhe.module.css';
@@ -22,6 +22,7 @@ import { MOTIVOS } from '../../constants';
 import { dataCurta, hojeIso, lerNumero, numeroParaCampo } from '../../formato';
 import { mensagemDaFolha } from '../../mensagens';
 import type { Funcionario, MotivoRescisao, Rescisao, RescisaoRequest } from '../../types';
+import local from './RescisaoPage.module.css';
 
 type Erros = { data?: string; fgts?: string; geral?: string };
 
@@ -102,23 +103,28 @@ export function RescisaoPage() {
           />
 
           {registrada && !recalculando ? (
-            <DuasColunas lado={<ReciboDaRescisao conta={registrada} titulo="A conta registrada" />}>
-              <Ficha
-                titulo="Desligamento"
-                icone="work_off"
-                itens={[
-                  { rotulo: 'Data', valor: dataCurta(registrada.desligamentoEm) },
-                  { rotulo: 'Motivo', valor: MOTIVOS[registrada.motivo].rotulo },
-                  ...(MOTIVOS[registrada.motivo].aviso ? [{ rotulo: 'Aviso prévio', valor: registrada.avisoIndenizado ? 'Indenizado' : 'Trabalhado' }] : []),
-                  { rotulo: 'Admissão', valor: dataCurta(registrada.admissao) },
-                ]}
-              />
-              <div>
-                <Button type="button" variant="link" inline onClick={() => setRecalculando(true)}>
-                  Recalcular
-                </Button>
-              </div>
-            </DuasColunas>
+            <Bento className={local.areas}>
+              <Celula area="desligamento">
+                <Ficha
+                  titulo="Desligamento"
+                  icone="work_off"
+                  itens={[
+                    { rotulo: 'Data', valor: dataCurta(registrada.desligamentoEm) },
+                    { rotulo: 'Motivo', valor: MOTIVOS[registrada.motivo].rotulo },
+                    ...(MOTIVOS[registrada.motivo].aviso ? [{ rotulo: 'Aviso prévio', valor: registrada.avisoIndenizado ? 'Indenizado' : 'Trabalhado' }] : []),
+                    { rotulo: 'Admissão', valor: dataCurta(registrada.admissao) },
+                  ]}
+                />
+                <div>
+                  <Button type="button" variant="link" inline onClick={() => setRecalculando(true)}>
+                    Recalcular
+                  </Button>
+                </div>
+              </Celula>
+              <Celula area="conta">
+                <ReciboDaRescisao conta={registrada} titulo="A conta registrada" />
+              </Celula>
+            </Bento>
           ) : (
             <FormularioDaRescisao
               clinicaId={clinicaId}
@@ -215,8 +221,9 @@ function FormularioDaRescisao({
   };
 
   return (
-    <DuasColunas lado={<ReciboDaRescisao conta={conta} titulo="A conta" />}>
-      <Bloco id="desligamento" icone="work_off" titulo="Desligamento">
+    <Bento className={local.areas}>
+      {/* No fundo da página: campo, seletor e botão são relevo, que só lê sobre `--cp-bg`. */}
+      <Celula area="desligamento" id="desligamento" icone="work_off" titulo="Desligamento" material="fundo">
         <form className={form.janela} onSubmit={calcular} noValidate>
           <DateField label="Data do desligamento" value={data} onChange={mudou(setData)} erro={erros.data} />
           <SelectField
@@ -267,8 +274,11 @@ function FormularioDaRescisao({
             )}
           </div>
         </form>
-      </Bloco>
-    </DuasColunas>
+      </Celula>
+      <Celula area="conta">
+        <ReciboDaRescisao conta={conta} titulo="A conta" />
+      </Celula>
+    </Bento>
   );
 }
 

@@ -3,6 +3,20 @@
 Parte do `CLAUDE.md` da raiz. A spec é `spec/frontend/painel-profissional.md`
 (decisão F12, 18/10/2026).
 
+> **21/10/2026: o acompanhamento perdeu a barra até a consulta** (ENG-L1). Onde
+> este documento fala da barra (a ficha da semana, a lista simplificada, o
+> `BarraCurta`, o "esperado hoje"), vale hoje a **adesão dos últimos 7 dias**,
+> que no painel é número com etiqueta (`AdesaoCurta`, na coluna "Adesão 7 dias"); a
+> ficha da semana não diz mais "N de M na semana" (22/10/2026): no lugar, duas
+> linhas de texto, a situação e o último feedback sem a observação (ver DESIGN.md,
+> "Ficha da semana em duas linhas"); `situacaoDaAdesao` (80% e 60%) no chip, na atenção e
+> no filtro. A barra (`BarraDaSemana`) é só do paciente: o último ponto do gráfico
+> por semana inclui hoje e a barra não, e os dois lado a lado se contradiziam.
+> `AteAConsulta` foi redesenhada: a próxima consulta (folha de calendário, ou o
+> estado "Sem consulta marcada" com "Marcar consulta"); a barra ao lado só na vista
+> do paciente (`comAdesao`). Ver DESIGN.md, "Próxima consulta do acompanhamento". O gráfico de
+> adesão por semana não mudou.
+
 ### A casca
 
 `features/clinicas/layouts/PainelProfissional` é a rota `/clinicas/:clinicaId`
@@ -79,8 +93,8 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   cargos; a forma do ícone já os distingue. O dourado da tela fica com o que pede
   ação (as etiquetas de aviso), e um selo de identidade não é recompensa.
 - **A ficha não repete.** Com ação ("Ver 4 feedbacks", "Marcar consulta"), o
-  botão diz o motivo e a etiqueta some; a etiqueta fica só para o que o botão não
-  diz ("Atrasado", "Aguardando aceite"). No painel o rótulo é "Atrasado" (pedido do
+  link diz o motivo e o texto da situação não o repete; a situação fica só com o
+  que o link não diz ("Atrasado", "Esperando entrar"). No painel o rótulo é "Atrasado" (pedido do
   Lucas, 20/10/2026); o cartão do paciente continua "Atrás do previsto", mais
   gentil com quem está sendo cobrado.
 - **No celular, o seletor mostra só o nome da clínica**, que é o que diz onde a
@@ -98,6 +112,105 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   aberta. O cargo por extenso fica no detalhe do profissional.
 
 ### Detalhes e edições
+
+- **A aba Clínica junta os dados e as estatísticas** (pedido do Lucas, 21/10/2026).
+  Eram duas abas da mesma permissão que repetiam os mesmos números; agora é uma tela
+  (`DadosDaClinicaPage`) e a `EstatisticasPage` do painel saiu (a do `/admin` é
+  outra e fica). As células, no bento: **Hoje** (as quatro contagens do painel, que
+  aparecem na hora e levam à aba delas; quando as estatísticas chegam, cada número
+  ganha o detalhe embaixo do nome: "3 atendendo, 1 pedido"), **Adesão** em
+  destaque, **Dados**, **Andamento** (os números dos acompanhamentos, só leitura;
+  "Ativos" não entra porque está em "Hoje"), **Inícios por mês** e **Quem atende**
+  (o `BarChart`, de ponta a ponta: os doze meses não cabem em duas colunas, e o
+  gráfico rola na horizontal quando falta largura). Até as estatísticas chegarem,
+  cada célula delas segura o lugar com a `Reserva`. O endereço `/estatisticas`
+  leva a `/clinica`.
+- **Toda tela de detalhe é bento** (pedido do Lucas, 21/10/2026; padronizado no
+  mesmo dia): Clínica, Paciente, Profissional, Exercício, Contrato, Contracheque,
+  Rescisão e o Acompanhamento (os dois lados) trocaram o quadro de duas colunas
+  (`DuasColunas`) por células (`Bento` e `Celula`, no `MoldeDoDetalhe`). `DuasColunas`
+  e `Bloco` continuam exportados, mas nenhuma tela os usa mais; tela de detalhe nova
+  nasce em bento. As regras:
+  - **A célula é superfície lisa** (`--cp-surface`, fio `--cp-border-soft`, raio
+    `2xl`), porque só se lê; ela não sobe nem acende no hover. O que leva a algum
+    lugar está DENTRO dela (os números de "Hoje", as linhas de acompanhamento), com
+    o realce que desliza. Dentro, nada de caixa: caixa dentro de caixa pesa.
+  - **Três materiais de célula** (`material`): `superficie`, a branca de leitura (o
+    padrão); `fundo`, a mesma no `--cp-bg`, para o que tem peça em relevo dentro (o
+    formulário da rescisão: campo afundado e seletor só leem sobre o fundo); e
+    `solta`, que só põe no lugar, para bloco que já é cartão (o pagamento, a resposta
+    à proposta, os exercícios da paciente, cada um o seu cartão). A `Pilula` passa
+    sobre o branco, porque leva o próprio fundo e fio.
+  - **Uma célula em destaque por tela**, no verde-claro das etiquetas (`--cp-tag-bg`)
+    e sem sombra: o número que importa ali (a adesão na clínica, os acompanhamentos
+    ativos no paciente e no profissional, as prescrições ativas no exercício, o
+    salário no contrato, o líquido no contracheque), em `NumeroGrande`. A outra
+    célula de número ("há 14 dias", "há 6 meses", de `tempoDesde`) fica branca.
+  - **Um desenho só para número, nos dois tamanhos** (segunda rodada, pedido do
+    Lucas: "está feio como o conteúdo é disposto dentro dos blocos"): o ícone num
+    círculo de 2rem NA LINHA do nome, o valor grande embaixo e o detalhe por último.
+    Antes o ícone tinha uma linha só dele e cada número ficava alto e vazio. O
+    `NumeroGrande` (`icone`, `rotulo`, `valor`, `detalhe`) se divide pela célula: o
+    nome em cima, o valor assentado embaixo (o espaço que sobra fica entre os dois),
+    e o valor encolhe com a célula (`min(step-5, 12cqi)`), porque dinheiro não cabia
+    no degrau 5 numa coluna.
+  - **A ficha numa célula a partir de 30rem vai em duas colunas**, com o fio entre
+    as linhas de dois; na célula estreita, uma por linha, como antes.
+  - **Quem arruma é a página**: cada uma tem `.areas` com `grid-template-areas` por
+    consulta de contêiner `bento`, em duas colunas a partir de 30rem e três a partir
+    de 46rem. A célula leva a área em `--area`, que só vira `grid-area` a partir de
+    30rem E num `Bento` com `className` (`data-arranjo`): uma área nomeada que a
+    grade não declara jogava todas as células na mesma linha implícita, umas sobre
+    as outras (aconteceu no celular). Sem arranjo (a paciente), as células ficam em
+    pilha. Abaixo de 30rem, uma coluna na ordem do DOM, então a ordem do JSX é a do
+    celular. Célula opcional (o pagamento) pede dois arranjos, com e sem ela: uma
+    área declarada e vazia deixaria o vão da linha.
+  - **Arranjar pela altura**: célula que desce por várias linhas ao lado de outras
+    curtas sobra vazia embaixo (os dados da clínica, na primeira versão). Lista e
+    gráfico largos vão de ponta a ponta; o que tem a altura de dois vizinhos desce
+    ao lado deles (os ajustes do exercício, ao lado do vídeo e da dificuldade).
+  - **`Numeros` é uma matriz** (terceira rodada, pedido do Lucas: "Hoje" e
+    "Andamento" estavam feios, os números soltos num 2 × 2 sem estrutura e um vazio
+    embaixo do "Hoje", esticado pelos Dados): sempre dois a dois, de borda a borda da
+    célula, divididos por fios em cruz, e cada quadrante com a altura toda
+    (`grid-auto-rows: 1fr`, a célula em `auto 1fr`), então o vizinho mais alto não
+    deixa vazio. Em cada quadrante, o nome em cima e o valor (degrau 4, que encolhe
+    com a célula) assentado embaixo. Em célula estreita (até 26rem) o ícone sobe
+    para cima do nome: ao lado, "Acompanhamentos" passava do fio. Só o número que é
+    link acende no hover (o realce procura `a.numero`): no "Andamento", que só se
+    lê, o realce prometia um clique que não existia (pedido do Lucas). O
+    `EditorDePermissoes` abre em duas colunas a partir de 36rem de célula, e o hover
+    dele passou a ser `--cp-bg`, porque o branco sumia na célula branca.
+  - **O realce que desliza pinta com `--cp-bg` dentro das células** (`--realce-fundo`
+    na `.celula`; `--cp-surface` na célula `fundo`): o padrão dele é a superfície, e
+    na célula branca o hover das listas e dos números não aparecia.
+  - **Exercício**: as peças do `MoldeDoExercicio` soltas em células (vídeo, ajustes,
+    dificuldade, instruções e cuidados, estes dois separados pela prop `parte` de
+    `OrientacaoDoExercicio`); as janelas de Prévia, Ajustar e os formulários seguem
+    no molde. As prescrições ativas saíram da etiqueta da cabeça para a célula de
+    destaque. No profissional, "Na clínica desde" e "Acompanhamentos ativos" saíram
+    da ficha para as células de número, e a ficha ganhou o cargo. A tabela de tempos
+    alinha o valor à direita (o comentário dela já dizia isso) e o rótulo perdeu
+    folga: na coluna estreita, "Estique · 3 s" quebrava.
+  - **Clínica**: "Inícios por mês" virou `LineChart` (pedido do Lucas), o mesmo da
+    adesão; "Quem atende" segue no `BarChart`, porque compara pessoas e não tempo.
+  - **Acompanhamento**: no profissional, o pagamento (quando há preço) de ponta a
+    ponta, a consulta e a adesão lado a lado e os exercícios numa célula larga com o
+    carrossel. O pagamento é desenhado como célula (`PagamentoNoPainel`: superfície
+    branca, o título no desenho das células, o valor no degrau 3 e as notas depois de
+    um fio); a resposta à proposta e o pagamento da paciente também passaram ao
+    branco. Na célula dos exercícios, o cabeçalho ("Exercícios", "Adicionar
+    exercício" e as abas do carrossel) fecha numa faixa: o `Carrossel` com `naCelula`
+    põe um fio de borda a borda embaixo das abas e mais respiro do lado do item
+    (pedido do Lucas: o cabeçalho emendava no nome do exercício e nos gráficos). O
+    `PrescricaoDetalhada` perdeu a moldura própria, porque mora nessa célula. Na
+    paciente, uma pilha: a resposta à proposta ou o pagamento, a consulta, os
+    exercícios (solta) e o histórico. O nome do exercício da paciente pede 10rem
+    antes de dividir a linha com o estado; espremido, quebrava palavra por palavra.
+  - **Folha**: o contrato tem o salário em destaque, o tempo de casa, a ficha e o
+    desligamento; o contracheque, os lançamentos à esquerda com o líquido e o resumo
+    ao lado e os descontos legais de ponta a ponta; a rescisão, o desligamento em
+    duas colunas (no fundo) e a conta ao lado.
 
 - **Lista leva ao detalhe; detalhe edita ali mesmo.** Pacientes, Profissionais e
   Exercícios seguem o mesmo molde (`pages/secoes.module.css` para as listas,
@@ -123,21 +236,39 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
 - **Histórico tipado**: o ícone sai de `tipo`, e autor e alvo viram link só quando
   o cargo abre a tela de destino (pacientes, profissionais, exercícios); sem a
   permissão, ficam como texto, para não levar a um 403.
-- **Agenda**: só o calendário do mês (`calendario.ts`, função pura testada;
+- **Agenda** (módulo à parte desde 21/10/2026, `features/agenda/`; o que mudou está
+  em `docs/claude/agenda.md`): o calendário do mês (`calendario.ts`, função pura testada;
   `CalendarioDoMes` é uma `<table>` com botões por dia, e por container query vira
   pontos no celular), com as consultas do dia escolhido embaixo
   (`ListaDeConsultas`). A lista por dia saiu na quarta rodada; a chave
-  `clinplay:agenda-modo` ficou órfã nos navegadores, sem efeito. Consulta de outro
-  profissional é só leitura.
+  `clinplay:agenda-modo` ficou órfã nos navegadores, sem efeito. Tocar numa consulta
+  abre os dados dela (`DetalheDaConsulta`); a de outro profissional só muda com a
+  permissão de agenda. "Marcar" e "Horários" ficam na barra da aba.
+- **As consultas do dia são um eixo de horas** (o "Relógio do dia", 21/10/2026,
+  pedido do Lucas depois do ensaio do trilho, que ficou como estava). A hora cheia
+  numa calha de 3rem à esquerda, escrita só na primeira consulta de cada hora, e um
+  fio `--cp-border-soft` vertical que liga o dia; a hora nova abre `--cp-space-4`
+  de respiro. No dia de hoje, a **marca do agora** (um traço navy de 3px, com a hora
+  numa pílula navy e um ponto no fio) fica
+  entre a última que passou e a próxima, e anda na virada de cada minuto
+  (`useMinutoAtual`, que só liga com consulta hoje e relê ao voltar para a aba; a
+  marca é um `li` com `aria-label` "Agora, 14:12", fora de `aria-live`, para o
+  leitor de tela não ouvir o relógio). A próxima ganha contorno `--cp-primary` e
+  "em 18 min" em `--cp-primary-text` antes do tratamento; a que passou desce um tom
+  (`--cp-text-soft`) e continua clicável. Não há "atendida" nem "em andamento": a
+  consulta não tem duração nem registro de atendimento, e a tela não inventa. O
+  cartão passou a mostrar o tratamento (e "com {profissional}" na de outro). A
+  ordem e os estados são `eixoDoDia` (`relogio.ts`, puro e testado); a consulta na
+  hora exata ainda é a próxima, com a marca antes dela.
 - **Dia sem consulta na Agenda é `DiaSemConsulta`** (20/10/2026, pedido do Lucas),
   e não o `SemResultado`: nada foi escondido, o dia está livre. A peça é a folha
   do próprio dia (mês e número escolhidos, horários tracejados, o play da marca no
   canto), que cai no lugar a cada dia escolhido. O título muda com o tempo ("Hoje
   está livre", "Dia livre", "Nenhuma consulta neste dia" no passado). A saída é
-  andar: "Próxima: qui, 22 de out" pula ao primeiro dia com consulta depois do
-  escolhido (trocando o mês se preciso), e "Ir para Acompanhamentos" aparece só
-  em dia que ainda vem, porque é lá que se marca consulta. `ListaDeConsultas`
-  aceita `vazio` como nó por isso.
+  marcar ou andar: "Marcar neste dia" (em dia que ainda vem; desde 21/10/2026 a
+  consulta se marca na Agenda) e "Próxima: qui, 22 de out", que pula ao primeiro
+  dia com consulta depois do escolhido (trocando o mês se preciso).
+  `ListaDeConsultas` aceita `vazio` como nó por isso.
 - **Histórico e Acompanhamentos zerados pela busca usam o `SemResultado`** (ver
   `design-system.md`). No Histórico, o resumo "N registros" do cabeçalho some
   quando zera, para não repetir a frase do estado.
@@ -210,7 +341,7 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
     título maior que o das outras, uma `FichaDaSemana` por paciente na largura
     toda: à esquerda o bloco de calendário (o dia, o número e a hora; o de hoje
     preenchido em `--cp-primary-deep`), no meio o paciente, "17 de 21 feitas" com
-    a situação AO LADO ("Atrasado", "Aguardando aceite", "N feedbacks novos" quando
+    a situação AO LADO ("Atrasado", "Esperando entrar", "Esperando pagamento", "N feedbacks novos" quando
     não há botão que diga), a barra até a consulta, o último feedback em pontos e a
     ação; à direita o gráfico de engajamento DO TRATAMENTO, a adesão por semana
     (`LineChart`, os `GraficosDto` de cada acompanhamento, carregados por ficha).
@@ -222,7 +353,7 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   As três últimas são a `ListaSimplificada`, com o título a `--cp-space-5` da
   tabela (mais que os 12px da semana: a tabela traz o próprio cabeçalho logo
   abaixo, e colados os dois títulos se embolavam): uma tabela só com o paciente, a barra
-  e a data da próxima consulta ("Por marcar", "Aguardando aceite"); nos encerrados,
+  e a data da próxima consulta ("Por marcar", "Esperando entrar", "Esperando pagamento"); nos encerrados,
   como terminou. Sem botão de ação nela (pedido do Lucas): a ação fica na ficha,
   e quem está ali abre o acompanhamento pelo nome. Quem aguarda aceite e já tem
   consulta entra pela data. A `LinhaDePaciente` e os blocos "Pedem sua atenção" e
@@ -231,13 +362,16 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   permissão de acompanhamentos, e o `Segmentado compacto` só aparece com ela. Na
   equipe, a ficha e a lista põem quem conduz no título ("Lombalgia crônica, com
   Rafael Moreira") e a ação, que é dele, some; o feedback novo vira etiqueta.
-  Filtro de engajamento = `situacaoDaBarra`.
-- **Novo acompanhamento** (`NovoAcompanhamento`, "Novo" na barra): paciente ativo
-  da clínica (`GET .../pacientes-para-acompanhar`, que todo profissional lê) e
-  nome. Nasce proposto (ACO-Q3) e a tela dele abre, para entrarem os exercícios.
-- **Convidar** (`Convidar`, na barra de Pacientes e de Profissionais): e-mail; o
-  papel vem da aba e a permissão é a dele (CLI-08). A resposta não diz se a conta
-  existe; o convite vale 30 dias.
+  Filtro de engajamento = `situacaoDaAdesao` (a adesão dos últimos 7 dias, ENG-L1).
+- **Novo acompanhamento** (`NovoAcompanhamento`, "Novo" na barra), em dois passos
+  desde 22/10/2026 (ACO-L1): paciente (a busca da agenda, com "paciente novo" e o
+  contato), nome e preço; depois os exercícios. Não há mais proposta: a nota diz se
+  começa agora, quando ele pagar ou quando ele entrar pelo convite. Ver
+  `docs/claude/convites.md`.
+- **Convidar** (`Convidar`, na barra de Pacientes e de Profissionais): nome, WhatsApp e
+  e-mail; o papel vem da aba e a permissão é a dele (CLI-08). Paciente vira paciente
+  sem conta na hora. O sistema manda o link; a resposta diz se saiu e oferece "Copiar
+  link"; o convite vale 30 dias.
 - **Busca nas listas**: `busca.ts` (pura, testada) filtra no navegador o que o
   painel trouxe, sem acento e por palavras. Profissionais também acha pela
   permissão; Exercícios, pelo minijogo. Em Acompanhamentos, com busca, a seção de
@@ -293,19 +427,21 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   esquerda da nota; "Marcar as M como vistas" só com mais de uma. O visto só
   aparece para o profissional do tratamento (`meu`, do servidor).
 - **Janelas que descem do topo** (`Dialogo`): renomear, marcar ou trocar a
-  consulta (`FormularioDeConsulta`, `PUT /api/acompanhamentos/{id}/consulta`, só
-  quem conduz) e finalizar são pílulas iguais na cabeça (finalizar só muda a
+  consulta (o `FormularioDeConsulta` da agenda: marcar manda só o
+  `acompanhamentoId`; trocar remarca a `proximaConsultaId`; só quem conduz) e
+  finalizar são pílulas iguais na cabeça (finalizar só muda a
   tinta); ajustar e adicionar exercício usam a janela larga. A regra "nada de
   modal" continua valendo para a ação do momento na lista de Tratamentos.
 - **O dia da consulta se escolhe na agenda** (`EscolhaNaAgenda`, pedido do Lucas,
-  20/10/2026), ao marcar a primeira vez (`MarcarConsulta`, pela ficha) e ao trocar
-  (`FormularioDeConsulta`, pela tela do acompanhamento), sempre em janela larga: à
+  20/10/2026), em todo marcar e remarcar, que desde 21/10/2026 são um formulário só
+  (`features/agenda/components/FormularioDeConsulta`), sempre em janela larga: à
   esquerda o mês do profissional no `CalendarioDoMes` com o `SeletorDeMes`, os dias
   passados desligados (`aPartirDe`); à direita, depois de um fio, o dia escolhido
   por extenso, o que já está marcado nele ("esta consulta" na que está sendo
   trocada) e o horário. O campo de data saiu; o botão fica desligado até haver dia.
-  A agenda vem da `minhaAgenda` do painel (`useClinicaAbertaSeHouver`); fora do
-  painel o calendário vem vazio e a escolha funciona igual. A grade é filha do
+  A agenda vem da `minhaAgenda` do painel (`useClinicaAbertaSeHouver`), ou da
+  `agendaDaEquipe` filtrada quando se marca para outro profissional (prop
+  `consultas`); fora do painel o calendário vem vazio e a escolha funciona igual. A grade é filha do
   contêiner (`.escolha` > `.grade`): um contêiner não consulta a si mesmo.
 - **Prévia ao prescrever**: `FormularioDePrescricao` põe o formulário à esquerda
   e, à direita, `PreviaDoExercicio formato="celular"` dentro do `Celular` (que
@@ -344,10 +480,19 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
 
 Sétima rodada (18/10/2026):
 
-- **Menu largo de 18rem** (era 16): "Acompanhamentos" com a contagem não cabia, e
-  a `li` da grade crescia até o mínimo do conteúdo, empurrando o item até a borda.
-  A lista agora é `grid-template-columns: minmax(0, 1fr)`: rótulo longo encurta
-  com reticências em vez de vazar.
+- **Menu largo de 16rem** (foi 18 na sétima rodada e voltou a 16 em 21/10/2026):
+  "Acompanhamentos" com a contagem não cabia nos 16 com o texto antigo, e a `li` da
+  grade crescia até o mínimo do conteúdo, empurrando o item até a borda. A lista é
+  `grid-template-columns: minmax(0, 1fr)`: rótulo longo encurta com reticências em
+  vez de vazar.
+- **Menu compacto** (21/10/2026, pedido do Lucas: "barra lateral muito grande,
+  textos grandes e bola de número também"; no degrau -1 ficou pequeno, e subiu meio
+  degrau): rótulo entre os degraus -1 e 0 (`calc((step--1 + step-0) / 2)`, uns
+  14,8px) em 600 (o ativo em 700), ícone de 1.2, linha de 42px com o alvo de 44px
+  por um `::after` que avança 1px sobre o vão de cada lado, e o selo de 22px com o
+  número no degrau -2. Com o texto menor, "Acompanhamentos" com o selo cabe em 16rem,
+  e o menu voltou a essa largura. A réplica da landing (`TelaDoPainel`) recebeu os
+  mesmos valores.
 - **"Feito em casa"**: a nota é o `Dificuldade` das execuções (os cinco pontos e o
   número), na segunda linha, à direita, embaixo da hora (que também foi para a
   direita). Sem nota, o exercício usa a linha inteira.
@@ -444,6 +589,16 @@ Oitava rodada (18/10/2026):
   "N novas" para o profissional do acompanhamento) e a posição; o item entra
   deslizando do lado de onde veio. Só o item da vez existe: a altura é a dele,
   e abrir instruções ou execuções não sobrevive à troca (escolha consciente).
+- **Trocar de exercício não mexe na rolagem** (21/10/2026, relato do Lucas: clicar
+  no nome levava a página ao topo). O item da vez é remontado (`key`), e o
+  navegador às vezes mede a página no intervalo entre tirar o item velho e pôr o
+  novo; sem nenhum dos dois, a página fica mais curta que a tela e a rolagem cai
+  para 0. Reproduzido no tablet (768×1024): de 579 para 0 em quatro de seis
+  trocas. Nenhum código nosso lê o layout nesse intervalo, então a correção não
+  é tirar uma leitura: `ir()` trava o `min-height` da raiz do `Carrossel` na
+  altura atual antes da troca e o solta no quadro seguinte
+  (`requestAnimationFrame`, no efeito de `atual`). Com isso, zero pulos em
+  tablet, celular e desktop.
 - **Vídeo no detalhe**: `PrescricaoDto.exercicio.video`, lido sempre do
   exercício (EXE-Q4); o slide põe o `VideoDoExercicio` à esquerda e a receita
   com os números à direita, e a dificuldade por semana desce para a largura
@@ -544,6 +699,13 @@ Retorno da décima rodada (18/10/2026):
   intervalo, por vez; "Em casa": hoje, feito, última vez, dificuldade média). O
   rótulo fica na largura dele (numa linha) e a coluna da tabela nunca fica mais
   estreita que o conteúdo (`minmax(min-content, 1fr)`).
+  **22/10/2026** (pedido do Lucas: separar melhor os detalhes de feedback): a
+  tabela continua uma só, para a coluna dos valores ser uma, e "Em casa" se afasta
+  da receita pelo respiro (`--cp-space-7` no título, era `--cp-space-6`). Um poço
+  em volta de "Em casa" foi testado e saiu (pesado), e duas tabelas desalinhavam os
+  valores. O botão "Execuções N · M novas", que ficava centrado embaixo do quadro,
+  vem logo depois de "Em casa", com fio em cima e seta: o resumo do que veio de
+  casa e o detalhe de cada feedback ficam juntos.
 - **Consultas de hoje**: o detalhe embaixo do nome é o tratamento, não quanto
   falta (`faltaPara` saiu). `ConsultaDaAgenda` ganhou `tratamento`, o nome do
   acompanhamento; a demo já manda.

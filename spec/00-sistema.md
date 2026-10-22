@@ -8,9 +8,10 @@ Como ler as marcas `[T]`, `[D:x]`, `[R:x]`, `[V:RFnn]` e `[DC]`: ver
 
 ## 1. Objetivo
 
-O ClinPlaY é uma plataforma que gamifica a experiência do paciente durante o
-tratamento. Para o profissional, é uma forma de facilitar o acompanhamento e a
-gerência de clínicas. `[T]`
+O ClinPlaY é um **CRM para clínicas de fisioterapia**: agenda, pacientes,
+equipe e tratamentos num lugar só, com o exercício de casa virando jogo para o
+paciente. Para o profissional, é a gestão da clínica e o acompanhamento de cada
+paciente entre uma consulta e outra. `[T]` `[D:S-L1]`
 
 Em uma frase por lado:
 
@@ -32,7 +33,7 @@ fluxo é o de verdade, o dinheiro é de teste. `[D:M1]`
 | Ator | Quem é | Origem |
 |---|---|---|
 | Visitante | Quem ainda não tem conta ou não entrou | `[V:RF01]` |
-| Paciente | Conta com papel de paciente. Bem passivo: cria conta, pesquisa clínicas públicas, recebe convites, executa o que foi prescrito | `[T]` |
+| Paciente | Conta com papel de paciente. Bem passivo: cria conta, pesquisa clínicas públicas, recebe convites, executa o que foi prescrito. Antes de ter conta, ele pode já existir na clínica como paciente sem conta, só com nome e contato | `[T]` `[D:CLI-L1]` |
 | Profissional | Conta com papel de profissional (fisioterapeuta), com registro em um conselho | `[T]` `[D:P8]` |
 | Responsável pela clínica | O profissional dono de uma clínica. Não é um papel de conta: é uma permissão dentro de uma clínica | `[T]` `[DC]` |
 | Profissional com permissão | Profissional que recebeu do responsável uma ou mais permissões de gestão naquela clínica | `[T]` `[V:RF13]` |
@@ -55,7 +56,8 @@ ficam registrados para quem ler os documentos anteriores. `[D:V12]`
 | Tag | Identificador curto e único de uma clínica, escolhido pelo responsável |
 | Responsável | Profissional dono da clínica. Cada clínica tem exatamente um |
 | Vínculo | Relação aprovada entre uma conta e uma clínica |
-| Convite | Pedido de vínculo que parte da clínica |
+| Paciente da clínica | O paciente como a clínica o conhece: com conta (ligado a uma conta de paciente) ou sem conta (só nome e contato, até aceitar um convite) |
+| Convite | Pedido de vínculo que parte da clínica: um link com código, enviado pelo sistema ao contato da pessoa |
 | Solicitação | Pedido que parte de uma pessoa: de vínculo com a clínica, ou de criação ou edição de exercício |
 | Permissão | O que um profissional pode gerir dentro de uma clínica |
 | Plano | Item do catálogo que define preço e limites de uma clínica |
@@ -79,7 +81,7 @@ ficam registrados para quem ler os documentos anteriores. `[D:V12]`
 | Perda | Um prazo que acabou sem execução |
 | Feedback | O que o paciente registra depois de executar: nível de dificuldade, de 0 a 5, e observação |
 | Próxima consulta | A próxima consulta marcada na agenda entre o paciente e o profissional do acompanhamento |
-| Barra de progresso | Execuções feitas divididas pelas previstas no período até a próxima consulta |
+| Adesão dos últimos 7 dias | Execuções feitas divididas pelas previstas nos 7 dias completos antes de hoje; diz se o paciente está em dia (a barra até a consulta saiu em 21/10/2026) |
 | Streak | Dias com exercício feitos em sequência, sem nenhuma perda. Uma por paciente |
 | Adesão | O quanto o paciente cumpriu do que foi prescrito, visto pelo profissional |
 | Consulta | Compromisso na agenda do profissional com um paciente |
@@ -100,7 +102,7 @@ ficam registrados para quem ler os documentos anteriores. `[D:V12]`
 | 6 | [exercicios](modulos/exercicios.md) | Biblioteca de exercícios da clínica e solicitações de exercício | `clinicas`, `minijogos` |
 | 7 | [agenda](modulos/agenda.md) | Horários disponíveis e consultas do profissional; fonte da próxima consulta | `clinicas` |
 | 8 | [acompanhamentos](modulos/acompanhamentos.md) | Acompanhamento, prescrições, intervalo, execução, feedback | `exercicios`, `agenda` |
-| 9 | [engajamento](modulos/engajamento.md) | Streak, barra de progresso, adesão e gráficos | `acompanhamentos` |
+| 9 | [engajamento](modulos/engajamento.md) | Streak, adesão e gráficos | `acompanhamentos` |
 | 10 | [pagamentos](modulos/pagamentos.md) | Cobrança do acompanhamento com repasse à clínica | `acompanhamentos`, `assinaturas` |
 | 11 | [notificacoes](modulos/notificacoes.md) | Lembrete push diário, preferências gerais e por clínica | `acompanhamentos` |
 | 12 | [administracao](modulos/administracao.md) | Painel do administrador do sistema | todos |
@@ -176,7 +178,7 @@ O que muda em relação ao diagrama de classes antigo:
   "vezes" vira séries, "tempo de ação" vira tempo de ida e "tempo de sub" vira
   tempo de volta `[R:MIN-Q5]`.
 - **É novo:** `EXECUCAO`, uma linha por execução, sem a qual não há como
-  calcular adesão, barra e streak; `COBRANCA_DE_ASSINATURA` e
+  calcular adesão e streak; `COBRANCA_DE_ASSINATURA` e
   `CONTA_DE_RECEBIMENTO`, que o fluxo de cobrança pede; e o fuso horário da
   clínica.
 - **Deixa de ser campo guardado:** a progressão e a sequência do tratamento
@@ -192,7 +194,7 @@ Valem para todos os módulos.
 | R1 | A identidade de quem faz a requisição vem do token, nunca de um id no corpo | `[D:A7]` |
 | R2 | Papel e estado da conta são lidos do banco a cada requisição; aprovar ou bloquear vale na requisição seguinte | `[D:A3]` |
 | R3 | Uma conta tem um papel só | `[D:P1]` |
-| R4 | Todo vínculo exige uma aprovação. Nenhum vínculo nasce de um lado só. Vale para entrar na clínica, para começar um acompanhamento e para receber a posse de uma clínica | `[D:V3]` `[R:ACO-Q3]` `[R:CLI-Q2]` |
+| R4 | Todo vínculo exige uma aprovação. Nenhum vínculo nasce de um lado só. Vale para entrar na clínica e para receber a posse de uma clínica; o convite aceito é a aprovação de quem foi convidado. O acompanhamento não pede aceite: ele é criado para quem já está na clínica, ou espera o convite ser aceito (revisto em 22/10/2026) | `[D:V3]` `[D:CLI-L1]` `[D:ACO-L1]` `[R:CLI-Q2]` |
 | R5 | Os limites do plano são aplicados pelo servidor | `[T]` `[D:A7]` |
 | R6 | Toda interação reflete em tempo real para os usuários afetados, por WebSocket. O que conta como interação é a lista de eventos de cada módulo | `[T]` `[R:PLA-Q1]` |
 | R7 | Informação pesquisada com frequência fica em cache no servidor | `[T]` `[D:A8]` |
@@ -343,13 +345,16 @@ id, e o teste que a cobre cita esse id.
 1. Um profissional se cadastra, cria uma clínica e contrata um plano pela página
    de pagamento de teste; a clínica passa a ser operante.
 2. Ele cadastra um exercício com vídeo, minijogo e tempos recomendados.
-3. Ele convida um paciente pelo e-mail; o vínculo só existe depois do aceite.
-4. Ele propõe um acompanhamento com exercícios personalizados, intervalos, preço
-   e a data da próxima consulta, que aparece na agenda dele.
-5. O paciente aceita, paga pela página de teste, e o acompanhamento começa.
+3. Ele cria um acompanhamento para um paciente que ainda não tem conta, com
+   nome, contato, exercícios personalizados, intervalos e preço, e marca na
+   agenda a próxima consulta vinculada a ele. O sistema envia o link do convite
+   para o contato do paciente.
+4. O paciente cria a conta pelo link; o vínculo com a clínica só existe depois
+   desse aceite.
+5. O paciente paga pela página de teste, e o acompanhamento começa.
 6. O paciente executa um exercício com o minijogo e registra o feedback.
 7. O profissional vê o feedback aparecer sem recarregar a página.
-8. O paciente vê a barra de progresso e a streak mudarem.
+8. O paciente vê a streak mudar, e o profissional vê a adesão do acompanhamento.
 9. No dia seguinte, o exercício volta a ficar disponível e o paciente recebe um
    lembrete, se optou por isso.
 
@@ -358,7 +363,8 @@ E quando estas condições se mantêm:
 - **SIS-A01** Um exercício cujo intervalo ainda não passou não pode ser executado, nem
   chamando a API direto.
 - **SIS-A02** Uma ação que estoura o limite do plano é recusada pelo servidor.
-- **SIS-A03** Não existe vínculo nem acompanhamento ativo sem aprovação registrada.
+- **SIS-A03** Não existe vínculo com a clínica sem aprovação registrada (o aceite do convite
+  ou a aprovação da solicitação), nem acompanhamento ativo de paciente sem esse vínculo.
 - **SIS-A04** Nenhuma rota de administração devolve dado de saúde.
 - **SIS-A05** Um banco criado só pelas migrações tem RLS ligada em todas as tabelas.
 - **SIS-A06** Todo critério de aceite de todo módulo tem um teste automatizado que passa.

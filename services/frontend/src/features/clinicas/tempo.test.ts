@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { dataAbreviada, dataCompleta, grupoDoDia, quandoFoi } from './tempo.ts';
+import { dataAbreviada, dataCompleta, grupoDoDia, quandoFoi, tempoDesde } from './tempo.ts';
 
 const agora = new Date(2026, 9, 18, 10, 30);
 
@@ -39,3 +39,15 @@ describe('grupo do dia', () => {
   });
 });
 
+
+describe('tempo desde', () => {
+  it('uma unidade só: hoje, dias, meses e anos', () => {
+    assert.equal(tempoDesde('2026-10-18', agora), 'hoje');
+    assert.equal(tempoDesde('2026-10-17', agora), '1 dia');
+    assert.equal(tempoDesde('2026-09-20', agora), '28 dias');
+    assert.equal(tempoDesde('2026-09-18', agora), '1 mês');
+    assert.equal(tempoDesde('2026-02-19', agora), '7 meses');
+    assert.equal(tempoDesde('2025-10-18', agora), '1 ano');
+    assert.equal(tempoDesde('2023-01-05', agora), '3 anos');
+  });
+});

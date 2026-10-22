@@ -9,7 +9,7 @@ export const NOME_DA_PERMISSAO: Record<Permissao, string> = {
   CLINICA: 'Dados da clínica',
   ACOMPANHAMENTOS: 'Acompanhamentos',
   AGENDA: 'Agenda',
-  FOLHA: 'Pagamentos',
+  FOLHA: 'Financeiro',
 };
 
 /** "Responsável", "Profissional" ou as permissões em lista natural: "Pacientes e agenda". */
@@ -28,7 +28,7 @@ export function iconeDoCargo(cargo: Cargo): NomeSimbolo {
 }
 
 /** Os destinos do menu lateral do painel do profissional. */
-export type ItemDoMenu = 'tratamentos' | 'agenda' | 'pacientes' | 'profissionais' | 'exercicios' | 'pagamentos' | 'contratos' | 'recebimentos' | 'historico' | 'estatisticas' | 'clinica';
+export type ItemDoMenu = 'tratamentos' | 'agenda' | 'pacientes' | 'profissionais' | 'exercicios' | 'pagamentos' | 'contratos' | 'recebimentos' | 'historico' | 'clinica';
 
 export const ITENS_DO_MENU: Record<ItemDoMenu, { rotulo: string; icone: NomeSimbolo }> = {
   tratamentos: { rotulo: 'Acompanhamentos', icone: 'clinical_notes' },
@@ -36,11 +36,10 @@ export const ITENS_DO_MENU: Record<ItemDoMenu, { rotulo: string; icone: NomeSimb
   pacientes: { rotulo: 'Pacientes', icone: 'groups' },
   profissionais: { rotulo: 'Profissionais', icone: 'badge' },
   exercicios: { rotulo: 'Exercícios', icone: 'physical_therapy' },
-  pagamentos: { rotulo: 'Pagamentos', icone: 'payments' },
-  contratos: { rotulo: 'Contratos', icone: 'contract' },
-  recebimentos: { rotulo: 'Recebimentos', icone: 'receipt_long' },
+  pagamentos: { rotulo: 'Financeiro', icone: 'account_balance' },
+  contratos: { rotulo: 'Contratos', icone: 'verified' },
+  recebimentos: { rotulo: 'Pagamentos', icone: 'payments' },
   historico: { rotulo: 'Histórico', icone: 'history' },
-  estatisticas: { rotulo: 'Estatísticas', icone: 'monitoring' },
   clinica: { rotulo: 'Clínica', icone: 'domain' },
 };
 
@@ -60,8 +59,8 @@ export function itensDoMenu(painel: Partial<PainelDaClinica>): ItemDoMenu[] {
   // O que os pacientes pagaram é do responsável, e não de uma permissão (spec de pagamentos).
   if (painel.clinica?.cargo.responsavel) itens.push('recebimentos');
   if (painel.historico) itens.push('historico');
-  // Estatísticas e Clínica são a mesma permissão (Clínica): os números dela e os dados dela.
-  if (painel.dados) itens.push('estatisticas', 'clinica');
+  // Os dados e as estatísticas da clínica moram juntos em Clínica (permissão Clínica).
+  if (painel.dados) itens.push('clinica');
   return itens;
 }
 
@@ -73,7 +72,7 @@ export const ICONE_DA_PERMISSAO: Record<Permissao, NomeSimbolo> = {
   PROFISSIONAIS: 'badge',
   EXERCICIOS: 'physical_therapy',
   CLINICA: 'domain',
-  FOLHA: 'payments',
+  FOLHA: 'account_balance',
 };
 
 /** O que cada permissão deixa gerir, em uma frase curta (spec/modulos/clinicas.md). */

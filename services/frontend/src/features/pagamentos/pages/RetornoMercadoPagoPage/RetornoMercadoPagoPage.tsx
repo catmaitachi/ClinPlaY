@@ -12,7 +12,7 @@ import styles from '../retorno.module.css';
  *
  * O endereço cadastrado no Mercado Pago é FIXO e não diz de qual clínica é a conexão: quem
  * diz é o `state`, assinado pelo servidor, que também confere se quem conclui é quem
- * começou. Esta tela só entrega os dois e leva a pessoa de volta aos Recebimentos.
+ * começou. Esta tela só entrega os dois e leva a pessoa de volta aos Pagamentos.
  *
  * **O envio acontece UMA vez, e a `ref` é o que garante.** O código do Mercado Pago é de
  * uso único, e o StrictMode roda cada efeito duas vezes em desenvolvimento: sem a trava, o
@@ -43,7 +43,7 @@ export function RetornoMercadoPagoPage() {
   const problema = recusado
     ? 'A autorização não foi concedida no Mercado Pago, e a conta não foi conectada.'
     : !codigo || !estado
-      ? 'O Mercado Pago não devolveu a autorização. Comece a conexão de novo em Recebimentos.'
+      ? 'O Mercado Pago não devolveu a autorização. Comece a conexão de novo em Pagamentos.'
       : erro;
 
   return (

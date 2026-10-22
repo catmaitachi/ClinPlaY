@@ -156,7 +156,10 @@ public class Pagamento {
         p.valor = acompanhamento.getValor();
         p.setStatus(StatusPagamento.PENDENTE);
         p.criadoEm = agora;
-        p.expiraEm = agora.plus(PRAZO);
+        // O prazo conta de quando o acompanhamento passou a esperar o pagamento, e não do
+        // toque em "Pagar" (PAG-Q9, revista em 22/10/2026).
+        Instant desde = acompanhamento.getAguardandoDesde();
+        p.expiraEm = (desde == null ? agora : desde).plus(PRAZO);
         return p;
     }
 

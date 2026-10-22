@@ -15,6 +15,19 @@
   border-top: 1px solid var(--cp-border-soft);
 }
 
+/* Na célula larga do bento, duas colunas: o fio separa as linhas de dois, e a
+   primeira linha das duas colunas fica sem ele. */
+@container celula (min-width: 36rem) {
+  .lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--cp-space-6);
+  }
+
+  .lista > li:nth-child(2) {
+    border-top: none;
+  }
+}
+
 .permissao {
   width: 100%;
   min-height: 4rem;
@@ -24,8 +37,9 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+  /* O fundo da página, porque o editor mora numa célula branca do bento. */
   .permissao:not(:disabled):hover {
-    background: var(--cp-surface);
+    background: var(--cp-bg);
   }
 }
 

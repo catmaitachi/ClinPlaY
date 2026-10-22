@@ -197,10 +197,10 @@ export function TrilhoAoVivo() {
           <ul ref={realceHoje.ref} className={`${styles.lista} ${realceHoje.classe}`}>
             {aoVivo.consultasDeHoje.map((c) => (
               <li key={c.id}>
-                <Link to={`/clinicas/${clinicaId}/tratamentos/${c.acompanhamentoId}`} className={styles.consulta}>
+                <Link to={c.tratamento ? `/clinicas/${clinicaId}/tratamentos/${c.tratamento.id}` : `/clinicas/${clinicaId}/agenda`} className={styles.consulta}>
                   <span className={styles.quem}>
-                    <span className={styles.nome}>{c.paciente}</span>
-                    <span className={styles.detalhe}>{c.tratamento}</span>
+                    <span className={styles.nome}>{c.paciente.nome}</span>
+                    <span className={styles.detalhe}>{c.tratamento?.titulo ?? (c.paciente.vinculoId ? 'Sem tratamento' : 'Sem cadastro')}</span>
                   </span>
                   <span className={styles.hora}>{c.quando.slice(11, 16)}</span>
                 </Link>

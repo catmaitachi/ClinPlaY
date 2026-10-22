@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { DateField } from '../../../../components/ui/DateField/DateField';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { SelectField } from '../../../../components/ui/SelectField/SelectField';
 import { Button } from '../../../../components/ui/Button/Button';
@@ -16,6 +17,9 @@ const CONTA_NOVA = { papel: 'PACIENTE' as Papel, nome: '', email: '', telefone: 
 export function FormularioUsuario({ usuario, enviando, onSalvar }: Props) {
   const pessoais = usuario ?? CONTA_NOVA;
   const [papel, setPapel] = useState<Papel>(pessoais.papel);
+  // A data é o `DateField` do design system, que é controlado; o campo escondido leva o valor ao `FormData`.
+  const [nascimento, setNascimento] = useState(pessoais.nascimento);
+  const [erroNascimento, setErroNascimento] = useState('');
   const { conselhos, carregando } = useConselhos(papel === 'FISIOTERAPEUTA');
   const somenteLeitura = pessoais.papel === 'ADMINISTRADOR';
   const profissional = usuario?.dadosProfissionais;
@@ -24,6 +28,11 @@ export function FormularioUsuario({ usuario, enviando, onSalvar }: Props) {
   const limiteNascimento = ontem.toLocaleDateString('sv-SE');
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    if (nascimento > limiteNascimento) {
+      setErroNascimento('A data de nascimento precisa ser anterior a hoje.');
+      return;
+    }
+    setErroNascimento('');
     const dados = new FormData(evento.currentTarget);
     const valor = (campo: string) => String(dados.get(campo) ?? '').trim();
     onSalvar(usuario?.email ?? valor('email'), {
@@ -42,7 +51,8 @@ export function FormularioUsuario({ usuario, enviando, onSalvar }: Props) {
         <TextField label="Nome completo" name="nome" required maxLength={80} defaultValue={pessoais.nome} autoComplete="off" />
         <TextField label="E-mail de acesso" name="email" type="email" required maxLength={254} defaultValue={pessoais.email} readOnly={!!usuario} autoComplete="off" />
         <TextField label="Telefone" name="telefone" type="tel" required maxLength={20} defaultValue={pessoais.telefone} autoComplete="off" />
-        <TextField label="Nascimento" name="nascimento" type="date" required max={limiteNascimento} defaultValue={pessoais.nascimento} />
+        <DateField label="Nascimento" required value={nascimento} onChange={setNascimento} erro={erroNascimento} />
+        <input type="hidden" name="nascimento" value={nascimento} />
         <SelectField label="Papel" name="tipo" value={papel} options={OPCOES_PAPEL} onChange={(e) => setPapel(e.target.value as Papel)} />
         {papel === 'FISIOTERAPEUTA' && <CamposProfissionais profissional={profissional} conselhos={conselhos} carregando={carregando} />}
       </fieldset>

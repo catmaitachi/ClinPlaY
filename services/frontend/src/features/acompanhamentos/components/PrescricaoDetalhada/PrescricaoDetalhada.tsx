@@ -156,6 +156,17 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
                     <td className={styles.texto}>{p.objetivo}</td>
                   </tr>
                 )}
+                {p.posicao && (
+                  <tr>
+                    <th scope="row">Posição</th>
+                    <td>
+                      <span className={styles.posicao}>
+                        <Simbolo nome={p.posicao.icone} tamanho={1.15} />
+                        {p.posicao.nome}
+                      </span>
+                    </td>
+                  </tr>
+                )}
                 <tr>
                   <th scope="row">Séries</th>
                   <td>
@@ -163,7 +174,7 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row">Intervalo</th>
+                  <th scope="row">Frequência</th>
                   <td>{intervaloPorExtenso(p.intervaloDias)}</td>
                 </tr>
                 <tr>
@@ -171,6 +182,9 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
                   <td>{duracaoAproximada(p.config)}</td>
                 </tr>
               </tbody>
+              {/* O que veio de casa, à parte da receita pelo respiro (22/10/2026, pedido
+                  do Lucas: separar os detalhes de feedback), com o botão das execuções
+                  logo embaixo: o resumo e o detalhe de cada feedback ficam juntos. */}
               <tbody>
                 <tr className={styles.grupo}>
                   <th colSpan={2} scope="colgroup">
@@ -199,20 +213,19 @@ export function PrescricaoDetalhada({ p, situacao, execucoes, dificuldade, hoje,
                 </tr>
               </tbody>
             </table>
+
+            <button type="button" className={styles.abrir} aria-haspopup="dialog" onClick={() => setJanela('execucoes')}>
+              <Simbolo nome="history" tamanho={1.15} />
+              Execuções <span className={styles.quantas}>{minhas.length}</span>
+              {novas.length > 0 && <span className={styles.novas}>{novas.length === 1 ? '1 nova' : `${novas.length} novas`}</span>}
+              <Simbolo nome="chevron_right" tamanho={1.15} className={styles.seta} />
+            </button>
           </div>
         </div>
       </div>
 
       {/* As execuções abrem em janela (o que expande lista é pop-up, pedido do Lucas em
-          19/10/2026); o botão fica embaixo de tudo, com quantas são e quantas são novas. */}
-      <div className={styles.rodape}>
-        <button type="button" className={styles.abrir} aria-haspopup="dialog" onClick={() => setJanela('execucoes')}>
-          <Simbolo nome="history" tamanho={1.15} />
-          Execuções <span className={styles.quantas}>{minhas.length}</span>
-          {novas.length > 0 && <span className={styles.novas}>{novas.length === 1 ? '1 nova' : `${novas.length} novas`}</span>}
-        </button>
-      </div>
-
+          19/10/2026); o botão fica logo embaixo de "Em casa". */}
       <Dialogo aberto={janela === 'execucoes'} titulo={`Execuções de ${p.exercicio.nome}`} largura="largo" aoFechar={fechar}>
         <ListaDeExecucoes execucoes={minhas} aoVer={aoVer && ((id) => aoVer([id]))} aoVerTodas={aoVer} enviando={vendo} semExercicio />
       </Dialogo>

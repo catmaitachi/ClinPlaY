@@ -17,9 +17,6 @@ public interface CobrancaDoAcompanhamento {
     /** A clínica tem conta de recebimento conectada: só então o acompanhamento pode ter preço. */
     boolean clinicaRecebe(UUID clinicaId);
 
-    /** Cria a cobrança do acompanhamento que o paciente acabou de aceitar, na mesma transação. */
-    void cobrar(Acompanhamento acompanhamento);
-
     /** Há cobrança aberta ou dinheiro registrado: o histórico de dinheiro não pode sumir. */
     boolean temCobrancaOuPagamento(UUID acompanhamentoId);
 }

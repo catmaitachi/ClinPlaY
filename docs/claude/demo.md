@@ -25,6 +25,12 @@ módulo registra o endpoint.
 - Só no `vite dev`: `?demo=admin`, `?demo=em-analise` e `?demo=desabilitada`, os
   perfis de estado da conta, para ver essas telas sem pedir login a ninguém
   (era o `?mock=`, que virou este mecanismo).
+- **O `?demo=admin` tem dados** desde 21/10/2026 (`lib/demo/admin.ts`, plugado no
+  servidor como a folha): todo `/api/admin/**` responde. As contas saem das pessoas do
+  mundo (quem tem vínculo de profissional é fisioterapeuta; o resto, paciente) mais as
+  duas contas de teste de administrador, com uma inativa e uma bloqueada para os filtros;
+  conselhos e cupons são de exemplo, e as estatísticas são contadas dessas contas. As
+  escritas valem até recarregar. Outro perfil que chame essas rotas recebe 403.
 - O selo da demo é uma pílula navy curta ao lado da marca, no cabeçalho
   ("Demo" com o play da marca; "Teste" nos perfis de teste), desde 19/10/2026:
   antes era uma faixa fixa no canto de baixo, que cobria o fim das telas e
@@ -129,13 +135,23 @@ em vez de esperar.
   execução ele aparece onde estava e desce (View Transitions; instantâneo com menos
   movimento), marcado "Feito agora" até a próxima visita. A lembrança vive no
   `sessionStorage` (`features/acompanhamentos/feitoRecente.ts`), lida uma vez.
-- **A barra diz "esperado hoje"**, nunca só "hoje", para a marca não ler como o
-  número da paciente.
-- **A situação do cartão tem três níveis**, e nunca contradiz a barra: "Em dia" só
-  com o percentual na marca ou acima dela, "Quase em dia" (neutro) até 5 pontos
-  abaixo, "Atrás do previsto" (aviso; "Atrasado" no painel do profissional) além disso. A regra é `situacaoDaBarra`, em
-  `features/acompanhamentos/formato.ts`. Nasceu de um "Em dia" mostrado a 81% com
-  a marca em 86%.
+- **A barra até a consulta saiu em 21/10/2026** (ENG-L1); no mesmo dia voltou uma barra, a dos últimos 7 dias (`BarraDaSemana`), sem marca de esperado, só nas telas do paciente.
+- **A situação do cartão tem três níveis**, lidos da adesão dos últimos 7 dias:
+  "Em dia" com 80% ou mais, "Quase em dia" (neutro) de 60% a 79%, "Atrás do
+  previsto" (aviso; "Atrasado" no painel do profissional) abaixo disso. A regra é
+  `situacaoDaAdesao`, em `features/acompanhamentos/formato.ts`.
+- **A agenda da demo** (21/10/2026, `docs/claude/agenda.md`): o mundo tem
+  `consultas` e `horarios`. As consultas nascem das sementes de cada
+  acompanhamento (a última, que passou, e a próxima; só a de um ATIVO aponta para
+  ele), mais três de pacientes sem conta (Paula hoje, Caio e uma cancelada da
+  Renata), que desde 22/10/2026 são pacientes da clínica (`Pessoa.semConta`, com
+  vínculo). A Paula tem o acompanhamento "Dor no ombro direito" esperando e o convite
+  `paula-demo`: `/convite/paula-demo?demo=paciente` aceita como a Marina, que já é da
+  Movimento, e as fichas se fundem. O "Fortalecimento do quadril" da Marina espera o
+  pagamento. Ver `docs/claude/convites.md`. O Rafael atende na Movimento de segunda a sexta, 8h às 12h e 14h às
+  18h, consultas de 50 minutos. A consulta da Marina no Respira é amanhã às 10h, para
+  o "Confirmar presença" aparecer quando a demo abre de dia. A agenda compara com
+  `instanteAgora()`: o `hoje` da demo com a hora do relógio.
 - **Feedback pendente não se anuncia duas vezes.** No destaque, a tecla diz
   "Contar como foi" (com o ícone de conversa, não o triângulo, que é começar
   exercício) e a etiqueta some; na linha, que não tem tecla, a etiqueta fica. Quem

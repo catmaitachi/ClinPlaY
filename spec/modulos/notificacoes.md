@@ -20,6 +20,8 @@ Paciente.
 | NOT-03 | As preferências de notificação têm opções gerais, da conta, e específicas, por clínica | `[D:V13]` `[V:RF07]` |
 | NOT-04 | "Disponível" quer dizer que o intervalo do exercício passou e ele foi liberado | `[D:ACO-Q1]` |
 | NOT-05 | O envio serve à web na primeira versão e ao app depois, sem o resto do módulo mudar | `[D:S1]` |
+| NOT-06 | O sistema manda mensagens ao usuário pelos contatos dele, por e-mail e por WhatsApp, num serviço só | `[D:NOT-L1]` |
+| NOT-07 | O usuário só recebe notificação num contato confirmado; o convite para quem ainda não tem conta é a exceção | `[D:NOT-L1]` |
 
 ## Regras
 
@@ -63,7 +65,30 @@ libera junto. Por isso a regra de não acumular é simples:
 - A permissão do navegador é pedida só quando o paciente liga os lembretes,
   nunca ao abrir o site.
 - Cada aparelho em que o paciente ligou os lembretes recebe.
-- Não há lembrete por e-mail.
+- Não há lembrete por e-mail nem por WhatsApp no MVP.
+
+### Mensagens por e-mail e WhatsApp
+
+`[D:NOT-L1]` Decisão do Lucas em 22/10/2026.
+
+- Um **serviço de mensagens** manda texto ao usuário pelos contatos dele, com
+  dois canais: **e-mail** (pelo Resend) e **WhatsApp** (pela Meta Cloud API, com
+  modelos de mensagem aprovados). Não há SMS.
+- Ele tem dois usos:
+  - **Convite**, para quem ainda não tem conta: vai para o contato que quem
+    convidou informou, em todo canal que houver, sem confirmação (ver
+    [clinicas](clinicas.md)).
+  - **Notificação**, para quem tem conta: vai só para os contatos
+    **confirmados** da conta. Contato não confirmado não recebe nada.
+- O e-mail nasce confirmado: o cadastro só termina com o código enviado a ele.
+  O telefone é confirmado no perfil, com um código de 6 dígitos enviado pelo
+  WhatsApp, válido por 10 minutos, com limite de tentativas e de reenvios.
+- Trocar o e-mail ou o telefone desconfirma o contato trocado.
+- Sem o canal configurado (desenvolvimento, testes, demonstração), o envio só é
+  registrado, e quem enviou vê que não saiu.
+- O lembrete diário continua sendo push. Que notificações usam e-mail e
+  WhatsApp, e se o paciente escolhe o canal, fica para quando cada uma for
+  desenhada.
 
 ### Texto
 
@@ -82,6 +107,8 @@ real dentro do sistema, com marcas do que ainda não viu.
 |---|---|
 | Preferência de notificação | conta, clínica (vazia quando é a geral), lembretes ligados, horário (só na geral) |
 | Inscrição de push | conta, aparelho, endereço de entrega, criada em |
+| Contato confirmado | na conta: quando o e-mail e o telefone foram confirmados |
+| Código de confirmação | conta, telefone, código (guardado como hash), validade, tentativas, enviado em |
 
 ## Decisões por delegação
 
@@ -93,7 +120,8 @@ Respondidas por mim em 10/10/2026, a pedido do Lucas. Valem até ele reclamar.
 | NOT-Q2 | Regra de não acumular | No máximo um lembrete por dia, que substitui o anterior |
 | NOT-Q3 | Horário | O paciente escolhe; o padrão é 9h |
 | NOT-Q4 | Push para o profissional | Não no MVP |
-| NOT-Q5 | Outros canais | Nenhum |
+| NOT-Q5 | Outros canais | Revista em 22/10/2026 pela NOT-L1: e-mail e WhatsApp, pelo serviço de mensagens |
+| NOT-L1 | Serviço de mensagens (Lucas, 22/10/2026) | E-mail pelo Resend e WhatsApp pela Meta Cloud API; notificação só em contato confirmado; o convite para quem não tem conta é a exceção; telefone confirmado por código pelo WhatsApp no perfil |
 | NOT-Q6 | Avisos financeiros e novidades | Fora do MVP |
 | NOT-Q7 | Lembrete de streak | Não há notificação separada; o lembrete do dia menciona a streak |
 | NOT-P1 | Padrão | Desligado |
@@ -117,8 +145,19 @@ Cada critério tem um id, e o teste que o cobre cita esse id.
   profissional.
 - **NOT-A09** O navegador só pede a permissão de notificação depois de o paciente ligar os
   lembretes.
+- **NOT-A10** Uma notificação para uma conta com o telefone não confirmado não sai pelo
+  WhatsApp; com o e-mail confirmado, sai pelo e-mail.
+- **NOT-A11** O convite para quem não tem conta sai pelo e-mail e pelo WhatsApp informados,
+  sem confirmação.
+- **NOT-A12** O código certo, dentro de 10 minutos, confirma o telefone; o errado, o
+  vencido ou o que passou do limite de tentativas é recusado.
+- **NOT-A13** Trocar o telefone desconfirma o telefone.
 
 ## Situação no código
+
+O serviço de mensagens e o contato confirmado (NOT-06, NOT-07, NOT-A10 a NOT-A13) estão
+feitos desde 22/10/2026: `modules/mensagens` e `docs/claude/mensagens.md`. O lembrete por
+push (NOT-01 a NOT-05) continua ausente:
 
 Medida em 17/10/2026 sobre `services/`: **módulo ausente**. Não há entidade, rota
 de API nem tela. O que se aproveita: a tela de preferências (`features/profile/components/PreferenciasSecao`) é o lugar onde entram as opções de lembrete. O plano é o de

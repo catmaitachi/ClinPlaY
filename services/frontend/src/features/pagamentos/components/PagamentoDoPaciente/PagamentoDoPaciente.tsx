@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button, ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
@@ -6,7 +7,7 @@ import { Valor } from '../../../../components/ui/Valor/Valor';
 import { useAcao } from '../../../../hooks/useAcao';
 import { mensagemDeErro } from '../../../acompanhamentos/api';
 import type { AcompanhamentoDto } from '../../../acompanhamentos/types';
-import { caminhos, conciliarPagamento } from '../../api';
+import { caminhos, conciliarPagamento, pagar } from '../../api';
 import { ROTULO_METODO, quando } from '../../rotulos';
 import type { MeuPagamento } from '../../types';
 import { usePagamentoAoVivo } from '../../usePagamentoAoVivo';
@@ -15,8 +16,10 @@ import styles from './PagamentoDoPaciente.module.css';
 type Props = { a: AcompanhamentoDto; aoMudar: () => void };
 
 /**
- * O que o pagamento pede do PACIENTE agora (porta da `RespostaDoPaciente` do Isaias). A
- * proposta em si é a `RespostaDaProposta`; este bloco entra depois do aceite com preço.
+ * O que o pagamento pede do PACIENTE agora (porta da `RespostaDoPaciente` do Isaias). Ele
+ * aparece no acompanhamento com preço, que espera o pagamento desde que foi criado (ACO-L1).
+ * A cobrança nasce no primeiro "Pagar" (PAG-A11): antes dele, o bloco mostra o preço e o
+ * botão, que cria a cobrança e leva à página de pagamento.
  *
  * "Pagar" é a ação da tela (tecla 3D) e leva à página do Mercado Pago na mesma aba; é de lá
  * que a pessoa volta para `/pagamentos/retorno`, onde o pagamento é conferido. "Já paguei"
@@ -26,6 +29,7 @@ type Props = { a: AcompanhamentoDto; aoMudar: () => void };
 export function PagamentoDoPaciente({ a, aoMudar }: Props) {
   const { pagamento, pronto, recarregar } = usePagamentoAoVivo<MeuPagamento>(caminhos.doAcompanhamento(a.id), mensagemDeErro);
   const acao = useAcao(mensagemDeErro);
+  const navigate = useNavigate();
 
   /* Confirmado (ou vencido) enquanto a tela estava aberta: o acompanhamento mudou junto, e a tela relê. */
   const status = pagamento?.status;
@@ -35,7 +39,44 @@ export function PagamentoDoPaciente({ a, aoMudar }: Props) {
     anterior.current = status;
   }, [status, aoMudar]);
 
-  if (!pronto || !pagamento) return null;
+  if (!pronto) return null;
+
+  /** Cria a cobrança (ou devolve a aberta) e vai à página de pagamento. */
+  async function abrirPagamento() {
+    const r = await acao.executar(() => pagar(a.id), '');
+    if (!r.ok) return;
+    const link = r.valor.linkDePagamento;
+    if (!link) {
+      recarregar();
+      return;
+    }
+    // Na demo a página é interna e vai pelo roteador (a recarga recriaria o mundo da demo).
+    if (link.startsWith('/')) navigate(link);
+    else window.location.assign(link);
+  }
+
+  if (!pagamento) {
+    if (a.situacao !== 'AGUARDANDO_PAGAMENTO' || a.preco === null) return null;
+    return (
+      <section className={styles.bloco} aria-labelledby="pagar">
+        <span className={styles.icone} aria-hidden="true">
+          <Simbolo nome="payments" tamanho={1.4} />
+        </span>
+        <div className={styles.texto}>
+          <h2 id="pagar" className={styles.titulo}>
+            Falta pagar <Valor valor={a.preco} />
+          </h2>
+          <p className={styles.frase}>Por Pix ou cartão, em até 7 dias. Os exercícios liberam assim que o pagamento for confirmado.</p>
+        </div>
+        {acao.erro && <Callout tom="erro">{acao.erro}</Callout>}
+        <div className={styles.acoes}>
+          <Button type="button" variant="primary" inline onClick={() => void abrirPagamento()} disabled={acao.enviando}>
+            {acao.enviando ? 'Abrindo…' : 'Pagar'}
+          </Button>
+        </div>
+      </section>
+    );
+  }
 
   async function conferir(p: MeuPagamento) {
     const r = await acao.executar(() => conciliarPagamento(p.id), '');
@@ -56,7 +97,7 @@ export function PagamentoDoPaciente({ a, aoMudar }: Props) {
   if (pagamento.status === 'EXPIRADO') {
     return (
       <Callout tom="aviso" titulo="Acompanhamento cancelado">
-        O prazo de 7 dias para pagar venceu. Se ainda quiser começar, fale com quem propôs para uma nova proposta.
+        O prazo de 7 dias para pagar venceu. Se ainda quiser começar, fale com a clínica.
       </Callout>
     );
   }

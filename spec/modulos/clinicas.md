@@ -23,9 +23,10 @@ Profissional, responsável pela clínica, profissional com permissão, paciente.
 | CLI-05 | O responsável altera as informações da clínica | `[T]` |
 | CLI-06 | O responsável torna a clínica pública ou privada para pesquisas | `[T]` |
 | CLI-07 | O paciente pesquisa clínicas públicas | `[T]` |
-| CLI-08 | O responsável envia convites para profissionais e pacientes | `[T]` |
+| CLI-08 | Quem tem a permissão convida profissionais e pacientes; o sistema envia o link do convite para o contato da pessoa | `[T]` `[D:CLI-L1]` |
 | CLI-09 | Uma pessoa solicita vínculo com uma clínica | `[V:RF06]` |
 | CLI-10 | Todo vínculo exige uma aprovação: o convite precisa do aceite do convidado, e a solicitação precisa da aprovação da clínica | `[D:V3]` |
+| CLI-18 | O profissional cadastra um paciente sem conta, só com nome e contato; ele fica na clínica e pode ser usado na agenda e nos acompanhamentos | `[D:CLI-L1]` |
 | CLI-11 | O responsável gerencia as permissões dos outros profissionais | `[T]` |
 | CLI-12 | Quem tem permissão aprova e recusa solicitações, vê pacientes e equipe, e ativa ou desativa um vínculo | `[V:RF15]` `[V:RF16]` |
 | CLI-13 | A pessoa vê as clínicas a que está vinculada e pode se desvincular | `[V:RF06]` |
@@ -74,21 +75,57 @@ linha.
 - Clínica privada não aparece na busca e não aceita solicitação: só entra nela
   quem for convidado.
 
+### Paciente da clínica, com ou sem conta
+
+`[D:CLI-L1]` Decisão do Lucas em 22/10/2026: quem o profissional cadastra só com
+nome e contato **fica na clínica**, para ser usado de novo, e não só naquela
+consulta.
+
+- O **paciente da clínica** é o paciente como a clínica o conhece. Ele tem conta
+  (está ligado a uma conta de paciente) ou não tem (é só um nome e um contato:
+  telefone, e-mail ou os dois, pelo menos um).
+- Quem cria acompanhamento ou marca consulta pode cadastrar um paciente sem
+  conta ali mesmo. Quem tem a permissão de pacientes também o cadastra pela
+  lista de Pacientes.
+- Um mesmo telefone ou e-mail não vira dois pacientes sem conta na mesma
+  clínica: o cadastro reaproveita o que já existe.
+- O paciente sem conta aparece na lista de Pacientes, com a etiqueta "Sem conta"
+  e o estado do convite, e nas buscas de paciente da agenda e do acompanhamento.
+- Ele não entra no sistema, não vê nada e não recebe notificação. A única
+  mensagem que recebe é o convite.
+- Ele não conta no limite de pacientes do plano: passa a contar quando aceita o
+  convite, como qualquer vínculo (o limite é conferido na aprovação).
+- Editar o contato e convidar o paciente sem conta é de qualquer profissional ativo
+  da clínica: o contato só serve para o convite, e ninguém entra sem aceitá-lo. Pela
+  lista de Pacientes, o "Convidar" de alguém novo continua sendo da permissão de
+  pacientes.
+
 ### Vínculos
 
-`[D:V3]` `[R:CLI-P1]` `[R:CLI-Q4]` `[R:CLI-Q8]`
+`[D:V3]` `[R:CLI-P1]` `[D:CLI-L1]` `[R:CLI-Q8]`
 
 | Caminho | Quem começa | Quem aprova |
 |---|---|---|
-| Convite | Quem tem a permissão de pacientes ou de profissionais, informando o e-mail da pessoa | O convidado aceita ou recusa |
+| Convite | Quem tem a permissão de pacientes ou de profissionais, informando nome e contato da pessoa. Criar acompanhamento para um paciente sem conta também convida (ver [acompanhamentos](acompanhamentos.md)) | O convidado, aceitando na página do convite |
 | Solicitação | A pessoa, a partir da busca, com uma mensagem opcional | Quem tem a permissão de pacientes (para paciente) ou de profissionais (para profissional) |
 
-- O convite é guardado para o e-mail. Se a conta já existe, ele aparece para ela
-  na hora; se ainda não existe, aparece quando a pessoa se cadastrar com aquele
-  e-mail. A tela de quem convida mostra a mesma mensagem nos dois casos, para o
-  convite não servir para descobrir quem tem conta.
-- O convite diz o papel esperado. Uma conta de papel diferente não o vê.
-- Convite e solicitação pendentes expiram em 30 dias.
+- O convite é **um link com código**. O sistema o envia sozinho para o contato
+  informado, por e-mail e por WhatsApp, os que houver (o envio é do serviço de
+  mensagens, em [notificacoes](notificacoes.md)). Quem convida também pode
+  copiar o link e mandar por conta própria, e pode reenviar.
+- O envio sai depois que o convite é salvo. Uma falha no envio não desfaz o
+  convite: a tela mostra que não foi enviado e oferece reenviar e copiar o link.
+- Quem abre o link vê a clínica, quem convidou e, se for paciente, os
+  acompanhamentos que o esperam. Sem conta, cria a conta ali, com o papel do
+  convite, e o convite é aceito ao fim do cadastro. Com conta, entra e aceita.
+- Aceitar o convite de paciente **liga a conta ao paciente sem conta**: o que
+  estava no nome dele (acompanhamentos e consultas) passa a ser da conta. Se a
+  conta já é paciente da clínica, os dois registros se fundem em um.
+- O convite diz o papel esperado. Uma conta de papel diferente vê o motivo e não
+  consegue aceitar.
+- A tela de quem convida não diz se o contato já tem conta.
+- Convite e solicitação pendentes expiram em 30 dias. Reenviar o convite manda o
+  mesmo link e renova o prazo. Quem não quer entrar só ignora o convite.
 - O limite do plano é conferido no momento da aprovação.
 - Não existe pedido duplicado: enquanto um está pendente, outro igual é
   recusado.
@@ -124,7 +161,7 @@ linha.
 ### Excluir a clínica
 
 `[R:CLI-Q7]` Só dá para excluir uma clínica sem acompanhamento ativo, aguardando
-pagamento ou proposto. Excluir cancela a assinatura e desfaz os vínculos. A
+pagamento ou aguardando o paciente. Excluir cancela a assinatura e desfaz os vínculos. A
 clínica some para todos, e os dados são apagados no mesmo prazo de retenção das
 contas.
 
@@ -165,14 +202,14 @@ tem alguma permissão de gestão.
 |---|---|
 | Clínica | nome, tag, CNPJ, UF, cidade, especialidade, pública ou privada, fuso horário, desativada pelo administrador |
 | Vínculo de profissional | clínica, profissional, permissões, ativo |
-| Vínculo de paciente | clínica, paciente, ativo |
-| Pedido de vínculo | clínica, direção (convite ou solicitação), papel, e-mail do convidado ou conta de quem pediu, situação (pendente, aprovado, recusado, expirado, cancelado), mensagem, resposta, datas |
+| Paciente da clínica | clínica, conta do paciente (opcional), nome, telefone e e-mail (do paciente sem conta), ativo, criado em |
+| Pedido de vínculo | clínica, direção (convite ou solicitação), papel, código do link, contato do convidado (e-mail, telefone) e, no convite de paciente, o paciente da clínica sem conta; ou a conta de quem pediu; situação (pendente, aprovado, recusado, expirado, cancelado), mensagem, resposta, quando foi enviado e o resultado do envio, quem aceitou e quando, datas |
 | Passagem de posse | clínica, de quem, para quem, situação |
 | Evento de histórico | clínica, tipo, entidade afetada, descrição, quem fez, quando |
 
 ## Tempo real
 
-- Convite recebido e convite respondido.
+- Convite aceito chega a quem convidou.
 - Solicitação recebida e solicitação respondida.
 - Permissão alterada.
 - Vínculo ativado, desativado ou desfeito.
@@ -187,7 +224,7 @@ Respondidas por mim em 10/10/2026, a pedido do Lucas. Valem até ele reclamar.
 | CLI-Q1 | O que é a tag | Identificador curto e único da clínica, escolhido pelo responsável |
 | CLI-Q2 | Mais de um responsável; passar a posse | Um só. A posse pode ser passada, com aceite de quem recebe |
 | CLI-Q3 | Responsável desabilita a conta | Não pode enquanto for responsável; antes passa a posse ou exclui a clínica |
-| CLI-Q4 | Convidar quem não tem conta | O convite fica guardado para o e-mail e aparece quando a pessoa se cadastrar. O sistema não envia e-mail de convite no MVP |
+| CLI-Q4 | Convidar quem não tem conta | Revista em 22/10/2026 pela CLI-L1: o sistema envia o link do convite para o contato |
 | CLI-Q5 | Profissional pesquisa e solicita vínculo | Sim, igual ao paciente |
 | CLI-Q6 | Vínculo desativado | Perde o acesso à clínica. Paciente: acompanhamentos suspensos. Profissional: acompanhamentos seguem e precisam ser passados a outro |
 | CLI-Q7 | Excluir clínica | Só sem acompanhamento em aberto; cancela a assinatura e desfaz os vínculos |
@@ -198,6 +235,7 @@ Respondidas por mim em 10/10/2026, a pedido do Lucas. Valem até ele reclamar.
 | CLI-P3 | Filtros da busca | Nome, tag, cidade, UF e especialidade |
 | CLI-P4 | Saída do responsável | Só depois de passar a posse |
 | CLI-P5 | CNPJ e fuso | CNPJ opcional; cada clínica tem um fuso, que nasce no horário de Brasília |
+| CLI-L1 | Paciente sem conta e convite (Lucas, 22/10/2026) | O paciente cadastrado só com nome e contato fica na clínica; o convite é um link enviado pelo sistema por e-mail e WhatsApp, aceito na página do convite, para paciente e para profissional |
 
 ## Critérios de aceite
 
@@ -205,9 +243,9 @@ Cada critério tem um id, e o teste que o cobre cita esse id.
 
 - **CLI-A01** Um convite enviado não cria vínculo; o vínculo só existe depois do aceite.
 - **CLI-A02** Uma solicitação não cria vínculo até ser aprovada por quem tem a permissão.
-- **CLI-A03** Um convite para um e-mail sem conta aparece para a pessoa logo depois de ela
-  se cadastrar com aquele e-mail.
-- **CLI-A04** A resposta de "convite enviado" é a mesma para e-mail com conta e sem conta.
+- **CLI-A03** Quem cria a conta pelo link do convite fica vinculado à clínica ao terminar o
+  cadastro, sem outro passo.
+- **CLI-A04** A resposta de convidar não diz se o contato já tem conta.
 - **CLI-A05** Uma clínica privada não aparece na busca e recusa solicitação.
 - **CLI-A06** Uma clínica não operante não aparece na busca.
 - **CLI-A07** Um profissional sem a permissão de pacientes recebe 403 ao tentar aprovar a
@@ -223,7 +261,15 @@ Cada critério tem um id, e o teste que o cobre cita esse id.
 - **CLI-A13** Excluir uma clínica com acompanhamento ativo é recusado.
 - **CLI-A14** Numa clínica não operante, a equipe recebe erro ao criar exercício, vínculo ou
   acompanhamento, e o paciente continua conseguindo executar.
-- **CLI-A15** O convite aparece para o convidado sem ele recarregar a página.
+- **CLI-A15** O convite aceito aparece para quem convidou sem recarregar a página.
+- **CLI-A16** Um paciente sem conta cadastrado com nome e telefone aparece na lista de
+  Pacientes e na busca da agenda; cadastrar outro com o mesmo telefone reaproveita o
+  primeiro.
+- **CLI-A17** Aceitar o convite com uma conta que já é paciente da clínica funde os dois
+  registros, com os acompanhamentos e as consultas dos dois.
+- **CLI-A18** Uma conta de papel diferente do convite recebe erro ao aceitar.
+- **CLI-A19** Uma falha no envio não desfaz o convite, e o link continua disponível para
+  copiar e reenviar.
 
 ## Situação no código
 

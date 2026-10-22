@@ -4,6 +4,74 @@ Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão.
 
 ### Home do administrador (`features/admin`)
 
+**21/10/2026, segunda rodada (pedido do Lucas):** as Estatísticas entraram na Visão geral
+(`/admin/estatisticas` leva a `/admin`), com os acompanhamentos ativos do sistema em
+destaque (só o número) e as clínicas contadas; nasceram as abas **Clínicas**
+(`/admin/clinicas`: lista com busca e situação, janela com cadastro, contagens, assinatura
+e desativar/reativar, ADM-Q3) e **Receita** (`/admin/receita`: a receita das assinaturas
+por mês, com o `SeletorDeMes`; o Lucas aprovou trazer a receita, que a spec deixava fora do
+MVP). No celular a aba "Visão geral" se chama "Geral" (`curto`). A demo responde tudo
+(`lib/demo/admin.ts`, planos e cobranças de exemplo).
+
+**O backend responde o mesmo contrato** (`modules/admin`, testado em `ClinicasAdminIT`):
+
+- `GET /api/admin/clinicas?busca=&situacao=&pagina=&porPagina=` (`ClinicasAdminService`):
+  cadastro, responsável (o vínculo de dono ativo, por `lateral ... limit 1` para a linha
+  nunca repetir) e as quatro contagens por subconsulta; a busca acha por nome, @tag,
+  cidade, CNPJ ou responsável. Sem nome de paciente nem dado de saúde (ADM-Q2).
+  `criadaEm`, `desativadaEm` e `assinatura` vão nulos, porque o servidor ainda não guarda
+  a data nem tem desativação ou assinaturas, e `gestaoDisponivel: false` faz a janela
+  esconder Desativar e Reativar e dizer por quê. `situacao=DESATIVADA` devolve zero.
+- As estatísticas ganharam `clinicas` (total, ativas, desativadas, profissionais e
+  pacientes com vínculo ativo) e `acompanhamentosAtivos` (situação `ATIVO`, a mesma de
+  `Acompanhamento.isAtivo`). `desativadas` é zero de verdade, e não dado ausente.
+- `GET /api/admin/receita` responde só `{ "disponivel": false }` até existir o módulo de
+  assinaturas (plano 04); a tela troca o bento por uma célula que diz isso.
+
+Falta: desativar e reativar no servidor (migração `desativada_em`, bloqueio de acesso da
+equipe E do paciente, que hoje lê os acompanhamentos sem passar pelo `AcessoClinica`, e
+sair da busca), e a receita de verdade, que depende das assinaturas.
+
+**JDK:** o Lombok do projeto não compila no JDK 27 da máquina; use o 21
+(`JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home`), o mesmo da
+imagem `eclipse-temurin:21-jdk`.
+
+**Desde 21/10/2026 o administrador tem o desenho do painel do profissional** (pedido
+do Lucas: "condizente com o design system, igual à tela do profissional"). O que
+mudou, e vale sobre o resto desta seção onde divergir:
+
+- **A casca É a do painel.** O `AdminLayout` importa os estilos de `PainelProfissional`,
+  `CabecaDoPainel`, `MenuDaClinica` e `AbasDoCelular`, em vez de copiá-los: o cabeçalho
+  com a marca e o retrato, o menu lateral com ícone e palavra (que recolhe, com a mesma
+  chave `clinplay:menu-recolhido`), o conteúdo no meio e, abaixo de 60rem, as cinco áreas
+  em abas embaixo, sem "Mais". Sem trilho ao vivo (`data-trilho-recolhido` fixo), que é
+  do trabalho clínico. Mudou a casca do painel, muda a do admin junto. O `CabecalhoApp`
+  e a barra de abas no topo saíram daqui.
+- **Cinco áreas no menu** (`NAVEGACAO_ADMIN`, com ícone): Visão geral, Usuários,
+  **Conselhos** (saiu da home para `/admin/conselhos`, como cada seção do painel tem a
+  sua), Cupons e Estatísticas. Os cartões de áreas (`AreasAdmin`) e a seção de conselhos
+  da home saíram: quem navega é o menu.
+- **Toda página começa pela `BarraDaAba`**: o título e o console. Em Usuários, a busca
+  e os filtros de papel e situação (`GrupoDeFiltro`) vão ao servidor; a busca espera uma
+  pausa de 300ms na digitação (`useBuscaAdiada`) em vez do botão "Buscar". As ações do
+  console são `Pilula` ("Nova conta", "Novo cupom", "Novo conselho").
+- **As listas são as do painel** (`clinicas/pages/secoes.module.css`): avatar, nome com o
+  dado de baixo, colunas alinhadas pelo cabeçalho padrão e a etiqueta à direita, com o
+  realce que desliza. A linha de Usuários e de Cupons é um BOTÃO que abre a janela do
+  cadastro (`pages/listas.module.css` tira a cara de botão). Excluir um cupom passou para
+  dentro da janela dele, com confirmação no lugar; no conselho, a confirmação continua
+  na linha. As ações da conta, na janela, são pílulas com ícone.
+- **Visão geral e Estatísticas são bento** (`Bento`, `Celula`, `NumeroGrande`, `Numeros`,
+  `Reserva`): as contas com acesso em destaque, a matriz das contas por papel (levando a
+  Usuários), conselhos, cupons, clínicas ("Em breve", dito e não zerado) e os cadastros
+  por mês em `LineChart`. Em Estatísticas, o período fica na célula dos cadastros, com o
+  `DateField` (o `type="date"` saiu daqui e dos formulários de conta e de cupom).
+- **O carregamento tem a forma do que vem**: listas com o `EsqueletoDeLista` (as linhas
+  da lista no poço, pulsando de leve), células com a `Reserva` no tamanho do conteúdo e a
+  janela da conta com o formulário em esqueleto. Nada de "Carregando…" em texto.
+- **A demo responde a administração** (`lib/demo/admin.ts`, ver `demo.md`): é como a
+  tela se vê e se confere sem login.
+
 **A tela foi conferida no tema ESCURO em 09/09/2026, e passou sem uma correção.**
 Ela nasceu na branch `feat/auth-supabase`, que não tinha tema escuro, e só o
 encontrou no merge — o teste existia justamente para descobrir o que quebraria.

@@ -23,11 +23,11 @@ fictícios. O que muda é de onde vêm os dados:
   que roda no navegador e segue o contrato de endpoints dos planos de módulo
   (`GET /api/me/acompanhamentos`, `POST /api/execucoes/concluir`, ...). Quando o
   backend de um módulo existir, as telas não mudam; muda a fonte.
-- Os números (barra, streak, liberação, prazo, adesão) são calculados pela API de
+- Os números (streak, liberação, prazo, adesão) são calculados pela API de
   demonstração a partir do histórico de execuções, com as regras da spec, como o
   servidor fará. A tela continua só exibindo o que o servidor decidiu (regra R10).
 - Uma execução feita na demo é registrada na API de demonstração e tudo reage:
-  o exercício bloqueia até a próxima liberação, a barra anda e a streak sobe.
+  o exercício bloqueia até a próxima liberação, a adesão anda e a streak sobe.
 - Os dados vivem na memória da aba. Recarregar a demo recomeça do zero.
 
 ## Entrada e saída
@@ -55,8 +55,8 @@ execução ainda hoje: a primeira que ela fizer sobe a streak.
 
 | Clínica | Acompanhamento | Profissional | Andamento |
 |---|---|---|---|
-| Clínica Movimento (ortopedia) | Reabilitação do joelho direito | Rafael Moreira | Perto da consulta (daqui a 3 dias), em dia, barra alta |
-| Instituto Respira (respiratória) | Reabilitação pulmonar | Lívia Barros | Atrasada: perdeu os primeiros dias e retomou; barra abaixo da marca de hoje |
+| Clínica Movimento (ortopedia) | Reabilitação do joelho direito | Rafael Moreira | Perto da consulta (daqui a 3 dias), em dia |
+| Instituto Respira (respiratória) | Reabilitação pulmonar | Lívia Barros | Quase em dia: perdeu dias na última semana; adesão de 7 dias entre 60% e 79% |
 | Clínica Equilíbrio (neurofuncional) | Equilíbrio e marcha | Caio Tanaka | Começou há 3 dias, em dia |
 
 - A semana mostra os três estados da streak: num dia ela perdeu prazos no
@@ -91,8 +91,8 @@ Do lado do paciente:
 
 1. **Início:** streak, os exercícios liberados hoje em todas as clínicas (a ação
    principal é fazer um deles) e um cartão por acompanhamento, com clínica,
-   profissional, barra até a consulta com a marca de hoje e a data da consulta.
-2. **Acompanhamento:** clínica, profissional, barra, próxima consulta, as
+   profissional e a data da próxima consulta.
+2. **Acompanhamento:** clínica, profissional, próxima consulta, as
    prescrições com o estado de cada uma e o histórico de execuções.
 3. **Execução:** o minijogo (Bolha ou Dash) com os tempos da prescrição, depois o
    feedback (dificuldade de 0 a 5 e observação).

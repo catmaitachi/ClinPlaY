@@ -1,7 +1,8 @@
+import type { NovaPrescricao, SituacaoDoAcompanhamento } from '../acompanhamentos/types';
+import type { ConviteDto } from '../convites/types';
 import { api, ApiError } from '../../lib/api';
 import type {
   ClinicaPublica,
-  ConsultaDaAgenda,
   DadosDaClinica,
   DetalheDoExercicio,
   DetalheDoProfissional,
@@ -37,20 +38,13 @@ export function marcarFeedbacksComoVistos(ids: string[]) {
   return Promise.all(ids.map((id) => api<void>(`/api/feedbacks/${id}/visto`, { method: 'POST' })));
 }
 
-export function marcarConsulta(clinicaId: string, pedido: { pacienteVinculoId: string; data: string; hora: string }) {
-  return api<ConsultaDaAgenda>(`/api/clinicas/${clinicaId}/agenda/consultas`, { method: 'POST', body: pedido });
-}
-
-/** Os pacientes ativos da clínica, para escolher a quem propor um acompanhamento. */
-export const caminhoDosPacientesParaAcompanhar = (clinicaId: string) => `/api/clinicas/${clinicaId}/pacientes-para-acompanhar`;
-
-/** `preco` em reais, opcional (PAG-01): só com a conta de recebimento conectada (PAG-A02). */
-export function proporAcompanhamento(clinicaId: string, proposta: { pacienteVinculoId: string; titulo: string; preco?: number | null }) {
-  return api<{ id: string }>(`/api/clinicas/${clinicaId}/acompanhamentos`, { method: 'POST', body: proposta });
-}
-
-export function convidar(clinicaId: string, convite: { email: string; papel: 'PACIENTE' | 'PROFISSIONAL' }) {
-  return api<{ email: string; expiraEm: string }>(`/api/clinicas/${clinicaId}/convites`, { method: 'POST', body: convite });
+/**
+ * Criar o acompanhamento numa vez só, com os exercícios (ACO-L1). O paciente é um da
+ * clínica (`pacienteVinculoId`, com ou sem conta) ou alguém novo (`novoPaciente`). `preco`
+ * em reais, opcional (PAG-01): só com a conta de recebimento conectada (PAG-A02).
+ */
+export function criarAcompanhamento(clinicaId: string, novo: NovoAcompanhamento) {
+  return api<AcompanhamentoCriado>(`/api/clinicas/${clinicaId}/acompanhamentos`, { method: 'POST', body: novo });
 }
 
 export function criarClinica(nova: NovaClinica) {
@@ -93,3 +87,14 @@ export function mensagemDeErro(erro: unknown): string {
   if (erro instanceof ApiError) return erro.message;
   return 'Não foi possível falar com o servidor. Tente de novo em instantes.';
 }
+
+export type NovoAcompanhamento = {
+  pacienteVinculoId?: string;
+  novoPaciente?: { nome: string; telefone?: string; email?: string };
+  titulo: string;
+  preco?: number | null;
+  prescricoes: NovaPrescricao[];
+};
+
+/** O que aconteceu ao criar: começou, espera o pagamento, ou espera o paciente entrar (com o convite). */
+export type AcompanhamentoCriado = { id: string; situacao: SituacaoDoAcompanhamento; convite: ConviteDto | null };

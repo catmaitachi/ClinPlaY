@@ -9,6 +9,7 @@ import { ApiError } from '../../../../lib/api';
 import { validar } from '../../../../lib/minijogos/limites';
 import { ACOES_PADRAO, type CampoDeTempo, type ConfiguracaoDeTempos } from '../../../../lib/minijogos/roteiro';
 import { CelularDaPrevia, MoldeDoExercicio, OrientacaoDoExercicio } from '../../../clinicas/components/MoldeDoExercicio/MoldeDoExercicio';
+import { CampoDaPosicao } from '../../../clinicas/components/CampoDaPosicao/CampoDaPosicao';
 import { CamposDasAcoes } from '../../../clinicas/components/CamposDasAcoes/CamposDasAcoes';
 import { PreviaDoExercicio } from '../../../clinicas/components/PreviaDoExercicio/PreviaDoExercicio';
 import { VideoDoExercicio } from '../../../clinicas/components/VideoDoExercicio/VideoDoExercicio';
@@ -16,7 +17,7 @@ import type { ExercicioDaBiblioteca } from '../../../clinicas/types';
 import { metadadosDe } from '../../../minijogo/catalogo';
 import { adicionarPrescricao, alterarPrescricao, mensagemDeErro } from '../../api';
 import { duracaoAproximada } from '../../formato';
-import type { AcompanhamentoDto, EdicaoDePrescricao, PrescricaoDto } from '../../types';
+import type { AcompanhamentoDto, EdicaoDePrescricao, NovaPrescricao, PrescricaoDto } from '../../types';
 import styles from './FormularioDePrescricao.module.css';
 
 const TEMPOS: Array<{ campo: CampoDeTempo; rotulo: string; dica?: string }> = [
@@ -27,9 +28,14 @@ const TEMPOS: Array<{ campo: CampoDeTempo; rotulo: string; dica?: string }> = [
   { campo: 'descanso', rotulo: 'Descanso', dica: '· s' },
 ];
 
-type Props = { aoSalvar: (a: AcompanhamentoDto) => void; aoCancelar: () => void } & (
-  | { modo: 'ajustar'; prescricao: PrescricaoDto }
-  | { modo: 'adicionar'; acompanhamentoId: string; biblioteca: readonly ExercicioDaBiblioteca[] }
+type Props = { aoCancelar: () => void } & (
+  | { modo: 'ajustar'; prescricao: PrescricaoDto; aoSalvar: (a: AcompanhamentoDto) => void }
+  | { modo: 'adicionar'; acompanhamentoId: string; biblioteca: readonly ExercicioDaBiblioteca[]; aoSalvar: (a: AcompanhamentoDto) => void }
+  /**
+   * Na criação do acompanhamento (ACO-L1): nada vai ao servidor aqui; o exercício entra na
+   * lista do formulário de criar, que manda tudo junto. `inicial` reabre um da lista.
+   */
+  | { modo: 'rascunho'; biblioteca: readonly ExercicioDaBiblioteca[]; inicial?: NovaPrescricao; aoGuardar: (p: NovaPrescricao) => void }
 );
 
 /**
@@ -51,8 +57,11 @@ export function FormularioDePrescricao(props: Props) {
           config: props.prescricao.config,
           acoes: props.prescricao.acoes,
           intervaloDias: props.prescricao.intervaloDias,
+          posicao: props.prescricao.posicao,
         }
-      : { exercicioId: '', objetivo: null, config: { series: 2, repeticoes: 6, ida: 3, volta: 3, descanso: 15 }, acoes: ACOES_PADRAO, intervaloDias: 1 };
+      : props.modo === 'rascunho' && props.inicial
+        ? props.inicial
+        : { exercicioId: '', objetivo: null, config: { series: 2, repeticoes: 6, ida: 3, volta: 3, descanso: 15 }, acoes: ACOES_PADRAO, intervaloDias: 1, posicao: null };
   const [dados, setDados] = useState(inicial);
   const [campos, setCampos] = useState<Record<string, string>>({});
   const acao = useAcao((erro) => {
@@ -61,15 +70,25 @@ export function FormularioDePrescricao(props: Props) {
   });
 
   function escolherExercicio(id: string) {
-    if (props.modo !== 'adicionar') return;
+    if (props.modo === 'ajustar') return;
     const e = props.biblioteca.find((x) => x.id === id);
-    setDados((d) => (e ? { ...d, exercicioId: id, config: e.tempos, acoes: e.acoes, intervaloDias: e.intervaloDias } : { ...d, exercicioId: id }));
+    setDados((d) => (e ? { ...d, exercicioId: id, config: e.tempos, acoes: e.acoes, intervaloDias: e.intervaloDias, posicao: e.posicao } : { ...d, exercicioId: id }));
   }
 
   async function enviar(ev: FormEvent) {
     ev.preventDefault();
     setCampos({});
-    const corpo = { objetivo: dados.objetivo?.trim() || null, config: dados.config, acoes: dados.acoes, intervaloDias: dados.intervaloDias };
+    const corpo = { objetivo: dados.objetivo?.trim() || null, config: dados.config, acoes: dados.acoes, intervaloDias: dados.intervaloDias, posicao: dados.posicao };
+    if (props.modo === 'rascunho') {
+      // O servidor confere tudo ao criar; aqui só os tempos, para a lista não guardar o impossível.
+      const errosDosTempos = validar(dados.config);
+      if (Object.keys(errosDosTempos).length > 0) {
+        setCampos(errosDosTempos as Record<string, string>);
+        return;
+      }
+      props.aoGuardar({ ...corpo, exercicioId: dados.exercicioId });
+      return;
+    }
     const r = await acao.executar(
       () => (props.modo === 'ajustar' ? alterarPrescricao(props.prescricao.id, corpo) : adicionarPrescricao(props.acompanhamentoId, { ...corpo, exercicioId: dados.exercicioId })),
       '',
@@ -81,7 +100,7 @@ export function FormularioDePrescricao(props: Props) {
   const numero = (valor: string) => (valor === '' ? Number.NaN : Number(valor));
   const setTempo = (campo: CampoDeTempo, valor: string) => setDados((d) => ({ ...d, config: { ...d.config, [campo]: numero(valor) } as ConfiguracaoDeTempos }));
   const temposValidos = Object.keys(validar(dados.config)).length === 0;
-  const escolhido = props.modo === 'adicionar' && props.biblioteca.find((e) => e.id === dados.exercicioId);
+  const escolhido = props.modo !== 'ajustar' && props.biblioteca.find((e) => e.id === dados.exercicioId);
   const prontoParaEnviar = props.modo === 'ajustar' || Boolean(dados.exercicioId);
   const minijogo = props.modo === 'ajustar' ? props.prescricao.minijogo : escolhido ? escolhido.minijogo : null;
   // Nome vazio vale o padrão, como no servidor: a prévia mostra o que o paciente vai ler.
@@ -102,7 +121,7 @@ export function FormularioDePrescricao(props: Props) {
         nivel={3}
         metades
         topo={
-          props.modo === 'adicionar' && (
+          props.modo !== 'ajustar' && (
             <div className={styles.largo}>
               <SelectField
                 label="Exercício"
@@ -118,7 +137,16 @@ export function FormularioDePrescricao(props: Props) {
           )
         }
         video={props.modo === 'ajustar' && <VideoDoExercicio nome={props.prescricao.exercicio.nome} video={props.prescricao.exercicio.video} />}
-        orientacao={props.modo === 'ajustar' && <OrientacaoDoExercicio nivel={3} instrucoes={props.prescricao.exercicio.instrucoes} cuidados={props.prescricao.exercicio.cuidados} />}
+        // A posição mora com o que o paciente lê (como no formulário do exercício), não nos ajustes;
+        // ao adicionar, ela só aparece depois de escolher o exercício, que traz a recomendada.
+        orientacao={
+          (props.modo === 'ajustar' || dados.exercicioId) && (
+            <>
+              {props.modo === 'ajustar' && <OrientacaoDoExercicio nivel={3} instrucoes={props.prescricao.exercicio.instrucoes} cuidados={props.prescricao.exercicio.cuidados} />}
+              <CampoDaPosicao posicao={dados.posicao} aoMudar={(posicao) => setDados((d) => ({ ...d, posicao }))} erro={campos.posicao} />
+            </>
+          )
+        }
         ajustes={
           <>
             <div className={styles.largo}>
@@ -151,7 +179,7 @@ export function FormularioDePrescricao(props: Props) {
               ))}
               <div className={styles.campo}>
                 <TextField
-                  label="Intervalo"
+                  label="Frequência"
                   hint="· dias"
                   type="number"
                   inputMode="numeric"
@@ -173,10 +201,18 @@ export function FormularioDePrescricao(props: Props) {
             {acao.erro && Object.keys(campos).length === 0 && <Callout tom="erro">{acao.erro}</Callout>}
             <AcoesDoDialogo>
               <Button type="button" variant="link" inline onClick={props.aoCancelar} disabled={acao.enviando}>
-                Cancelar
+                {props.modo === 'rascunho' ? 'Voltar à lista' : 'Cancelar'}
               </Button>
               <Button type="submit" variant="primary" size="sm" inline disabled={acao.enviando || !prontoParaEnviar}>
-                {acao.enviando ? 'Salvando…' : props.modo === 'ajustar' ? 'Salvar ajuste' : 'Adicionar ao acompanhamento'}
+                {acao.enviando
+                  ? 'Salvando…'
+                  : props.modo === 'ajustar'
+                    ? 'Salvar ajuste'
+                    : props.modo === 'rascunho'
+                      ? props.inicial
+                        ? 'Salvar na lista'
+                        : 'Pôr na lista'
+                      : 'Adicionar ao acompanhamento'}
               </Button>
             </AcoesDoDialogo>
           </>

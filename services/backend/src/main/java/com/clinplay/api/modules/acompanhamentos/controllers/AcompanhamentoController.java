@@ -24,21 +24,19 @@ import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.StreakDt
 import com.clinplay.api.modules.acompanhamentos.services.AcompanhamentoService;
 import com.clinplay.api.modules.acompanhamentos.services.AcompanhamentoService.NovoTitulo;
 import com.clinplay.api.modules.acompanhamentos.services.AcompanhamentoService.PedidoDePrescricao;
-import com.clinplay.api.modules.acompanhamentos.services.AcompanhamentoService.Proposta;
+import com.clinplay.api.modules.acompanhamentos.services.AcompanhamentoService.Criado;
+import com.clinplay.api.modules.acompanhamentos.services.AcompanhamentoService.NovoAcompanhamento;
 import com.clinplay.api.modules.acompanhamentos.services.ExecucaoService;
 import com.clinplay.api.modules.acompanhamentos.services.ExecucaoService.Feedback;
 import com.clinplay.api.modules.acompanhamentos.services.ExecucaoService.PedidoDeConclusao;
-import com.clinplay.api.modules.agenda.services.AgendaService;
-import com.clinplay.api.modules.agenda.services.AgendaService.PedidoDeConsulta;
 import com.clinplay.api.modules.auth.UsuarioAutenticado;
-import com.clinplay.api.modules.clinicas.dtos.PainelDtos.ConsultaDaAgenda;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.PacienteParaAcompanhar;
 import com.clinplay.api.modules.engajamento.services.StreakService;
 
 import lombok.RequiredArgsConstructor;
 
 /**
- * As rotas de acompanhamento, execução e agenda de {@code features/acompanhamentos/api.ts} e
+ * As rotas de acompanhamento e execução de {@code features/acompanhamentos/api.ts} e
  * {@code features/clinicas/api.ts}. O acompanhamento tem um endereço só,
  * {@code /api/acompanhamentos/{id}}, para o profissional e para o paciente: quem pede decide
  * o que vem e o que pode.
@@ -49,7 +47,6 @@ public class AcompanhamentoController {
 
     private final AcompanhamentoService acompanhamentos;
     private final ExecucaoService execucoes;
-    private final AgendaService agenda;
     private final StreakService streak;
 
     /* ---- O paciente ---- */
@@ -62,16 +59,6 @@ public class AcompanhamentoController {
     @GetMapping("/api/me/streak")
     StreakDto minhaSequencia(@AuthenticationPrincipal Jwt jwt) {
         return streak.doPaciente(UsuarioAutenticado.id(jwt));
-    }
-
-    @PostMapping("/api/acompanhamentos/{id}/aceitar")
-    AcompanhamentoDto aceitar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
-        return acompanhamentos.aceitar(UsuarioAutenticado.id(jwt), id);
-    }
-
-    @PostMapping("/api/acompanhamentos/{id}/recusar")
-    AcompanhamentoDto recusar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
-        return acompanhamentos.recusar(UsuarioAutenticado.id(jwt), id);
     }
 
     @PostMapping("/api/prescricoes/{id}/execucoes/iniciar")
@@ -101,9 +88,9 @@ public class AcompanhamentoController {
 
     @PostMapping("/api/clinicas/{clinicaId}/acompanhamentos")
     @ResponseStatus(HttpStatus.CREATED)
-    Map<String, String> propor(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId,
-            @RequestBody(required = false) Proposta proposta) {
-        return acompanhamentos.propor(clinicaId, UsuarioAutenticado.id(jwt), proposta);
+    Criado criar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId,
+            @RequestBody(required = false) NovoAcompanhamento pedido) {
+        return acompanhamentos.criar(clinicaId, UsuarioAutenticado.id(jwt), pedido);
     }
 
     @GetMapping("/api/clinicas/{clinicaId}/pacientes-para-acompanhar")
@@ -132,18 +119,6 @@ public class AcompanhamentoController {
     @PostMapping("/api/acompanhamentos/{id}/finalizar")
     AcompanhamentoDto finalizar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return acompanhamentos.finalizar(UsuarioAutenticado.id(jwt), id);
-    }
-
-    @PutMapping("/api/acompanhamentos/{id}/consulta")
-    AcompanhamentoDto consulta(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
-            @RequestBody(required = false) PedidoDeConsulta pedido) {
-        return agenda.alterar(UsuarioAutenticado.id(jwt), id, pedido);
-    }
-
-    @PostMapping("/api/clinicas/{clinicaId}/agenda/consultas")
-    ConsultaDaAgenda marcar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId,
-            @RequestBody(required = false) PedidoDeConsulta pedido) {
-        return agenda.marcar(clinicaId, UsuarioAutenticado.id(jwt), pedido);
     }
 
     @GetMapping("/api/acompanhamentos/{id}/graficos")

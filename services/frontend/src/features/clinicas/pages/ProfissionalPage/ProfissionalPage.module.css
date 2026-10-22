@@ -1,0 +1,23 @@
+/* As áreas do bento do profissional: os dois números e os dados em cima; embaixo,
+   as permissões e os acompanhamentos de ponta a ponta (as permissões em duas
+   colunas, pela largura da célula). */
+@container bento (min-width: 30rem) {
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'ativos          desde'
+      'dados           dados'
+      'permissoes      permissoes'
+      'acompanhamentos acompanhamentos';
+  }
+}
+
+@container bento (min-width: 46rem) {
+  .areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'ativos          desde           dados'
+      'permissoes      permissoes      permissoes'
+      'acompanhamentos acompanhamentos acompanhamentos';
+  }
+}

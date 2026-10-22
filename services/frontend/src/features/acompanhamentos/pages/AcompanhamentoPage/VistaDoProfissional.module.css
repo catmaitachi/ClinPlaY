@@ -1,41 +1,17 @@
-/* A visão geral num quadro de leitura só (fio fino, sem relevo): a barra até a
-   consulta e a adesão lado a lado quando cabem, separadas por um fio; estreito,
-   uma embaixo da outra. */
-.visao {
-  container: visao / inline-size;
-  padding: var(--cp-space-5);
-  border: 1px solid var(--cp-border-soft);
-  border-radius: var(--cp-radius-2xl);
-}
-
-.linha {
+/* As células do profissional: a consulta, que dá a altura toda à barra para ela
+   descer à base, e a adesão em linha baixa, com o rótulo no mesmo tom do "Até a
+   consulta" ao lado. */
+.consulta {
   display: grid;
-  gap: var(--cp-space-5);
+  height: 100%;
 }
 
-@container visao (min-width: 40rem) {
-  .linha {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--cp-space-6);
-  }
-
-  .metade + .metade {
-    padding-left: var(--cp-space-6);
-    border-left: 1px solid var(--cp-border-soft);
-  }
-}
-
-.metade {
+.adesao {
   display: grid;
   align-content: start;
   gap: var(--cp-space-3);
   margin: 0;
   min-width: 0;
-}
-
-/* A metade da consulta dá a altura toda ao bloco, para a barra descer à base. */
-.consulta {
-  align-content: stretch;
 }
 
 .rotulo {
@@ -52,27 +28,6 @@
   background: var(--cp-bg-sunken);
 }
 
-.secao {
-  display: grid;
-  gap: var(--cp-space-3);
-}
-
-.cabecaDaSecao {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--cp-space-2) var(--cp-space-4);
-}
-
-.subtitulo {
-  margin: 0;
-  font-size: var(--cp-step-2);
-  line-height: var(--cp-leading-2);
-  letter-spacing: var(--cp-tracking-2);
-  font-weight: 800;
-}
-
 .contagem {
   font-family: var(--cp-font-body);
   font-size: var(--cp-step-0);
@@ -80,4 +35,3 @@
   color: var(--cp-text-soft);
   font-variant-numeric: tabular-nums;
 }
-

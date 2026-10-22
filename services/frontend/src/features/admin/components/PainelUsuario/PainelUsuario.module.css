@@ -3,3 +3,29 @@
 .acoes { composes: acoes from "../../admin.module.css"; }
 .perigo { composes: perigo from "../../admin.module.css"; }
 .confirmacao { composes: confirmacao from "../../admin.module.css"; }
+
+/* O formulário em esqueleto: seis campos no poço, em grade como os de verdade. */
+.esqueleto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--cp-space-5) var(--cp-space-4);
+}
+
+.esqueleto span {
+  display: block;
+  height: 4.25rem;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .esqueleto span {
+    animation: pulsar-campo 1.6s var(--cp-ease-out) infinite alternate both;
+  }
+}
+
+@keyframes pulsar-campo {
+  to {
+    opacity: 0.55;
+  }
+}

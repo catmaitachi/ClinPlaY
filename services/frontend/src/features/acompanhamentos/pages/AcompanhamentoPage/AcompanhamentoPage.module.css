@@ -35,26 +35,6 @@
   color: var(--cp-primary-text);
 }
 
-.bloco {
-  padding: var(--cp-space-5);
-  border-radius: var(--cp-radius-2xl);
-  background: var(--cp-bg);
-  border: 1px solid var(--cp-border-soft);
-}
-
-.secao {
-  display: grid;
-  gap: var(--cp-space-4);
-}
-
-.subtitulo {
-  margin: 0;
-  font-size: var(--cp-step-2);
-  line-height: var(--cp-leading-2);
-  letter-spacing: var(--cp-tracking-2);
-  font-weight: 800;
-}
-
 .prescricoes {
   display: grid;
   gap: var(--cp-space-3);
@@ -109,12 +89,16 @@
 
 .prescricaoCabeca {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--cp-space-3);
+  gap: var(--cp-space-2) var(--cp-space-3);
 }
 
+/* O nome pede ao menos 10rem antes de dividir a linha com o estado: espremido, ele
+   quebrava palavra por palavra ("Ponte / de / glúteo"); assim o estado desce. */
 .prescricaoNome {
+  flex: 1 1 10rem;
   font-weight: 700;
   color: var(--cp-ink);
 }
@@ -161,4 +145,45 @@
   border-radius: var(--cp-radius-2xl);
   background: var(--cp-bg);
   box-shadow: var(--cp-neu-inset);
+}
+
+/* As áreas do bento do profissional: a consulta e a adesão lado a lado e os
+   exercícios de ponta a ponta; com preço, o pagamento abre a página. Até 46rem,
+   uma coluna. A paciente não leva áreas: as células dela ficam em pilha. */
+@container bento (min-width: 30rem) {
+  .areas,
+  .areasComPagamento {
+    grid-template-areas:
+      'pagamento'
+      'consulta'
+      'adesao'
+      'exercicios';
+  }
+
+  .areas {
+    grid-template-areas:
+      'consulta'
+      'adesao'
+      'exercicios';
+  }
+}
+
+@container bento (min-width: 46rem) {
+  .areas,
+  .areasComPagamento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .areas {
+    grid-template-areas:
+      'consulta   adesao'
+      'exercicios exercicios';
+  }
+
+  .areasComPagamento {
+    grid-template-areas:
+      'pagamento  pagamento'
+      'consulta   adesao'
+      'exercicios exercicios';
+  }
 }

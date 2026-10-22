@@ -1,0 +1,47 @@
+/* O selo é flat (só se lê): verde de etiqueta quando confirmado, neutro quando não. */
+.selo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  padding: 0.1rem var(--cp-space-2);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.selo[data-tom='ok'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.janela {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.frase {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--cp-text);
+}
+
+.campo {
+  display: grid;
+  gap: var(--cp-space-1);
+  max-width: 14rem;
+}
+
+/* Os seis dígitos espaçados e em números de mesma largura: lê-se o código, não uma palavra. */
+.campo input {
+  font-size: var(--cp-step-2);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3em;
+}
+
+.erro {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-danger-text);
+}

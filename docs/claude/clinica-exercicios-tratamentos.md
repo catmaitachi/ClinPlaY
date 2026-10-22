@@ -71,10 +71,11 @@ As duas pedem consentimento dos dois lados por caminhos diferentes, e as duas pa
 pelo `Vinculador`, a única porta que põe alguém numa clínica. Entrar por convite com um
 pedido aberto encerra o pedido como aprovado.
 
-**Não existe e-mail de convite enviado pelo servidor.** O Spring só envia os e-mails do
-próprio Supabase Auth (convite de conta nova e recuperação); e-mail próprio exigiria
-SMTP. O "Enviar por e-mail" da tela abre o cliente de e-mail de quem convida (`mailto:`)
-com o link no texto.
+**Revisto em 22/10/2026 (CLI-L1): o convite é enviado pelo sistema**, pelo serviço genérico
+de mensagens (e-mail e WhatsApp), para o contato que quem convidou informou, e o convite de
+paciente aponta para um paciente da clínica sem conta. Tudo sobre isso está em
+`docs/claude/convites.md`; o que vem abaixo sobre o convite "no modelo do Discord" é a
+origem do código.
 
 ### Exercícios: biblioteca e propostas na mesma tabela
 
@@ -102,6 +103,23 @@ Vídeo é **link externo** (decisão do time; o upload pediria bucket e o plano 
 Supabase limita arquivo a 50 MB). Excluir um exercício tira-o do plano de todo
 tratamento (cascata em `prescricoes.exercicio_id`), e por isso o detalhe traz
 `tratamentosAtivos` (em andamento) para a zona de exclusão avisar antes.
+
+
+**Posição do exercício (22/10/2026).** Duas colunas, `posicao` (o nome) e
+`posicao_icone` (V12), e no contrato `posicao: { nome, icone } | null`. As três
+prontas (Deitado, Sentado, Em pé) moram em `features/clinicas/posicoes.ts` e não
+têm nada de especial no banco: "Outra" é só um nome escrito com um dos 7 ícones.
+O ícone é lista FECHADA, conferida no `BibliotecaService.ICONES_DE_POSICAO`, porque
+é glifo da fonte do Material Symbols: nome fora do `icon_names` do `index.html`
+aparece escrito na tela. Ícone novo entra nos três lugares (servidor, `posicoes.ts`,
+`index.html` + `nomes.ts`). Opcional: os exercícios antigos ficam sem posição, e na
+tela do exercício ela é uma célula própria (`NumeroGrande`), ao lado do vídeo, no
+alto da coluna dos ajustes. A prescrição COPIA a posição ao prescrever (colunas
+iguais em `prescricoes`), como os tempos, e o Ajustar troca só para aquele paciente;
+a receita do acompanhamento ganha a linha "Posição" (ícone e nome) e a lista do
+paciente mostra a posição antes do minijogo. Nos dois formulários o campo mora com
+o que o paciente lê (instruções e cuidados), e não nos ajustes. No mesmo dia o rótulo "Intervalo"
+virou "Frequência" em todas as telas; o campo continua `intervaloDias`.
 
 ### O tratamento é do VÍNCULO, e por isso sair da clínica espera
 
@@ -191,7 +209,9 @@ vazio e poderia apagar o que a pessoa já digitou).
 biblioteca" vivem dentro do `<form>` do tratamento, e formulário aninhado é HTML
 inválido: a busca dispara por botão e pelo Enter interceptado, nunca por `submit`.
 
-**Convite que sobrevive ao login.** Todo login, cadastro e confirmação de e-mail termina
+**Convite que sobrevive ao login** (histórico: o mecanismo de hoje está em
+`docs/claude/convites.md`, com o código em `localStorage` e o desvio no `ProtectedRoute`).
+Todo login, cadastro e confirmação de e-mail termina
 no `/dashboard`, não no link aberto antes. A rota-mãe `LembrarConvite` fica FORA do
 `ProtectedRoute` e anota o código na ABA (`sessionStorage`, não `localStorage`: num
 computador compartilhado o convite não segue a próxima pessoa). Ela só anota quando o
@@ -284,16 +304,18 @@ executável; o servidor é a mesma coisa contra o banco. Plano:
   os seis jogos antigos e os tempos fracionários saíram, convertidos e presos nos limites.
   V7: o acompanhamento ganhou título e situação (os antigos viraram `ATIVO` ou
   `FINALIZADO` pela progressão, sem situação nula), as consultas e as execuções.
-- **As regras de intervalo, barra e sequência são as da demo, portadas para Java**
+- **As regras de intervalo, adesão e sequência são as da demo, portadas para Java**
+  (desde 21/10/2026 a barra até a consulta saiu e `Barra.adesaoDaSemana` é a adesão
+  dos últimos 7 dias, ENG-L1; `adesaoDaSemana` em `lib/demo/regras/barra.ts`)
   (`engajamento.regras`: `LinhaDoTempo`, `Barra`, `Streak`), com os MESMOS casos de teste
   de `lib/demo/regras/regras.test.ts` em `RegrasDoEngajamentoTest`. Mexeu numa, mexa na
   outra e rode os dois testes.
-- **O ciclo do Isaias entrou aqui** (commit `816ea16` do repositório da disciplina):
-  propor nasce `PROPOSTO`, o paciente aceita ou recusa (`POST /api/acompanhamentos/{id}/aceitar|recusar`),
-  e o aceite com preço cria a cobrança na mesma transação, pela porta
-  `CobrancaDoAcompanhamento`, implementada em `pagamentos` pelo Mercado Pago
-  (`pagamentos.md`); sem conta de recebimento conectada, o preço é recusado (PAG-A02). Aceitar leva o início do
-  acompanhamento e das prescrições já adicionadas para o dia do aceite.
+- **O ciclo mudou em 22/10/2026 (ACO-L1)**: não há mais proposta nem aceite. O
+  profissional cria com os exercícios; com conta, começa hoje (`comecarOuEsperar`) ou
+  espera o pagamento; sem conta, `AGUARDANDO_PACIENTE` até o convite ser aceito. A
+  cobrança nasce no "Pagar" do paciente. Ver `docs/claude/convites.md` e `pagamentos.md`;
+  sem conta de recebimento conectada, o preço continua recusado (PAG-A02). Começar leva o
+  início do acompanhamento e das prescrições para o dia em que ele fica ativo.
 - **Permissões no contrato**: `cargo { responsavel, permissoes[] }`. O responsável não se
   edita por ninguém, ninguém edita a si mesmo, e só o responsável dá e tira a de
   profissionais. Isso cobre as três travas de escalada da branch sem a passagem de posse,
@@ -309,12 +331,13 @@ executável; o servidor é a mesma coisa contra o banco. Plano:
 
 Vieram do Lucas Aguiar (commit `380d992` do repositório da disciplina), com o ajuste do
 Isaias para o ciclo (`14dc58b`): `GET /api/clinicas/{id}/estatisticas`, da permissão de
-clínica, contadas a cada pedido e tipadas (`EstatisticasDaClinica`). Na tela, item
-**Estatísticas** no menu, ao lado de Clínica e com a mesma permissão, no molde dos detalhes.
+clínica, contadas a cada pedido e tipadas (`EstatisticasDaClinica`). Na tela, desde
+21/10/2026 elas moram na aba **Clínica** (ver "A aba Clínica junta os dados e as
+estatísticas" em `painel-profissional.md`); o item Estatísticas saiu do menu.
 
 Duas trocas para o nosso modelo, porque as colunas que ele contava não são mais as que o
-produto usa: a **progressão média** virou **adesão média** (a média das barras dos
-ativos), e o **retorno vencido** virou **falta marcar a consulta** (a consulta passou e
+produto usa: a **progressão média** virou **adesão média** (a média da adesão de 7 dias
+dos ativos, desde 21/10/2026), e o **retorno vencido** virou **falta marcar a consulta** (a consulta passou e
 nenhuma outra foi marcada). "Iniciado" é o que começou de fato: ativo ou finalizado. As
 contagens de pedidos pendentes seguem a permissão da lista que contam e vêm nulas para
 quem não as aprova. A demo responde a mesma rota com as mesmas contas.

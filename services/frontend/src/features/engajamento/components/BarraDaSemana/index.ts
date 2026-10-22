@@ -1,0 +1,1 @@
+export { BarraDaSemana } from './BarraDaSemana';

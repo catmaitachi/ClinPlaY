@@ -29,12 +29,15 @@
   display: flex;
   align-items: center;
   gap: var(--cp-space-3);
-  min-height: 2.875rem;
+  /* 42px de linha e o alvo de 44px pelo ::after (21/10/2026, pedido do Lucas: o
+     menu estava grande; no degrau -1 ficou pequeno). O texto entre os degraus -1 e
+     0, a média dos dois tokens. */
+  min-height: 2.625rem;
   padding: 0 var(--cp-space-3);
   border-radius: var(--cp-radius-md);
   color: var(--cp-text);
-  font-weight: 700;
-  font-size: var(--cp-step-0);
+  font-weight: 600;
+  font-size: calc((var(--cp-step--1) + var(--cp-step-0)) / 2);
   text-decoration: none;
   transition: background var(--cp-dur-fast) var(--cp-ease-out), color var(--cp-dur-fast) var(--cp-ease-out);
 }
@@ -44,11 +47,19 @@
   color: var(--cp-text-soft);
 }
 
+/* O alvo de toque de 44px: 1px a mais em cima e embaixo, no vão entre os itens. */
+.item::after {
+  content: '';
+  position: absolute;
+  inset: -1px 0;
+}
+
 /* O ativo afunda no poço e o ícone se preenche: é a área que recebeu a escolha. */
 .item[aria-current='page'] {
   background: var(--cp-bg-sunken);
   box-shadow: var(--cp-neu-inset);
   color: var(--cp-ink);
+  font-weight: 700;
 }
 
 .item[aria-current='page'] .icone {
@@ -88,13 +99,13 @@
   display: grid;
   flex: none;
   place-items: center;
-  min-width: 1.5rem;
-  height: 1.5rem;
-  padding-inline: var(--cp-space-2);
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding-inline: var(--cp-space-1);
   border-radius: var(--cp-radius-pill);
   background: var(--cp-primary-deep);
   color: var(--cp-surface);
-  font-size: var(--cp-step--1);
+  font-size: var(--cp-step--2);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

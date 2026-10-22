@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
+import { conviteGuardado } from '../features/convites/pendente';
 import { Button } from '../components/ui/Button/Button';
 import { Callout } from '../components/ui/Callout/Callout';
 import { useAuth } from '../features/auth/useAuth';
@@ -90,6 +91,11 @@ export function ProtectedRoute() {
   if (usuario.desabilitadoEm && usuario.status !== 'BLOQUEADO') return <Navigate to="/conta-desabilitada" replace />;
 
   if (usuario.status !== 'ATIVO') return <Navigate to="/conta-em-analise" replace />;
+
+  /* Quem abriu um convite antes de ter sessão volta para ele ao fim do cadastro ou do
+     login, que terminam todos em `/dashboard` (CLI-A03): a página do convite aceita. */
+  const convite = conviteGuardado();
+  if (convite) return <Navigate to={`/convite/${encodeURIComponent(convite)}`} replace />;
 
   return <Outlet />;
 }

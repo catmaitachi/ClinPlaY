@@ -5,7 +5,7 @@ import { marcarFeedbacksComoVistos, mensagemDeErro } from '../../api';
 import { motivoDeAtencao } from '../../atencao';
 import type { AcompanhamentoNaClinica } from '../../types';
 import { FeedbacksNovos } from '../FeedbacksNovos/FeedbacksNovos';
-import { MarcarConsulta } from '../MarcarConsulta/MarcarConsulta';
+import { FormularioDeConsulta } from '../../../agenda/components/FormularioDeConsulta/FormularioDeConsulta';
 import styles from './AcaoDoAcompanhamento.module.css';
 
 export type PainelDaLinha = 'feedback' | 'consulta' | null;
@@ -22,6 +22,8 @@ type Props = {
   aoAtualizar: () => void;
   /** Na lista da equipe a ação é de quem conduz: não há botão. */
   daEquipe?: boolean;
+  /** Texto sublinhado em vez de botão em relevo: a ficha da semana, onde a ação divide o meio com duas linhas de texto. */
+  comoLink?: boolean;
   className?: string;
 };
 
@@ -31,7 +33,7 @@ type Props = {
  * lista é pop-up). Sem ação, não desenha nada. Mora fora da linha para qualquer
  * desenho da lista (linha, cartão, tabela) usar a mesma ação.
  */
-export function AcaoDoAcompanhamento({ a, clinicaId, hoje, aberto, aoAbrir, aoConcluir, aoAtualizar, daEquipe = false, className }: Props) {
+export function AcaoDoAcompanhamento({ a, clinicaId, hoje, aberto, aoAbrir, aoConcluir, aoAtualizar, daEquipe = false, comoLink = false, className }: Props) {
   const motivo = daEquipe ? null : motivoDeAtencao(a);
   const vistos = useAcao(mensagemDeErro);
   const acao: { painel: Exclude<PainelDaLinha, null>; rotulo: string; icone: 'chat' | 'event_available' } | null =
@@ -51,8 +53,8 @@ export function AcaoDoAcompanhamento({ a, clinicaId, hoje, aberto, aoAbrir, aoCo
 
   return (
     <>
-      <button type="button" className={[styles.botao, className].filter(Boolean).join(' ')} aria-haspopup="dialog" onClick={() => aoAbrir(acao.painel)}>
-        <Simbolo nome={acao.icone} tamanho={1.05} />
+      <button type="button" className={[comoLink ? styles.link : styles.botao, className].filter(Boolean).join(' ')} aria-haspopup="dialog" onClick={() => aoAbrir(acao.painel)}>
+        {!comoLink && <Simbolo nome={acao.icone} tamanho={1.05} />}
         {acao.rotulo}
       </button>
       <Dialogo
@@ -63,7 +65,13 @@ export function AcaoDoAcompanhamento({ a, clinicaId, hoje, aberto, aoAbrir, aoCo
       >
         {acao.painel === 'feedback' && <FeedbacksNovos feedbacks={a.feedbacksNovos} aoVer={(ids) => void ver(ids)} enviando={vistos.enviando} erro={vistos.erro} />}
         {acao.painel === 'consulta' && (
-          <MarcarConsulta clinicaId={clinicaId} pacienteVinculoId={a.paciente.vinculoId} paciente={a.paciente.nome} hoje={hoje} aoConcluir={aoConcluir} />
+          <FormularioDeConsulta
+            clinicaId={clinicaId}
+            hoje={hoje}
+            modo={{ tipo: 'nova', fixo: { pacienteVinculoId: a.paciente.vinculoId, paciente: a.paciente.nome, acompanhamentoId: a.id, tratamento: a.titulo } }}
+            aoConcluir={aoConcluir}
+            aoCancelar={() => aoAbrir(null)}
+          />
         )}
       </Dialogo>
     </>

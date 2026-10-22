@@ -1,9 +1,9 @@
-import { situacaoDaBarra } from '../acompanhamentos/formato.ts';
+import { situacaoDaAdesao } from '../acompanhamentos/formato.ts';
 import type { AcompanhamentoNaClinica } from './types.ts';
 
 /**
  * Por que um paciente pede a atenção do profissional agora, em ordem de urgência:
- * o que ele disse e ninguém leu, a consulta que falta marcar (sem ela a barra
+ * o que ele disse e ninguém leu, a consulta que falta marcar (sem ela o tratamento
  * não tem para onde ir), e o acompanhamento que ficou para trás do esperado.
  */
 export type MotivoDeAtencao = 'feedback' | 'consulta' | 'atras';
@@ -12,7 +12,7 @@ export function motivoDeAtencao(a: AcompanhamentoNaClinica): MotivoDeAtencao | n
   if (a.situacao !== 'ATIVO') return null;
   if (a.feedbacksNovos.length > 0) return 'feedback';
   if (a.faltaMarcarConsulta) return 'consulta';
-  if (situacaoDaBarra(a.barra) === 'atras') return 'atras';
+  if (situacaoDaAdesao(a.adesao) === 'atras') return 'atras';
   return null;
 }
 

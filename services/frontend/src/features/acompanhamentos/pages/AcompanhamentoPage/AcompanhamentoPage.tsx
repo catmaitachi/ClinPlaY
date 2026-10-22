@@ -6,13 +6,14 @@ import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { useUltimoValor } from '../../../../hooks/useUltimoValor';
 import { useAuth } from '../../../auth/useAuth';
+import { Bento, Celula } from '../../../clinicas/components/MoldeDoDetalhe/MoldeDoDetalhe';
 import { useClinicaAbertaSeHouver } from '../../../clinicas/contexto';
 import { metadadosDe } from '../../../minijogo/catalogo';
 import { caminhoDoAcompanhamento, mensagemDeErro } from '../../api';
 import { AteAConsulta } from '../../components/AteAConsulta/AteAConsulta';
 import { CabecaDoTratamento } from '../../components/CabecaDoTratamento/CabecaDoTratamento';
 import { ListaDeExecucoes } from '../../components/ListaDeExecucoes/ListaDeExecucoes';
-import { RespostaDaProposta } from '../../components/RespostaDaProposta/RespostaDaProposta';
+import { CelulaDoConvite } from '../../../convites/components/CelulaDoConvite/CelulaDoConvite';
 import { PagamentoDoPaciente } from '../../../pagamentos/components/PagamentoDoPaciente/PagamentoDoPaciente';
 import { PagamentoNoPainel } from '../../../pagamentos/components/PagamentoNoPainel/PagamentoNoPainel';
 import { caminhoDaExecucao } from '../../rotas';
@@ -30,7 +31,7 @@ import styles from './AcompanhamentoPage.module.css';
 import { VistaDoProfissional } from './VistaDoProfissional';
 
 /**
- * Um acompanhamento. A mesma tela para os dois lados, com o que cada um precisa:
+ * Um acompanhamento, em bento. A mesma tela para os dois lados, com o que cada um precisa:
  * a paciente vê os exercícios, o estado de cada um e o histórico (ACO-11,
  * ACO-12); o profissional vê adesão e dificuldade por semana e as execuções, com
  * a marca do que ainda não viu (ENG-03, ACO-08). O que cada um pode ver é o
@@ -44,6 +45,7 @@ export function AcompanhamentoPage() {
   const ehPaciente = usuario?.papel === 'PACIENTE';
   const a = useUltimoValor(consulta.dados);
   const hoje = hojeISO();
+  const esperandoEntrar = a?.situacao === 'AGUARDANDO_PACIENTE';
 
   /** Mudou o acompanhamento (nome, prescrição, fim, feedback visto): relê ele e, dentro do painel, a lista da clínica. */
   function mudou() {
@@ -88,30 +90,62 @@ export function AcompanhamentoPage() {
             }
           />
 
-          {ehPaciente && a.situacao === 'PROPOSTO' && <RespostaDaProposta a={a} aoMudar={mudou} />}
           {ehPaciente && a.situacao === 'RECUSADO' && (
             <Callout tom="info">Você recusou esta proposta. Para começar depois, fale com quem a propôs.</Callout>
           )}
-          {ehPaciente && a.preco !== null && a.situacao !== 'PROPOSTO' && <PagamentoDoPaciente a={a} aoMudar={mudou} />}
-          {!ehPaciente && a.preco !== null && (
-            <PagamentoNoPainel a={a} responsavel={clinicaAberta?.painel?.clinica.cargo.responsavel ?? false} aoMudar={mudou} />
-          )}
 
-          {ehPaciente && a.situacao === 'ATIVO' && (
-            <section className={styles.bloco}>
-              <AteAConsulta a={a} hoje={hoje} />
-            </section>
+          {ehPaciente ? (
+            /* A paciente lê numa coluna só, no celular: as células em pilha, na ordem do que ela faz. */
+            <Bento>
+              {a.preco !== null && (
+                <Celula area="pagamento" material="solta">
+                  <PagamentoDoPaciente a={a} aoMudar={mudou} />
+                </Celula>
+              )}
+              {a.situacao === 'ATIVO' && (
+                <Celula area="consulta">
+                  <AteAConsulta a={a} hoje={hoje} comAdesao />
+                </Celula>
+              )}
+              <VistaDaPaciente a={a} hoje={hoje} />
+            </Bento>
+          ) : (
+            <Bento className={a.preco !== null || esperandoEntrar ? styles.areasComPagamento : styles.areas}>
+              {/* Criado para quem não tem conta (ACO-L1): o convite vem antes de tudo, porque é
+                  dele que o começo depende. O preço, se houver, é dito ali mesmo. */}
+              {esperandoEntrar && a.pacienteVinculoId && (
+                <Celula area="pagamento" material="solta">
+                  <CelulaDoConvite
+                    clinicaId={a.clinica.id}
+                    vinculoId={a.pacienteVinculoId}
+                    convite={a.convite}
+                    titulo={`Esperando ${primeiroNome(a.paciente.nome)} entrar`}
+                    frase={
+                      a.preco !== null
+                        ? 'Os exercícios já estão prontos. Com a conta criada pelo link, falta só pagar para começar.'
+                        : 'Os exercícios já estão prontos e liberam no dia em que a conta for criada pelo link.'
+                    }
+                    aoMudar={mudou}
+                  />
+                </Celula>
+              )}
+              {a.preco !== null && !esperandoEntrar && (
+                <Celula area="pagamento" material="solta">
+                  <PagamentoNoPainel a={a} responsavel={clinicaAberta?.painel?.clinica.cargo.responsavel ?? false} aoMudar={mudou} />
+                </Celula>
+              )}
+              <VistaDoProfissional a={a} hoje={hoje} aoMudar={mudou} />
+            </Bento>
           )}
-
-          {ehPaciente ? <VistaDaPaciente a={a} hoje={hoje} /> : <VistaDoProfissional a={a} hoje={hoje} aoMudar={mudou} />}
         </>
       )}
     </div>
   );
 }
 
-/** Antes de começar, o exercício diz o que falta: o aceite, ou o pagamento. */
+/** Antes de começar, o exercício diz o que falta: o paciente entrar, ou o pagamento. */
 const ESPERA: Partial<Record<AcompanhamentoDto['situacao'], string>> = {
+  AGUARDANDO_PACIENTE: 'Libera quando ele entrar',
   PROPOSTO: 'Libera ao começar',
   AGUARDANDO_PAGAMENTO: 'Libera ao pagar',
 };
@@ -147,10 +181,9 @@ function EstadoDaPrescricao({ p: prescricao, hoje, situacao }: { p: PrescricaoDt
 function VistaDaPaciente({ a, hoje }: { a: AcompanhamentoDto; hoje: string }) {
   return (
     <>
-      <section className={styles.secao} aria-labelledby="exercicios">
-        <h2 id="exercicios" className={styles.subtitulo}>
-          Exercícios
-        </h2>
+      {/* Solta: cada exercício já é o próprio cartão (e o liberado é relevo, que só lê
+          sobre `--cp-bg`); numa célula em volta, seria caixa dentro de caixa. */}
+      <Celula area="exercicios" id="exercicios" icone="physical_therapy" titulo="Exercícios" material="solta">
         <ul className={styles.prescricoes}>
           {a.prescricoes.map((p) => {
             const conteudo = (
@@ -161,6 +194,12 @@ function VistaDaPaciente({ a, hoje }: { a: AcompanhamentoDto; hoje: string }) {
                 </span>
                 {p.objetivo && <span className={styles.objetivo}>{p.objetivo}</span>}
                 <span className={styles.detalhes}>
+                  {p.posicao && (
+                    <span>
+                      <Simbolo nome={p.posicao.icone} tamanho={1.05} />
+                      {p.posicao.nome}
+                    </span>
+                  )}
                   <span>
                     <Simbolo nome="sports_esports" tamanho={1.05} />
                     {metadadosDe(p.minijogo)?.nome}
@@ -186,14 +225,16 @@ function VistaDaPaciente({ a, hoje }: { a: AcompanhamentoDto; hoje: string }) {
             );
           })}
         </ul>
-      </section>
+      </Celula>
 
-      <section className={styles.secao} aria-labelledby="historico">
-        <h2 id="historico" className={styles.subtitulo}>
-          Histórico
-        </h2>
+      <Celula area="historico" id="historico" icone="history" titulo="Histórico">
         <ListaDeExecucoes execucoes={a.execucoes} />
-      </section>
+      </Celula>
     </>
   );
+}
+
+/** "Paula Teixeira" vira "Paula": o título da espera fala como gente. */
+function primeiroNome(nome: string) {
+  return nome.trim().split(/\s+/)[0];
 }

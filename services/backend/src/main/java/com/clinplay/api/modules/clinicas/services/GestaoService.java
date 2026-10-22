@@ -1,8 +1,6 @@
 package com.clinplay.api.modules.clinicas.services;
 
-import java.security.SecureRandom;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.EnumSet;
@@ -26,7 +24,6 @@ import com.clinplay.api.modules.clinicas.errors.ClinicaErros;
 import com.clinplay.api.modules.clinicas.models.ClinPaciente;
 import com.clinplay.api.modules.clinicas.models.ClinProfissional;
 import com.clinplay.api.modules.clinicas.models.Clinica;
-import com.clinplay.api.modules.clinicas.models.Convite;
 import com.clinplay.api.modules.clinicas.models.EventoHistorico.Tipo;
 import com.clinplay.api.modules.clinicas.models.EventoHistorico.TipoDeAlvo;
 import com.clinplay.api.modules.clinicas.models.Permissoes;
@@ -38,7 +35,6 @@ import com.clinplay.api.modules.clinicas.models.TipoVinculo;
 import com.clinplay.api.modules.clinicas.repositories.ClinPacienteRepository;
 import com.clinplay.api.modules.clinicas.repositories.ClinProfissionalRepository;
 import com.clinplay.api.modules.clinicas.repositories.ClinicaRepository;
-import com.clinplay.api.modules.clinicas.repositories.ConviteRepository;
 import com.clinplay.api.modules.clinicas.repositories.SolicitacaoRepository;
 import com.clinplay.api.modules.profiles.models.Fisioterapeuta;
 import com.clinplay.api.modules.profiles.models.Paciente;
@@ -50,7 +46,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * As escritas da área clínica no contrato do painel: criar e editar a clínica, pedir
- * vínculo e responder ao pedido, convidar por e-mail, desativar e reativar vínculos e mudar
+ * vínculo e responder ao pedido, desativar e reativar vínculos e mudar
  * permissões. As frases de erro são as da demo, que a tela mostra embaixo de cada campo.
  */
 @Service
@@ -58,20 +54,14 @@ import lombok.RequiredArgsConstructor;
 public class GestaoService {
 
     private static final Pattern TAG = Pattern.compile("[a-z0-9-]{3,30}");
-    private static final Pattern EMAIL = Pattern.compile("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
     private static final Set<String> UFS = Set.of("AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS",
             "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO");
-    private static final char[] ALFABETO = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789".toCharArray();
-    private static final SecureRandom ALEATORIO = new SecureRandom();
-    /** Convite e pedido valem 30 dias (CLI-Q8). */
-    private static final Duration VALIDADE_DO_CONVITE = Duration.ofDays(30);
 
     private final AcessoClinica acesso;
     private final ClinicaRepository clinicas;
     private final ClinProfissionalRepository profissionais;
     private final ClinPacienteRepository pacientes;
     private final SolicitacaoRepository solicitacoes;
-    private final ConviteRepository convites;
     private final AcompanhamentoRepository acompanhamentos;
     private final Vinculador vinculador;
     private final HistoricoService historico;
@@ -83,9 +73,6 @@ public class GestaoService {
     }
 
     public record PedidoDeVinculo(String clinicaId) {
-    }
-
-    public record PedidoDeConvite(String email, String papel) {
     }
 
     public record PedidoDePermissoes(List<String> permissoes) {
@@ -221,52 +208,6 @@ public class GestaoService {
         }
     }
 
-    /* ---- Convite por e-mail ---- */
-
-    /**
-     * Convidar pelo e-mail (CLI-08, CLI-10, D19): quem tem a permissão do papel convida. A
-     * resposta não diz se a conta existe, para o convite não servir de sonda. Vale 30 dias.
-     */
-    @Transactional
-    public Map<String, String> convidar(UUID clinicaId, UUID usuarioId, PedidoDeConvite pedido) {
-        String papel = pedido == null ? null : pedido.papel();
-        if (!"PACIENTE".equals(papel) && !"PROFISSIONAL".equals(papel)) {
-            throw ApiException.dadosInvalidos("Diga quem você convida.");
-        }
-        TipoVinculo tipo = TipoVinculo.valueOf(papel);
-        ClinProfissional quem = acesso.exigir(clinicaId, usuarioId,
-                tipo == TipoVinculo.PACIENTE ? Permissao.PACIENTES : Permissao.PROFISSIONAIS);
-        String email = pedido.email() == null ? "" : pedido.email().trim().toLowerCase(Locale.ROOT);
-        if (!EMAIL.matcher(email).matches() || email.length() > 255) {
-            throw ApiException.campos(Map.of("email", "Confira o e-mail."));
-        }
-        Instant agora = Instant.now(relogio);
-        Convite convite = new Convite();
-        convite.setClinica(quem.getClinica());
-        convite.setCodigo(codigoNovo());
-        convite.setTipo(tipo);
-        convite.setEmail(email);
-        convite.setCriadoPor(quem.getProfissional());
-        convite.setCriadoEm(agora);
-        convite.setExpiraEm(agora.plus(VALIDADE_DO_CONVITE));
-        convite.setUsosMaximos(1);
-        convites.save(convite);
-        LocalDate expira = agora.plus(VALIDADE_DO_CONVITE).atZone(quem.getClinica().zona()).toLocalDate();
-        return Map.of("email", email, "expiraEm", expira.toString());
-    }
-
-    private String codigoNovo() {
-        String codigo;
-        do {
-            StringBuilder sb = new StringBuilder(10);
-            for (int i = 0; i < 10; i++) {
-                sb.append(ALFABETO[ALEATORIO.nextInt(ALFABETO.length)]);
-            }
-            codigo = sb.toString();
-        } while (convites.existsByCodigo(codigo));
-        return codigo;
-    }
-
     /* ---- Vínculos e permissões ---- */
 
     /** Desativar não apaga (D20): o histórico e os acompanhamentos ficam, o acesso não. */
@@ -277,7 +218,7 @@ public class GestaoService {
         v.setAtivo(ativar);
         historico.registrar(quem.getClinica(), quem, ativar ? Tipo.VINCULO_REATIVADO : Tipo.VINCULO_DESATIVADO,
                 ativar ? "reativou o vínculo de" : "desativou o vínculo de",
-                new HistoricoService.Alvo(TipoDeAlvo.PACIENTE, v.getId(), v.getPaciente().getNome()));
+                new HistoricoService.Alvo(TipoDeAlvo.PACIENTE, v.getId(), v.nomeVisivel()));
     }
 
     @Transactional

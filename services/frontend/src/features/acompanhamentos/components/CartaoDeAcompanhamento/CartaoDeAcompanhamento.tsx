@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
-import { BarraAteAConsulta } from '../../../engajamento/components/BarraAteAConsulta/BarraAteAConsulta';
-import { quandoEhAConsulta, situacaoDaBarra } from '../../formato';
+import { BarraDaSemana } from '../../../engajamento/components/BarraDaSemana/BarraDaSemana';
+import { quandoEhAConsulta, situacaoDaAdesao } from '../../formato';
 import type { ResumoDoAcompanhamento } from '../../types';
 import styles from './CartaoDeAcompanhamento.module.css';
 
@@ -10,21 +10,21 @@ type CartaoProps = { acompanhamento: ResumoDoAcompanhamento; hoje: string };
 const SITUACAO = { 'em-dia': 'Em dia', quase: 'Quase em dia', atras: 'Atrás do previsto', 'sem-dado': '' } as const;
 
 /**
- * Um acompanhamento no início do paciente: título, clínica e profissional, a
- * barra até a consulta e a data dela. O cartão inteiro leva ao acompanhamento,
+ * Um acompanhamento no início do paciente: título, clínica e profissional, a barra
+ * dos últimos 7 dias (ENG-L1; no lugar da barra até a consulta desde 21/10/2026) e a
+ * data da próxima consulta. O cartão inteiro leva ao acompanhamento,
  * por isso ele tem relevo e reage ao ponteiro.
  */
 export function CartaoDeAcompanhamento({ acompanhamento: a, hoje }: CartaoProps) {
-  const situacao = situacaoDaBarra(a.barra);
-  /* A proposta ainda não tem barra nem consulta: o cartão diz que espera a resposta. */
-  if (a.situacao === 'PROPOSTO' || a.situacao === 'AGUARDANDO_PAGAMENTO') {
-    const pagar = a.situacao === 'AGUARDANDO_PAGAMENTO';
+  const situacao = situacaoDaAdesao(a.adesao);
+  /* O que espera o pagamento ainda não tem adesão: o cartão diz o que falta (ACO-L1). */
+  if (a.situacao === 'AGUARDANDO_PAGAMENTO') {
     return (
       <Link to={`/acompanhamentos/${a.id}`} className={styles.cartao}>
         <span className={styles.cabeca}>
           <span className={styles.titulo}>{a.titulo}</span>
           <span className={styles.situacao} data-situacao="proposta">
-            {pagar ? 'Falta pagar' : 'Proposta'}
+            Falta pagar
           </span>
         </span>
         <span className={styles.quem}>
@@ -39,7 +39,7 @@ export function CartaoDeAcompanhamento({ acompanhamento: a, hoje }: CartaoProps)
         </span>
         <span className={styles.consulta}>
           <Simbolo nome="chevron_right" tamanho={1.05} />
-          {pagar ? 'Pague para começar' : 'Veja os exercícios e responda'}
+          Pague para começar
         </span>
       </Link>
     );
@@ -64,7 +64,7 @@ export function CartaoDeAcompanhamento({ acompanhamento: a, hoje }: CartaoProps)
           {a.profissional.nome}
         </span>
       </span>
-      <BarraAteAConsulta barra={a.barra} />
+      <BarraDaSemana adesao={a.adesao} />
       <span className={styles.consulta}>
         <Simbolo nome="calendar_month" tamanho={1.05} />
         {a.proximaConsulta ? `Consulta ${quandoEhAConsulta(a.proximaConsulta, hoje)}` : 'Sem consulta marcada'}

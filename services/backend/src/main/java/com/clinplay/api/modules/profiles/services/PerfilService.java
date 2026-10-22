@@ -82,6 +82,10 @@ public class PerfilService {
         sincronizarEmail(usuario, emailDoToken);
 
         usuario.setNome(requisicao.nome());
+        // Trocar o telefone desconfirma (NOT-A13): o código confirmou o número antigo.
+        if (!mesmoTelefone(usuario.getTelefone(), requisicao.telefone())) {
+            usuario.setTelefoneConfirmadoEm(null);
+        }
         usuario.setTelefone(requisicao.telefone());
         usuario.setNascimento(requisicao.nascimento());
         usuario.setAvatar(requisicao.avatar());
@@ -265,6 +269,15 @@ public class PerfilService {
 
         log.info("E-mail do perfil {} reconciliado com o claim do token", usuario.getId());
         usuario.setEmail(emailDoToken);
+        // O GoTrue só troca o e-mail do token depois de confirmar o novo endereço.
+        usuario.setEmailConfirmadoEm(java.time.Instant.now());
+    }
+
+    /** O mesmo número, com ou sem máscara: "(11) 98123-4567" e "11981234567" são iguais. */
+    static boolean mesmoTelefone(String a, String b) {
+        String x = a == null ? "" : a.replaceAll("\\D", "");
+        String y = b == null ? "" : b.replaceAll("\\D", "");
+        return x.equals(y);
     }
 
     /** Valida antes de enviar um convite, sem criar credencial ou perfil. */
@@ -281,6 +294,8 @@ public class PerfilService {
 
         usuario.setId(id);
         usuario.setEmail(email);
+        // O perfil só nasce depois de a sessão existir, e o GoTrue só abre sessão com o e-mail confirmado.
+        usuario.setEmailConfirmadoEm(java.time.Instant.now());
         usuario.setNome(requisicao.nome());
         usuario.setTelefone(requisicao.telefone());
         usuario.setNascimento(requisicao.nascimento());

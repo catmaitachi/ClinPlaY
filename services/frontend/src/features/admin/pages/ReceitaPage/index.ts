@@ -1,0 +1,1 @@
+export { ReceitaPage } from './ReceitaPage';

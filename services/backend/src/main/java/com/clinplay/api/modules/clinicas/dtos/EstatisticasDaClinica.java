@@ -9,8 +9,8 @@ import java.util.List;
  *
  * <p>Veio do Lucas Aguiar (commit {@code 380d992} do repositório da disciplina), com o ciclo
  * do Isaias ("ativo" é a situação ativa) e duas trocas para o nosso modelo: a progressão
- * média virou a <b>adesão média</b> (a barra até a consulta, que é como o produto mede o
- * andamento), e o retorno vencido virou <b>falta marcar consulta</b> (a consulta passou e
+ * média virou a <b>adesão média</b> (a adesão dos últimos 7 dias, que é como o produto mede o
+ * andamento desde 21/10/2026), e o retorno vencido virou <b>falta marcar consulta</b> (a consulta passou e
  * nenhuma outra foi marcada).
  *
  * <p>Contadas na hora, a cada pedido, e nunca guardadas numa coluna de total: número
@@ -35,7 +35,7 @@ public record EstatisticasDaClinica(String referencia, Pacientes pacientes, Equi
     }
 
     /**
-     * @param adesaoMedia a média das barras dos ativos que têm execução prevista, de 0 a 100,
+     * @param adesaoMedia a média da adesão de 7 dias dos ativos que têm execução prevista, de 0 a 100,
      *     com uma casa; nula sem nenhuma
      * @param valorEmAndamento a soma do preço dos ativos que têm preço
      */

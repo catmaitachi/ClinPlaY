@@ -35,7 +35,8 @@ Profissional com permissão de exercícios, profissional sem essa permissão.
 | Cuidados | Não | Texto com o que evitar e quando parar |
 | Vídeo | Não | Link do YouTube ou do Vimeo, exibido dentro da tela. Não há envio de arquivo no MVP |
 | Minijogo | Sim | Bolha ou Dash |
-| Tempos recomendados | Sim | A configuração de tempos completa, incluindo descanso e intervalo |
+| Tempos recomendados | Sim | A configuração de tempos completa, incluindo descanso e frequência (na tela, "Frequência"; no código, `intervaloDias`) |
+| Posição | Não | Deitado, sentado, em pé ou "Outra": nome livre (2 a 24 caracteres) e um ícone de uma lista fechada de 7. Decisão do Lucas, 22/10/2026 |
 
 O servidor só aceita link de vídeo dos dois serviços listados.
 
@@ -43,8 +44,9 @@ O servidor só aceita link de vídeo dos dois serviços listados.
 
 `[R:EXE-Q4]`
 
-- **Copiado no momento da prescrição:** minijogo e tempos. Editar o exercício
-  depois não muda o que já foi prescrito.
+- **Copiado no momento da prescrição:** minijogo, tempos e posição. Editar o exercício
+  depois não muda o que já foi prescrito. A posição, como os tempos, o profissional
+  pode trocar para o paciente no Ajustar (22/10/2026).
 - **Lido sempre do exercício:** nome, instruções, cuidados e vídeo. Corrigir um
   texto ou trocar o vídeo aparece para todos os pacientes que têm aquele
   exercício.
@@ -92,7 +94,7 @@ Respondidas por mim em 10/10/2026, a pedido do Lucas. Valem até ele reclamar.
 | Id | Assunto | Decisão |
 |---|---|---|
 | EXE-Q1 | Vídeo enviado ou link | Link do YouTube ou do Vimeo. Sem envio de arquivo no MVP, então vídeo não ocupa espaço nem conta no plano |
-| EXE-Q2 | Campos do exercício | Nome, instruções, cuidados, vídeo, minijogo e tempos recomendados |
+| EXE-Q2 | Campos do exercício | Nome, instruções, cuidados, vídeo, minijogo, tempos recomendados e posição (opcional, 22/10/2026) |
 | EXE-Q3 | Excluir exercício em uso | Arquiva; segue valendo onde já está prescrito |
 | EXE-Q4 | Editar altera prescrições existentes? | Texto e vídeo sim; minijogo e tempos não |
 | EXE-Q5 | Copiar para outra clínica | Fora do MVP |

@@ -77,6 +77,9 @@ export type Perfil = {
   dadosProfissionais?: DadosProfissionais;
   /** Modo seguro do profissional (IDE-18); ausente para paciente e administrador. */
   modoSeguro?: boolean;
+  /** Notificação só sai por contato confirmado (NOT-L1): o e-mail vem do cadastro, o telefone do código. */
+  emailConfirmado?: boolean;
+  telefoneConfirmado?: boolean;
 };
 
 /** Tradução do papel escolhido na UI para o que a API espera. */

@@ -7,7 +7,8 @@
   align-items: start;
   padding: var(--cp-space-5);
   border-radius: var(--cp-radius-2xl);
-  background: var(--cp-bg);
+  /* Branco, como as células do bento em que ele mora; a tecla 3D anda sobre qualquer fundo. */
+  background: var(--cp-surface);
   border: 1px solid var(--cp-border-soft);
 }
 

@@ -7,16 +7,19 @@ import { rotuloDoCargo } from '../../cargo';
 import { AcompanhamentosVinculados } from '../../components/AcompanhamentosVinculados/AcompanhamentosVinculados';
 import { EditorDePermissoes } from '../../components/EditorDePermissoes/EditorDePermissoes';
 import { GestaoDoVinculo } from '../../components/GestaoDoVinculo/GestaoDoVinculo';
-import { Bloco, CabecaDoDetalhe, Chip, DuasColunas, Ficha, Voltar } from '../../components/MoldeDoDetalhe/MoldeDoDetalhe';
+import { Bento, CabecaDoDetalhe, Celula, Chip, Ficha, NumeroGrande, Voltar } from '../../components/MoldeDoDetalhe/MoldeDoDetalhe';
 import { useClinicaAberta } from '../../contexto';
-import { dataCompleta } from '../../tempo';
+import { dataCompleta, tempoDesde } from '../../tempo';
 import type { DetalheDoProfissional } from '../../types';
 import styles from '../detalhe.module.css';
+import { quantos } from '../quantos';
+import local from './ProfissionalPage.module.css';
 import { iniciais } from '../iniciais';
 
 /**
- * Um profissional da clínica, no molde dos detalhes: os acompanhamentos que ele
- * conduz aqui e as permissões (CLI-11) no conteúdo; ao lado, a ficha. Desativar o
+ * Um profissional da clínica, em bento: os acompanhamentos ativos em destaque, há
+ * quanto tempo está na clínica, os dados, as permissões (CLI-11) e os
+ * acompanhamentos que ele conduz aqui. Desativar o
  * vínculo é pílula na cabeça, com confirmação. Para quem tem a permissão de
  * profissionais.
  */
@@ -62,27 +65,31 @@ export function ProfissionalPage() {
             }
           />
 
-          <DuasColunas
-            lado={
+          <Bento className={local.areas}>
+            <Celula area="ativos" destaque>
+              <NumeroGrande icone="clinical_notes" rotulo={p.tratamentosAtivos === 1 ? 'Acompanhamento ativo' : 'Acompanhamentos ativos'} valor={p.tratamentosAtivos} />
+            </Celula>
+            <Celula area="desde">
+              <NumeroGrande icone="event_available" rotulo="Na clínica há" valor={tempoDesde(p.desde, new Date())} detalhe={`desde ${dataCompleta(p.desde)}`} />
+            </Celula>
+            <Celula area="dados">
               <Ficha
                 titulo="Dados"
                 icone="badge"
                 itens={[
                   { rotulo: 'E-mail', valor: p.email },
-                  { rotulo: 'Na clínica desde', valor: dataCompleta(p.desde) },
-                  { rotulo: 'Acompanhamentos ativos', valor: p.tratamentosAtivos },
+                  { rotulo: 'Cargo', valor: rotuloDoCargo(p.cargo) },
                 ]}
               />
-            }
-          >
-            <Bloco id="acompanhamentos-do-profissional" icone="clinical_notes" titulo="Acompanhamentos">
-              <AcompanhamentosVinculados clinicaId={aberta.clinicaId} acompanhamentos={p.tratamentos.map((t) => ({ ...t, com: t.paciente }))} />
-            </Bloco>
-            <Bloco id="permissoes-do-profissional" icone="key" titulo="Permissões">
+            </Celula>
+            <Celula area="permissoes" id="permissoes-do-profissional" icone="key" titulo="Permissões">
               {/* A chave remonta o editor depois de salvar, para ele partir do que o servidor guardou. */}
               <EditorDePermissoes key={p.cargo.permissoes.join()} clinicaId={aberta.clinicaId} profissional={p} aoSalvar={recarregar} />
-            </Bloco>
-          </DuasColunas>
+            </Celula>
+            <Celula area="acompanhamentos" id="acompanhamentos-do-profissional" icone="clinical_notes" titulo="Acompanhamentos" nota={quantos(p.tratamentos.length, 'acompanhamento', 'acompanhamentos')}>
+              <AcompanhamentosVinculados clinicaId={aberta.clinicaId} acompanhamentos={p.tratamentos.map((t) => ({ ...t, com: t.paciente }))} />
+            </Celula>
+          </Bento>
         </>
       )}
     </div>

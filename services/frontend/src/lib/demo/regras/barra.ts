@@ -1,41 +1,36 @@
 import type { Dia } from './dias.ts';
-import type { Prescrito } from './linhaDoTempo.ts';
+import { estadoDaPrescricao, type Prescrito } from './linhaDoTempo.ts';
 
 export type ResultadoDaBarra = {
   feitas: number;
   previstas: number;
-  /** 0 a 100; `null` sem nenhuma execução prevista. */
+  /** 0 a 100; `null` sem nenhuma vez devida no período. */
   percentual: number | null;
-  /** Onde a pessoa deveria estar hoje, de 0 a 100. */
-  esperadoHoje: number;
 };
 
 /**
- * A barra até a próxima consulta (spec/modulos/engajamento.md, "Barra de
- * progresso"). O período vai de `de` (início do acompanhamento ou última
- * consulta) até `ate` (a próxima consulta), sem contar o dia da consulta.
- * Previstas de uma prescrição são os dias dela no período divididos pelo
- * intervalo, para cima; a barra é feitas sobre previstas, de todas as
- * prescrições, e não passa de 100% porque o intervalo bloqueia o excesso.
+ * A adesão num período (spec/modulos/engajamento.md, ENG-P1, revista em
+ * 22/10/2026): de `de` até `ate`, sem contar o dia `ate`, quantas das vezes que o
+ * exercício foi devido o paciente fez. Uma vez é devida quando foi feita no
+ * período, ou quando o prazo dela acabou no período sem execução (uma perda da
+ * linha do tempo). O que ainda não liberou, e o que liberou e ainda está no prazo,
+ * não conta: a semana em curso não cai só porque um exercício libera amanhã.
+ * `hoje` é o dia de hoje: o prazo de hoje ainda está aberto e nunca é perda.
+ *
+ * Mesma conta de `engajamento.regras.Barra`, no backend.
  */
 export function calcularBarra({ de, ate, hoje, prescricoes }: { de: Dia; ate: Dia; hoje: Dia; prescricoes: Prescrito[] }): ResultadoDaBarra {
   let feitas = 0;
-  let previstas = 0;
-  let previstasAteHoje = 0;
-
+  let perdidas = 0;
   for (const p of prescricoes) {
-    const comeco = Math.max(de, p.inicio);
-    const dias = Math.max(0, ate - comeco);
-    previstas += Math.ceil(dias / p.intervalo);
-    previstasAteHoje += Math.ceil(Math.max(0, Math.min(hoje, ate) - comeco) / p.intervalo);
-    feitas += p.execucoes.filter((d) => d >= comeco && d < ate).length;
+    feitas += new Set(p.execucoes.filter((d) => d >= de && d < ate && d >= p.inicio)).size;
+    perdidas += estadoDaPrescricao({ ...p, hoje }).perdas.filter((d) => d >= de && d < ate).length;
   }
+  const previstas = feitas + perdidas;
+  return { feitas, previstas, percentual: previstas === 0 ? null : Math.min(100, Math.round((100 * feitas) / previstas)) };
+}
 
-  const fracao = (n: number) => (previstas === 0 ? 0 : Math.min(100, Math.round((100 * n) / previstas)));
-  return {
-    feitas,
-    previstas,
-    percentual: previstas === 0 ? null : fracao(feitas),
-    esperadoHoje: fracao(previstasAteHoje),
-  };
+/** Os 7 dias completos antes de hoje: hoje fica de fora, porque o dia ainda está em aberto (ENG-L1). */
+export function adesaoDaSemana(hoje: Dia, prescricoes: Prescrito[]): ResultadoDaBarra {
+  return calcularBarra({ de: hoje - 7, ate: hoje, hoje, prescricoes });
 }

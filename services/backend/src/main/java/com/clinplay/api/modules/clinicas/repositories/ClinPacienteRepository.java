@@ -20,10 +20,23 @@ public interface ClinPacienteRepository extends JpaRepository<ClinPaciente, UUID
     Optional<ClinPaciente> buscar(UUID clinicaId, UUID pacienteId);
 
     @Query("""
-            select cp from ClinPaciente cp join fetch cp.paciente p
-            where cp.id = :id and cp.clinica.id = :clinicaId and p.deletadoEm is null
+            select cp from ClinPaciente cp left join fetch cp.paciente p
+            where cp.id = :id and cp.clinica.id = :clinicaId and (p is null or p.deletadoEm is null)
             """)
     Optional<ClinPaciente> daClinica(UUID clinicaId, UUID id);
+
+    /** O paciente sem conta da clínica com este telefone (CLI-A16). */
+    @Query("""
+            select cp from ClinPaciente cp
+            where cp.clinica.id = :clinicaId and cp.paciente is null and cp.telefone = :telefone
+            """)
+    Optional<ClinPaciente> semContaPorTelefone(UUID clinicaId, String telefone);
+
+    @Query("""
+            select cp from ClinPaciente cp
+            where cp.clinica.id = :clinicaId and cp.paciente is null and cp.email = :email
+            """)
+    Optional<ClinPaciente> semContaPorEmail(UUID clinicaId, String email);
 
     @Query("""
             select cp from ClinPaciente cp join fetch cp.clinica c
@@ -37,13 +50,17 @@ public interface ClinPacienteRepository extends JpaRepository<ClinPaciente, UUID
      * "Ordem, paginação e cache" em {@code docs/claude/admin-e-listas.md}).
      */
     @Query(value = """
-            select cp from ClinPaciente cp join fetch cp.paciente p
-            where cp.clinica.id = :clinicaId and p.deletadoEm is null
-              and (lower(p.nome) like :termo escape '\\' or lower(p.email) like :termo escape '\\')
+            select cp from ClinPaciente cp left join fetch cp.paciente p
+            where cp.clinica.id = :clinicaId and (p is null or p.deletadoEm is null)
+              and (lower(coalesce(p.nome, cp.nome)) like :termo escape '\\'
+                or lower(coalesce(p.email, cp.email, '')) like :termo escape '\\'
+                or coalesce(p.telefone, cp.telefone, '') like :termo escape '\\')
             """, countQuery = """
-            select count(cp) from ClinPaciente cp join cp.paciente p
-            where cp.clinica.id = :clinicaId and p.deletadoEm is null
-              and (lower(p.nome) like :termo escape '\\' or lower(p.email) like :termo escape '\\')
+            select count(cp) from ClinPaciente cp left join cp.paciente p
+            where cp.clinica.id = :clinicaId and (p is null or p.deletadoEm is null)
+              and (lower(coalesce(p.nome, cp.nome)) like :termo escape '\\'
+                or lower(coalesce(p.email, cp.email, '')) like :termo escape '\\'
+                or coalesce(p.telefone, cp.telefone, '') like :termo escape '\\')
             """)
     Page<ClinPaciente> buscarNaClinica(UUID clinicaId, String termo, Pageable pagina);
 
@@ -52,8 +69,8 @@ public interface ClinPacienteRepository extends JpaRepository<ClinPaciente, UUID
     long countByClinicaId(UUID clinicaId);
 
     @Query("""
-            select cp from ClinPaciente cp join fetch cp.paciente p
-            where cp.clinica.id = :clinicaId and p.deletadoEm is null
+            select cp from ClinPaciente cp left join fetch cp.paciente p
+            where cp.clinica.id = :clinicaId and (p is null or p.deletadoEm is null)
             """)
     List<ClinPaciente> todosDaClinica(UUID clinicaId);
 

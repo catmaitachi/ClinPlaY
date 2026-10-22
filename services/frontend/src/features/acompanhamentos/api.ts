@@ -15,11 +15,6 @@ import type {
 export const CAMINHO_MEUS_ACOMPANHAMENTOS = '/api/me/acompanhamentos';
 export const CAMINHO_STREAK = '/api/me/streak';
 export const caminhoDoAcompanhamento = (id: string) => `/api/acompanhamentos/${id}`;
-/** A paciente responde à proposta: aceitar começa hoje (ou espera o pagamento, com preço); recusar encerra. */
-export function responderProposta(id: string, aceitar: boolean) {
-  return api<AcompanhamentoDto>(`/api/acompanhamentos/${id}/${aceitar ? 'aceitar' : 'recusar'}`, { method: 'POST' });
-}
-
 export const caminhoDosGraficos = (id: string) => `/api/acompanhamentos/${id}/graficos`;
 
 /** A biblioteca da clínica, de onde sai o exercício que se adiciona ao acompanhamento. */
@@ -39,11 +34,6 @@ export function alterarPrescricao(prescricaoId: string, dados: EdicaoDePrescrica
 
 export function adicionarPrescricao(acompanhamentoId: string, dados: NovaPrescricao) {
   return api<AcompanhamentoDto>(`/api/acompanhamentos/${acompanhamentoId}/prescricoes`, { method: 'POST', body: dados });
-}
-
-/** Marca ou troca a próxima consulta pela tela do acompanhamento. */
-export function alterarConsulta(id: string, consulta: { data: string; hora: string }) {
-  return api<AcompanhamentoDto>(`/api/acompanhamentos/${id}/consulta`, { method: 'PUT', body: consulta });
 }
 
 export function finalizarTratamento(id: string) {

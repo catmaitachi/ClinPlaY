@@ -358,3 +358,43 @@ lá não há o que procurar; aqui há, e o termo ou o filtro esconderam. Por iss
   passando por elas uma vez. Com movimento reduzido ela já chega parada.
 
 A lista vazia de verdade continua sendo a frase no poço de cada tela.
+
+### Carregamento tem a forma do que vem (21/10/2026)
+
+Lista que carrega mostra o `EsqueletoDeLista` (`components/ui/Esqueleto`): as linhas
+da lista do painel no poço (`--cp-bg-sunken`), com o círculo do avatar, o nome, o dado
+de baixo e a etiqueta, na altura de cada linha (4.5rem), pulsando de leve e paradas sob
+menos movimento. Célula de bento usa a `Reserva` do molde no tamanho do conteúdo dela.
+Texto "Carregando…" sozinho não entra: ele não reserva o lugar e a tela salta quando o
+dado chega.
+
+### `LineChart` estreito com muitos pontos
+
+Com mais de 6 pontos e o gráfico abaixo de 32rem (contêiner `grafico-linha`), os rótulos
+de baixo ficam alternados (o primeiro e o último sempre, o penúltimo nunca, para não
+encostar no último). Doze meses no celular viravam "novdezjan". O leitor de tela segue
+lendo a descrição de cada ponto.
+
+### `LineChart` sem dado mantém a moldura (22/10/2026)
+
+Sem nenhum valor, o `LineChart` não vira uma frase solta: a moldura fica (a régua de
+0% a 100%, as semanas embaixo, a altura) e o aviso entra dentro dela, com o ícone
+`monitoring`, um título (`vazio`) e, se houver, uma segunda linha (`vazioDica`). Frase
+solta não reserva o lugar, e a célula pulava de 1,5rem para 9rem quando o dado chegava,
+o mesmo salto que "Carregamento tem a forma do que vem" proíbe. O aviso manda na altura
+do `.plot` (`min-height`, não `height`): com a célula estreita ou a fonte grande ele
+quebra em mais linhas e a moldura cresce, em vez de o texto atravessar a régua.
+
+**A linha nunca é desenhada no vazio, nem pontilhada.** Um traço de enfeite na base lê
+como 0%, e um morro de exemplo lê como dado: a regra "sem dado, a tela diz que não há
+dado" vale também para o desenho. As semanas continuam na lista (`sem dado` para o leitor
+de tela) e no rótulo de baixo.
+
+Na adesão por semana (`VistaDoProfissional`, `FichaDaSemana`) o título é "Sem dado ainda"
+(o mesmo "Sem dado" da adesão média da clínica) e a dica vem de `dicaDaAdesaoVazia`
+(`acompanhamentos/formato.ts`, testada): a semana só tem percentual quando algum exercício
+foi feito ou perdeu o prazo (ENG-P1), então o motivo depende da situação. Esperando o
+paciente: "Começa quando o paciente aceitar."; esperando o pagamento: "Começa depois do
+pagamento."; ativo: "Aparece com a primeira execução ou o primeiro prazo que passar."
+Os outros usos do `LineChart` (dificuldade por semana, cadastros, inícios por mês) ganham
+a moldura com o `vazio` de sempre e sem dica.

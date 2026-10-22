@@ -1,6 +1,9 @@
+import type { ConviteDto, EstadoDoConvite } from '../convites/types';
 import type { AcoesDoExercicio, ConfiguracaoDeTempos } from '../../lib/minijogos/roteiro';
 import type { MinijogoId } from '../minijogo/catalogo';
-import type { BarraDto, SituacaoDoAcompanhamento } from '../acompanhamentos/types';
+import type { AdesaoRecente, SituacaoDoAcompanhamento } from '../acompanhamentos/types';
+import type { Consulta } from '../agenda/types';
+import type { Posicao } from './posicoes';
 
 /*
  * O contrato das respostas da área clínica do profissional (plano 03). A API real
@@ -44,9 +47,10 @@ export type AcompanhamentoNaClinica = {
   paciente: { id: string; nome: string; avatar: string | null; vinculoId: string };
   /** Quem conduz o acompanhamento; a lista da equipe mostra a foto e o nome dele. */
   profissional: { id: string; nome: string; avatar: string | null };
-  /** A barra até a consulta, a mesma que o paciente vê; `null` fora de ATIVO. */
-  barra: BarraDto | null;
-  ultimoFeedback: { dia: string; dificuldade: number } | null;
+  /** A adesão dos últimos 7 dias (ENG-L1); `null` fora de ATIVO. */
+  adesao: AdesaoRecente | null;
+  /** O feedback mais recente, lido ou não: o exercício e a observação (nula sem observação ou com o modo seguro). */
+  ultimoFeedback: { dia: string; dificuldade: number; exercicio: string; observacao: string | null } | null;
   feedbacksNovos: FeedbackNovo[];
   proximaConsulta: string | null;
   /** A consulta passou e nenhuma outra foi marcada (ACO, "Próxima consulta"). */
@@ -57,7 +61,21 @@ export type AcompanhamentoNaClinica = {
 export type MembroDaEquipe = { id: string; vinculoId: string; nome: string; cargo: Cargo; ativo: boolean; desde: string; tratamentosAtivos: number };
 
 /** Um paciente vinculado à clínica (permissão de pacientes, CLI-12). */
-export type PacienteDaClinica = { vinculoId: string; id: string; nome: string; avatar: string | null; ativo: boolean; desde: string; tratamentosAtivos: number };
+/**
+ * Um paciente da clínica, com ou sem conta (CLI-L1). `id` é o da conta, nulo sem ela;
+ * `convite` só existe para quem não tem conta.
+ */
+export type PacienteDaClinica = {
+  vinculoId: string;
+  id: string | null;
+  nome: string;
+  avatar: string | null;
+  ativo: boolean;
+  desde: string;
+  tratamentosAtivos: number;
+  semConta: boolean;
+  convite: EstadoDoConvite | null;
+};
 
 export type TratamentoDoPaciente = {
   id: string;
@@ -69,12 +87,14 @@ export type TratamentoDoPaciente = {
 };
 
 /** O detalhe do paciente na clínica. Com o modo seguro, contato e nascimento vêm nulos (IDE-18). */
-export type DetalheDoPaciente = PacienteDaClinica & {
+export type DetalheDoPaciente = Omit<PacienteDaClinica, 'convite'> & {
   email: string | null;
   telefone: string | null;
   nascimento: string | null;
   tratamentos: TratamentoDoPaciente[];
   podeGerir: boolean;
+  /** O convite pendente de quem não tem conta: o link e o envio. */
+  convite: ConviteDto | null;
 };
 
 /** Um acompanhamento conduzido pelo profissional, no detalhe dele. */
@@ -141,6 +161,7 @@ export type ExercicioDaBiblioteca = {
   /** Os nomes recomendados da ida e da volta, que a prescrição copia como os tempos. */
   acoes: AcoesDoExercicio;
   intervaloDias: number;
+  posicao: Posicao | null;
 };
 
 /** O exercício completo (spec/modulos/exercicios.md, "Campos do exercício"). */
@@ -157,10 +178,8 @@ export type DetalheDoExercicio = ExercicioDaBiblioteca & {
   dificuldadePorSemana: Array<{ semana: string; media: number | null }>;
 };
 
-export type EdicaoDeExercicio = Pick<DetalheDoExercicio, 'nome' | 'instrucoes' | 'cuidados' | 'video' | 'minijogo' | 'tempos' | 'acoes' | 'intervaloDias'>;
+export type EdicaoDeExercicio = Pick<DetalheDoExercicio, 'nome' | 'instrucoes' | 'cuidados' | 'video' | 'minijogo' | 'tempos' | 'acoes' | 'intervaloDias' | 'posicao'>;
 
-/** Uma consulta marcada; `tratamento` é o nome do acompanhamento dela. */
-export type ConsultaDaAgenda = { id: string; acompanhamentoId: string; tratamento: string; quando: string; paciente: string; profissional: string };
 
 /** Os dados que só quem cuida da clínica vê (permissão CLINICA ou responsável). */
 export type DadosDaClinica = {
@@ -178,12 +197,12 @@ export type PainelDaClinica = {
   /** Os acompanhamentos da clínica inteira, de todos os profissionais; só com a permissão de acompanhamentos. */
   acompanhamentosDaEquipe?: AcompanhamentoNaClinica[];
   /** As consultas marcadas do próprio profissional nesta clínica, de hoje em diante. */
-  minhaAgenda: ConsultaDaAgenda[];
+  minhaAgenda: Consulta[];
   /** Cada seção só vem quando o cargo a libera; ausente quando não. */
   equipe?: MembroDaEquipe[];
   pacientes?: PacienteDaClinica[];
   exercicios?: ExercicioDaBiblioteca[];
-  agendaDaEquipe?: ConsultaDaAgenda[];
+  agendaDaEquipe?: Consulta[];
   historico?: EventoDoHistorico[];
   dados?: DadosDaClinica;
   /**
@@ -213,7 +232,7 @@ export type AoVivoDaClinica = {
   /** Só vem quando o cargo permite responder a algum tipo de pedido. */
   solicitacoes?: SolicitacaoDeVinculo[];
   eventos: EventoAoVivo[];
-  consultasDeHoje: ConsultaDaAgenda[];
+  consultasDeHoje: Consulta[];
 };
 
 /** Uma clínica pública na busca (plano 03, tarefa 4). */
@@ -225,8 +244,8 @@ export type EdicaoDaClinica = NovaClinica & { publica: boolean };
 
 /**
  * As estatísticas da clínica (RF22, da permissão de clínica), contadas na hora. Os pedidos
- * pendentes vêm nulos para quem não aprova aquele tipo de pedido. `adesaoMedia` é a média das
- * barras dos ativos, de 0 a 100; nula sem execução prevista.
+ * pendentes vêm nulos para quem não aprova aquele tipo de pedido. `adesaoMedia` é a média da
+ * adesão de 7 dias dos ativos, de 0 a 100; nula sem execução prevista.
  */
 export type EstatisticasDaClinica = {
   referencia: string;

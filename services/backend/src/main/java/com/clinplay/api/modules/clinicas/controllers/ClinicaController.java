@@ -28,7 +28,6 @@ import com.clinplay.api.modules.clinicas.dtos.PainelDtos.MinhaClinica;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.PainelDaClinica;
 import com.clinplay.api.modules.clinicas.services.GestaoService;
 import com.clinplay.api.modules.clinicas.services.GestaoService.DadosPedidos;
-import com.clinplay.api.modules.clinicas.services.GestaoService.PedidoDeConvite;
 import com.clinplay.api.modules.clinicas.services.GestaoService.PedidoDePermissoes;
 import com.clinplay.api.modules.clinicas.services.GestaoService.PedidoDeVinculo;
 import com.clinplay.api.modules.clinicas.services.EstatisticasService;
@@ -122,13 +121,6 @@ public class ClinicaController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void recusar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId, @PathVariable UUID solicitacaoId) {
         gestao.responder(clinicaId, UsuarioAutenticado.id(jwt), solicitacaoId, false);
-    }
-
-    @PostMapping("/api/clinicas/{clinicaId}/convites")
-    @ResponseStatus(HttpStatus.CREATED)
-    Map<String, String> convidar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId,
-            @RequestBody(required = false) PedidoDeConvite pedido) {
-        return gestao.convidar(clinicaId, UsuarioAutenticado.id(jwt), pedido);
     }
 
     /* ---- Pacientes e profissionais ---- */

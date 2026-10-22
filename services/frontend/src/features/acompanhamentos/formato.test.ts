@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   dataCurta,
+  dicaDaAdesaoVazia,
   duracaoAproximada,
   ehUltimoDia,
   intervaloPorExtenso,
@@ -9,7 +10,7 @@ import {
   quandoEhAConsulta,
   quandoLibera,
   resumoDaConfig,
-  situacaoDaBarra,
+  situacaoDaAdesao,
 } from './formato.ts';
 
 const HOJE = '2026-10-18'; // domingo
@@ -51,13 +52,14 @@ describe('prescrição por extenso', () => {
 });
 
 describe('barra e lista do dia', () => {
-  it('situação da barra: em dia só na marca de hoje, quase até 5 pontos atrás, atrás além disso', () => {
-    const b = (percentual: number | null, esperadoHoje: number) => ({ feitas: 0, previstas: 1, percentual, esperadoHoje, periodo: { de: '', ate: '' } });
-    assert.equal(situacaoDaBarra(b(86, 86)), 'em-dia');
-    assert.equal(situacaoDaBarra(b(81, 86)), 'quase');
-    assert.equal(situacaoDaBarra(b(22, 44)), 'atras');
-    assert.equal(situacaoDaBarra(b(null, 0)), 'sem-dado');
-    assert.equal(situacaoDaBarra(null), 'sem-dado');
+  it('ENG-A09: adesão de 80% é em dia, de 60% quase, de 59% atrás; sem previsto, sem dado', () => {
+    const a = (percentual: number | null) => ({ feitas: 0, previstas: 1, percentual });
+    assert.equal(situacaoDaAdesao(a(80)), 'em-dia');
+    assert.equal(situacaoDaAdesao(a(100)), 'em-dia');
+    assert.equal(situacaoDaAdesao(a(60)), 'quase');
+    assert.equal(situacaoDaAdesao(a(59)), 'atras');
+    assert.equal(situacaoDaAdesao(a(null)), 'sem-dado');
+    assert.equal(situacaoDaAdesao(null), 'sem-dado');
   });
 
   it('para hoje: feedback pendente, depois o último dia de um prazo de vários dias, depois o resto pelo nome', () => {
@@ -73,5 +75,16 @@ describe('barra e lista do dia', () => {
     assert.equal(ehUltimoDia({ prazoAte: HOJE, intervaloDias: 2 }, HOJE), true);
     assert.equal(ehUltimoDia({ prazoAte: HOJE, intervaloDias: 1 }, HOJE), false);
     assert.equal(ehUltimoDia({ prazoAte: '2026-10-19', intervaloDias: 2 }, HOJE), false);
+  });
+});
+
+describe('gráfico de adesão sem ponto', () => {
+  it('diz por que não há dado conforme a situação do acompanhamento', () => {
+    assert.equal(dicaDaAdesaoVazia('AGUARDANDO_PACIENTE'), 'Começa quando o paciente aceitar.');
+    assert.equal(dicaDaAdesaoVazia('PROPOSTO'), 'Começa quando o paciente aceitar.');
+    assert.equal(dicaDaAdesaoVazia('AGUARDANDO_PAGAMENTO'), 'Começa depois do pagamento.');
+    assert.equal(dicaDaAdesaoVazia('ATIVO'), 'Aparece com a primeira execução ou o primeiro prazo que passar.');
+    assert.equal(dicaDaAdesaoVazia('FINALIZADO'), 'Nenhuma execução prevista no período.');
+    assert.equal(dicaDaAdesaoVazia('CANCELADO'), 'Nenhuma execução prevista no período.');
   });
 });

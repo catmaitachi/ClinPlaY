@@ -1,0 +1,1 @@
+export { CampoDaPosicao } from './CampoDaPosicao';

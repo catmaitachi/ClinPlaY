@@ -34,8 +34,17 @@
   min-width: 0;
 }
 
-.principal {
+.principal,
+.lateral {
   gap: var(--cp-space-7);
+}
+
+.cabecaDaSecao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--cp-space-2) var(--cp-space-4);
 }
 
 .subtitulo {

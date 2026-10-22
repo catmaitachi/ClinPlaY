@@ -1,15 +1,26 @@
-.pilha { composes: pilha from '../../admin.module.css'; }
-.barra { composes: barra from '../../admin.module.css'; }
-.busca { composes: busca from '../../admin.module.css'; }
-.nota { composes: nota from '../../admin.module.css'; }
-.acoes { composes: acoes from '../../admin.module.css'; }
-.perigo { composes: perigo from '../../admin.module.css'; }
-.confirmacao { composes: confirmacao from '../../admin.module.css'; }
-.rolagem { composes: rolagem from '../../admin.module.css'; }
-.tabela { composes: tabela from '../../admin.module.css'; }
-.nome { composes: nome from '../../admin.module.css'; }
-.email { composes: email from '../../admin.module.css'; }
-.situacao { composes: situacao from '../../admin.module.css'; }
-.vazio { composes: vazio from '../../admin.module.css'; }
-.mobileResumo { composes: mobileResumo from "../../admin.module.css"; }
-.colunaExtra { composes: colunaExtra from "../../admin.module.css"; }
+/* A janela do cupom: o formulário e, depois de um fio, a zona de risco (excluir,
+   com a confirmação no lugar do botão, sem janela por cima de janela). */
+.janela {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.zonaDeRisco {
+  display: flex;
+  padding-top: var(--cp-space-5);
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+.confirmacao {
+  display: grid;
+  gap: var(--cp-space-3);
+  width: 100%;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--cp-space-4);
+}

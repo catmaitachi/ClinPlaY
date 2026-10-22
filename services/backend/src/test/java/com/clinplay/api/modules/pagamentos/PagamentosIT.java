@@ -169,7 +169,7 @@ class PagamentosIT extends BancoDeTesteIT {
     // ---------------------------------------------------------------- fluxos
 
     @Test
-    @DisplayName("PAG-A02, PAG-A03, PAG-A04: com conta, a proposta tem preço; o aceite espera o pagamento; o aviso de pago a ativa")
+    @DisplayName("PAG-A02, PAG-A03, PAG-A04, PAG-A11: com preço, espera o pagamento já criado; a cobrança nasce no Pagar; o aviso de pago o ativa")
     void doPrecoAoInicio() throws Exception {
         String clinicaId = clinica();
         String conta = chamar(get("/api/clinicas/" + clinicaId + "/conta-de-recebimento"), colega, 200);
@@ -179,10 +179,14 @@ class PagamentosIT extends BancoDeTesteIT {
         contaConectada(clinicaId);
         String acompanhamento = proposta(clinicaId, "150");
         assertThat((Double) ler(chamar(get("/api/acompanhamentos/" + acompanhamento), paciente, 200), "$.preco")).isEqualTo(150.0);
+        assertThat((String) ler(chamar(get("/api/acompanhamentos/" + acompanhamento), paciente, 200), "$.situacao"))
+                .isEqualTo("AGUARDANDO_PAGAMENTO");
+        // Criar não cobra: a cobrança nasce quando o paciente toca em "Pagar", e tocar de novo a reaproveita.
         chamar(get("/api/acompanhamentos/" + acompanhamento + "/pagamento"), paciente, 204);
-
-        String aceito = chamar(post("/api/acompanhamentos/" + acompanhamento + "/aceitar"), paciente, 200);
-        assertThat((String) ler(aceito, "$.situacao")).isEqualTo("AGUARDANDO_PAGAMENTO");
+        chamar(post("/api/acompanhamentos/" + acompanhamento + "/pagamento"), dono, 404);
+        String pagar = chamar(post("/api/acompanhamentos/" + acompanhamento + "/pagamento"), paciente, 200);
+        String deNovo = chamar(post("/api/acompanhamentos/" + acompanhamento + "/pagamento"), paciente, 200);
+        assertThat((String) ler(deNovo, "$.id")).isEqualTo(ler(pagar, "$.id"));
 
         String meu = chamar(get("/api/acompanhamentos/" + acompanhamento + "/pagamento"), paciente, 200);
         assertThat((String) ler(meu, "$.status")).isEqualTo("PENDENTE");
@@ -207,8 +211,8 @@ class PagamentosIT extends BancoDeTesteIT {
         String clinicaId = clinica();
         contaConectada(clinicaId);
         String acompanhamento = proposta(clinicaId, "150");
-        chamar(post("/api/acompanhamentos/" + acompanhamento + "/aceitar"), paciente, 200);
 
+        // Antes de o paciente tocar em "Pagar" não há cobrança, e mesmo assim a clínica marca.
         String pago = chamar(post("/api/acompanhamentos/" + acompanhamento + "/pagamento/recebido-por-fora"), dono, 200);
         assertThat((String) ler(pago, "$.metodo")).isEqualTo("FORA_DA_PLATAFORMA");
         assertThat((String) ler(chamar(get("/api/acompanhamentos/" + acompanhamento), dono, 200), "$.situacao")).isEqualTo("ATIVO");
@@ -223,7 +227,7 @@ class PagamentosIT extends BancoDeTesteIT {
         String clinicaId = clinica();
         contaConectada(clinicaId);
         String acompanhamento = proposta(clinicaId, "150");
-        chamar(post("/api/acompanhamentos/" + acompanhamento + "/aceitar"), paciente, 200);
+        chamar(post("/api/acompanhamentos/" + acompanhamento + "/pagamento"), paciente, 200);
         UUID pagamento = pagamentoDe(acompanhamento);
         avisoDePago(pagamento, "9002");
 

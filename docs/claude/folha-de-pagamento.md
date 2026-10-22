@@ -24,6 +24,8 @@ painel (ver "Telas no painel"). As colunas novas vêm da migration `V4`.
 
 ### Telas no painel (19/10/2026)
 
+**Atualização (21/10/2026): o item passou a se chamar "Financeiro" (ícone `account_balance`); "Pagamentos" agora é o recebimento pelo Mercado Pago (`pagamentos.md`).**
+
 **Na tela, a seção se chama "Pagamentos"** (pedido do Lucas, 20/10/2026): o item do menu,
 o título, a permissão no editor de cargos e a URL (`/clinicas/:id/pagamentos`). O código, a
 API (`painel.folha`, `/folhas`, `FOLHA`) e este documento continuam dizendo folha, que é o
@@ -96,8 +98,16 @@ para Acompanhamentos. Sem mapa de áreas e sem "Em breve": o que não existe nã
   contrato, no molde dos detalhes do painel (`MoldeDoDetalhe`). Na cabeça, a foto, o
   nome, o cargo e a situação, e as ações: "Editar" (o formulário em janela; excluir
   confirma no rodapé da própria janela, com a consequência escrita) e "Rescisão", ou só
-  "Ver rescisão" para quem já saiu. No corpo, a ficha do contrato à direita e, à
-  esquerda, o desligamento (o resumo da rescisão registrada, ou o que ela calcula). Sem
+  "Ver rescisão" para quem já saiu. No corpo, em bento desde 21/10/2026 (ver
+  "Toda tela de detalhe é bento" em `painel-profissional.md`): o salário em destaque,
+  o tempo de casa, a ficha do contrato e o desligamento (o resumo da rescisão
+  registrada, ou o que ela calcula). O contracheque e a rescisão também são bento. Sem
+  contrato (21/10/2026, pedido do Lucas), a página não manda mais para a aba: uma
+  célula diz que a pessoa ainda não tem contrato, por que importa (sem contrato
+  vigente, ela não entra na folha do mês), mostra em etiquetas o que o contrato
+  guarda (cargo, salário base, admissão) e cadastra ali mesmo, com a tecla 3D, na
+  mesma janela do `FormularioDeContrato`. Desligado continua mostrando o contrato
+  antigo e o resumo da rescisão. Sem
   contrato, a página diz isso e aponta o "Cadastrar" da aba. Não há rota de API por
   contrato: a página relê a lista e acha pelo vínculo.
 - **`/clinicas/:id/contratos/:vinculoId/rescisao`** (antes `pagamentos/rescisoes/…` e

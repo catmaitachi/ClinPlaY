@@ -12,30 +12,44 @@ import { SemResultado } from '../../../../components/ui/SemResultado/SemResultad
 
 type Situacao = 'todos' | 'ativos' | 'desativados';
 type Acompanhamento = 'qualquer' | 'com' | 'sem';
+type Conta = 'qualquer' | 'com' | 'sem';
+
+/** O chip de quem não tem conta diz em que pé está o convite (CLI-L1). */
+const CONVITE: Record<string, string> = { ENVIADO: 'Convite enviado', NAO_ENVIADO: 'Sem conta', EXPIRADO: 'Convite venceu' };
 
 /**
- * Os pacientes vinculados à clínica (CLI-12), para quem tem a permissão de
- * pacientes. Busca pelo nome e filtra pela situação do vínculo e por ter ou não
- * acompanhamento ativo (quem está sem é quem pede um novo); cada um leva ao
- * detalhe, onde se gere o vínculo.
+ * Os pacientes da clínica (CLI-12), para quem tem a permissão de pacientes: os
+ * vinculados e os que ainda não têm conta (CLI-L1), cadastrados só com nome e contato.
+ * Busca pelo nome e filtra pela situação do vínculo, por ter ou não acompanhamento
+ * ativo (quem está sem é quem pede um novo) e por ter conta; cada um leva ao detalhe,
+ * onde se gere o vínculo ou o convite.
  */
 export function PacientesPage() {
   const realce = useRealceDeslizante<HTMLUListElement>(`.${styles.registro}`);
-  const { painel, clinicaId } = useClinicaAberta();
+  const { painel, clinicaId, recarregar } = useClinicaAberta();
   const [busca, setBusca] = useState('');
   const [situacao, setSituacao] = useState<Situacao>('todos');
   const [acompanhamento, setAcompanhamento] = useState<Acompanhamento>('qualquer');
+  const [conta, setConta] = useState<Conta>('qualquer');
   if (!painel) return null;
   if (!painel.pacientes) return <Navigate to={`/clinicas/${clinicaId}/tratamentos`} replace />;
   const todos = painel.pacientes;
   const ativos = todos.filter((p) => p.ativo).length;
   const semAtivo = todos.filter((p) => p.tratamentosAtivos === 0).length;
+  const semConta = todos.filter((p) => p.semConta).length;
   const achados = todos.filter(
     (p) =>
       combina(busca, p.nome) &&
       (situacao === 'todos' || p.ativo === (situacao === 'ativos')) &&
-      (acompanhamento === 'qualquer' || (p.tratamentosAtivos > 0) === (acompanhamento === 'com')),
+      (acompanhamento === 'qualquer' || (p.tratamentosAtivos > 0) === (acompanhamento === 'com')) &&
+      (conta === 'qualquer' || p.semConta === (conta === 'sem')),
   );
+  const filtrosAtivos = Number(situacao !== 'todos') + Number(acompanhamento !== 'qualquer') + Number(conta !== 'qualquer');
+  const limparFiltros = () => {
+    setSituacao('todos');
+    setAcompanhamento('qualquer');
+    setConta('qualquer');
+  };
 
   return (
     <div className={styles.pagina}>
@@ -43,11 +57,8 @@ export function PacientesPage() {
         titulo="Pacientes"
         busca={{ rotulo: 'Buscar pacientes', placeholder: 'Buscar pelo nome', valor: busca, aoMudar: setBusca }}
         filtros={{
-          ativos: Number(situacao !== 'todos') + Number(acompanhamento !== 'qualquer'),
-          aoLimpar: () => {
-            setSituacao('todos');
-            setAcompanhamento('qualquer');
-          },
+          ativos: filtrosAtivos,
+          aoLimpar: limparFiltros,
           conteudo: (
             <>
               <GrupoDeFiltro<Situacao>
@@ -70,11 +81,21 @@ export function PacientesPage() {
                   { id: 'sem', nome: 'Sem ativo', n: semAtivo },
                 ]}
               />
+              <GrupoDeFiltro<Conta>
+                legenda="Conta"
+                valor={conta}
+                aoMudar={setConta}
+                opcoes={[
+                  { id: 'qualquer', nome: 'Qualquer' },
+                  { id: 'com', nome: 'Com conta', n: todos.length - semConta },
+                  { id: 'sem', nome: 'Sem conta', n: semConta },
+                ]}
+              />
             </>
           ),
         }}
       >
-        <Convidar clinicaId={clinicaId} papel="PACIENTE" />
+        <Convidar clinicaId={clinicaId} papel="PACIENTE" aoConvidar={recarregar} />
       </BarraDaAba>
 
       {achados.length === 0 ? (
@@ -83,12 +104,9 @@ export function PacientesPage() {
         ) : (
           <SemResultado
             termo={busca}
-            filtros={Number(situacao !== 'todos') + Number(acompanhamento !== 'qualquer')}
+            filtros={filtrosAtivos}
             aoLimparBusca={() => setBusca('')}
-            aoLimparFiltros={() => {
-              setSituacao('todos');
-              setAcompanhamento('qualquer');
-            }}
+            aoLimparFiltros={limparFiltros}
           />
         )
       ) : (
@@ -121,7 +139,11 @@ export function PacientesPage() {
                   )}
                 </span>
                 <span className={styles.chips}>
-                  {p.ativo ? (
+                  {p.semConta ? (
+                    <span className={styles.chip} data-tom="espera">
+                      {CONVITE[p.convite ?? 'NAO_ENVIADO']}
+                    </span>
+                  ) : p.ativo ? (
                     <span className={styles.chip} data-tom="ok">
                       Ativo
                     </span>

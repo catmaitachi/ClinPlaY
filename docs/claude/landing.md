@@ -1242,3 +1242,26 @@ no momento — e foi essa regra que permitiu arrancar e trocar o fundo inteiro
 duas vezes sem tocar em uma linha de conteúdo.
 
 ---
+
+## O CRM da clínica de fisioterapia (21/10/2026)
+
+O Lucas decidiu que o ClinPlaY se apresenta como **CRM para clínicas de
+fisioterapia** (`spec/00-sistema.md` §1, decisão S-L1), com isso no título do hero.
+
+- **O título diz que é um CRM**, e a frase embaixo traz o exercício em casa, que é o
+  diferencial. h1 "O CRM da clínica de fisioterapia." (o destaque que não quebra
+  linha é "CRM"); a frase: agenda, pacientes e tratamentos no mesmo lugar, e o
+  exercício em casa, jogando, que a clínica vê a cada execução. O texto saiu do JSX para `HERO` em
+  `content.ts` (critério 5).
+- **Os passos ganharam a agenda** sem virar quatro: "Monte a equipe" junta
+  fisioterapeutas e pacientes, "Organize a agenda" (com ou sem cadastro; quem tem
+  conta confirma a presença na ClinPlaY) entra no meio, e "Acompanhe pelo histórico" fecha.
+- **`<title>`, `description`, `og:title` e `og:description`** no `index.html` dizem
+  CRM para clínicas de fisioterapia.
+- **O notebook do hero não tem barra**: é o painel do profissional, e lá a barra
+  saiu (a dos últimos 7 dias ficou só para o paciente). A ficha do `TelaDoPainel` diz
+  "N de M na semana" com a etiqueta, como a ficha real: a landing só mostra o que o
+  produto tem. (`Mockups.tsx` ainda desenha uma barra no mock
+  `tratamento`, que nenhuma seção usa hoje.)
+- O título e a frase passam pela regra de copy (sem travessão, sem métrica). O
+  hero continua fora do pacote inicial: o texto mora no pedaço preguiçoso da landing.

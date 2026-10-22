@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -24,6 +25,7 @@ import com.clinplay.api.modules.clinicas.dtos.PainelDtos.Acoes;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.DetalheDoExercicio;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.DificuldadeDaSemana;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.ExercicioDaBiblioteca;
+import com.clinplay.api.modules.clinicas.dtos.PainelDtos.Posicao;
 import com.clinplay.api.modules.clinicas.errors.ClinicaErros;
 import com.clinplay.api.modules.clinicas.models.ClinProfissional;
 import com.clinplay.api.modules.clinicas.models.EventoHistorico.Tipo;
@@ -57,6 +59,9 @@ public class BibliotecaService {
     private static final Pattern VIDEO_ACEITO =
             Pattern.compile("^https://(www\\.)?(youtube\\.com/watch\\?v=|youtu\\.be/|vimeo\\.com/)[\\w-]+.*");
     private static final int SEMANAS_DO_GRAFICO = 8;
+    /** Os ícones da posição, os mesmos de {@code features/clinicas/posicoes.ts} e do {@code index.html}. */
+    static final Set<String> ICONES_DE_POSICAO = Set.of("airline_seat_flat", "airline_seat_flat_angled",
+            "airline_seat_recline_normal", "self_improvement", "accessibility_new", "directions_walk", "sports_gymnastics");
 
     private final ExercicioRepository exercicios;
     private final PrescricaoRepository prescricoes;
@@ -66,7 +71,7 @@ public class BibliotecaService {
     private final Clock relogio;
 
     public record EdicaoDeExercicio(String nome, String instrucoes, String cuidados, String video, String minijogo,
-            TemposPedidos tempos, AcoesPedidas acoes, Number intervaloDias) {
+            TemposPedidos tempos, AcoesPedidas acoes, Number intervaloDias, Posicao posicao) {
     }
 
     /** Para prescrever: todo profissional ativo da clínica lê. */
@@ -147,13 +152,13 @@ public class BibliotecaService {
     private ExercicioDaBiblioteca itemDe(Exercicio e, int prescricoesAtivas) {
         return new ExercicioDaBiblioteca(e.getId().toString(), e.getNome(), e.getMinijogo(), prescricoesAtivas,
                 LeituraDeAcompanhamentos.tempos(e.getTempos()), new Acoes(e.getAcaoIda(), e.getAcaoVolta()),
-                e.getIntervaloDias());
+                e.getIntervaloDias(), e.getPosicao() == null ? null : new Posicao(e.getPosicao(), e.getPosicaoIcone()));
     }
 
     private DetalheDoExercicio detalheDe(UUID clinicaId, Exercicio e) {
         ExercicioDaBiblioteca item = itemDe(e, emUso(clinicaId).getOrDefault(e.getId(), 0));
         return new DetalheDoExercicio(item.id(), item.nome(), item.minijogo(), item.prescricoesAtivas(), item.tempos(),
-                item.acoes(), item.intervaloDias(), e.getInstrucoes(), e.getCuidados(), e.getVideo(), true,
+                item.acoes(), item.intervaloDias(), item.posicao(), e.getInstrucoes(), e.getCuidados(), e.getVideo(), true,
                 dificuldadePorSemana(clinicaId, e));
     }
 
@@ -226,6 +231,7 @@ public class BibliotecaService {
         CamposDoMinijogo.Acoes acoes = CamposDoMinijogo.acoes(pedido.acoes(),
                 novo ? null : new CamposDoMinijogo.Acoes(e.getAcaoIda(), e.getAcaoVolta()), campos);
         int intervalo = CamposDoMinijogo.intervalo(pedido.intervaloDias(), campos);
+        Posicao posicao = posicao(pedido.posicao(), campos);
         if (!campos.isEmpty()) {
             throw ApiException.campos(campos);
         }
@@ -238,6 +244,22 @@ public class BibliotecaService {
         e.setAcaoIda(acoes.ida());
         e.setAcaoVolta(acoes.volta());
         e.setIntervaloDias(intervalo);
+        e.setPosicao(posicao == null ? null : posicao.nome());
+        e.setPosicaoIcone(posicao == null ? null : posicao.icone());
+    }
+
+    /** A posição pedida, com o nome aparado, ou nula; o erro vai em {@code campos}. Vale para o exercício e a prescrição. */
+    public static Posicao posicao(Posicao pedida, Map<String, String> campos) {
+        if (pedida == null) {
+            return null;
+        }
+        String nome = pedida.nome() == null ? "" : pedida.nome().trim();
+        if (nome.length() < 2 || nome.length() > Exercicio.POSICAO_TAMANHO_MAXIMO) {
+            campos.put("posicao", "Dê um nome de 2 a " + Exercicio.POSICAO_TAMANHO_MAXIMO + " caracteres.");
+        } else if (!ICONES_DE_POSICAO.contains(pedida.icone())) {
+            campos.put("posicao", "Escolha o ícone da posição.");
+        }
+        return new Posicao(nome, pedida.icone());
     }
 
     /** A ordem alfabética do português, a mesma do {@code localeCompare(…, 'pt-BR')} da demo. */

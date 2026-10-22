@@ -76,43 +76,66 @@ class RegrasDoEngajamentoTest {
         assertThat(e.proximaLiberacao()).isEqualTo(TER);
     }
 
-    // ---- BarraDeProgresso
+    // ---- Adesão (ENG-P1): só conta o que foi feito ou o prazo que acabou sem execução
 
     @Test
-    void engA01ComPeriodoDe14DiasEIntervalo1SaoCatorzePrevistas() {
-        var b = Barra.calcular(SEG, SEG.plusDays(14), SEG, List.of(p(SEG, 1)));
-        assertThat(b.previstas()).isEqualTo(14);
-        assertThat(b.percentual()).isZero();
+    void engA01SemFazerNadaComIntervalo1SaoSeteDevidasEComIntervalo2SaoQuatro() {
+        LocalDate hoje = SEG.plusDays(14);
+        var diario = Barra.adesaoDaSemana(hoje, List.of(p(SEG, 1)));
+        assertThat(List.of(diario.previstas(), diario.percentual())).containsExactly(7, 0);
+        assertThat(Barra.adesaoDaSemana(hoje, List.of(p(SEG, 2))).previstas()).isEqualTo(4);
     }
 
     @Test
-    void comIntervalo2NoMesmoPeriodoSaoSetePrevistas() {
-        assertThat(Barra.calcular(SEG, SEG.plusDays(14), SEG, List.of(p(SEG, 2))).previstas()).isEqualTo(7);
+    void engA02FazerTodasLevaA100NuncaPassaDissoEAExecucaoDeHojeNaoConta() {
+        LocalDate hoje = SEG.plusDays(14);
+        LocalDate[] semana = IntStream.rangeClosed(0, 7).mapToObj(n -> hoje.minusDays(n)).toArray(LocalDate[]::new);
+        var b = Barra.adesaoDaSemana(hoje, List.of(p(SEG, 1, semana)));
+        assertThat(List.of(b.feitas(), b.previstas(), b.percentual())).containsExactly(7, 7, 100);
     }
 
     @Test
-    void engA02FazerTodasAsPrevistasLevaA100EANuncaPassaDisso() {
-        LocalDate[] todas = IntStream.range(0, 14).mapToObj(SEG::plusDays).toArray(LocalDate[]::new);
-        var b = Barra.calcular(SEG, SEG.plusDays(14), SEG.plusDays(14), List.of(p(SEG, 1, todas)));
-        assertThat(b.percentual()).isEqualTo(100);
+    void prescricaoQueComecouDentroDaJanelaContaDoDiaEmQueEntrou() {
+        LocalDate hoje = SEG.plusDays(14);
+        var b = Barra.adesaoDaSemana(hoje, List.of(p(hoje.minusDays(3), 1, hoje.minusDays(1))));
+        assertThat(List.of(b.feitas(), b.previstas(), b.percentual())).containsExactly(1, 3, 33);
     }
 
     @Test
-    void marcaOndeAPessoaDeveriaEstarHoje() {
-        var b = Barra.calcular(SEG, SEG.plusDays(10), SEG.plusDays(5), List.of(p(SEG, 1, SEG, TER)));
-        assertThat(List.of(b.feitas(), b.previstas(), b.percentual(), b.esperadoHoje())).containsExactly(2, 10, 20, 50);
+    void engA10OQueAindaEstaNoPrazoNaoContaESemNadaDevidoNaoHaDado() {
+        LocalDate hoje = SEG.plusDays(14);
+        var b = Barra.adesaoDaSemana(hoje, List.of(p(hoje.minusDays(2), 3)));
+        assertThat(b.previstas()).isZero();
+        assertThat(b.percentual()).isNull();
+    }
+
+    @Test
+    void engA11OQueAindaNemLiberouNaoConta() {
+        LocalDate hoje = SEG.plusDays(14);
+        // Intervalo 3: feito há 7 dias e de novo há 2, dentro do prazo; a próxima só libera amanhã.
+        var b = Barra.adesaoDaSemana(hoje, List.of(p(hoje.minusDays(7), 3, hoje.minusDays(7), hoje.minusDays(2))));
+        assertThat(List.of(b.feitas(), b.previstas(), b.percentual())).containsExactly(2, 2, 100);
+    }
+
+    @Test
+    void aSemanaEmCursoDoGraficoContaOFeitoHojeENaoCobraOQueHojeAindaPodeSerFeito() {
+        LocalDate hoje = SEG.plusDays(14);
+        var ontem = Barra.calcular(hoje.minusDays(2), hoje.plusDays(1), hoje,
+                List.of(p(hoje.minusDays(2), 1, hoje.minusDays(2), hoje.minusDays(1))));
+        assertThat(List.of(ontem.feitas(), ontem.previstas(), ontem.percentual())).containsExactly(2, 2, 100);
+        var hojeFeito = Barra.calcular(hoje.minusDays(2), hoje.plusDays(1), hoje,
+                List.of(p(hoje.minusDays(2), 1, hoje.minusDays(2), hoje.minusDays(1), hoje)));
+        assertThat(List.of(hojeFeito.feitas(), hojeFeito.previstas())).containsExactly(3, 3);
     }
 
     @Test
     void prescricaoAdicionadaNoMeioDoPeriodoContaAPartirDoDiaEmQueEntrou() {
-        assertThat(Barra.calcular(SEG, SEG.plusDays(14), SEG, List.of(p(SEG.plusDays(7), 1))).previstas()).isEqualTo(7);
+        assertThat(Barra.calcular(SEG, SEG.plusDays(14), SEG.plusDays(14), List.of(p(SEG.plusDays(7), 1))).previstas()).isEqualTo(7);
     }
 
     @Test
-    void semNenhumaPrevistaOPercentualENulo() {
-        var b = Barra.calcular(SEG, SEG, SEG, List.of(p(SEG, 1)));
-        assertThat(b.percentual()).isNull();
-        assertThat(b.esperadoHoje()).isZero();
+    void semNenhumaVezDevidaOPercentualENulo() {
+        assertThat(Barra.adesaoDaSemana(SEG, List.of(p(SEG, 1))).percentual()).isNull();
     }
 
     // ---- SequenciaDeDias

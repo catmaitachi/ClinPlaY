@@ -58,14 +58,11 @@
   gap: var(--cp-space-3);
 }
 
-/* O quadro do exercício, o mesmo da visão geral (fio fino, sem relevo, raio
-   2xl): a cabeça e, embaixo, o gráfico e a tabela. */
+/* O exercício: a cabeça e, embaixo, o gráfico e a tabela. Sem moldura própria,
+   porque ele mora na célula "Exercícios" do bento (caixa dentro de caixa pesa). */
 .quadro {
   display: grid;
   gap: var(--cp-space-6);
-  padding: var(--cp-space-5);
-  border: 1px solid var(--cp-border-soft);
-  border-radius: var(--cp-radius-2xl);
 }
 
 /* Estreito, o gráfico em cima e a tabela embaixo. */
@@ -77,6 +74,7 @@
 .dados {
   min-width: 0;
 }
+
 
 /* Largo: o gráfico à esquerda e a tabela à direita, separados por um fio, como
    a barra e a adesão no quadro de cima. */
@@ -129,6 +127,17 @@
   font-weight: 600;
 }
 
+/* O ícone da posição na cor da marca, como os ícones de título, e o nome ao lado. */
+.posicao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+.posicao > span {
+  color: var(--cp-primary-text);
+}
+
 .grupo th {
   padding: 0 0 var(--cp-space-2);
   border-top: none;
@@ -137,20 +146,23 @@
   color: var(--cp-text-soft);
 }
 
-/* A segunda parte respira da primeira. */
+/* A receita e, embaixo, o que veio de casa: uma tabela só (a coluna dos valores
+   é uma), e o que separa as duas partes é o respiro (22/10/2026). */
 .tabela tbody + tbody .grupo th {
-  padding-top: var(--cp-space-6);
+  padding-top: var(--cp-space-7);
 }
 
-/* Embaixo do quadro, centrado, o botão das execuções deste exercício (abrem em janela). */
-.rodape {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0 var(--cp-space-6);
+.dados .abrir {
+  justify-self: start;
+  border-top: 1px solid var(--cp-border-soft);
+  width: 100%;
 }
 
+.seta {
+  margin-left: auto;
+}
+
+/* O botão das execuções deste exercício (abrem em janela), no pé de "Em casa". */
 .abrir {
   display: inline-flex;
   align-items: center;

@@ -1,0 +1,8 @@
+/* As ações da linha, à direita, em pílulas; confirmando, o par no lugar delas. */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--cp-space-2) var(--cp-space-3);
+}

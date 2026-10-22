@@ -68,6 +68,18 @@ public class Usuario {
     @Column(nullable = false)
     private String telefone;
 
+    /**
+     * Quando o e-mail foi confirmado (NOT-L1). O GoTrue só abre sessão depois do código
+     * enviado ao e-mail, e só troca o e-mail depois de confirmar o novo, então ele nasce e
+     * muda já confirmado. Nulo só em conta antiga sem a data no GoTrue.
+     */
+    @Column(name = "email_confirmado_em")
+    private java.time.Instant emailConfirmadoEm;
+
+    /** Quando o telefone foi confirmado pelo código do WhatsApp; nulo até lá, e de novo ao trocar. */
+    @Column(name = "telefone_confirmado_em")
+    private java.time.Instant telefoneConfirmadoEm;
+
     @Column(nullable = false)
     private LocalDate nascimento;
 

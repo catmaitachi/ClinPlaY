@@ -32,4 +32,12 @@ public interface ConviteRepository extends JpaRepository<Convite, UUID> {
 
     boolean existsByCodigo(String codigo);
 
+    /** Os convites de um paciente sem conta, o mais novo primeiro. */
+    @Query("select c from Convite c join fetch c.clinica where c.clinPaciente.id = :clinPacienteId order by c.criadoEm desc")
+    List<Convite> doPacienteDaClinica(UUID clinPacienteId);
+
+    /** Com a clínica e quem convidou, para o envio montar a mensagem fora da transação de quem criou. */
+    @Query("select c from Convite c join fetch c.clinica left join fetch c.criadoPor where c.id = :id")
+    Optional<Convite> paraEnviar(UUID id);
+
 }

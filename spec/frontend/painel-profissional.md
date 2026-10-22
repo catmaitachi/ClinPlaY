@@ -43,7 +43,7 @@ onde o trabalho clínico acontece, e adaptado ao celular.
 - **Conteúdo:** a clínica abre em **Tratamentos**, em três blocos: "Pedem sua
   atenção" (feedback não lido, consulta por marcar, atrás do previsto, nessa
   ordem), "Em andamento" (consulta mais próxima primeiro) e "Encerrados", fechado.
-  Cada linha mostra a barra até a consulta com a marca do esperado hoje, o motivo
+  Cada linha mostra a próxima consulta e a adesão dos últimos 7 dias, o motivo
   e a ação do momento, que abre DENTRO da linha: "Ver feedback" (lê e marca como
   visto) ou "Marcar consulta" (dia e horário). Resolvida, a linha desliza para o
   bloco certo. A linha inteira leva ao acompanhamento, que abre no meio sem tirar
@@ -109,16 +109,22 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   fora do painel, à direita dele, maior e no meio da altura do painel; os botões
   embaixo, à direita). Excluir arquiva o que já foi prescrito (EXE-Q3). "Novo" na barra de
   Exercícios cria um, na mesma janela de editar.
-- **Agenda:** só o calendário do mês (hoje marcado; o dia escolhido mostra a
+- **Agenda:** o calendário do mês (hoje marcado; o dia escolhido mostra a
   lista dele). No painel de controle, depois do nome: o mês, "Minhas" ou "Da
-  equipe" (com a permissão de agenda), na altura do "Hoje", e o "Hoje".
+  equipe" (com a permissão de agenda), na altura do "Hoje", e o "Hoje"; à
+  direita, "Horários" e a ação principal, "Marcar consulta". Marcar abre numa
+  janela: o paciente por busca (quem não aparece entra só com nome e telefone ou
+  e-mail), o tratamento se houver, o profissional para quem tem a permissão, o
+  dia, a hora e a duração. Tocar numa consulta abre os dados dela, com
+  "Remarcar" e "Cancelar". "Horários" abre as faixas de atendimento por dia da
+  semana. `[D:AGE-L1]` a `[D:AGE-L5]`
 - **Histórico:** por dia, em linha do tempo, com respiro largo entre o dia e os eventos, com o ícone da ação. Busca por termo
   e, com os filtros abertos, categoria (vínculos, permissões, tratamentos,
   exercícios, clínica) e quem fez. O nome de quem fez e o do alvo levam à gestão do profissional, do
   paciente, do exercício ou ao tratamento quando o cargo abre essa tela.
 - **Tratamento:** num quadro só, a consulta (o dia em destaque, com "Marcar" ou
-  "Trocar" ao lado para o profissional do tratamento) com a barra até ela e, ao
-  lado, a adesão por semana, em linha. Cada exercício é um quadro como esse: em
+  "Trocar" ao lado para o profissional do tratamento) e, ao lado, a adesão por
+  semana, em linha. Não há barra nem data de fim `[D:ENG-L1]`. Cada exercício é um quadro como esse: em
   cima, o nome e as ações; à esquerda, a linha de dificuldade por semana, com a tendência
   ("Ficando mais fácil") na legenda; à direita, no mesmo quadro da visão geral
   (fio fino, cantos redondos, um fio no meio), uma tabela de linhas simples com
@@ -131,7 +137,7 @@ onde o trabalho clínico acontece, e adaptado ao celular.
   exercício da biblioteca (com os tempos e os nomes da ida e da volta
   recomendados já preenchidos) e finaliza
   com confirmação. Renomear e finalizar são pílulas iguais na cabeça; marcar ou
-  trocar a consulta fica junto da barra até ela; cada ação abre numa janela que
+  trocar a consulta fica junto da data dela; cada ação abre numa janela que
   desce do topo. Os exercícios ficam num carrossel, um por vez na
   largura toda, com o foco no que importa a quem acompanha: a dificuldade por
   semana ao lado da receita e dos números. "Prévia" é só o celular com o

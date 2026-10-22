@@ -83,7 +83,7 @@ export function FolhaDoMesPage() {
           à direita, a situação do mês, a ação de completar a folha e o botão que leva à
           página de Contratos. */}
       <BarraDaAba
-        titulo="Pagamentos"
+        titulo="Financeiro"
         etiqueta={
           resumo && (
             <span className={styles.situacao} data-tom={resumo.fechada ? undefined : 'ok'}>

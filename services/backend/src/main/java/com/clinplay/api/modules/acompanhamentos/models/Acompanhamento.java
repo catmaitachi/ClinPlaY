@@ -80,7 +80,10 @@ public class Acompanhamento {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private SituacaoDoAcompanhamento situacao = SituacaoDoAcompanhamento.PROPOSTO;
+    private SituacaoDoAcompanhamento situacao = SituacaoDoAcompanhamento.AGUARDANDO_PACIENTE;
+
+    /** Desde quando espera o pagamento: o prazo de 7 dias conta daqui (PAG-Q9). */
+    private java.time.Instant aguardandoDesde;
 
     @Column(nullable = false)
     private LocalDate inicio;
@@ -130,6 +133,20 @@ public class Acompanhamento {
      * na proposta, porque a linha do tempo do intervalo só pode contar a partir dele. Vale
      * para o aceite sem preço e para o pagamento confirmado.
      */
+    /**
+     * Começa agora ou espera o pagamento (ACO-L1): o que acontece quando um acompanhamento é
+     * criado para quem tem conta, ou quando o convite do paciente é aceito. Os 7 dias para
+     * pagar contam de {@code agora} (PAG-Q9).
+     */
+    public void comecarOuEsperar(LocalDate hoje, java.time.Instant agora) {
+        if (valor != null && valor.signum() > 0) {
+            situacao = SituacaoDoAcompanhamento.AGUARDANDO_PAGAMENTO;
+            aguardandoDesde = agora;
+        } else {
+            ativar(hoje);
+        }
+    }
+
     public void ativar(LocalDate hoje) {
         situacao = SituacaoDoAcompanhamento.ATIVO;
         inicio = hoje;

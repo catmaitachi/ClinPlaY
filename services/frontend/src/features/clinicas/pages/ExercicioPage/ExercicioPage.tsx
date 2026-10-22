@@ -11,8 +11,8 @@ import { useUltimoValor } from '../../../../hooks/useUltimoValor';
 import { metadadosDe } from '../../../minijogo/catalogo';
 import { caminhoDoExercicio, excluirExercicio, mensagemDeErro } from '../../api';
 import { FormularioDeExercicio } from '../../components/FormularioDeExercicio/FormularioDeExercicio';
-import { CabecaDoDetalhe, Chip, Voltar } from '../../components/MoldeDoDetalhe/MoldeDoDetalhe';
-import { CelularDaPrevia, DificuldadeDoExercicio, MoldeDoExercicio, OrientacaoDoExercicio, TabelaDeTempos } from '../../components/MoldeDoExercicio/MoldeDoExercicio';
+import { Bento, CabecaDoDetalhe, Celula, Chip, NumeroGrande, Voltar } from '../../components/MoldeDoDetalhe/MoldeDoDetalhe';
+import { CelularDaPrevia, DificuldadeDoExercicio, OrientacaoDoExercicio, TabelaDeTempos } from '../../components/MoldeDoExercicio/MoldeDoExercicio';
 import { PreviaDoExercicio } from '../../components/PreviaDoExercicio/PreviaDoExercicio';
 import { VideoDoExercicio } from '../../components/VideoDoExercicio/VideoDoExercicio';
 import { useClinicaAberta } from '../../contexto';
@@ -23,11 +23,11 @@ import local from './ExercicioPage.module.css';
 type Janela = 'previa' | 'editar' | 'excluir' | null;
 
 /**
- * Um exercício da biblioteca: a cabeça dos detalhes (`MoldeDoDetalhe`) e, num
- * quadro, o molde de exercício (`MoldeDoExercicio`, o mesmo das janelas de
- * Prévia e Ajustar do tratamento), sem o celular: o vídeo de apoio grande e, embaixo
- * dele, a dificuldade média por semana dos pacientes; na lateral, as instruções
- * e os cuidados e, embaixo deles, os tempos recomendados.
+ * Um exercício da biblioteca: a cabeça dos detalhes (`MoldeDoDetalhe`) e, embaixo,
+ * o bento com as peças do molde de exercício (as mesmas das janelas de Prévia e
+ * Ajustar do tratamento): o vídeo de apoio grande com os ajustes ao lado, a
+ * dificuldade média por semana dos pacientes, as prescrições ativas em destaque, e
+ * as instruções e os cuidados, cada um na sua célula.
  * O celular, com o minijogo nos tempos recomendados, abre pela pílula "Prévia",
  * já rodando. Quem tem a permissão de exercícios edita e
  * exclui por janelas que descem do topo.
@@ -53,12 +53,7 @@ export function ExercicioPage() {
           <CabecaDoDetalhe
             retrato={<Simbolo nome="sports_esports" tamanho={1.5} />}
             titulo={e.nome}
-            chips={
-              <>
-                <Chip>{metadadosDe(e.minijogo)?.nome}</Chip>
-                <Chip>{e.prescricoesAtivas === 0 ? 'Nenhuma prescrição ativa' : e.prescricoesAtivas === 1 ? '1 prescrição ativa' : `${e.prescricoesAtivas} prescrições ativas`}</Chip>
-              </>
-            }
+            chips={<Chip>{metadadosDe(e.minijogo)?.nome}</Chip>}
             acoes={
               <>
                 <Pilula icone="sports_esports" onClick={() => setJanela('previa')}>
@@ -78,14 +73,35 @@ export function ExercicioPage() {
             }
           />
 
-          <MoldeDoExercicio
-            quadro
-            leituraNaLateral
-            sobVideo={<DificuldadeDoExercicio nome={e.nome} pontos={e.dificuldadePorSemana} />}
-            video={<VideoDoExercicio nome={e.nome} video={e.video} aoAdicionar={e.podeEditar ? () => setJanela('editar') : undefined} />}
-            ajustes={<TabelaDeTempos grupo="Tempos recomendados" tempos={e.tempos} acoes={e.acoes} intervaloDias={e.intervaloDias} />}
-            orientacao={<OrientacaoDoExercicio instrucoes={e.instrucoes} cuidados={e.cuidados} />}
-          />
+          <Bento className={local.areas}>
+            <Celula area="video">
+              <VideoDoExercicio nome={e.nome} video={e.video} aoAdicionar={e.podeEditar ? () => setJanela('editar') : undefined} />
+            </Celula>
+            {/* A posição é a primeira coisa que o paciente arruma: fica ao lado do vídeo, no alto. */}
+            <Celula area="posicao">
+              <NumeroGrande
+                icone={e.posicao?.icone ?? 'accessibility_new'}
+                rotulo="Posição"
+                valor={e.posicao?.nome ?? 'Sem posição'}
+                detalhe={!e.posicao && e.podeEditar ? 'Escolha no Editar.' : undefined}
+              />
+            </Celula>
+            <Celula area="ajustes" id="ajustes-do-exercicio" icone="tune" titulo="Ajustes">
+              <TabelaDeTempos grupo="Tempos recomendados" tempos={e.tempos} acoes={e.acoes} intervaloDias={e.intervaloDias} />
+            </Celula>
+            <Celula area="dificuldade">
+              <DificuldadeDoExercicio nome={e.nome} pontos={e.dificuldadePorSemana} />
+            </Celula>
+            <Celula area="prescricoes" destaque>
+              <NumeroGrande icone="clinical_notes" rotulo={e.prescricoesAtivas === 1 ? 'Prescrição ativa' : 'Prescrições ativas'} valor={e.prescricoesAtivas} detalhe="nos acompanhamentos da clínica" />
+            </Celula>
+            <Celula area="instrucoes">
+              <OrientacaoDoExercicio parte="instrucoes" instrucoes={e.instrucoes} cuidados={e.cuidados} />
+            </Celula>
+            <Celula area="cuidados">
+              <OrientacaoDoExercicio parte="cuidados" instrucoes={e.instrucoes} cuidados={e.cuidados} />
+            </Celula>
+          </Bento>
 
           {/* O celular só aparece pedido, e já rodando: o toque que abriu foi o pedido. */}
           <Dialogo aberto={janela === 'previa'} titulo="Prévia" semPainel aoFechar={fechar}>

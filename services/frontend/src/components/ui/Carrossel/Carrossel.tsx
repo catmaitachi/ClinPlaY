@@ -14,6 +14,11 @@ type Props = {
   rotulo: string;
   itens: readonly ItemDoCarrossel[];
   children: (indice: number) => ReactNode;
+  /**
+   * Dentro de uma célula do bento: as setas e os nomes fecham o cabeçalho dela, com um
+   * fio de borda a borda embaixo, e o item fica do outro lado do fio, com mais respiro.
+   */
+  naCelula?: boolean;
 };
 
 /**
@@ -23,19 +28,35 @@ type Props = {
  * Semântica de abas (setas do teclado andam entre os nomes): é o que o leitor
  * de tela já sabe ler. Só o item da vez existe, então a altura é sempre a dele.
  */
-export function Carrossel({ rotulo, itens, children }: Props) {
+export function Carrossel({ rotulo, itens, children, naCelula = false }: Props) {
   const [escolhido, setEscolhido] = useState(0);
   const [direcao, setDirecao] = useState<'frente' | 'tras'>('frente');
   const nomes = useRef<Array<HTMLButtonElement | null>>([]);
+  const raiz = useRef<HTMLDivElement>(null);
   const id = useId();
   const atual = Math.min(escolhido, itens.length - 1);
 
   function ir(indice: number, focar = false) {
     const destino = (indice + itens.length) % itens.length;
+    // Trava a altura durante a troca: o item da vez é remontado, e se o navegador mede
+    // a página no meio (sem o item velho e sem o novo) ela fica mais curta que a tela,
+    // e a rolagem cai para o topo (visto no tablet, 21/10/2026). Solta no quadro seguinte.
+    const casca = raiz.current;
+    if (casca && destino !== atual) casca.style.minHeight = `${casca.offsetHeight}px`;
     setDirecao(destino >= atual ? 'frente' : 'tras');
     setEscolhido(destino);
     if (focar) nomes.current[destino]?.focus({ preventScroll: true });
   }
+
+  // O item novo já está na página: a altura volta a ser a dele.
+  useEffect(() => {
+    const casca = raiz.current;
+    if (!casca?.style.minHeight) return;
+    const quadro = requestAnimationFrame(() => {
+      casca.style.minHeight = '';
+    });
+    return () => cancelAnimationFrame(quadro);
+  }, [atual]);
 
   // O nome escolhido fica à vista na faixa: ela rola de lado sozinha, sem mexer na página.
   useEffect(() => {
@@ -58,7 +79,7 @@ export function Carrossel({ rotulo, itens, children }: Props) {
   if (itens.length === 0) return null;
 
   return (
-    <div className={styles.carrossel}>
+    <div ref={raiz} className={styles.carrossel} data-na-celula={naCelula || undefined}>
       <div className={styles.navegacao}>
         <button type="button" className={styles.seta} onClick={() => ir(atual - 1)} aria-label="Anterior" disabled={itens.length < 2}>
           <Simbolo nome="chevron_left" tamanho={1.3} />

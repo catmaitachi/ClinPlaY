@@ -185,6 +185,12 @@ a.registro:focus-visible {
   color: var(--cp-tag-text);
 }
 
+/* Quem ainda não tem conta (CLI-L1): o dourado de aviso, sem alarme. */
+.chip[data-tom='espera'] {
+  background: var(--cp-warn-bg);
+  color: var(--cp-warn-text);
+}
+
 .vazio {
   margin: 0;
   padding: var(--cp-space-5);

@@ -1,8 +1,12 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
+import { ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useConsulta } from '../../../../hooks/useConsulta';
+import { CAMINHO_MINHAS_CONSULTAS } from '../../../agenda/api';
+import { ConsultaDoPaciente } from '../../../agenda/components/ConsultaDoPaciente/ConsultaDoPaciente';
+import type { MinhaConsulta } from '../../../agenda/types';
 import { useAuth } from '../../../auth/useAuth';
 import { SemanaViva } from '../../../engajamento/components/SemanaViva/SemanaViva';
 import { useMovimentoReduzido } from '../../../minijogo/hooks/useMovimentoReduzido';
@@ -33,6 +37,7 @@ export function InicioPacientePage() {
   const { usuario } = useAuth();
   const acompanhamentos = useConsulta<ResumoDoAcompanhamento[]>(CAMINHO_MEUS_ACOMPANHAMENTOS, mensagemDeErro);
   const streak = useConsulta<StreakDto>(CAMINHO_STREAK, mensagemDeErro);
+  const consultas = useConsulta<MinhaConsulta[]>(CAMINHO_MINHAS_CONSULTAS, mensagemDeErro);
   const movimentoReduzido = useMovimentoReduzido();
   const [recente] = useState(lerFeitoRecente);
   const [assentou, setAssentou] = useState(() => recente === null);
@@ -54,9 +59,10 @@ export function InicioPacientePage() {
   }, [assentou, acompanhamentos.dados, movimentoReduzido]);
 
   const ativos = (acompanhamentos.dados ?? []).filter((a) => a.situacao === 'ATIVO');
-  /* O que espera a resposta dela vem antes de tudo: sem ela, nada começa. */
-  const aguardando = (acompanhamentos.dados ?? []).filter((a) => a.situacao === 'PROPOSTO' || a.situacao === 'AGUARDANDO_PAGAMENTO');
+  /* O que espera o pagamento dela vem antes de tudo: sem ele, nada começa. */
+  const aguardando = (acompanhamentos.dados ?? []).filter((a) => a.situacao === 'AGUARDANDO_PAGAMENTO');
   const todos: ItemDaLista[] = ativos.flatMap((a) => a.prescricoes.map((p) => ({ a, p })));
+  const proximaConsulta = (consultas.dados ?? []).filter((c) => c.podeCancelar).sort((x, y) => x.quando.localeCompare(y.quando))[0];
 
   const liberados = ordenarParaHoje(
     todos
@@ -183,7 +189,23 @@ export function InicioPacientePage() {
           </section>
         </div>
 
-        <section className={styles.lateral} aria-labelledby="acompanhamentos">
+        <div className={styles.lateral}>
+        {/* A próxima consulta (AGE-L5): confirmar a presença nas 24 horas antes mora aqui,
+            sem o paciente precisar procurar. "Ver todas" leva às demais e às passadas. */}
+        {proximaConsulta && (
+          <section className={styles.secao} aria-labelledby="proxima-consulta">
+            <div className={styles.cabecaDaSecao}>
+              <h2 id="proxima-consulta" className={styles.subtitulo}>
+                Próxima consulta
+              </h2>
+              <ButtonLink to="/consultas" variant="link" size="sm" inline>
+                Ver todas
+              </ButtonLink>
+            </div>
+            <ConsultaDoPaciente consulta={proximaConsulta} hoje={hoje} aoMudar={consultas.recarregar} />
+          </section>
+        )}
+        <section className={styles.secao} aria-labelledby="acompanhamentos">
           <h2 id="acompanhamentos" className={styles.subtitulo}>
             Seus acompanhamentos
           </h2>
@@ -194,6 +216,7 @@ export function InicioPacientePage() {
             <p className={styles.vazioTexto}>Quando um profissional começar um acompanhamento com você, ele aparece aqui.</p>
           )}
         </section>
+        </div>
       </div>
     </div>
   );

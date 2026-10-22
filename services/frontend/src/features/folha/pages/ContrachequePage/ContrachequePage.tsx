@@ -7,7 +7,7 @@ import { Valor } from '../../../../components/ui/Valor/Valor';
 import { useAcao } from '../../../../hooks/useAcao';
 import { useConsulta } from '../../../../hooks/useConsulta';
 import { salvarArquivo } from '../../../../lib/arquivo';
-import { Bloco, CabecaDoDetalhe, Chip, DuasColunas, Ficha, Voltar } from '../../../clinicas/components/MoldeDoDetalhe/MoldeDoDetalhe';
+import { Bento, CabecaDoDetalhe, Celula, Chip, Ficha, NumeroGrande, Voltar } from '../../../clinicas/components/MoldeDoDetalhe/MoldeDoDetalhe';
 import { RetratoDoPaciente } from '../../../clinicas/components/RetratoDoPaciente/RetratoDoPaciente';
 import { useClinicaAberta } from '../../../clinicas/contexto';
 import detalhe from '../../../clinicas/pages/detalhe.module.css';
@@ -17,10 +17,11 @@ import { MemoriaDaConta } from '../../components/MemoriaDaConta/MemoriaDaConta';
 import { nomeDaCompetencia, nomeDoContracheque } from '../../formato';
 import { mensagemDaFolha } from '../../mensagens';
 import type { Contracheque, Folha, NaturezaLancamento } from '../../types';
+import local from './ContrachequePage.module.css';
 
 /**
- * O contracheque de uma pessoa num mês: o resumo ao lado (salário, benefícios, descontos, o
- * líquido em destaque e o FGTS) e, no corpo, os lançamentos e os descontos legais (RF26).
+ * O contracheque de uma pessoa num mês, em bento: o líquido em destaque, o resumo (salário,
+ * proventos, descontos e o FGTS), os lançamentos e os descontos legais (RF26).
  *
  * Os legais só se leem: são conta do servidor, e mudar o resultado é mudar o contrato ou os
  * lançamentos. "Ver a conta" abre a memória inteira numa janela, em vez de esticar a página
@@ -63,7 +64,7 @@ export function ContrachequePage() {
 
   return (
     <div className={detalhe.pagina}>
-      <Voltar para={voltar}>{folha ? `Pagamentos de ${nomeDaCompetencia(folha.competencia)}` : 'Pagamentos'}</Voltar>
+      <Voltar para={voltar}>{folha ? `Financeiro de ${nomeDaCompetencia(folha.competencia)}` : 'Financeiro'}</Voltar>
 
       {consulta.carregando && <div className={detalhe.esqueleto} aria-busy="true" aria-label="Carregando o contracheque" />}
       {consulta.erro && <Callout tom="erro">{consulta.erro}</Callout>}
@@ -100,8 +101,11 @@ export function ContrachequePage() {
             {aviso || pdf.sucesso}
           </p>
 
-          <DuasColunas
-            lado={
+          <Bento className={local.areas}>
+            <Celula area="liquido" destaque>
+              <NumeroGrande icone="payments" rotulo="Líquido" valor={<Valor valor={c.valorLiquido} />} detalhe={`em ${nomeDaCompetencia(folha.competencia)}`} />
+            </Celula>
+            <Celula area="resumo">
               <Ficha
                 titulo="Resumo"
                 icone="receipt_long"
@@ -109,13 +113,11 @@ export function ContrachequePage() {
                   { rotulo: 'Salário base', valor: <Valor valor={c.salarioBase} /> },
                   { rotulo: 'Proventos, com o salário', valor: <Valor valor={c.totalProventos} sinal="mais" /> },
                   { rotulo: 'Descontos', valor: <Valor valor={c.totalDescontos} sinal="menos" /> },
-                  { rotulo: 'Líquido', valor: <Valor valor={c.valorLiquido} destaque /> },
                   { rotulo: 'FGTS do mês, pela clínica', valor: <Valor valor={c.calculo.fgts.valor} /> },
                 ]}
               />
-            }
-          >
-            <Bloco id="proventos" icone="redeem" titulo="Benefícios e adicionais">
+            </Celula>
+            <Celula area="proventos" id="proventos" icone="redeem" titulo="Benefícios e adicionais">
               <BlocoDeLancamentos
                 natureza="PROVENTO"
                 lancamentos={doTipo('PROVENTO')}
@@ -127,8 +129,8 @@ export function ContrachequePage() {
                 excluir={(id) => excluirLancamento(clinicaId, c.id, 'PROVENTO', id)}
                 aoConcluir={aoConcluir}
               />
-            </Bloco>
-            <Bloco id="descontos" icone="money_off" titulo="Descontos">
+            </Celula>
+            <Celula area="descontos" id="descontos" icone="money_off" titulo="Descontos">
               <BlocoDeLancamentos
                 natureza="DESCONTO"
                 lancamentos={doTipo('DESCONTO')}
@@ -140,11 +142,11 @@ export function ContrachequePage() {
                 excluir={(id) => excluirLancamento(clinicaId, c.id, 'DESCONTO', id)}
                 aoConcluir={aoConcluir}
               />
-            </Bloco>
-            <Bloco id="legais" icone="calculate" titulo="Descontos legais">
+            </Celula>
+            <Celula area="legais" id="legais" icone="calculate" titulo="Descontos legais">
               <DescontosLegais calculo={c.calculo} aoVerConta={() => setVendoConta(true)} />
-            </Bloco>
-          </DuasColunas>
+            </Celula>
+          </Bento>
 
           <Dialogo aberto={vendoConta} titulo={`A conta de ${nomeDaCompetencia(folha.competencia)}`} aoFechar={() => setVendoConta(false)}>
             <MemoriaDaConta contracheque={c} />

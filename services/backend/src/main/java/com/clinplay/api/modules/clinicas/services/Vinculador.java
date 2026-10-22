@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import org.hibernate.Hibernate;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import com.clinplay.api.modules.clinicas.errors.ClinicaErros;
@@ -16,6 +17,7 @@ import com.clinplay.api.modules.clinicas.models.EventoHistorico.TipoDeAlvo;
 import com.clinplay.api.modules.clinicas.models.Permissoes;
 import com.clinplay.api.modules.clinicas.models.Solicitacao;
 import com.clinplay.api.modules.clinicas.models.TipoVinculo;
+import com.clinplay.api.modules.clinicas.publico.PacientesFundidos;
 import com.clinplay.api.modules.clinicas.repositories.ClinPacienteRepository;
 import com.clinplay.api.modules.clinicas.repositories.ClinProfissionalRepository;
 import com.clinplay.api.modules.clinicas.repositories.SolicitacaoPacienteRepository;
@@ -40,6 +42,7 @@ public class Vinculador {
     private final SolicitacaoPacienteRepository pedidosDePaciente;
     private final SolicitacaoProfissionalRepository pedidosDeProfissional;
     private final HistoricoService historico;
+    private final ApplicationEventPublisher eventos;
     private final Clock relogio;
 
     /** Já tem vínculo com a clínica, ativo ou desativado. */
@@ -94,6 +97,39 @@ public class Vinculador {
                 autor == null ? "entrou pelo convite:" : "aprovou o vínculo de",
                 new HistoricoService.Alvo(alvo, vinculoId, real.getNome()));
         return vinculoId;
+    }
+
+
+    /**
+     * O convite de paciente foi aceito (CLI-L1): a conta é ligada ao paciente sem conta que o
+     * convite carregava, e o que estava no nome dele (acompanhamentos e consultas) passa a ser
+     * da conta. Se a conta já é paciente desta clínica, os dois registros se fundem no que já
+     * existia (CLI-A17), que volta a ficar ativo: a clínica a chamou de novo.
+     *
+     * @return o paciente da clínica que ficou
+     */
+    public ClinPaciente ligarPaciente(ClinPaciente semConta, Paciente conta) {
+        Clinica clinica = semConta.getClinica();
+        if (!semConta.isSemConta()) {
+            throw ClinicaErros.jaVinculado();
+        }
+        ClinPaciente ficou = pacientes.buscar(clinica.getId(), conta.getId()).map(existente -> {
+            /* Os módulos movem o que é deles ANTES de o registro sem conta sumir: a cascata
+               do banco apagaria acompanhamentos e consultas junto com ele. */
+            eventos.publishEvent(new PacientesFundidos(semConta.getId(), existente.getId()));
+            pacientes.delete(semConta);
+            existente.setAtivo(true);
+            return existente;
+        }).orElseGet(() -> {
+            semConta.ligarConta(conta);
+            semConta.setAtivo(true);
+            return semConta;
+        });
+        pedidosDePaciente.findByClinicaIdAndPacienteIdAndSituacao(clinica.getId(), conta.getId(),
+                Solicitacao.Situacao.PENDENTE).forEach(s -> s.aprovar(null));
+        historico.registrar(clinica, null, Tipo.VINCULO_APROVADO, "entrou pelo convite:",
+                new HistoricoService.Alvo(TipoDeAlvo.PACIENTE, ficou.getId(), conta.getNome()));
+        return ficou;
     }
 
 }

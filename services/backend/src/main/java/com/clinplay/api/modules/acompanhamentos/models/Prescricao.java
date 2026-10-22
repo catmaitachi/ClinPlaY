@@ -73,6 +73,13 @@ public class Prescricao {
     @Column(nullable = false)
     private int intervaloDias = 1;
 
+    /** Copiada do exercício ao prescrever, como os tempos, e ajustável por paciente. */
+    @Column(length = Exercicio.POSICAO_TAMANHO_MAXIMO)
+    private String posicao;
+
+    @Column(length = 40)
+    private String posicaoIcone;
+
     @Column(nullable = false)
     private LocalDate inicio;
 

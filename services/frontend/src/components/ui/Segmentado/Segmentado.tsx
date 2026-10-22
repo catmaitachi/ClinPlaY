@@ -1,7 +1,8 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './Segmentado.module.css';
 
-type Opcao<T extends string> = { value: T; label: string };
+/** `label` pode ser ícone e texto; ícone sozinho leva o nome em `sr-only`. */
+type Opcao<T extends string> = { value: T; label: ReactNode };
 
 type SegmentadoProps<T extends string> = {
   legenda: string;

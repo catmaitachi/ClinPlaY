@@ -14,6 +14,7 @@ import { duracaoAproximada } from '../../../acompanhamentos/formato';
 import { MINIJOGOS, type MinijogoId } from '../../../minijogo/catalogo';
 import { criarExercicio, editarExercicio, mensagemDeErro } from '../../api';
 import type { DetalheDoExercicio, EdicaoDeExercicio } from '../../types';
+import { CampoDaPosicao } from '../CampoDaPosicao/CampoDaPosicao';
 import { CamposDasAcoes } from '../CamposDasAcoes/CamposDasAcoes';
 import { CelularDaPrevia, MoldeDoExercicio } from '../MoldeDoExercicio/MoldeDoExercicio';
 import { PreviaDoExercicio } from '../PreviaDoExercicio/PreviaDoExercicio';
@@ -38,6 +39,7 @@ const NOVO: EdicaoDeExercicio = {
   tempos: { series: 2, repeticoes: 6, ida: 3, volta: 3, descanso: 15 },
   acoes: ACOES_PADRAO,
   intervaloDias: 1,
+  posicao: null,
 };
 
 type Props = { clinicaId: string; aoSalvar: (e: DetalheDoExercicio) => void; aoCancelar: () => void } & (
@@ -60,7 +62,7 @@ export function FormularioDeExercicio(props: Props) {
   const [dados, setDados] = useState<EdicaoDeExercicio>(() => {
     if (props.modo === 'criar') return NOVO;
     const e = props.exercicio;
-    return { nome: e.nome, instrucoes: e.instrucoes, cuidados: e.cuidados, video: e.video, minijogo: e.minijogo, tempos: e.tempos, acoes: e.acoes, intervaloDias: e.intervaloDias };
+    return { nome: e.nome, instrucoes: e.instrucoes, cuidados: e.cuidados, video: e.video, minijogo: e.minijogo, tempos: e.tempos, acoes: e.acoes, intervaloDias: e.intervaloDias, posicao: e.posicao };
   });
   const [campos, setCampos] = useState<Record<string, string>>({});
   const acao = useAcao((erro) => {
@@ -141,6 +143,8 @@ export function FormularioDeExercicio(props: Props) {
               {erro('instrucoes')}
             </div>
 
+            <CampoDaPosicao posicao={dados.posicao} aoMudar={(posicao) => setDados((d) => ({ ...d, posicao }))} erro={campos.posicao} />
+
             <div className={styles.largo}>
               <TextAreaField label="Cuidados" hint="· opcional" rows={2} value={dados.cuidados ?? ''} onChange={(ev) => setDados((d) => ({ ...d, cuidados: ev.target.value }))} />
             </div>
@@ -167,7 +171,7 @@ export function FormularioDeExercicio(props: Props) {
               ))}
               <div className={styles.campo}>
                 <TextField
-                  label="Intervalo"
+                  label="Frequência"
                   hint="· dias"
                   type="number"
                   inputMode="numeric"

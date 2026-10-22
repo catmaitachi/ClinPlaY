@@ -58,7 +58,7 @@ public class ExecucaoService {
     public InicioDeExecucaoDto iniciar(UUID usuarioId, UUID prescricaoId) {
         Prescricao p = prescricoes.porId(prescricaoId).orElseThrow(ClinicaErros::vinculoNaoEncontrado);
         Acompanhamento a = acompanhamentos.porId(p.getAcompanhamento().getId()).orElseThrow(ClinicaErros::vinculoNaoEncontrado);
-        if (!LeituraDeAcompanhamentos.paciente(a).getId().equals(usuarioId)) {
+        if (!a.getClinPaciente().ehDaConta(usuarioId)) {
             throw ClinicaErros.vinculoNaoEncontrado();
         }
         Leitor leitor = Leitor.de((Usuario) Hibernate.unproxy(acesso.usuario(usuarioId)));
@@ -130,7 +130,7 @@ public class ExecucaoService {
             throw ClinicaErros.execucaoNaoEncontrada();
         }
         Execucao e = execucoes.porId(id).orElseThrow(ClinicaErros::execucaoNaoEncontrada);
-        if (!e.getPrescricao().getAcompanhamento().getClinPaciente().getPaciente().getId().equals(usuarioId)) {
+        if (!e.getPrescricao().getAcompanhamento().getClinPaciente().ehDaConta(usuarioId)) {
             throw ClinicaErros.execucaoNaoEncontrada();
         }
         return e;

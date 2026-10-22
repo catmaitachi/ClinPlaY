@@ -1,5 +1,7 @@
 import type { AcoesDoExercicio, ConfiguracaoDeTempos } from '../../lib/minijogos/roteiro';
+import type { ConviteDto } from '../convites/types';
 import type { MinijogoId } from '../minijogo/catalogo';
+import type { Posicao } from '../clinicas/posicoes';
 
 /*
  * O contrato das respostas de acompanhamentos e engajamento, como os planos 08 e
@@ -7,7 +9,13 @@ import type { MinijogoId } from '../minijogo/catalogo';
  * em ISO (`AAAA-MM-DD`), instantes em ISO completo.
  */
 
+/**
+ * `AGUARDANDO_PACIENTE`: criado para quem não tem conta, espera o convite ser aceito
+ * (ACO-L1). `PROPOSTO` e `RECUSADO` são do ciclo antigo, com aceite: só aparecem no
+ * histórico.
+ */
 export type SituacaoDoAcompanhamento =
+  | 'AGUARDANDO_PACIENTE'
   | 'PROPOSTO'
   | 'AGUARDANDO_PAGAMENTO'
   | 'ATIVO'
@@ -37,19 +45,23 @@ export type PrescricaoDto = {
   /** Os nomes das duas metades da repetição, que a tela do minijogo mostra. */
   acoes: AcoesDoExercicio;
   intervaloDias: number;
+  /** Copiada do exercício ao prescrever e ajustável para o paciente, como os tempos. */
+  posicao: Posicao | null;
   objetivo: string | null;
   estado: EstadoDaPrescricaoDto;
   /** Dia da última execução, se houve. */
   ultimaExecucao: string | null;
 };
 
-export type BarraDto = {
+/**
+ * A adesão dos 7 dias completos antes de hoje (ENG-L1), que substituiu a barra até a
+ * consulta em 21/10/2026. `percentual` nulo quando não há execução prevista: a tela diz
+ * que não há dado.
+ */
+export type AdesaoRecente = {
   feitas: number;
   previstas: number;
-  /** `null` quando não há execução prevista: a tela diz que não há dado. */
   percentual: number | null;
-  esperadoHoje: number;
-  periodo: { de: string; ate: string };
 };
 
 export type PessoaResumo = { id: string; nome: string };
@@ -60,10 +72,18 @@ export type ResumoDoAcompanhamento = {
   situacao: SituacaoDoAcompanhamento;
   clinica: { id: string; nome: string; especialidade: string };
   profissional: PessoaResumo;
-  paciente: PessoaResumo;
+  /** `id` é o da conta: nulo enquanto o paciente não tem conta (CLI-L1). */
+  paciente: { id: string | null; nome: string };
   /** Instante da próxima consulta marcada na agenda; `null` quando não há. */
   proximaConsulta: string | null;
-  barra: BarraDto | null;
+  /** A consulta da agenda por trás de `proximaConsulta`: é ela que "Trocar" remarca. */
+  proximaConsultaId: string | null;
+  /** Quanto ela dura, em minutos; `null` sem consulta. */
+  proximaConsultaDuracao: number | null;
+  /** O paciente confirmou a presença (AGE-L5). */
+  proximaConsultaConfirmada: boolean;
+  /** `null` fora de ATIVO. */
+  adesao: AdesaoRecente | null;
   prescricoes: PrescricaoDto[];
   /** O preço em reais que o profissional registrou (PAG-01); `null` sem preço. */
   preco: number | null;
@@ -87,10 +107,14 @@ export type AcompanhamentoDto = ResumoDoAcompanhamento & {
   podeEditar: boolean;
   /** Quem vê é o profissional do tratamento: só ele dá feedback por visto e marca a consulta. */
   meu: boolean;
+  /** O paciente da clínica, para o profissional (convidar, abrir a ficha); nulo para o paciente. */
+  pacienteVinculoId: string | null;
+  /** O convite pendente de quem ainda não tem conta, para quem conduz; nulo no resto. */
+  convite: ConviteDto | null;
 };
 
 /** O que o profissional ajusta numa prescrição; vale dali em diante (ACO-Q8). */
-export type EdicaoDePrescricao = { objetivo: string | null; config: ConfiguracaoDeTempos; acoes: AcoesDoExercicio; intervaloDias: number };
+export type EdicaoDePrescricao = { objetivo: string | null; config: ConfiguracaoDeTempos; acoes: AcoesDoExercicio; intervaloDias: number; posicao: Posicao | null };
 
 export type NovaPrescricao = EdicaoDePrescricao & { exercicioId: string };
 

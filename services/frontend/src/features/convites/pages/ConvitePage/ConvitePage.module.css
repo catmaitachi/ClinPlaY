@@ -1,0 +1,172 @@
+/* A página do convite, na coluna centrada do `AuthLayout`: sem cartão por baixo, o
+   conteúdo apoiado direto no fundo. A clínica é um bloco flat (só se lê); o que espera
+   o paciente vem numa lista de linhas com fio; a ação fecha a coluna. */
+
+.cabeca {
+  display: grid;
+  justify-items: start;
+  gap: var(--cp-space-3);
+  margin-bottom: var(--cp-space-5);
+}
+
+.titulo {
+  margin: var(--cp-space-2) 0 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--cp-ink);
+}
+
+.frase {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--cp-text);
+  text-wrap: pretty;
+}
+
+.clinica {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--cp-space-4);
+  margin-bottom: var(--cp-space-5);
+  padding: var(--cp-space-4);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-surface);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  inline-size: var(--cp-touch-target);
+  block-size: var(--cp-touch-target);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.dados {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.dados strong {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.dados span {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.esperando {
+  display: grid;
+  gap: var(--cp-space-3);
+  margin-bottom: var(--cp-space-5);
+}
+
+.subtitulo {
+  margin: 0;
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step-0);
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--cp-border-soft);
+}
+
+.lista li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cp-space-3);
+  padding-block: var(--cp-space-3);
+  color: var(--cp-text);
+}
+
+.lista li + li {
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+.lista li > :first-child {
+  flex: none;
+  margin-top: 0.15em;
+  color: var(--cp-primary-text);
+}
+
+.lista strong {
+  color: var(--cp-ink);
+}
+
+.pago {
+  margin-inline-start: var(--cp-space-2);
+  padding: 0.05rem var(--cp-space-2);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--cp-text-soft);
+}
+
+.nota,
+.validade {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.validade {
+  margin-top: var(--cp-space-5);
+}
+
+/* A tecla 3D sozinha, e a alternativa como link ao lado (a tecla anda sozinha). */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-4) var(--cp-space-5);
+  margin-top: var(--cp-space-2);
+}
+
+.cadastro {
+  margin-top: var(--cp-space-2);
+}
+
+.linkEmLinha {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--cp-primary-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.linkEmLinha:focus-visible {
+  outline: none;
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}
+
+.esqueleto {
+  min-height: 22rem;
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-inset);
+}

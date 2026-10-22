@@ -42,6 +42,14 @@ public class ExpiradorDeCobrancas {
         if (!vencidas.isEmpty()) {
             log.info("Expirador: {} cobrança(s) vencida(s) examinada(s), {} adiada(s).", vencidas.size(), falhas);
         }
+        // A espera pelo pagamento sem cobrança criada (o paciente nunca tocou em "Pagar").
+        for (UUID id : pagamentos.esperasVencidas()) {
+            try {
+                pagamentos.cancelarEsperaVencida(id);
+            } catch (RuntimeException e) {
+                log.warn("Expirador: o acompanhamento {} não pôde ser cancelado agora ({}).", id, e.getClass().getSimpleName());
+            }
+        }
     }
 
 }

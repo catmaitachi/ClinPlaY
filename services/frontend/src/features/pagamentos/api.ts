@@ -39,6 +39,9 @@ export const reembolsar = (acompanhamentoId: string) =>
 
 /* ---- O paciente ---- */
 
+/** "Pagar" (PAG-A11): a cobrança nasce aqui, ou volta a que está aberta. */
+export const pagar = (acompanhamentoId: string) => api<MeuPagamento>(caminhos.doAcompanhamento(acompanhamentoId), { method: 'POST' });
+
 /** Confere no Mercado Pago, e não na URL de volta, se o pagamento aconteceu. */
 export const conciliarPagamento = (pagamentoId: string) =>
   api<MeuPagamento>(`/api/pagamentos/${pagamentoId}/conciliacao`, { method: 'POST' });

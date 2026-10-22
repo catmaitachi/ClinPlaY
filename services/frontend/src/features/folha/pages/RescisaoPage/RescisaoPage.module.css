@@ -1,0 +1,17 @@
+/* As áreas do bento da rescisão: o desligamento (o formulário, ou a ficha do que
+   foi registrado) em duas colunas e a conta ao lado. Médio e estreito, a conta
+   desce para depois do formulário, que é a ordem de quem preenche. */
+@container bento (min-width: 46rem) {
+  .areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: 'desligamento desligamento conta';
+  }
+}
+
+@container bento (min-width: 30rem) and (max-width: 46rem) {
+  .areas {
+    grid-template-areas:
+      'desligamento'
+      'conta';
+  }
+}

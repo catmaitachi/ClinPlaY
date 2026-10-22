@@ -201,3 +201,254 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---- O bento: células lisas (`--cp-surface`, a superfície do que só se lê) com o
+   fio do quadro, sobre o fundo da página. Raio `2xl` (cartão e seção) e, dentro,
+   nada de caixa: números e listas são linhas soltas. Uma coluna no estreito; as
+   páginas abrem as colunas pela largura do `.bento`. ---- */
+
+.bento {
+  container: bento / inline-size;
+}
+
+.celulas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cp-space-4);
+  align-items: stretch;
+}
+
+/* A área da célula só vale quando a página abre colunas (30rem, em toda página
+   com bento), e só numa grade que tem arranjo. Sem isso, uma área nomeada que a
+   grade não declara jogaria as células todas numa linha implícita, umas sobre as
+   outras. */
+@container bento (min-width: 30rem) {
+  .celulas[data-arranjo] > .celula {
+    grid-area: var(--area);
+  }
+}
+
+.celula {
+  /* O realce que desliza nas listas pinta, por padrão, com a cor da superfície: na
+     célula branca ele sumia. Aqui ele usa o fundo da página. */
+  --realce-fundo: var(--cp-bg);
+  container: celula / inline-size;
+  display: grid;
+  align-content: start;
+  gap: var(--cp-space-4);
+  min-width: 0;
+  padding: var(--cp-space-5);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+}
+
+/* No fundo da página: para peça em relevo, que só lê como relevo sobre `--cp-bg`. */
+.celula[data-material='fundo'] {
+  --realce-fundo: var(--cp-surface);
+  background: var(--cp-bg);
+}
+
+/* Só o lugar: o bloco de dentro já é o cartão. */
+.celula[data-material='solta'] {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+/* O número que importa na tela: o verde-claro das etiquetas, sem sombra nem
+   relevo, porque também só se lê. */
+.celula[data-destaque] {
+  border-color: transparent;
+  background: var(--cp-tag-bg);
+}
+
+/* Célula de um número só: ele ocupa a altura toda e se divide entre cima e baixo. */
+.celula:has(> .numeroGrande) {
+  align-content: stretch;
+}
+
+.cabecaDaCelula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-2) var(--cp-space-4);
+}
+
+.nota {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+/* ---- Os números. Um desenho só para os dois tamanhos: o ícone na linha do nome,
+   o valor grande embaixo e o detalhe por último. ---- */
+
+.numeroIcone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.celula[data-destaque] .numeroIcone {
+  background: var(--cp-surface);
+}
+
+.numeroGrande {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-1);
+  min-height: 7.5rem;
+}
+
+.numeroGrandeCabeca,
+.numeroCabeca {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  color: var(--cp-text);
+}
+
+/* O espaço que sobra fica entre o nome e o valor: o valor assenta embaixo. */
+.numeroGrandeCabeca {
+  margin-bottom: auto;
+  padding-bottom: var(--cp-space-4);
+}
+
+.celula[data-destaque] .numeroGrandeCabeca {
+  color: var(--cp-tag-text);
+}
+
+.numeroGrandeValor {
+  font-family: var(--cp-font-display);
+  /* Encolhe com a célula: dinheiro ("R$ 3.951,42") não cabe no degrau 5 numa coluna. */
+  font-size: min(var(--cp-step-5), 12cqi);
+  line-height: 1.05;
+  letter-spacing: var(--cp-tracking-5);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+.numeroGrandeDetalhe {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.celula[data-destaque] .numeroGrandeDetalhe {
+  color: var(--cp-tag-text);
+}
+
+/* Os números lado a lado: uma matriz dois a dois que vai até as bordas da célula,
+   dividida por fios em cruz (o fio que já separa as linhas das listas), e cada
+   quadrante ocupa a altura toda, então a célula esticada pelo vizinho não deixa
+   vazio embaixo. Sem caixa em volta de cada número: o fio já organiza. */
+.celula:has(> .numeros) {
+  grid-template-rows: auto 1fr;
+  align-content: stretch;
+}
+
+.numeros {
+  --realce-raio: var(--cp-radius-lg);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  margin: 0 calc(-1 * var(--cp-space-5)) calc(-1 * var(--cp-space-5));
+  padding: 0;
+  border-top: 1px solid var(--cp-border-soft);
+  list-style: none;
+}
+
+/* O respiro entre o realce e o fio fica no item, para o realce não encostar nele. */
+.numeros > li {
+  min-width: 0;
+  padding: var(--cp-space-1);
+}
+
+.numeros > li:nth-child(n + 3) {
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+.numeros > li:nth-child(odd):not(:last-child) {
+  border-right: 1px solid var(--cp-border-soft);
+}
+
+/* O nome em cima e o valor assentado embaixo, como no `NumeroGrande`. O recuo
+   (4px do item e 16px daqui) alinha o conteúdo com o título da célula. */
+.numero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-1);
+  height: 100%;
+  min-height: 7rem;
+  padding: var(--cp-space-4);
+  border-radius: var(--cp-radius-lg);
+  color: inherit;
+  text-decoration: none;
+}
+
+.numeroCabeca {
+  min-width: 0;
+  margin-bottom: auto;
+  padding-bottom: var(--cp-space-3);
+}
+
+/* Célula estreita (o celular): o ícone sobe para cima do nome. Ao lado, um nome
+   longo ("Acompanhamentos") passava do fio e entrava no quadrante vizinho. */
+@container celula (max-width: 26rem) {
+  .numeroCabeca {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+a.numero:active {
+  background: var(--cp-bg-sunken);
+}
+
+a.numero:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+.numeroValor {
+  font-family: var(--cp-font-display);
+  font-size: min(var(--cp-step-4), 8cqi);
+  line-height: 1.05;
+  letter-spacing: var(--cp-tracking-4);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+.numeroDetalhe {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+/* A ficha numa célula larga: duas colunas, com o fio entre as linhas de dois. */
+@container celula (min-width: 30rem) {
+  .ficha dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--cp-space-6);
+  }
+
+  .ficha dl div:nth-child(2) {
+    border-top: none;
+  }
+}
+
+.reserva {
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+}

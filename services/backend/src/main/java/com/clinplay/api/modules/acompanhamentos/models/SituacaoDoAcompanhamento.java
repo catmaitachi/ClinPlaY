@@ -17,22 +17,37 @@ package com.clinplay.api.modules.acompanhamentos.models;
  */
 public enum SituacaoDoAcompanhamento {
 
-    PROPOSTO, AGUARDANDO_PAGAMENTO, ATIVO, FINALIZADO, RECUSADO, CANCELADO;
+    /**
+     * AGUARDANDO_PACIENTE: criado para um paciente sem conta, espera o convite ser aceito
+     * (ACO-L1, 22/10/2026). PROPOSTO e RECUSADO são do ciclo antigo, com aceite: ficam só
+     * para ler o histórico, e a V10 levou os propostos adiante.
+     */
+    AGUARDANDO_PACIENTE, PROPOSTO, AGUARDANDO_PAGAMENTO, ATIVO, FINALIZADO, RECUSADO, CANCELADO;
 
     /** A ordem das listas do painel: o que está andando primeiro, o que acabou por último. */
     public int ordem() {
         return switch (this) {
             case ATIVO -> 0;
-            case PROPOSTO -> 1;
-            case AGUARDANDO_PAGAMENTO -> 2;
-            case FINALIZADO -> 3;
-            case RECUSADO -> 4;
-            case CANCELADO -> 5;
+            case AGUARDANDO_PAGAMENTO -> 1;
+            case AGUARDANDO_PACIENTE -> 2;
+            case PROPOSTO -> 3;
+            case FINALIZADO -> 4;
+            case RECUSADO -> 5;
+            case CANCELADO -> 6;
         };
     }
 
-    /** Proposto e ativo ainda mudam (nome e prescrições); o resto é registro. */
+    /**
+     * Ainda mudam (nome e prescrições): o ativo e o que espera o paciente ou o pagamento,
+     * para o profissional não ficar parado enquanto o paciente cria a conta (ACO-L1). O resto
+     * é registro.
+     */
     public boolean editavel() {
-        return this == PROPOSTO || this == ATIVO;
+        return this == AGUARDANDO_PACIENTE || this == AGUARDANDO_PAGAMENTO || this == ATIVO;
+    }
+
+    /** Ainda vai começar: espera o paciente ou o pagamento. */
+    public boolean esperando() {
+        return this == AGUARDANDO_PACIENTE || this == AGUARDANDO_PAGAMENTO;
     }
 }

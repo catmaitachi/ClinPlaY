@@ -141,10 +141,11 @@ Medida em 17/10/2026 sobre `services/`. O plano é o de
 | ADM-01 | Parcial | `UsuarioAdminController`: lista com busca e filtros, convida, edita, muda status, recupera senha e exclui. A exclusão bloqueia e marca `deletadoEm` na hora, sem prazo de 6 meses nem desfazer |
 | ADM-02 | Ausente | Não há lista de pedidos pendentes nem aprovar ou recusar |
 | ADM-03 | Divergente | `gerenciavel` recusa toda conta de administrador com `ADMINISTRADOR_SOMENTE_LEITURA`, inclusive a pendente que precisa ser aprovada |
-| ADM-04 | Parcial | `EstatisticasAdminService` conta contas por papel e estado e cadastros por mês, em SQL cru com `Map<String, Object>`. Faltam clínicas, assinaturas e acompanhamentos |
+| ADM-04 | Parcial | `EstatisticasAdminService` conta contas por papel e estado, cadastros por mês e, desde 21/10/2026, clínicas e acompanhamentos ativos. Faltam assinaturas; a receita (que o Lucas pediu em 21/10/2026, contra ADM-Q4) responde `disponivel: false` até elas existirem |
 | ADM-05 | Parcial | `CupomAdminController` faz o CRUD; os planos do cupom são nomes soltos, e o uso não é contado |
 | ADM-06 | Atende | `ConselhoAdminController`, com a regra de não excluir conselho em uso |
-| ADM-07, ADM-08, ADM-09 | Ausente | Dependem de `assinaturas`, `clinicas` e dos documentos de `identidade` |
+| ADM-08 | Parcial | 21/10/2026: `ClinicaAdminController` lista com busca, responsável e contagens (`ClinicasAdminIT`). Falta desativar e reativar (ADM-Q3) |
+| ADM-07, ADM-09 | Ausente | Dependem de `assinaturas` e dos documentos de `identidade` |
 | ADM-10 | Atende | Regra única do prefixo `/api/admin/**` |
 | ADM-11 | A conferir | `EstatisticasPage` precisa de teste que prove que dado ausente não vira zero |
 | Registro de ações (ADM-Q5) | Ausente | |

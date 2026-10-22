@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.clinplay.api.modules.acompanhamentos.models.SituacaoDoAcompanhamento;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.Acoes;
+import com.clinplay.api.modules.clinicas.dtos.PainelDtos.Posicao;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.Tempos;
 import com.clinplay.api.modules.minijogos.Minijogo;
 
@@ -27,15 +28,16 @@ public final class AcompanhamentoDtos {
     }
 
     public record PrescricaoDto(String id, ExercicioDaPrescricao exercicio, Minijogo minijogo, String desde,
-            Tempos config, Acoes acoes, int intervaloDias, String objetivo, EstadoDaPrescricaoDto estado,
+            Tempos config, Acoes acoes, int intervaloDias, Posicao posicao, String objetivo, EstadoDaPrescricaoDto estado,
             String ultimaExecucao) {
     }
 
-    public record Periodo(String de, String ate) {
-    }
-
-    /** {@code percentual} nulo quando não há execução prevista: a tela diz que não há dado. */
-    public record BarraDto(int feitas, int previstas, Integer percentual, int esperadoHoje, Periodo periodo) {
+    /**
+     * A adesão dos últimos 7 dias completos ({@code spec/modulos/engajamento.md}, ENG-L1), que
+     * substituiu a barra até a consulta em 21/10/2026. {@code percentual} nulo quando não há
+     * execução prevista: a tela diz que não há dado.
+     */
+    public record AdesaoRecente(int feitas, int previstas, Integer percentual) {
     }
 
     public record PessoaResumo(String id, String nome) {
@@ -47,7 +49,8 @@ public final class AcompanhamentoDtos {
     /** {@code preco} é o valor em reais (PAG-01), nulo sem preço. */
     public record ResumoDoAcompanhamento(String id, String titulo, SituacaoDoAcompanhamento situacao,
             ClinicaResumo clinica, PessoaResumo profissional, PessoaResumo paciente, String proximaConsulta,
-            BarraDto barra, List<PrescricaoDto> prescricoes, BigDecimal preco) {
+            String proximaConsultaId, Integer proximaConsultaDuracao, boolean proximaConsultaConfirmada, AdesaoRecente adesao,
+            List<PrescricaoDto> prescricoes, BigDecimal preco) {
     }
 
     public record ExecucaoDto(String id, String prescricaoId, String exercicio, String dia, Integer dificuldade,
@@ -56,8 +59,20 @@ public final class AcompanhamentoDtos {
 
     public record AcompanhamentoDto(String id, String titulo, SituacaoDoAcompanhamento situacao,
             ClinicaResumo clinica, PessoaResumo profissional, PessoaResumo paciente, String proximaConsulta,
-            BarraDto barra, List<PrescricaoDto> prescricoes, BigDecimal preco, String inicio,
-            List<ExecucaoDto> execucoes, boolean podeEditar, boolean meu) {
+            String proximaConsultaId, Integer proximaConsultaDuracao, boolean proximaConsultaConfirmada, AdesaoRecente adesao,
+            List<PrescricaoDto> prescricoes, BigDecimal preco, String inicio,
+            List<ExecucaoDto> execucoes, boolean podeEditar, boolean meu, String pacienteVinculoId,
+            com.clinplay.api.modules.clinicas.dtos.ConviteDtos.ConviteDto convite) {
+
+        /**
+         * O mesmo acompanhamento com o convite pendente do paciente sem conta, para quem o
+         * conduz ver "esperando entrar", reenviar e copiar o link (ACO-L1).
+         */
+        public AcompanhamentoDto comConvite(com.clinplay.api.modules.clinicas.dtos.ConviteDtos.ConviteDto c) {
+            return new AcompanhamentoDto(id, titulo, situacao, clinica, profissional, paciente, proximaConsulta,
+                    proximaConsultaId, proximaConsultaDuracao, proximaConsultaConfirmada, adesao, prescricoes, preco, inicio,
+                    execucoes, podeEditar, meu, pacienteVinculoId, c);
+        }
     }
 
     public record DiaDaSequencia(String dia, String estado) {

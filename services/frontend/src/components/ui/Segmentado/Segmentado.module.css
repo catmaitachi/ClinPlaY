@@ -27,6 +27,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--cp-space-2);
   min-height: var(--cp-touch-target);
   padding: var(--cp-space-2) var(--cp-space-4);
   border-radius: var(--cp-radius-lg);

@@ -5,8 +5,9 @@ import styles from '../../pages/detalhe.module.css';
 
 const SITUACAO: Record<SituacaoDoAcompanhamento, string> = {
   ATIVO: 'Ativo',
-  PROPOSTO: 'Aguardando aceite',
-  AGUARDANDO_PAGAMENTO: 'Aguardando pagamento',
+  AGUARDANDO_PACIENTE: 'Esperando entrar',
+  PROPOSTO: 'Proposto',
+  AGUARDANDO_PAGAMENTO: 'Esperando pagamento',
   FINALIZADO: 'Finalizado',
   RECUSADO: 'Recusado',
   CANCELADO: 'Cancelado',

@@ -100,7 +100,7 @@ public class PagamentoService {
     private final Clock relogio;
 
     /* ==================================================================================
-       Criação: a porta CobrancaDoAcompanhamento chama, dentro da transação do aceite
+       Criação: quando o paciente toca em "Pagar" (PAG-A11, revisto em 22/10/2026)
        ================================================================================== */
 
     /** PAG-A02: sem conta aprovada, preço não tem para onde ir. */
@@ -109,11 +109,38 @@ public class PagamentoService {
     }
 
     /**
-     * A cobrança única do acompanhamento aceito (PAG-02). O pagamento é gravado ANTES da
-     * preferência, porque o id dele é a referência que volta em todo aviso; se o gateway
-     * falhar, a transação do aceite inteira volta, e o pagamento some junto.
+     * "Pagar" (PAG-A11): a cobrança nasce aqui, e não ao criar o acompanhamento, para uma
+     * falha do gateway nunca impedir o profissional de criar. Tocar de novo reaproveita a
+     * cobrança aberta. A linha do acompanhamento fica travada: dois toques não criam duas.
      */
-    public void iniciar(Acompanhamento acompanhamento) {
+    @Transactional
+    public MeuPagamentoResponse pagar(UUID usuarioId, UUID acompanhamentoId) {
+        acompanhamentos.travar(acompanhamentoId).orElseThrow(ClinicaErros::acompanhamentoNaoEncontrado);
+        Acompanhamento a = acompanhamentos.porId(acompanhamentoId).orElseThrow(ClinicaErros::acompanhamentoNaoEncontrado);
+        if (!a.getClinPaciente().ehDaConta(usuarioId)) {
+            throw ClinicaErros.acompanhamentoNaoEncontrado();
+        }
+        if (a.getSituacao() != SituacaoDoAcompanhamento.AGUARDANDO_PAGAMENTO) {
+            throw ClinicaErros.situacaoInvalida("Este acompanhamento não espera pagamento.");
+        }
+        Instant agora = relogio.instant();
+        Optional<Pagamento> aberto = pagamentos.findFirstByAcompanhamentoIdOrderByCriadoEmDesc(a.getId())
+                .filter(p -> p.getStatus() == StatusPagamento.PENDENTE && !p.vencido(agora));
+        if (aberto.isPresent()) {
+            return MeuPagamentoResponse.de(aberto.get(), agora);
+        }
+        if (a.getAguardandoDesde() != null && !agora.isBefore(a.getAguardandoDesde().plus(Pagamento.PRAZO))) {
+            throw ClinicaErros.situacaoInvalida("O prazo para pagar acabou.");
+        }
+        return MeuPagamentoResponse.de(iniciar(a), agora);
+    }
+
+    /**
+     * A cobrança única do acompanhamento (PAG-02). O pagamento é gravado ANTES da
+     * preferência, porque o id dele é a referência que volta em todo aviso; se o gateway
+     * falhar, a transação inteira volta, e o pagamento some junto.
+     */
+    Pagamento iniciar(Acompanhamento acompanhamento) {
         UUID clinicaId = acompanhamento.getClinica().getId();
         ContaDeRecebimento conta = contas.aprovadaDa(clinicaId).orElseThrow(PagamentoErros::contaDeRecebimentoAusente);
         String token = credenciais.accessToken(conta).orElseThrow(PagamentoErros::contaDeRecebimentoAusente);
@@ -127,6 +154,7 @@ public class PagamentoService {
                 enderecos.retorno())), PagamentoErros::contaDeRecebimentoAusente);
         pagamento.setPreferenciaId(preferencia.id());
         pagamento.setLinkDePagamento(preferencia.link());
+        return pagamento;
     }
 
     public boolean impedeExclusao(UUID acompanhamentoId) {
@@ -164,7 +192,7 @@ public class PagamentoService {
     @Transactional
     public MeuPagamentoResponse conciliarNoRetorno(UUID usuarioId, UUID pagamentoId) {
         Pagamento pagamento = travar(pagamentoId)
-                .filter(p -> p.getAcompanhamento().getClinPaciente().getPaciente().getId().equals(usuarioId))
+                .filter(p -> p.getAcompanhamento().getClinPaciente().ehDaConta(usuarioId))
                 .orElseThrow(PagamentoErros::pagamentoNaoEncontrado);
         if (pagamento.getStatus() == StatusPagamento.PENDENTE) {
             tokenPara(pagamento).ifPresent(token -> noGateway(
@@ -288,7 +316,7 @@ public class PagamentoService {
         Visivel v = visivel(usuarioId, acompanhamentoId);
         Pagamento pagamento = travarDoAcompanhamento(v.a().getId())
                 .filter(p -> p.getStatus() == StatusPagamento.PENDENTE)
-                .orElseThrow(PagamentoErros::semCobrancaPendente);
+                .orElseGet(() -> semCobrancaAinda(v.a()));
 
         pagamento.setStatus(StatusPagamento.PAGO);
         pagamento.setMetodo(MetodoPagamento.FORA_DA_PLATAFORMA);
@@ -348,6 +376,36 @@ public class PagamentoService {
 
     public List<UUID> vencidos() {
         return pagamentos.pendentesVencidos(relogio.instant());
+    }
+
+    /** Os que esperam o pagamento há mais de 7 dias (PAG-A07), com ou sem cobrança criada. */
+    public List<UUID> esperasVencidas() {
+        return acompanhamentos.esperandoPagamentoDesdeAntes(SituacaoDoAcompanhamento.AGUARDANDO_PAGAMENTO,
+                relogio.instant().minus(Pagamento.PRAZO));
+    }
+
+    /**
+     * Cancela UM acompanhamento cuja espera pelo pagamento venceu sem cobrança aberta. Com
+     * cobrança aberta, quem decide é {@link #expirarSeVencido}, que antes pergunta ao gateway.
+     */
+    @Transactional
+    public void cancelarEsperaVencida(UUID acompanhamentoId) {
+        Optional<Acompanhamento> travado = acompanhamentos.travar(acompanhamentoId);
+        Instant agora = relogio.instant();
+        if (travado.isEmpty()) {
+            return;
+        }
+        Acompanhamento a = travado.get();
+        boolean venceu = a.getSituacao() == SituacaoDoAcompanhamento.AGUARDANDO_PAGAMENTO && a.getAguardandoDesde() != null
+                && !agora.isBefore(a.getAguardandoDesde().plus(Pagamento.PRAZO));
+        boolean temCobrancaAberta = pagamentos.findFirstByAcompanhamentoIdOrderByCriadoEmDesc(a.getId())
+                .filter(p -> p.getStatus() == StatusPagamento.PENDENTE).isPresent();
+        if (!venceu || temCobrancaAberta) {
+            return;
+        }
+        a.setSituacao(SituacaoDoAcompanhamento.CANCELADO);
+        historico.registrarSemEquipe(a.getClinica(), CLINPLAY, Tipo.TRATAMENTO_EDITADO,
+                "cancelou, por falta de pagamento em " + Pagamento.PRAZO.toDays() + " dias,", alvo(a));
     }
 
     /**
@@ -418,7 +476,7 @@ public class PagamentoService {
     @Transactional(readOnly = true)
     public Optional<Object> doAcompanhamento(UUID usuarioId, UUID acompanhamentoId) {
         Acompanhamento a = acompanhamentos.porId(acompanhamentoId).orElseThrow(ClinicaErros::acompanhamentoNaoEncontrado);
-        if (a.getClinPaciente().getPaciente().getId().equals(usuarioId)) {
+        if (a.getClinPaciente().ehDaConta(usuarioId)) {
             return pagamentos.findFirstByAcompanhamentoIdOrderByCriadoEmDesc(a.getId())
                     .map(p -> MeuPagamentoResponse.de(p, relogio.instant()));
         }
@@ -449,6 +507,19 @@ public class PagamentoService {
         }
         entidades.refresh(pagamento, LockModeType.PESSIMISTIC_WRITE);
         return Optional.of(pagamento);
+    }
+
+    /**
+     * Recebido por fora antes de o paciente tocar em "Pagar" (PAG-A11): não há cobrança no
+     * gateway, então o registro do pagamento nasce aqui, só para guardar o dinheiro na clínica.
+     */
+    private Pagamento semCobrancaAinda(Acompanhamento a) {
+        if (a.getSituacao() != SituacaoDoAcompanhamento.AGUARDANDO_PAGAMENTO) {
+            throw PagamentoErros.semCobrancaPendente();
+        }
+        acompanhamentos.travar(a.getId());
+        ContaDeRecebimento conta = contas.aprovadaDa(a.getClinica().getId()).orElseThrow(PagamentoErros::semCobrancaPendente);
+        return pagamentos.save(Pagamento.pendente(a, conta, relogio.instant()));
     }
 
     private Optional<Pagamento> travarDoAcompanhamento(UUID acompanhamentoId) {

@@ -74,23 +74,39 @@
 
 /* ---- O paciente ---- */
 
+/* A foto à esquerda e tudo o mais numa coluna ao lado dela, alinhado ao nome:
+   embaixo da foto não sobra vão. O bloco começa no topo, então a foto, o nome e
+   o tratamento ficam no mesmo lugar em toda ficha, tenha ela uma linha de
+   andamento ou três (pedido do Lucas, 22/10/2026). */
 .paciente {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-content: start;
-  gap: var(--cp-space-3);
+  gap: var(--cp-space-2) var(--cp-space-3);
   min-width: 0;
+  /* Colado no topo, o nome ficava alto demais em relação ao calendário. */
+  padding-top: var(--cp-space-3);
+}
+
+.paciente > * {
+  grid-column: 2;
 }
 
 .identidade {
-  display: flex;
-  align-items: center;
-  gap: var(--cp-space-3);
-  min-width: 0;
+  display: contents;
+}
+
+/* A foto ocupa as duas primeiras linhas da grade (o nome e o andamento), nunca a
+   terceira: a ação nem sempre existe, e uma linha vazia somaria um vão. */
+.paciente .quem {
+  grid-column: 2;
 }
 
 .retrato {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  align-self: start;
   display: grid;
-  flex: none;
   place-items: center;
   width: 3rem;
   height: 3rem;
@@ -146,72 +162,64 @@
   white-space: nowrap;
 }
 
+/* Um respiro separa quem é (nome e tratamento) do andamento (pedido do Lucas,
+   22/10/2026): somado ao gap da grade, 16px. */
 .andamento {
   display: grid;
-  align-content: center;
-  gap: var(--cp-space-2);
+  gap: var(--cp-space-1);
+  margin-top: var(--cp-space-2);
   min-width: 0;
 }
 
-/* "17 de 21 feitas" e a situação na mesma linha (pedido do Lucas). */
-.linhaDasFeitas {
+/* A situação, em texto colorido: verde o feedback novo (com o ponto), dourado o
+   atraso, neutro o aceite pendente. Sem etiqueta: a ficha fica em texto. */
+.situacao {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--cp-space-2) var(--cp-space-3);
-}
-
-.linhaDasFeitas:empty {
-  display: none;
-}
-
-.feitas {
-  font-size: var(--cp-step--1);
-  color: var(--cp-text-soft);
-}
-
-.feitas strong {
-  font-size: var(--cp-step-1);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--cp-ink);
-}
-
-.sinal {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cp-space-1);
-  padding: var(--cp-space-1) var(--cp-space-3);
-  border-radius: var(--cp-radius-pill);
-  background: var(--cp-bg-sunken);
-  color: var(--cp-text);
+  gap: var(--cp-space-1) var(--cp-space-2);
+  margin: 0;
   font-size: var(--cp-step--1);
   font-weight: 700;
-  white-space: nowrap;
+  color: var(--cp-text);
 }
 
-.sinal[data-tom='novo'] {
-  background: var(--cp-tag-bg);
-  color: var(--cp-tag-text);
+.novo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  color: var(--cp-primary-text);
 }
 
-.sinal[data-tom='aviso'] {
-  background: var(--cp-warn-bg);
+.novo::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--cp-primary);
+}
+
+.atras {
   color: var(--cp-warn-text);
 }
 
+.separador {
+  color: var(--cp-text-muted);
+  font-weight: 400;
+}
+
+/* O último feedback: o exercício e quando, e a nota em pontos logo depois. */
 .ultimo {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--cp-space-2);
+  gap: var(--cp-space-1) var(--cp-space-2);
+  margin: 0;
   font-size: var(--cp-step--1);
-  font-weight: 600;
   color: var(--cp-text-soft);
 }
 
-.discreto {
-  font-weight: 400;
+.quando {
   white-space: nowrap;
 }
 
@@ -257,13 +265,29 @@
   color: var(--cp-text-soft);
 }
 
-/* Estreita: o calendário ao lado do paciente e o gráfico embaixo, de ponta a ponta. */
+/* Estreita: uma coluna só, a data em faixa, o paciente e o gráfico embaixo. */
 @container ficha (max-width: 46rem) {
   .ficha {
-    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .engajamento {
-    grid-column: 1 / -1;
+  /* A data deita numa faixa em cima (pedido do Lucas, 22/10/2026): de pé, ela
+     comia a largura do nome. */
+  .calendario {
+    display: flex;
+    align-items: baseline;
+    justify-self: start;
+    gap: var(--cp-space-2);
+    padding: var(--cp-space-2) var(--cp-space-3);
+  }
+
+  .calendarioNumero {
+    font-size: var(--cp-step-1);
+  }
+
+  .calendarioHora::before {
+    content: '·';
+    margin-right: var(--cp-space-2);
+    opacity: 0.6;
   }
 }

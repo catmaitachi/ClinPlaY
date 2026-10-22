@@ -1,1 +1,0 @@
-export { AreasAdmin } from './AreasAdmin';

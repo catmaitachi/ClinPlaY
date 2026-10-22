@@ -93,6 +93,10 @@ sessão real da aba e `lib/api` responde pela API de demonstração. Tudo em
 
 ### O e-mail é espelho do GoTrue, e espelho se reconcilia
 
+(22/10/2026) A reconciliação também renova `usuarios.email_confirmado_em`: o GoTrue só troca
+o e-mail do token depois de confirmar o novo. É a data que o serviço de mensagens lê para
+notificar só contato confirmado; ver `docs/claude/mensagens.md`.
+
 **A parte do espelho já está feita** (04/09/2026). O e-mail é CREDENCIAL, e credencial
 mora no GoTrue; `clinplay.usuarios.email` é um espelho, guardado porque é útil buscar por
 e-mail sem consultar o schema `auth`. Espelho que ninguém atualiza mente, e este mentia

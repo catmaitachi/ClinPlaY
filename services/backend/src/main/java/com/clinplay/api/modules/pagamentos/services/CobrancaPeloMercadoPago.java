@@ -25,11 +25,6 @@ public class CobrancaPeloMercadoPago implements CobrancaDoAcompanhamento {
     }
 
     @Override
-    public void cobrar(Acompanhamento acompanhamento) {
-        pagamentos.iniciar(acompanhamento);
-    }
-
-    @Override
     public boolean temCobrancaOuPagamento(UUID acompanhamentoId) {
         return pagamentos.impedeExclusao(acompanhamentoId);
     }

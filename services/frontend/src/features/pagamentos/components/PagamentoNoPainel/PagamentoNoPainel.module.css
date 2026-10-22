@@ -1,38 +1,40 @@
-/* O pagamento no acompanhamento: o mesmo quadro de fio fino dos outros blocos da tela,
-   com a cabeça (ícone, título, situação e as ações à direita) e o resumo em linha. */
+/* O pagamento no acompanhamento, como uma célula do bento (`Celula material="solta"`
+   põe no lugar e este bloco é o cartão): superfície branca, o fio e o raio das
+   células, o título no desenho delas (ícone na cor da marca, sem círculo), a
+   situação ao lado e as ações à direita. Embaixo, o valor em destaque e os outros
+   fatos em linha; as notas fecham, depois de um fio. */
 .bloco {
+  --realce-fundo: var(--cp-bg);
   display: grid;
   gap: var(--cp-space-4);
   padding: var(--cp-space-5);
-  border-radius: var(--cp-radius-2xl);
-  background: var(--cp-bg);
   border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
 }
 
 .cabeca {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--cp-space-3);
-}
-
-.icone {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  background: var(--cp-tag-bg);
-  color: var(--cp-tag-text);
+  gap: var(--cp-space-2) var(--cp-space-3);
 }
 
 .titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  min-height: var(--cp-touch-target);
   margin: 0;
+  font-family: var(--cp-font-display);
   font-size: var(--cp-step-1);
   line-height: var(--cp-leading-1);
-  letter-spacing: var(--cp-tracking-1);
   font-weight: 800;
   color: var(--cp-ink);
+}
+
+.icone {
+  color: var(--cp-tag-text);
 }
 
 .acoes {
@@ -42,10 +44,12 @@
   margin-inline-start: auto;
 }
 
+/* Os fatos lado a lado, alinhados pela base: o valor grande puxa a linha. */
 .resumo {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--cp-space-3) var(--cp-space-6);
+  align-items: flex-end;
+  gap: var(--cp-space-4) var(--cp-space-7);
   margin: 0;
 }
 
@@ -66,6 +70,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+.valor dd {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-3);
+  line-height: 1.1;
+  font-weight: 800;
+}
+
+.rodape {
+  display: grid;
+  gap: var(--cp-space-2);
+  padding-top: var(--cp-space-4);
+  border-top: 1px solid var(--cp-border-soft);
+}
+
 .frase,
 .nota {
   margin: 0;
@@ -73,6 +91,10 @@
 }
 
 .nota {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  max-width: none;
   font-size: var(--cp-step--1);
 }
 

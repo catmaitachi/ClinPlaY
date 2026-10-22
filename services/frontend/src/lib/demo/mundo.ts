@@ -3,7 +3,9 @@ import type { FolhaDoMundo } from './folha.ts';
 import { paraISO, type Dia } from './regras/dias.ts';
 import type { Permissao, TipoDeEvento } from '../../features/clinicas/types.ts';
 import type { SituacaoDoAcompanhamento } from '../../features/acompanhamentos/types.ts';
+import type { SituacaoDaConsulta } from '../../features/agenda/types.ts';
 import type { MetodoPagamento, StatusPagamento } from '../../features/pagamentos/types.ts';
+import { POSICOES_PRONTAS, type Posicao } from '../../features/clinicas/posicoes.ts';
 
 /*
  * O mundo da demonstração (spec/frontend/demo.md, "Personagens e dados"). Tudo
@@ -14,7 +16,12 @@ import type { MetodoPagamento, StatusPagamento } from '../../features/pagamentos
  */
 
 /** `avatar` é a foto que a pessoa subiu; o modo seguro a esconde do profissional (IDE-18). */
-export type Pessoa = { id: string; nome: string; email: string; telefone: string; nascimento: string; avatar?: string };
+/**
+ * Uma pessoa da demo. `semConta`: o paciente que a clínica cadastrou só com nome e contato
+ * (CLI-L1); ele não entra, e `email` ou `telefone` podem vir vazios (só dígitos no telefone,
+ * como o servidor guarda).
+ */
+export type Pessoa = { id: string; nome: string; email: string; telefone: string; nascimento: string; avatar?: string; semConta?: boolean };
 
 /** Na demo, a foto é uma silhueta em SVG: o bastante para ver o modo seguro trocar a do paciente pelas iniciais. */
 const retrato = (fundo: string, pele: string) =>
@@ -63,6 +70,7 @@ export type Exercicio = {
   /** O que a tela diz na ida e na volta; a prescrição copia como os tempos. */
   acoes: AcoesDoExercicio;
   intervalo: number;
+  posicao: Posicao | null;
   /** Excluído depois de prescrito: some da biblioteca e segue valendo onde já está (EXE-Q3). */
   arquivado?: boolean;
 };
@@ -75,12 +83,49 @@ export type Acompanhamento = {
   titulo: string;
   situacao: SituacaoDoAcompanhamento;
   inicio: Dia;
-  /** Última consulta realizada, se houve; abre o período da barra. */
-  ultimaConsulta: Dia | null;
-  proximaConsulta: { dia: Dia; hora: string } | null;
   /** Preço em reais (PAG-01); ausente é sem preço. */
   preco?: number | null;
+  /** Desde quando espera o pagamento: os 7 dias contam daqui (PAG-Q9). */
+  aguardandoDesde?: Dia;
 };
+
+/** Um convite (CLI-L1): o link com código que o sistema manda ao contato da pessoa. */
+export type ConviteDoMundo = {
+  id: string;
+  codigo: string;
+  clinicaId: string;
+  papel: 'PACIENTE' | 'PROFISSIONAL';
+  /** O paciente sem conta que o convite liga à conta de quem aceitar; nulo no de profissional. */
+  vinculoPacienteId: string | null;
+  nome: string | null;
+  email: string | null;
+  telefone: string | null;
+  criadoPor: string;
+  expiraEm: Dia;
+  /** ISO; nulo enquanto nada saiu. */
+  enviadoEm: string | null;
+  envio: string | null;
+  aceito: boolean;
+};
+
+/**
+ * Uma consulta da agenda (spec de agenda, AGE-L1 a AGE-L5): o paciente é sempre um vínculo
+ * da clínica, com ou sem conta (CLI-L1); o acompanhamento é opcional. `hora` é `HH:MM`.
+ */
+export type ConsultaDoMundo = {
+  id: string;
+  clinicaId: string;
+  vinculoProfissionalId: string;
+  vinculoPacienteId: string;
+  acompanhamentoId: string | null;
+  dia: Dia;
+  hora: string;
+  duracaoMin: number;
+  situacao: SituacaoDaConsulta;
+};
+
+/** Uma faixa de atendimento (AGE-01): `diaSemana` de 1 (segunda) a 7 (domingo). */
+export type FaixaDoMundo = { id: string; vinculoProfissionalId: string; diaSemana: number; inicio: string; fim: string; duracaoMin: number };
 
 export type Prescricao = {
   id: string;
@@ -89,6 +134,7 @@ export type Prescricao = {
   config: ConfiguracaoDeTempos;
   acoes: AcoesDoExercicio;
   intervalo: number;
+  posicao: Posicao | null;
   inicio: Dia;
   objetivo: string | null;
 };
@@ -143,6 +189,9 @@ export type Mundo = {
   vinculosPaciente: VinculoPaciente[];
   exercicios: Exercicio[];
   acompanhamentos: Acompanhamento[];
+  consultas: ConsultaDoMundo[];
+  convites: ConviteDoMundo[];
+  horarios: FaixaDoMundo[];
   prescricoes: Prescricao[];
   execucoes: Execucao[];
   solicitacoes: Solicitacao[];
@@ -199,6 +248,10 @@ export function criarMundo(hoje: Dia): Mundo {
     { id: 'vera', nome: 'Vera Campos', email: 'vera@exemplo.com', telefone: '(11) 99302-7716', nascimento: '1964-06-11' },
     { id: 'nelson', nome: 'Nelson Rocha', email: 'nelson@exemplo.com', telefone: '(11) 98820-3391', nascimento: '1979-02-07' },
     { id: 'iris', nome: 'Íris Andrade', email: 'iris@exemplo.com', telefone: '(11) 99540-1188', nascimento: '1995-10-21' },
+    // Pacientes sem conta (CLI-L1): cadastrados pela clínica só com nome e contato.
+    { id: 'sc-paula', nome: 'Paula Teixeira', email: '', telefone: '11987654321', nascimento: '', semConta: true },
+    { id: 'sc-caio', nome: 'Caio Nogueira', email: 'caio.nogueira@exemplo.com', telefone: '', nascimento: '', semConta: true },
+    { id: 'sc-renata', nome: 'Renata Lima', email: '', telefone: '11912345678', nascimento: '', semConta: true },
   ];
 
   const clinicas: Clinica[] = [
@@ -239,7 +292,7 @@ export function criarMundo(hoje: Dia): Mundo {
     nome: string,
     minijogo: 'BOLHA' | 'DASH',
     instrucoes: string,
-    extra: { cuidados?: string; tempos?: ConfiguracaoDeTempos; acoes?: AcoesDoExercicio; intervalo?: number } = {},
+    extra: { cuidados?: string; tempos?: ConfiguracaoDeTempos; acoes?: AcoesDoExercicio; intervalo?: number; posicao?: Posicao } = {},
   ): Exercicio => ({
     id: id('ex'),
     clinicaId,
@@ -251,7 +304,9 @@ export function criarMundo(hoje: Dia): Mundo {
     tempos: extra.tempos ?? TEMPOS_PADRAO,
     acoes: extra.acoes ?? ACOES_PADRAO,
     intervalo: extra.intervalo ?? 1,
+    posicao: extra.posicao ?? null,
   });
+  const [DEITADO, SENTADO, EM_PE] = POSICOES_PRONTAS;
   const exercicios: Exercicio[] = [];
   const add = (e: Exercicio) => (exercicios.push(e), e);
 
@@ -261,46 +316,56 @@ export function criarMundo(hoje: Dia): Mundo {
     cuidados: 'Pare se a dor passar de leve. Não trave o joelho no fim da ida.',
     tempos: { series: 3, repeticoes: 8, ida: 3, volta: 3, descanso: 20 },
     intervalo: 2,
+    posicao: SENTADO,
   }));
   const ponte = add(ex('movimento', 'Ponte de glúteo', 'DASH', 'Deitado, suba o quadril na ida e desça na volta, sem tirar os pés do chão.', {
     acoes: { ida: 'Suba', volta: 'Desça' },
     cuidados: 'Não arqueie a lombar no alto. Mantenha os joelhos alinhados com os pés.',
     tempos: { series: 2, repeticoes: 6, ida: 3, volta: 2, descanso: 15 },
     intervalo: 2,
+    posicao: DEITADO,
   }));
   const agachamento = add(ex('movimento', 'Agachamento na parede', 'BOLHA', 'Costas apoiadas na parede, desça na ida e suba na volta.', {
     acoes: { ida: 'Desça', volta: 'Suba' },
     cuidados: 'Desça só até onde não doer. Os joelhos não passam da ponta dos pés.',
     tempos: { series: 2, repeticoes: 5, ida: 4, volta: 3, descanso: 20 },
     intervalo: 2,
+    posicao: EM_PE,
   }));
-  const pendulo = add(ex('movimento', 'Pêndulo de ombro', 'DASH', 'Inclinado à frente, deixe o braço balançar de um lado ao outro.'));
-  const rotacao = add(ex('movimento', 'Rotação externa com elástico', 'BOLHA', 'Cotovelo junto ao corpo, gire o braço para fora na ida.', { acoes: { ida: 'Gire', volta: 'Volte' } }));
+  const pendulo = add(ex('movimento', 'Pêndulo de ombro', 'DASH', 'Inclinado à frente, deixe o braço balançar de um lado ao outro.', { posicao: EM_PE }));
+  const rotacao = add(ex('movimento', 'Rotação externa com elástico', 'BOLHA', 'Cotovelo junto ao corpo, gire o braço para fora na ida.', { acoes: { ida: 'Gire', volta: 'Volte' }, posicao: EM_PE }));
   const prancha = add(ex('movimento', 'Prancha apoiada', 'BOLHA', 'Apoie antebraços e joelhos, mantenha o tronco reto.', {
     acoes: { ida: 'Segure', volta: 'Solte' },
     cuidados: 'Respire durante a ida; não prenda o ar.',
     tempos: { series: 3, repeticoes: 5, ida: 4, volta: 2, descanso: 20 },
+    posicao: { nome: 'Quatro apoios', icone: 'sports_gymnastics' },
   }));
   // Instituto Respira
-  const diafragma = add(ex('respira', 'Respiração diafragmática', 'BOLHA', 'Mão na barriga: puxe o ar na ida, enchendo a barriga, e solte na volta.', { acoes: { ida: 'Inspire', volta: 'Expire' } }));
-  const costal = add(ex('respira', 'Expansão costal', 'BOLHA', 'Mãos nas costelas: abra o peito na ida e solte o ar devagar na volta.', { acoes: { ida: 'Inspire', volta: 'Expire' } }));
-  const caminhada = add(ex('respira', 'Marcha estacionária', 'DASH', 'Marche no lugar, no ritmo do play.'));
+  const diafragma = add(ex('respira', 'Respiração diafragmática', 'BOLHA', 'Mão na barriga: puxe o ar na ida, enchendo a barriga, e solte na volta.', { acoes: { ida: 'Inspire', volta: 'Expire' }, posicao: DEITADO }));
+  const costal = add(ex('respira', 'Expansão costal', 'BOLHA', 'Mãos nas costelas: abra o peito na ida e solte o ar devagar na volta.', { acoes: { ida: 'Inspire', volta: 'Expire' }, posicao: SENTADO }));
+  const caminhada = add(ex('respira', 'Marcha estacionária', 'DASH', 'Marche no lugar, no ritmo do play.', { posicao: EM_PE }));
   // Clínica Equilíbrio
-  const unipodal = add(ex('equilibrio', 'Apoio unipodal', 'DASH', 'Perto de um apoio, fique num pé só na ida e troque na volta.'));
-  const marcha = add(ex('equilibrio', 'Marcha em linha', 'DASH', 'Ande em linha reta, calcanhar encostando na ponta do outro pé.'));
-  const olhar = add(ex('equilibrio', 'Estabilização do olhar', 'BOLHA', 'Olhe um ponto fixo e vire a cabeça devagar na ida e na volta.'));
+  const unipodal = add(ex('equilibrio', 'Apoio unipodal', 'DASH', 'Perto de um apoio, fique num pé só na ida e troque na volta.', { posicao: EM_PE }));
+  const marcha = add(ex('equilibrio', 'Marcha em linha', 'DASH', 'Ande em linha reta, calcanhar encostando na ponta do outro pé.', { posicao: EM_PE }));
+  const olhar = add(ex('equilibrio', 'Estabilização do olhar', 'BOLHA', 'Olhe um ponto fixo e vire a cabeça devagar na ida e na volta.', { posicao: SENTADO }));
 
   const acompanhamentos: Acompanhamento[] = [];
   const prescricoes: Prescricao[] = [];
   const execucoes: Execucao[] = [];
 
-  const acomp = (a: Omit<Acompanhamento, 'id'>) => {
+  /* A agenda nasce das sementes de cada acompanhamento: a última consulta (que já passou)
+     e a próxima. Desde 21/10/2026 a consulta mora na agenda, e o acompanhamento só é
+     apontado por ela (AGE-L2). */
+  type Semente = { ultimaConsulta: Dia | null; proximaConsulta: { dia: Dia; hora: string } | null };
+  const sementes: Array<Semente & { a: Acompanhamento }> = [];
+  const acomp = ({ ultimaConsulta, proximaConsulta, ...a }: Omit<Acompanhamento, 'id'> & Semente) => {
     const novo = { ...a, id: id('aco') };
     acompanhamentos.push(novo);
+    sementes.push({ a: novo, ultimaConsulta, proximaConsulta });
     return novo;
   };
   const presc = (acompanhamentoId: string, exercicio: Exercicio, config: ConfiguracaoDeTempos, intervalo: number, inicio: Dia, objetivo: string | null = null) => {
-    const nova = { id: id('pre'), acompanhamentoId, exercicioId: exercicio.id, config, acoes: exercicio.acoes, intervalo, inicio, objetivo };
+    const nova = { id: id('pre'), acompanhamentoId, exercicioId: exercicio.id, config, acoes: exercicio.acoes, intervalo, posicao: exercicio.posicao, inicio, objetivo };
     prescricoes.push(nova);
     return nova;
   };
@@ -378,7 +443,8 @@ export function criarMundo(hoje: Dia): Mundo {
     situacao: 'ATIVO',
     inicio: d(-9),
     ultimaConsulta: null,
-    proximaConsulta: { dia: d(12), hora: '16:00' },
+    // Amanhã cedo: a Marina já pode confirmar a presença (AGE-A09) quando a demo abre de dia.
+    proximaConsulta: { dia: d(1), hora: '10:00' },
   });
   const pDiafragma = presc(pulmao.id, diafragma, { series: 2, repeticoes: 4, ida: 4, volta: 4, descanso: 10 }, 2, d(-9), 'Respirar pela barriga sem esforço.');
   const pCostal = presc(pulmao.id, costal, { series: 2, repeticoes: 3, ida: 3, volta: 3, descanso: 8 }, 2, d(-9), null);
@@ -400,19 +466,20 @@ export function criarMundo(hoje: Dia): Mundo {
   executou(pUnipodal, [-3, -2, -1], [[3, null], [3, null], [2, 'Menos tontura.']]);
   executou(pMarcha, [-3, -2, -1], [[3, null], [3, null], [3, null]]);
 
-  /* Uma proposta do Rafael esperando a resposta dela (ACO-Q3): os exercícios já estão
-     lá, e nada libera antes do aceite (ACO-A01). */
+  /* Um acompanhamento do Rafael que espera o pagamento dela (ACO-L1): os exercícios já
+     estão lá, e nada libera antes do pagamento (ACO-A01). A cobrança nasce quando ela toca
+     em "Pagar" (PAG-A11). */
   const propostaDaMarina = acomp({
     clinicaId: 'movimento',
     pacienteId: 'marina',
     profissionalId: 'rafael',
     titulo: 'Fortalecimento do quadril',
-    situacao: 'PROPOSTO',
+    situacao: 'AGUARDANDO_PAGAMENTO',
     inicio: d(0),
     ultimaConsulta: null,
     proximaConsulta: null,
-    // Com preço: aceitar cria a cobrança, e ela começa quando o pagamento for confirmado (PAG-02).
     preco: 180,
+    aguardandoDesde: d(-1),
   });
   presc(propostaDaMarina.id, ponte, { series: 2, repeticoes: 8, ida: 3, volta: 3, descanso: 20 }, 2, d(0), 'Firmar o quadril antes de correr.');
 
@@ -437,11 +504,25 @@ export function criarMundo(hoje: Dia): Mundo {
     pacienteId: 'sonia',
     profissionalId: 'rafael',
     titulo: 'Lombalgia crônica',
-    situacao: 'PROPOSTO',
+    situacao: 'ATIVO',
     inicio: d(-1),
     ultimaConsulta: null,
     proximaConsulta: { dia: d(6), hora: '11:00' },
   });
+
+  /* Criado para quem ainda não tem conta (ACO-L1): a Paula foi atendida sem cadastro, e o
+     Rafael já montou o acompanhamento com os exercícios. Ele espera ela entrar pelo link. */
+  const daPaula = acomp({
+    clinicaId: 'movimento',
+    pacienteId: 'sc-paula',
+    profissionalId: 'rafael',
+    titulo: 'Dor no ombro direito',
+    situacao: 'AGUARDANDO_PACIENTE',
+    inicio: d(0),
+    ultimaConsulta: null,
+    proximaConsulta: null,
+  });
+  presc(daPaula.id, pendulo, { series: 2, repeticoes: 10, ida: 2, volta: 2, descanso: 20 }, 1, d(0), 'Soltar o ombro sem dor.');
 
   const asma = acomp({
     clinicaId: 'respira',
@@ -594,6 +675,11 @@ export function criarMundo(hoje: Dia): Mundo {
     }
   }
   vinculosPaciente.push({ id: 'vp-movimento-tereza', clinicaId: 'movimento', pacienteId: 'tereza', ativo: false, desde: d(-140) });
+  // Os outros dois sem conta só têm consulta: a agenda os cadastrou (AGE-L1, revista pela CLI-L1).
+  vinculosPaciente.push(
+    { id: 'vp-movimento-sc-caio', clinicaId: 'movimento', pacienteId: 'sc-caio', ativo: true, desde: d(-3) },
+    { id: 'vp-movimento-sc-renata', clinicaId: 'movimento', pacienteId: 'sc-renata', ativo: true, desde: d(-5) },
+  );
 
   const ev = (clinicaId: string, desl: number, hora: string, tipo: Evento['tipo'], autorId: string, acao: string, alvo?: Evento['alvo']): Evento => ({
     id: id('his'),
@@ -619,6 +705,54 @@ export function criarMundo(hoje: Dia): Mundo {
     ev('respira', -15, '08:45', 'VINCULO_APROVADO', 'rafael', 'aprovou o vínculo de', { tipo: 'PACIENTE', id: 'vp-respira-helena', nome: 'Helena Vaz' }),
   ];
 
+  /* A agenda: as sementes dos acompanhamentos (a consulta só aponta para um ATIVO, como
+     no servidor) e, para a tela mostrar os outros estados, duas consultas de quem não tem
+     cadastro, uma confirmada e uma cancelada. */
+  const consultas: ConsultaDoMundo[] = [];
+  const consulta = (c: Omit<ConsultaDoMundo, 'id' | 'duracaoMin' | 'situacao' | 'acompanhamentoId'> & Partial<ConsultaDoMundo>) =>
+    consultas.push({ id: id('con'), duracaoMin: 50, situacao: 'MARCADA', acompanhamentoId: null, ...c });
+  for (const { a, ultimaConsulta, proximaConsulta } of sementes) {
+    const base = {
+      clinicaId: a.clinicaId,
+      vinculoProfissionalId: `vf-${a.clinicaId}-${a.profissionalId}`,
+      vinculoPacienteId: `vp-${a.clinicaId}-${a.pacienteId}`,
+      acompanhamentoId: a.situacao === 'ATIVO' || a.situacao === 'FINALIZADO' ? a.id : null,
+    };
+    if (ultimaConsulta !== null) consulta({ ...base, dia: ultimaConsulta, hora: '09:00' });
+    if (proximaConsulta) consulta({ ...base, ...proximaConsulta, acompanhamentoId: a.situacao === 'ATIVO' ? a.id : null });
+  }
+  consulta({ clinicaId: 'movimento', vinculoProfissionalId: 'vf-movimento-rafael', vinculoPacienteId: 'vp-movimento-sc-paula', dia: d(0), hora: '12:00', duracaoMin: 60 });
+  consulta({ clinicaId: 'movimento', vinculoProfissionalId: 'vf-movimento-rafael', vinculoPacienteId: 'vp-movimento-sc-caio', dia: d(2), hora: '08:00', duracaoMin: 60 });
+  consulta({ clinicaId: 'movimento', vinculoProfissionalId: 'vf-movimento-rafael', vinculoPacienteId: 'vp-movimento-sc-renata', dia: d(1), hora: '14:00', situacao: 'CANCELADA' });
+
+  /* O convite da Paula já saiu pelo WhatsApp (na demo, ninguém recebe). Abra
+     /convite/paula-demo?demo=paciente para aceitar como a paciente da demo. */
+  const convites: ConviteDoMundo[] = [
+    {
+      id: 'cnv-paula',
+      codigo: 'paula-demo',
+      clinicaId: 'movimento',
+      papel: 'PACIENTE',
+      vinculoPacienteId: 'vp-movimento-sc-paula',
+      nome: 'Paula Teixeira',
+      email: null,
+      telefone: '11987654321',
+      criadoPor: 'rafael',
+      expiraEm: d(30),
+      enviadoEm: `${paraISO(d(0))}T11:05:00.000Z`,
+      envio: 'WHATSAPP',
+      aceito: false,
+    },
+  ];
+  const daGabriela = consultas.find((c) => c.vinculoPacienteId === 'vp-movimento-gabriela' && c.dia === d(0));
+  if (daGabriela) daGabriela.situacao = 'CONFIRMADA';
+
+  /* As faixas do Rafael na Movimento: manhã e tarde de segunda a sexta, de 50 minutos. */
+  const horarios: FaixaDoMundo[] = [1, 2, 3, 4, 5].flatMap((diaSemana) => [
+    { id: id('fai'), vinculoProfissionalId: 'vf-movimento-rafael', diaSemana, inicio: '08:00', fim: '12:00', duracaoMin: 50 },
+    { id: id('fai'), vinculoProfissionalId: 'vf-movimento-rafael', diaSemana, inicio: '14:00', fim: '18:00', duracaoMin: 50 },
+  ]);
+
   return {
     hoje,
     pessoas,
@@ -627,6 +761,9 @@ export function criarMundo(hoje: Dia): Mundo {
     vinculosPaciente,
     exercicios,
     acompanhamentos,
+    consultas,
+    convites,
+    horarios,
     prescricoes,
     execucoes,
     solicitacoes,

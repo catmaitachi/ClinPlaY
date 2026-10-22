@@ -46,8 +46,8 @@ const MENU: { icone: NomeSimbolo; rotulo: string; contagem?: number }[] = [
   { icone: 'groups', rotulo: 'Pacientes' },
   { icone: 'badge', rotulo: 'Profissionais' },
   { icone: 'physical_therapy', rotulo: 'Exercícios' },
-  { icone: 'payments', rotulo: 'Pagamentos' },
-  { icone: 'contract', rotulo: 'Contratos' },
+  { icone: 'account_balance', rotulo: 'Financeiro' },
+  { icone: 'verified', rotulo: 'Contratos' },
   { icone: 'history', rotulo: 'Histórico' },
   { icone: 'domain', rotulo: 'Clínica' },
 ];
@@ -60,10 +60,9 @@ type Ficha = {
   numero: number;
   hora: string;
   hoje?: boolean;
+  /** Feitas e previstas nos últimos 7 dias: a adesão que substituiu a barra (21/10/2026). */
   feitas: number;
   previstas: number;
-  progresso: number;
-  esperado: number;
   nota: number;
   quando: string;
   feedbacks?: number;
@@ -75,9 +74,9 @@ type Ficha = {
 
 /** "Esta semana" da demonstração (`lib/demo`), copiada à mão. */
 const SEMANA: Ficha[] = [
-  { nome: 'Gabriela Nunes', titulo: 'Artrose de quadril', retrato: { fundo: '#f3e6cf', pele: '#d0a07e' }, dia: 'Hoje', numero: 20, hora: '10:30', hoje: true, feitas: 17, previstas: 21, progresso: 81, esperado: 100, nota: 2, quando: 'ontem', atrasado: true, adesao: [72, 100, 86, 80, 84, 78], semanas: ['15 set', '20 out'] },
-  { nome: 'Eduardo Farias', titulo: 'Dor cervical e postura', retrato: { fundo: '#dbe4f3', pele: '#8a5a3c' }, dia: 'Qui', numero: 22, hora: '17:00', feitas: 8, previstas: 12, progresso: 67, esperado: 75, nota: 2, quando: 'ontem', feedbacks: 4, adesao: [90, 82, 73], semanas: ['30 set', '14 out'] },
-  { nome: 'Marina Duarte', titulo: 'Reabilitação do joelho direito', retrato: { fundo: '#cfe8df', pele: '#b07a5c' }, dia: 'Sex', numero: 23, hora: '09:30', feitas: 18, previstas: 21, progresso: 86, esperado: 90, nota: 2, quando: 'ontem', feedbacks: 3, adesao: [88, 88, 75, 100, 67], semanas: ['18 set', '16 out'] },
+  { nome: 'Gabriela Nunes', titulo: 'Artrose de quadril', retrato: { fundo: '#f3e6cf', pele: '#d0a07e' }, dia: 'Hoje', numero: 20, hora: '10:30', hoje: true, feitas: 12, previstas: 21, nota: 2, quando: 'ontem', atrasado: true, adesao: [72, 100, 86, 80, 84, 57], semanas: ['15 set', '20 out'] },
+  { nome: 'Eduardo Farias', titulo: 'Dor cervical e postura', retrato: { fundo: '#dbe4f3', pele: '#8a5a3c' }, dia: 'Qui', numero: 22, hora: '17:00', feitas: 12, previstas: 14, nota: 2, quando: 'ontem', feedbacks: 4, adesao: [90, 82, 86], semanas: ['30 set', '14 out'] },
+  { nome: 'Marina Duarte', titulo: 'Reabilitação do joelho direito', retrato: { fundo: '#cfe8df', pele: '#b07a5c' }, dia: 'Sex', numero: 23, hora: '09:30', feitas: 19, previstas: 21, nota: 2, quando: 'ontem', feedbacks: 3, adesao: [88, 88, 75, 100, 90], semanas: ['18 set', '16 out'] },
 ];
 
 /** A linha de adesão, desenhada: decoração dentro da decoração, sem pontos (o SVG estica). */
@@ -121,20 +120,17 @@ function FichaDaSemana({ f, i }: { f: Ficha; i: number }) {
         </span>
         <span className={styles.linhaDasFeitas}>
           <span className={styles.feitas}>
-            <strong>{f.feitas}</strong> de {f.previstas} feitas
+            <strong>{f.feitas}</strong> de {f.previstas} na semana
           </span>
-          {f.atrasado && (
+          {f.atrasado ? (
             <span className={styles.chip} data-tom="aviso">
-              Atrasado
+              Atrás do previsto
+            </span>
+          ) : (
+            <span className={styles.chip} data-tom="ok">
+              Em dia
             </span>
           )}
-        </span>
-        <span className={styles.barra}>
-          <span className={styles.trilhoBarra}>
-            <span className={styles.preenchido} style={{ width: `${f.progresso}%` }} />
-            <span className={styles.esperado} style={{ left: `${f.esperado}%` }} />
-          </span>
-          <span className={styles.numero}>{f.progresso}%</span>
         </span>
         <span className={styles.ultimo}>
           Último feedback <Pontos n={f.nota} /> {f.nota} <span className={styles.discreto}>{f.quando}</span>
@@ -214,7 +210,7 @@ export function TelaDoPainel() {
           <ul className={styles.itens}>
             {MENU.map((item, i) => (
               <li key={item.rotulo} className={styles.item} data-ativo={i === 0 || undefined}>
-                <Simbolo nome={item.icone} cheio={i === 0} tamanho={1.3} className={styles.iconeMenu} />
+                <Simbolo nome={item.icone} cheio={i === 0} tamanho={1.2} className={styles.iconeMenu} />
                 <span className={styles.rotuloMenu}>{item.rotulo}</span>
                 {item.contagem && <span className={styles.contagem}>{item.contagem}</span>}
               </li>
@@ -227,7 +223,7 @@ export function TelaDoPainel() {
               <span className={styles.interruptor} />
             </span>
             <span className={styles.recolher}>
-              <Simbolo nome="left_panel_close" tamanho={1.3} />
+              <Simbolo nome="left_panel_close" tamanho={1.2} />
               <span className={styles.rotuloRecolher}>Recolher menu</span>
             </span>
           </div>
@@ -282,12 +278,8 @@ export function TelaDoPainel() {
               <span className={styles.nome}>Jorge Almeida</span>
               <span className={styles.titulo}>Pós-operatório do ombro esquerdo</span>
             </span>
-            <span className={styles.barra}>
-              <span className={styles.trilhoBarra}>
-                <span className={styles.preenchido} style={{ width: '47%' }} />
-                <span className={styles.esperado} style={{ left: '100%' }} />
-              </span>
-              <span className={styles.numero}>47%</span>
+            <span className={styles.chip} data-tom="aviso">
+              Atrás do previsto
             </span>
             <span className={styles.discreto}>Por marcar</span>
           </span>

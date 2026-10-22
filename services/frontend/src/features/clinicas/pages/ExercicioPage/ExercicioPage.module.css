@@ -8,3 +8,30 @@
   max-width: none;
   color: var(--cp-text);
 }
+
+/* As áreas do bento do exercício: o vídeo e, embaixo dele, a dificuldade; ao lado,
+   a posição no alto e os ajustes descendo; por fim, as prescrições em destaque, as
+   instruções e os cuidados. */
+@container bento (min-width: 30rem) {
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'video       video'
+      'posicao     prescricoes'
+      'ajustes     ajustes'
+      'dificuldade dificuldade'
+      'instrucoes  instrucoes'
+      'cuidados    cuidados';
+  }
+}
+
+@container bento (min-width: 46rem) {
+  .areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'video       video       posicao'
+      'video       video       ajustes'
+      'dificuldade dificuldade ajustes'
+      'prescricoes instrucoes  cuidados';
+  }
+}

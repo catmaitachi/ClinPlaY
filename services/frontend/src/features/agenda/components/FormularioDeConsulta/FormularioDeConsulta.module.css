@@ -1,0 +1,78 @@
+.form {
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+/* Quem: paciente, contato, tratamento e profissional numa grade que se resolve sozinha.
+   O paciente ocupa a linha toda: a lista da busca precisa de largura. */
+.quem {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+  gap: var(--cp-space-4) var(--cp-space-5);
+}
+
+.quem > :first-child {
+  grid-column: 1 / -1;
+}
+
+.contato {
+  display: grid;
+  gap: var(--cp-space-3);
+  min-width: 0;
+}
+
+.campo {
+  display: grid;
+  gap: var(--cp-space-1);
+  min-width: 0;
+}
+
+/* Paciente já escolhido (vindo do acompanhamento ou remarcando): lê-se, não se troca. */
+.resumo {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.rotulo {
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.valor {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.sub {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.icone {
+  color: var(--cp-primary-text);
+}
+
+/* Hora e duração lado a lado quando cabem. */
+.horario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--cp-space-4);
+}
+
+.erro {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-danger-text);
+}

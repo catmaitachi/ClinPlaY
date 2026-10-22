@@ -6,12 +6,13 @@ import { Pilula } from '../../../../components/ui/Pilula/Pilula';
 import { LineChart, type PontoDaLinha } from '../../../../components/ui/LineChart/LineChart';
 import { useAcao } from '../../../../hooks/useAcao';
 import { useConsulta } from '../../../../hooks/useConsulta';
+import { Celula } from '../../../clinicas/components/MoldeDoDetalhe/MoldeDoDetalhe';
 import type { ExercicioDaBiblioteca } from '../../../clinicas/types';
 import { caminhoDaBiblioteca, caminhoDosGraficos, marcarFeedbackVisto, mensagemDeErro } from '../../api';
 import { AteAConsulta } from '../../components/AteAConsulta/AteAConsulta';
 import { FormularioDePrescricao } from '../../components/FormularioDePrescricao/FormularioDePrescricao';
 import { PrescricaoDetalhada } from '../../components/PrescricaoDetalhada/PrescricaoDetalhada';
-import { dataCurta } from '../../formato';
+import { dataCurta, dicaDaAdesaoVazia } from '../../formato';
 import type { AcompanhamentoDto, GraficosDto } from '../../types';
 import styles from './VistaDoProfissional.module.css';
 
@@ -21,9 +22,9 @@ type Props = { a: AcompanhamentoDto; hoje: string; aoMudar: () => void };
 const semana = (iso: string) => dataCurta(iso).split(', ')[1];
 
 /**
- * O acompanhamento visto pelo profissional (ACO-08, ACO-13): num quadro só, a
- * consulta com a barra até ela (e o marcar ou trocar) e, ao lado, a adesão por
- * semana em linha baixa; os exercícios num carrossel, um por vez
+ * O acompanhamento visto pelo profissional (ACO-08, ACO-13), em células do bento da
+ * página: a consulta com a barra até ela (e o marcar ou trocar) e, ao lado, a adesão
+ * por semana em linha baixa; os exercícios num carrossel, um por vez
  * na largura toda (o vídeo, o que foi prescrito, como está, a dificuldade em
  * linha e, recolhidas, as execuções), com o que ainda não foi visto marcado no
  * nome de cada um. Quem pode mudar o acompanhamento ajusta e
@@ -61,37 +62,42 @@ export function VistaDoProfissional({ a, hoje, aoMudar }: Props) {
 
   return (
     <>
-      {/* Um quadro só: a consulta com a barra até ela e, ao lado, a adesão em linha baixa. */}
-      <section className={styles.visao} aria-label="Visão geral">
-        <div className={styles.linha}>
-          <div className={`${styles.metade} ${styles.consulta}`}>
-            <AteAConsulta a={a} hoje={hoje} aoMudar={aoMudar} />
-          </div>
-          <figure className={styles.metade}>
-            <figcaption className={styles.rotulo}>Adesão por semana</figcaption>
-            {graficos.erro && <Callout tom="erro">{graficos.erro}</Callout>}
-            {adesao ? (
-              <LineChart compacto preencher rotulo="Adesão por semana, em porcentagem" pontos={adesao} maximo={100} marcas={[0, 100]} formatar={(v) => `${v}%`} vazio="Sem semana para medir ainda." />
-            ) : (
-              !graficos.erro && <div className={styles.esperando} aria-busy="true" aria-label="Carregando a adesão" />
-            )}
-          </figure>
+      {/* A próxima consulta e, embaixo, a adesão por semana: cada uma na sua célula. A barra dos 7 dias é só da paciente. */}
+      <Celula area="consulta">
+        <div className={styles.consulta}>
+          <AteAConsulta a={a} hoje={hoje} aoMudar={aoMudar} />
         </div>
-      </section>
+      </Celula>
+      <Celula area="adesao">
+        <figure className={styles.adesao}>
+          <figcaption className={styles.rotulo}>Adesão por semana</figcaption>
+          {graficos.erro && <Callout tom="erro">{graficos.erro}</Callout>}
+          {adesao ? (
+            <LineChart compacto preencher rotulo="Adesão por semana, em porcentagem" pontos={adesao} maximo={100} marcas={[0, 100]} formatar={(v) => `${v}%`} vazio="Sem dado ainda" vazioDica={dicaDaAdesaoVazia(a.situacao)} />
+          ) : (
+            !graficos.erro && <div className={styles.esperando} aria-busy="true" aria-label="Carregando a adesão" />
+          )}
+        </figure>
+      </Celula>
 
-      {acao.erro && <Callout tom="erro">{acao.erro}</Callout>}
-
-      <section className={styles.secao} aria-labelledby="exercicios">
-        <div className={styles.cabecaDaSecao}>
-          <h2 id="exercicios" className={styles.subtitulo}>
+      <Celula
+        area="exercicios"
+        id="exercicios"
+        icone="physical_therapy"
+        titulo={
+          <>
             Exercícios <span className={styles.contagem}>{a.prescricoes.length}</span>
-          </h2>
-          {a.podeEditar && (
-            <Pilula icone="playlist_add" onClick={() => setAdicionando(true)}>
+          </>
+        }
+        nota={
+          a.podeEditar && (
+            <Pilula icone="playlist_add" aria-haspopup="dialog" onClick={() => setAdicionando(true)}>
               Adicionar exercício
             </Pilula>
-          )}
-        </div>
+          )
+        }
+      >
+        {acao.erro && <Callout tom="erro">{acao.erro}</Callout>}
 
         <Dialogo aberto={adicionando} titulo="Adicionar exercício" largura="largo" comLado aoFechar={() => setAdicionando(false)}>
           {biblioteca.erro && <Callout tom="erro">{biblioteca.erro}</Callout>}
@@ -111,7 +117,7 @@ export function VistaDoProfissional({ a, hoje, aoMudar }: Props) {
           )}
         </Dialogo>
 
-        <Carrossel rotulo="Exercícios do acompanhamento" itens={a.prescricoes.map((p) => ({ id: p.id, nome: p.exercicio.nome, marca: marcaDe(p.id) }))}>
+        <Carrossel naCelula rotulo="Exercícios do acompanhamento" itens={a.prescricoes.map((p) => ({ id: p.id, nome: p.exercicio.nome, marca: marcaDe(p.id) }))}>
           {(i) => {
             const p = a.prescricoes[i];
             return (
@@ -129,7 +135,7 @@ export function VistaDoProfissional({ a, hoje, aoMudar }: Props) {
             );
           }}
         </Carrossel>
-      </section>
+      </Celula>
     </>
   );
 }

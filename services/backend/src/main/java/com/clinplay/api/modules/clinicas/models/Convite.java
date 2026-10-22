@@ -24,17 +24,18 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Link de convite, no modelo do Discord: quem tem o código e aceita, entra.
+ * O convite da clínica: um link com código, enviado pelo sistema para o contato da pessoa
+ * (CLI-L1, 22/10/2026). A clínica oferece e a pessoa aceita, na página do convite; ninguém
+ * entra numa clínica sem ter feito alguma coisa (R4).
  *
- * <p>É a outra porta da clínica, ao lado da solicitação pela tag, e as duas pedem
- * consentimento dos DOIS lados por caminhos diferentes. Na solicitação, a pessoa pede e a
- * clínica aprova; no convite, a clínica oferece e a pessoa aceita. Ninguém entra numa
- * clínica sem ter feito alguma coisa.
+ * <p>O convite de paciente aponta para o paciente da clínica sem conta que ele vai ligar à
+ * conta de quem aceitar ({@link #clinPaciente}); o de profissional leva só nome e contato. O
+ * tipo é conferido contra o papel de quem aceita, então um link de paciente não transforma
+ * ninguém em equipe. O que protege o link é o prazo, o uso único e a revogação.
  *
- * <p>O convite é para um TIPO de vínculo, não para uma pessoa: o link circula por
- * mensagem, e amarrá-lo a um e-mail o quebraria toda vez que alguém usasse outro endereço.
- * O que o protege é o prazo, o limite de usos e a revogação. E o tipo é conferido contra o
- * papel de quem aceita, então um link de paciente não transforma ninguém em equipe.
+ * <p>O envio sai depois do commit, pelo serviço de mensagens, e o resultado fica aqui
+ * ({@link #enviadoEm}, {@link #envio}): uma falha não desfaz o convite, e a tela oferece
+ * reenviar e copiar o link.
  */
 @Getter
 @Setter
@@ -67,9 +68,36 @@ public class Convite {
     @Column(nullable = false, updatable = false)
     private Instant criadoEm = Instant.now();
 
-    /** O convite dirigido (D19): só este e-mail, já normalizado, o aceita. */
+    /** O paciente sem conta que este convite liga à conta de quem aceitar. Nulo no de profissional. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "clin_paciente_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private ClinPaciente clinPaciente;
+
+    /** Como quem convidou chamou a pessoa. */
+    @Column(length = 120)
+    private String nome;
+
+    /** Para onde o link é enviado, já normalizado. Pelo menos um dos dois. */
     @Column(length = 255)
     private String email;
+
+    @Column(length = 20)
+    private String telefone;
+
+    /** O último envio que saiu por algum canal; nulo se nenhum saiu ainda. */
+    private Instant enviadoEm;
+
+    /** O resumo do último envio: os canais que saíram, ou a falha. */
+    @Column(length = 300)
+    private String envio;
+
+    private Instant aceitoEm;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "aceito_por_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
+    private Usuario aceitoPor;
 
     /** Nulo: não expira. */
     private Instant expiraEm;

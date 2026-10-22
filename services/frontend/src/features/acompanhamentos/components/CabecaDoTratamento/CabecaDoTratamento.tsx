@@ -20,8 +20,9 @@ type Props = {
 type Janela = 'renomear' | 'finalizar' | null;
 
 const SITUACAO: Partial<Record<AcompanhamentoDto['situacao'], string>> = {
-  PROPOSTO: 'Aguardando aceite',
-  AGUARDANDO_PAGAMENTO: 'Aguardando pagamento',
+  AGUARDANDO_PACIENTE: 'Esperando o paciente entrar',
+  PROPOSTO: 'Proposto',
+  AGUARDANDO_PAGAMENTO: 'Esperando o pagamento',
   FINALIZADO: 'Finalizado',
   RECUSADO: 'Recusado',
   CANCELADO: 'Cancelado',
@@ -37,6 +38,8 @@ const SITUACAO: Partial<Record<AcompanhamentoDto['situacao'], string>> = {
 export function CabecaDoTratamento({ a, quem, aoMudar }: Props) {
   const [janela, setJanela] = useState<Janela>(null);
   const ativo = a.situacao === 'ATIVO';
+  /* O que ainda espera o paciente ou o pagamento não começou: ele se cancela, não se finaliza (ACO-P3). */
+  const esperando = a.situacao === 'AGUARDANDO_PACIENTE' || a.situacao === 'AGUARDANDO_PAGAMENTO';
   const situacao = SITUACAO[a.situacao];
   const concluir = (novo: AcompanhamentoDto) => {
     setJanela(null);
@@ -56,9 +59,9 @@ export function CabecaDoTratamento({ a, quem, aoMudar }: Props) {
             <Pilula icone="edit" onClick={() => setJanela('renomear')}>
               Renomear
             </Pilula>
-            {ativo && (
+            {(ativo || esperando) && (
               <Pilula icone="flag" tom="perigo" onClick={() => setJanela('finalizar')}>
-                Finalizar
+                {esperando ? 'Cancelar' : 'Finalizar'}
               </Pilula>
             )}
           </div>
@@ -70,7 +73,7 @@ export function CabecaDoTratamento({ a, quem, aoMudar }: Props) {
       <Dialogo aberto={janela === 'renomear'} titulo="Renomear o acompanhamento" aoFechar={fechar}>
         <Renomear a={a} aoSalvar={concluir} aoCancelar={fechar} />
       </Dialogo>
-      <Dialogo aberto={janela === 'finalizar'} titulo="Finalizar o acompanhamento" aoFechar={fechar}>
+      <Dialogo aberto={janela === 'finalizar'} titulo={esperando ? 'Cancelar o acompanhamento' : 'Finalizar o acompanhamento'} aoFechar={fechar}>
         <Finalizar a={a} aoSalvar={concluir} aoCancelar={fechar} />
       </Dialogo>
     </header>
@@ -115,6 +118,7 @@ function Renomear({ a, aoSalvar, aoCancelar }: AcaoDaJanela) {
 function Finalizar({ a, aoSalvar, aoCancelar }: AcaoDaJanela) {
   const acao = useAcao(mensagemDeErro);
   const primeiroNome = a.paciente.nome.split(' ')[0];
+  const esperando = a.situacao === 'AGUARDANDO_PACIENTE' || a.situacao === 'AGUARDANDO_PAGAMENTO';
 
   async function finalizar() {
     const r = await acao.executar(() => finalizarTratamento(a.id), '');
@@ -124,15 +128,17 @@ function Finalizar({ a, aoSalvar, aoCancelar }: AcaoDaJanela) {
   return (
     <div className={styles.janela}>
       <p className={styles.aviso}>
-        Os exercícios param de liberar e {primeiroNome} passa a só consultar o histórico. Não dá para desfazer.
+        {esperando
+          ? `O acompanhamento ainda não começou. Ele é cancelado com os exercícios montados, e ${primeiroNome} não chega a vê-lo. Não dá para desfazer.`
+          : `Os exercícios param de liberar e ${primeiroNome} passa a só consultar o histórico. Não dá para desfazer.`}
       </p>
       {acao.erro && <Callout tom="erro">{acao.erro}</Callout>}
       <AcoesDoDialogo>
         <Button type="button" variant="link" inline onClick={aoCancelar} disabled={acao.enviando}>
-          Cancelar
+          Voltar
         </Button>
         <Button type="button" variant="perigo" size="sm" inline onClick={() => void finalizar()} disabled={acao.enviando}>
-          {acao.enviando ? 'Finalizando…' : 'Finalizar acompanhamento'}
+          {acao.enviando ? (esperando ? 'Cancelando…' : 'Finalizando…') : esperando ? 'Cancelar acompanhamento' : 'Finalizar acompanhamento'}
         </Button>
       </AcoesDoDialogo>
     </div>

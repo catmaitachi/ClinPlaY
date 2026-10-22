@@ -43,6 +43,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/conselhos").permitAll()
+                        /* A página do convite abre pelo link, antes de a pessoa ter conta
+                           (CLI-L1). Só leitura, e sem dado de saúde para quem não tem sessão
+                           (`ConviteService.pagina`). Aceitar exige sessão, pelo `anyRequest`. */
+                        .requestMatchers(HttpMethod.GET, "/api/convites/*").permitAll()
                         /* O aviso do Mercado Pago não traz token nosso. Aberto, e por isso
                            sem poder nenhum: ele só dispara uma CONSULTA ao Mercado Pago com a
                            credencial da clínica, e é a resposta dela que muda o pagamento

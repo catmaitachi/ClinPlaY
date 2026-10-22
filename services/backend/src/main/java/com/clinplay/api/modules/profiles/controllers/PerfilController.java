@@ -17,6 +17,7 @@ import com.clinplay.api.modules.profiles.dtos.AtualizarPerfilRequest;
 import com.clinplay.api.modules.profiles.dtos.CriarPerfilRequest;
 import com.clinplay.api.modules.profiles.dtos.PerfilResponse;
 import com.clinplay.api.modules.profiles.dtos.PreferenciasDto;
+import com.clinplay.api.modules.profiles.services.ConfirmacaoDoTelefone;
 import com.clinplay.api.modules.profiles.services.PerfilService;
 
 import jakarta.validation.Valid;
@@ -28,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 public class PerfilController {
 
     private final PerfilService perfis;
+    private final ConfirmacaoDoTelefone confirmacao;
 
     /** Provisionamento do perfil, logo após o signup no Supabase. */
     @PostMapping("/perfil")
@@ -82,6 +84,21 @@ public class PerfilController {
     @PostMapping("/me/desabilitar")
     PerfilResponse desabilitar(@AuthenticationPrincipal Jwt jwt) {
         return perfis.desabilitar(UsuarioAutenticado.id(jwt), SessaoAutenticada.id(jwt));
+    }
+
+    /**
+     * Manda o código de 6 dígitos ao telefone do perfil, pelo WhatsApp (NOT-L1). Responde
+     * se a mensagem saiu, até quando o código vale e quando dá para pedir outro.
+     */
+    @PostMapping("/me/telefone/codigo")
+    ConfirmacaoDoTelefone.CodigoEnviado pedirCodigo(@AuthenticationPrincipal Jwt jwt) {
+        return confirmacao.pedir(UsuarioAutenticado.id(jwt));
+    }
+
+    @PostMapping("/me/telefone/confirmar")
+    PerfilResponse confirmarTelefone(@AuthenticationPrincipal Jwt jwt,
+            @RequestBody(required = false) ConfirmacaoDoTelefone.PedidoDeConfirmacao pedido) {
+        return confirmacao.confirmar(UsuarioAutenticado.id(jwt), pedido);
     }
 
     /** Volta atrás enquanto o prazo não venceu. Alcançável por {@code ROLE_INATIVO}. */

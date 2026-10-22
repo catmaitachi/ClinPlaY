@@ -3,7 +3,7 @@ import type { DispositivoConectado } from '../../features/profile/dispositivos.t
 import type { ContaDeRecebimento, MeuPagamento, PagamentoDaClinica } from '../../features/pagamentos/types.ts';
 import type {
   AcompanhamentoDto,
-  BarraDto,
+  AdesaoRecente,
   EdicaoDePrescricao,
   EstadoDaPrescricaoDto,
   ExecucaoDto,
@@ -18,7 +18,6 @@ import type {
   AoVivoDaClinica,
   Cargo,
   ClinicaPublica,
-  ConsultaDaAgenda,
   DetalheDoExercicio,
   DetalheDoPaciente,
   DetalheDoProfissional,
@@ -33,14 +32,18 @@ import type {
   PainelDaClinica,
   Permissao,
 } from '../../features/clinicas/types.ts';
+import { ICONES_DE_POSICAO, POSICAO_TAMANHO_MAXIMO, type Posicao } from '../../features/clinicas/posicoes.ts';
 import { LIMITES_DO_PRODUTO, validar } from '../minijogos/limites.ts';
 import { ACOES_PADRAO, LIMITE_DO_NOME_DA_ACAO, type AcoesDoExercicio } from '../minijogos/roteiro.ts';
 import { rotasDaFolha } from './folha.ts';
-import { calcularBarra } from './regras/barra.ts';
+import { rotasDoAdmin } from './admin.ts';
+import { adesaoDaSemana, calcularBarra } from './regras/barra.ts';
 import { type Dia, deISO, paraISO } from './regras/dias.ts';
 import { estadoDaPrescricao, type Prescrito } from './regras/linhaDoTempo.ts';
 import { calcularStreak } from './regras/streak.ts';
-import type { Acompanhamento, Evento, Execucao, Mundo, PagamentoDoMundo, Prescricao } from './mundo.ts';
+import type { Acompanhamento, ConsultaDoMundo, ConviteDoMundo, Evento, Execucao, FaixaDoMundo, Mundo, PagamentoDoMundo, Prescricao } from './mundo.ts';
+import type { ConviteDto, EstadoDoConvite, PaginaDoConvite } from '../../features/convites/types.ts';
+import type { Consulta, Faixa, MinhaConsulta, PacienteParaAgendar, ProfissionalParaAgendar } from '../../features/agenda/types.ts';
 
 /**
  * A API de demonstração (spec/frontend/demo.md, F11): responde no navegador, no
@@ -70,8 +73,12 @@ const normalizar = (texto: string) => texto.normalize('NFD').replace(/\p{Diacrit
 
 const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
 
-/** Duração de uma consulta, para a regra de não sobrepor (AGE-A01). */
-const DURACAO_DA_CONSULTA_MIN = 50;
+/** Sem faixa de atendimento que diga outra coisa, a consulta dura uma hora (AGE-Q5). */
+const DURACAO_PADRAO_MIN = 60;
+/** A presença se confirma nas 24 horas antes da consulta (AGE-A09). */
+const JANELA_DE_CONFIRMACAO_MS = 24 * 60 * 60 * 1000;
+const HORA_VALIDA = /^([01]\d|2[0-3]):[0-5]\d$/;
+const minutosDe = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 
 /**
  * O relógio da demo, injetável para os testes: o paciente fictício do trilho ao
@@ -90,9 +97,9 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   let simulacoesFeitas = 0;
   let proximoId = 1;
   const novoId = (prefixo: string) => `demo-${prefixo}-${proximoId++}`;
-  /** Convites da sessão: na demo ninguém os recebe, só a resposta mostra que foram. */
-  const convitesEnviados: Array<{ clinicaId: string; email: string; papel: 'PACIENTE' | 'PROFISSIONAL'; em: Dia }> = [];
   const horaAgora = () => agora().toTimeString().slice(0, 5);
+  /** O instante de agora no dia da demo (`hoje` com a hora do relógio): a agenda compara com ele. */
+  const instanteAgora = () => new Date(`${paraISO(hoje)}T${horaAgora()}:00`).getTime();
   const emAndamento = new Map<string, string>(); // execucaoId → prescricaoId
 
   /* Os aparelhos da conta (IDE-14): este e dois fictícios, com horas relativas ao
@@ -129,6 +136,40 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
 
   /** A foto do paciente, que o modo seguro não envia (IDE-18): sem ela, a tela mostra as iniciais. */
   const avatarVisivel = (id: string) => (modoSeguro() && id !== pessoaId ? null : (pessoa(id)?.avatar ?? null));
+
+  /** O paciente que a clínica cadastrou só com nome e contato (CLI-L1): não tem conta nem foto. */
+  const semConta = (id: string) => Boolean(pessoa(id)?.semConta);
+  /** O id da conta, como o servidor manda: nulo para quem não tem conta. */
+  const contaId = (id: string) => (semConta(id) ? null : id);
+  const vazioViraNulo = (texto: string | undefined) => (texto ? texto : null);
+
+  /* ---- Convites (CLI-L1) ---- */
+
+  const origem = () => (typeof window === 'undefined' ? '' : window.location.origin);
+  const situacaoDoConvite = (c: ConviteDoMundo): ConviteDto['situacao'] => (c.aceito ? 'ACEITO' : c.expiraEm < hoje ? 'EXPIRADO' : 'PENDENTE');
+  function conviteDto(c: ConviteDoMundo): ConviteDto {
+    return {
+      id: c.id,
+      codigo: c.codigo,
+      link: `${origem()}/convite/${c.codigo}`,
+      papel: c.papel,
+      nome: c.nome,
+      email: c.email,
+      telefone: c.telefone,
+      situacao: situacaoDoConvite(c),
+      expiraEm: paraISO(c.expiraEm),
+      enviadoEm: c.enviadoEm,
+      envio: c.envio,
+    };
+  }
+  /** O convite mais novo ainda não aceito do paciente sem conta. */
+  const convitePendenteDe = (vinculoPacienteId: string) => mundo.convites.filter((c) => c.vinculoPacienteId === vinculoPacienteId && !c.aceito).at(-1) ?? null;
+  function estadoDoConvite(vinculoPacienteId: string): EstadoDoConvite | null {
+    const c = convitePendenteDe(vinculoPacienteId);
+    if (!c) return null;
+    if (situacaoDoConvite(c) === 'EXPIRADO') return 'EXPIRADO';
+    return c.enviadoEm ? 'ENVIADO' : 'NAO_ENVIADO';
+  }
 
   /** Vínculo desativado não dá acesso à clínica (CLI-Q6). */
   const meuVinculo = (clinicaId: string) => mundo.vinculos.find((x) => x.clinicaId === clinicaId && x.pessoaId === pessoaId && x.ativo);
@@ -174,6 +215,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       config: p.config,
       acoes: p.acoes,
       intervaloDias: p.intervalo,
+      posicao: p.posicao,
       objetivo: p.objetivo,
       estado: estadoDto(a, p),
       ultimaExecucao: (() => {
@@ -183,21 +225,30 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     };
   }
 
-  function periodoDe(a: Acompanhamento): { de: Dia; ate: Dia } {
-    const de = a.ultimaConsulta ?? a.inicio;
-    // Consulta passada sem outra marcada: a barra fecha no valor final do período.
-    if (!a.proximaConsulta) return { de: a.inicio, ate: a.ultimaConsulta ?? hoje };
-    return { de, ate: a.proximaConsulta.dia };
-  }
-
-  function barraDto(a: Acompanhamento): BarraDto | null {
+  /** A adesão dos 7 dias completos antes de hoje (ENG-L1), a mesma conta do servidor. */
+  function adesaoDto(a: Acompanhamento): AdesaoRecente | null {
     if (!ativo(a)) return null;
-    const periodo = periodoDe(a);
-    const b = calcularBarra({ ...periodo, hoje, prescricoes: prescricoesDe(a).map(prescritoDe) });
-    return { ...b, periodo: { de: paraISO(periodo.de), ate: paraISO(periodo.ate) } };
+    const b = adesaoDaSemana(hoje, prescricoesDe(a).map(prescritoDe));
+    return { feitas: b.feitas, previstas: b.previstas, percentual: b.percentual };
   }
 
-  const consultaIso = (a: Acompanhamento) => (a.proximaConsulta ? `${paraISO(a.proximaConsulta.dia)}T${a.proximaConsulta.hora}:00` : null);
+  /* ---- A agenda (spec de agenda): a consulta mora nela e aponta, se quiser, para um acompanhamento ---- */
+
+  const quandoDe = (c: ConsultaDoMundo) => `${paraISO(c.dia)}T${c.hora}:00`;
+  const inicioDe = (c: ConsultaDoMundo) => new Date(quandoDe(c)).getTime();
+  const porQuando = (x: ConsultaDoMundo, y: ConsultaDoMundo) => x.dia - y.dia || x.hora.localeCompare(y.hora);
+  const ocupa = (c: ConsultaDoMundo) => c.situacao !== 'CANCELADA';
+  const vinculoProfissionalPorId = (id: string) => mundo.vinculos.find((v) => v.id === id);
+  const vinculoPacientePorId = (id: string | null) => (id ? mundo.vinculosPaciente.find((v) => v.id === id) : undefined);
+
+  /** A próxima consulta não cancelada vinculada ao acompanhamento, de hoje em diante (AGE-L2). */
+  const proximaDe = (a: Acompanhamento) =>
+    mundo.consultas.filter((c) => c.acompanhamentoId === a.id && ocupa(c) && c.dia >= hoje).sort(porQuando)[0];
+  const temUltima = (a: Acompanhamento) => mundo.consultas.some((c) => c.acompanhamentoId === a.id && ocupa(c) && c.dia < hoje);
+  const consultaIso = (a: Acompanhamento) => {
+    const c = proximaDe(a);
+    return c ? quandoDe(c) : null;
+  };
 
   function resumoDto(a: Acompanhamento): ResumoDoAcompanhamento {
     const clinica = mundo.clinicas.find((c) => c.id === a.clinicaId)!;
@@ -207,9 +258,12 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       situacao: a.situacao,
       clinica: { id: clinica.id, nome: clinica.nome, especialidade: clinica.especialidade },
       profissional: { id: a.profissionalId, nome: nomeDe(a.profissionalId) },
-      paciente: { id: a.pacienteId, nome: nomeVisivel(a.pacienteId) },
+      paciente: { id: contaId(a.pacienteId), nome: nomeVisivel(a.pacienteId) },
       proximaConsulta: consultaIso(a),
-      barra: barraDto(a),
+      proximaConsultaId: proximaDe(a)?.id ?? null,
+      proximaConsultaDuracao: proximaDe(a)?.duracaoMin ?? null,
+      proximaConsultaConfirmada: proximaDe(a)?.situacao === 'CONFIRMADA',
+      adesao: adesaoDto(a),
       prescricoes: prescricoesDe(a).map((p) => prescricaoDto(a, p)),
       preco: a.preco ?? null,
     };
@@ -243,16 +297,27 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const execucoes = prescricoesDe(a)
       .flatMap((p) => execucoesDe(p).map((e) => execucaoDto(p, e)))
       .sort((x, y) => y.dia.localeCompare(x.dia));
-    return { ...resumoDto(a), inicio: paraISO(a.inicio), execucoes, podeEditar: editavelPorMim(a), meu: ehProfissional && a.profissionalId === pessoaId };
+    const vinculo = vinculoDoPaciente(a.clinicaId, a.pacienteId);
+    const pendente = ehProfissional && semConta(a.pacienteId) ? convitePendenteDe(vinculo) : null;
+    return {
+      ...resumoDto(a),
+      inicio: paraISO(a.inicio),
+      execucoes,
+      podeEditar: editavelPorMim(a),
+      meu: ehProfissional && a.profissionalId === pessoaId,
+      pacienteVinculoId: ehProfissional ? vinculo : null,
+      convite: pendente ? conviteDto(pendente) : null,
+    };
   }
 
   /**
    * Quem muda o acompanhamento (ACO-13, ACO-14): o profissional dele, ou quem tem a
-   * permissão de acompanhamentos na clínica, enquanto ele está proposto ou ativo.
+   * permissão de acompanhamentos na clínica, enquanto ele está ativo ou ainda espera o
+   * paciente ou o pagamento (ACO-L1).
    */
   function editavelPorMim(a: Acompanhamento) {
     const meu = a.profissionalId === pessoaId || pode(cargoEm(a.clinicaId), 'ACOMPANHAMENTOS');
-    return ehProfissional && meu && (a.situacao === 'ATIVO' || a.situacao === 'PROPOSTO');
+    return ehProfissional && meu && (a.situacao === 'ATIVO' || a.situacao === 'AGUARDANDO_PACIENTE' || a.situacao === 'AGUARDANDO_PAGAMENTO');
   }
 
   function tratamentoEditavel(id: string) {
@@ -268,7 +333,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     for (let s = comeco; s <= hoje; s += 7) semanas.push(s);
     const adesaoPorSemana = semanas.map((s) => {
       const fim = Math.min(s + 7, hoje + 1);
-      const b = calcularBarra({ de: s, ate: fim, hoje: fim, prescricoes: prescricoes.map(prescritoDe) });
+      const b = calcularBarra({ de: s, ate: fim, hoje, prescricoes: prescricoes.map(prescritoDe) });
       return { semana: paraISO(s), percentual: b.percentual };
     });
     const dificuldadePorSemana = prescricoes.map((p) => {
@@ -318,7 +383,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
           atencao: {
             feedbacksNaoVistos: naoVistos,
             solicitacoesPendentes: solicitacoesVisiveis(c.id, cargo).length,
-            consultasPorMarcar: meus.filter((a) => ativo(a) && !a.proximaConsulta).length,
+            consultasPorMarcar: meus.filter((a) => ativo(a) && !proximaDe(a)).length,
           },
         };
       });
@@ -337,7 +402,8 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       .flatMap((p) => execucoesDe(p).map((e) => ({ p, e })))
       .filter(({ e }) => e.dificuldade !== null)
       .sort((x, y) => x.e.dia - y.e.dia || (x.e.hora ?? '').localeCompare(y.e.hora ?? ''));
-    const ultimo = comFeedback.at(-1)?.e;
+    const ultimoPar = comFeedback.at(-1);
+    const ultimo = ultimoPar?.e;
     return {
       id: a.id,
       titulo: a.titulo,
@@ -345,8 +411,15 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       paciente: { id: a.pacienteId, nome: nomeVisivel(a.pacienteId), avatar: avatarVisivel(a.pacienteId), vinculoId: vinculoDoPaciente(a.clinicaId, a.pacienteId) },
       // O modo seguro protege o paciente; a foto do colega continua.
       profissional: { id: a.profissionalId, nome: nomeDe(a.profissionalId), avatar: pessoa(a.profissionalId)?.avatar ?? null },
-      barra: barraDto(a),
-      ultimoFeedback: ultimo ? { dia: paraISO(ultimo.dia), dificuldade: ultimo.dificuldade as number } : null,
+      adesao: adesaoDto(a),
+      ultimoFeedback: ultimo
+        ? {
+            dia: paraISO(ultimo.dia),
+            dificuldade: ultimo.dificuldade as number,
+            exercicio: mundo.exercicios.find((x) => x.id === ultimoPar!.p.exercicioId)!.nome,
+            observacao: modoSeguro() ? null : ultimo.observacao,
+          }
+        : null,
       feedbacksNovos: comFeedback
         .filter(({ e }) => !e.vistoPeloProfissional)
         .reverse()
@@ -358,32 +431,59 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
           observacao: modoSeguro() ? null : e.observacao,
         })),
       proximaConsulta: consultaIso(a),
-      faltaMarcarConsulta: ativo(a) && !a.proximaConsulta && a.ultimaConsulta !== null,
+      faltaMarcarConsulta: ativo(a) && !proximaDe(a) && temUltima(a),
     };
   }
 
-  const consultaDto = (a: Acompanhamento): ConsultaDaAgenda => ({
-    id: `con-${a.id}`,
-    acompanhamentoId: a.id,
-    tratamento: a.titulo,
-    quando: consultaIso(a)!,
-    paciente: nomeVisivel(a.pacienteId),
-    profissional: nomeDe(a.profissionalId),
-  });
-  const porHorario = (x: Acompanhamento, y: Acompanhamento) => (consultaIso(x) ?? '').localeCompare(consultaIso(y) ?? '');
-  const comConsultaDesde = (dia: Dia) => (a: Acompanhamento) => Boolean(a.proximaConsulta && a.proximaConsulta.dia >= dia);
+  /** Uma consulta na agenda, como o servidor a monta; `editavel` vale para quem lê agora. */
+  function consultaDto(c: ConsultaDoMundo): Consulta {
+    const vp = vinculoProfissionalPorId(c.vinculoProfissionalId)!;
+    const vpac = vinculoPacientePorId(c.vinculoPacienteId)!;
+    const a = c.acompanhamentoId ? mundo.acompanhamentos.find((x) => x.id === c.acompanhamentoId) : undefined;
+    const minha = vp.pessoaId === pessoaId;
+    const paciente = {
+      vinculoId: vpac.id,
+      nome: nomeVisivel(vpac.pacienteId),
+      avatar: avatarVisivel(vpac.pacienteId),
+      telefone: modoSeguro() ? null : vazioViraNulo(pessoa(vpac.pacienteId)?.telefone),
+      email: modoSeguro() ? null : vazioViraNulo(pessoa(vpac.pacienteId)?.email),
+      semConta: semConta(vpac.pacienteId),
+    };
+    return {
+      id: c.id,
+      quando: quandoDe(c),
+      duracaoMin: c.duracaoMin,
+      situacao: c.situacao,
+      paciente,
+      profissional: { vinculoId: vp.id, nome: nomeDe(vp.pessoaId), avatar: pessoa(vp.pessoaId)?.avatar ?? null },
+      tratamento: a ? { id: a.id, titulo: a.titulo } : null,
+      editavel: (minha || pode(cargoEm(c.clinicaId), 'AGENDA')) && ocupa(c) && instanteAgora() < inicioDe(c),
+    };
+  }
+
+  /** As consultas que ainda ocupam horário, de hoje até `dias` à frente: as minhas ou as da clínica. */
+  function proximasConsultas(clinicaId: string, daEquipe: boolean, dias: number) {
+    const eu = meuVinculo(clinicaId);
+    return mundo.consultas
+      .filter((c) => c.clinicaId === clinicaId && ocupa(c) && c.dia >= hoje && c.dia <= hoje + dias)
+      .filter((c) => daEquipe || c.vinculoProfissionalId === eu?.id)
+      .sort(porQuando)
+      .map(consultaDto);
+  }
 
   const tratamentosAtivosDe = (filtro: (a: Acompanhamento) => boolean) => mundo.acompanhamentos.filter((a) => ativo(a) && filtro(a)).length;
 
   function pacienteDaClinica(v: Mundo['vinculosPaciente'][number]) {
     return {
       vinculoId: v.id,
-      id: v.pacienteId,
+      id: contaId(v.pacienteId),
       nome: nomeVisivel(v.pacienteId),
       avatar: avatarVisivel(v.pacienteId),
       ativo: v.ativo,
       desde: paraISO(v.desde),
       tratamentosAtivos: tratamentosAtivosDe((a) => a.clinicaId === v.clinicaId && a.pacienteId === v.pacienteId),
+      semConta: semConta(v.pacienteId),
+      convite: semConta(v.pacienteId) ? estadoDoConvite(v.id) : null,
     };
   }
 
@@ -407,6 +507,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     tempos: e.tempos,
     acoes: e.acoes,
     intervaloDias: e.intervalo,
+    posicao: e.posicao,
   });
 
   function eventoDoHistorico(h: Evento): EventoDoHistorico {
@@ -452,14 +553,14 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const clinica = minhasClinicas().find((c) => c.id === clinicaId);
     if (!clinica) throw naoEncontrado();
     const cargo = clinica.cargo;
-    const ordem = { ATIVO: 0, PROPOSTO: 1, AGUARDANDO_PAGAMENTO: 2, FINALIZADO: 3, RECUSADO: 4, CANCELADO: 5 };
+    const ordem = { ATIVO: 0, AGUARDANDO_PAGAMENTO: 1, AGUARDANDO_PACIENTE: 2, PROPOSTO: 3, FINALIZADO: 4, RECUSADO: 5, CANCELADO: 6 };
     const daClinica = mundo.acompanhamentos.filter((a) => a.clinicaId === clinicaId);
     const meus = daClinica.filter((a) => a.profissionalId === pessoaId);
     const algumaGestao = cargo.responsavel || cargo.permissoes.length > 0;
     const resposta: PainelDaClinica = {
       clinica,
       meusAcompanhamentos: [...meus].sort((x, y) => ordem[x.situacao] - ordem[y.situacao]).map(acompanhamentoNaClinica),
-      minhaAgenda: meus.filter(comConsultaDesde(hoje)).sort(porHorario).map(consultaDto),
+      minhaAgenda: proximasConsultas(clinicaId, false, 90),
     };
     if (pode(cargo, 'ACOMPANHAMENTOS')) {
       resposta.acompanhamentosDaEquipe = [...daClinica].sort((x, y) => ordem[x.situacao] - ordem[y.situacao]).map(acompanhamentoNaClinica);
@@ -480,7 +581,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       resposta.exercicios = mundo.exercicios.filter((e) => e.clinicaId === clinicaId && !e.arquivado).map(exercicioDaBiblioteca);
     }
     if (pode(cargo, 'AGENDA')) {
-      resposta.agendaDaEquipe = daClinica.filter(comConsultaDesde(hoje)).sort(porHorario).map(consultaDto);
+      resposta.agendaDaEquipe = proximasConsultas(clinicaId, true, 90);
     }
     if (pode(cargo, 'FOLHA')) {
       const comContrato = new Set(mundo.folha.contratos.map((c) => c.vinculoId));
@@ -500,7 +601,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
 
   /**
    * As estatísticas da clínica (RF22), com as mesmas contas do servidor: ativo é a
-   * situação ativa, a adesão é a média das barras, e os inícios cobrem doze meses.
+   * situação ativa, a adesão é a média da adesão de 7 dias, e os inícios cobrem doze meses.
    */
   function estatisticas(clinicaId: string): EstatisticasDaClinica {
     const cargo = exigir(clinicaId, 'CLINICA');
@@ -509,7 +610,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const equipe = mundo.vinculos.filter((v) => v.clinicaId === clinicaId && v.ativo);
     const pedidos = (tipo: 'PACIENTE' | 'PROFISSIONAL', permissao: Permissao) =>
       pode(cargo, permissao) ? mundo.solicitacoes.filter((s) => s.clinicaId === clinicaId && s.tipo === tipo).length : null;
-    const barras = ativos.map((a) => barraDto(a)?.percentual).filter((p): p is number => typeof p === 'number');
+    const adesoes = ativos.map((a) => adesaoDto(a)?.percentual).filter((p): p is number => typeof p === 'number');
     const mesDe = (dia: Dia) => paraISO(dia).slice(0, 7);
     const iniciados = todos.filter((a) => a.situacao === 'ATIVO' || a.situacao === 'FINALIZADO').map((a) => mesDe(a.inicio));
     const [ano, mes] = paraISO(hoje).slice(0, 7).split('-').map(Number);
@@ -531,8 +632,8 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
         ativos: ativos.length,
         finalizados: todos.filter((a) => a.situacao === 'FINALIZADO').length,
         iniciadosNoMes: iniciados.filter((m) => m === paraISO(hoje).slice(0, 7)).length,
-        faltaMarcarConsulta: ativos.filter((a) => !a.proximaConsulta && a.ultimaConsulta !== null).length,
-        adesaoMedia: barras.length ? Math.round((10 * barras.reduce((x, y) => x + y, 0)) / barras.length) / 10 : null,
+        faltaMarcarConsulta: ativos.filter((a) => !proximaDe(a) && temUltima(a)).length,
+        adesaoMedia: adesoes.length ? Math.round((10 * adesoes.reduce((x, y) => x + y, 0)) / adesoes.length) / 10 : null,
         valorEmAndamento: ativos.reduce((soma, a) => soma + (a.preco ?? 0), 0),
       },
       exercicios: { publicados: mundo.exercicios.filter((x) => x.clinicaId === clinicaId && !x.arquivado).length },
@@ -610,10 +711,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
       .sort((x, y) => y.e.dia - x.e.dia || (y.e.hora ?? '').localeCompare(x.e.hora ?? ''))
       .slice(0, 8)
       .map(({ a, p, e }) => eventoDto(a, p, e));
-    const deHoje = (pode(cargo, 'AGENDA') ? mundo.acompanhamentos.filter((a) => a.clinicaId === clinicaId) : meus)
-      .filter((a) => a.proximaConsulta?.dia === hoje)
-      .sort(porHorario)
-      .map(consultaDto);
+    const deHoje = proximasConsultas(clinicaId, pode(cargo, 'AGENDA'), 0);
     const resposta: AoVivoDaClinica = { eventos, consultasDeHoje: deHoje };
     if (pode(cargo, 'PACIENTES') || pode(cargo, 'PROFISSIONAIS')) {
       resposta.solicitacoes = solicitacoesVisiveis(clinicaId, cargo).map((x) => ({ id: x.id, nome: x.nome, tipo: x.tipo, em: paraISO(x.em) }));
@@ -667,13 +765,15 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const seguro = modoSeguro();
     return {
       ...pacienteDaClinica(v),
-      email: seguro ? null : p.email,
-      telefone: seguro ? null : p.telefone,
-      nascimento: seguro ? null : p.nascimento,
+      // Quem não tem conta não tem o que esconder além do contato que a clínica mesma cadastrou.
+      email: seguro && !p.semConta ? null : vazioViraNulo(p.email),
+      telefone: seguro && !p.semConta ? null : vazioViraNulo(p.telefone),
+      nascimento: seguro ? null : vazioViraNulo(p.nascimento),
       tratamentos: mundo.acompanhamentos
         .filter((a) => a.clinicaId === clinicaId && a.pacienteId === v.pacienteId)
         .map((a) => ({ id: a.id, titulo: a.titulo, situacao: a.situacao, profissional: nomeDe(a.profissionalId), acessivel: acessivel(a) })),
       podeGerir: true,
+      convite: p.semConta && convitePendenteDe(v.id) ? conviteDto(convitePendenteDe(v.id)!) : null,
     };
   }
 
@@ -778,6 +878,15 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   /** Só YouTube e Vimeo (EXE-Q1). */
   const VIDEO_ACEITO = /^https:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|vimeo\.com\/)[\w-]+/;
 
+  /** A posição do exercício ou da prescrição, com o nome aparado, ou nula; o erro vai em `campos`. */
+  function validarPosicao(pedida: Posicao | null | undefined, campos: Record<string, string>): Posicao | null {
+    if (!pedida) return null;
+    const posicao = { nome: pedida.nome?.trim() ?? '', icone: pedida.icone };
+    if (posicao.nome.length < 2 || posicao.nome.length > POSICAO_TAMANHO_MAXIMO) campos.posicao = `Dê um nome de 2 a ${POSICAO_TAMANHO_MAXIMO} caracteres.`;
+    else if (!ICONES_DE_POSICAO.includes(posicao.icone)) campos.posicao = 'Escolha o ícone da posição.';
+    return posicao;
+  }
+
   /** Os campos do exercício (EXE-Q2), conferidos igual ao criar e ao editar; `atual` é o exercício sendo editado. */
   function validarExercicio(clinicaId: string, corpo: unknown, atual?: Mundo['exercicios'][number]) {
     const c = (corpo ?? {}) as Partial<EdicaoDeExercicio>;
@@ -795,8 +904,9 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     const acoes = validarAcoes(c.acoes ?? atual?.acoes ?? ACOES_PADRAO, campos);
     const { min, max } = LIMITES_DO_PRODUTO.intervaloDias;
     if (!Number.isInteger(c.intervaloDias) || c.intervaloDias! < min || c.intervaloDias! > max) campos.intervaloDias = `Use um número inteiro entre ${min} e ${max}.`;
+    const posicao = validarPosicao(c.posicao, campos);
     if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
-    return { nome, instrucoes: c.instrucoes!.trim(), cuidados: c.cuidados?.trim() || null, video, minijogo: c.minijogo!, tempos, acoes, intervalo: c.intervaloDias! };
+    return { nome, instrucoes: c.instrucoes!.trim(), cuidados: c.cuidados?.trim() || null, video, minijogo: c.minijogo!, tempos, acoes, intervalo: c.intervaloDias!, posicao };
   }
 
   function editarExercicio(clinicaId: string, exercicioId: string, corpo: unknown) {
@@ -860,44 +970,314 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     return dadosDaClinica(clinicaId);
   }
 
+  /* ---- A agenda do profissional ---- */
+
+  const gereAgenda = (clinicaId: string) => pode(cargoEm(clinicaId), 'AGENDA');
+  const dadosInvalidos = (campos: Record<string, string>) => new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
+
+  /** Quem marca é o profissional; outro, só com a permissão de agenda (AGE-A04). */
+  function profissionalDoPedido(clinicaId: string, vinculoId: string | undefined) {
+    const eu = meuVinculo(clinicaId);
+    if (!eu || !ehProfissional) throw naoEncontrado();
+    if (!vinculoId || vinculoId === eu.id) return eu;
+    if (!gereAgenda(clinicaId)) throw new ErroDaDemo(403, 'SEM_PERMISSAO', 'Só quem tem a permissão de agenda marca para outro profissional.');
+    const outro = mundo.vinculos.find((v) => v.id === vinculoId && v.clinicaId === clinicaId && v.ativo);
+    if (!outro) throw new ErroDaDemo(422, 'PROFISSIONAL_FORA_DA_CLINICA', 'O profissional precisa fazer parte da equipe desta clínica.');
+    return outro;
+  }
+
+  /** Dia, hora e duração; sem duração, a da faixa em que cai, ou uma hora. */
+  function horarioDoPedido(vinculoProfissionalId: string, data: unknown, hora: unknown, duracao: unknown, campos: Record<string, string>) {
+    let dia: Dia | null = null;
+    if (typeof data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data)) campos.data = 'Escolha o dia.';
+    else dia = deISO(data);
+    if (typeof hora !== 'string' || !HORA_VALIDA.test(hora)) campos.hora = 'Escolha o horário.';
+    if (dia !== null && typeof hora === 'string' && HORA_VALIDA.test(hora)) {
+      if (dia < hoje) campos.data = 'Escolha hoje ou um dia à frente.';
+      else if (new Date(`${paraISO(dia)}T${hora}:00`).getTime() <= instanteAgora()) campos.hora = 'Escolha um horário à frente.';
+    }
+    let minutos = DURACAO_PADRAO_MIN;
+    if (typeof duracao === 'number') minutos = duracao;
+    else if (dia !== null && typeof hora === 'string' && HORA_VALIDA.test(hora)) {
+      const semana = ((new Date(`${paraISO(dia)}T12:00:00`).getDay() + 6) % 7) + 1;
+      const faixa = mundo.horarios.find(
+        (f) => f.vinculoProfissionalId === vinculoProfissionalId && f.diaSemana === semana && minutosDe(hora) >= minutosDe(f.inicio) && minutosDe(hora) < minutosDe(f.fim),
+      );
+      if (faixa) minutos = faixa.duracaoMin;
+    }
+    if (!Number.isInteger(minutos) || minutos < 5 || minutos > 480) campos.duracaoMin = 'A duração vai de 5 minutos a 8 horas.';
+    return { dia: dia ?? hoje, hora: typeof hora === 'string' ? hora : '', duracaoMin: minutos };
+  }
+
+  /** Duas consultas do mesmo profissional não se cruzam, nem em clínicas diferentes (AGE-A01). */
+  function semSobrepor(vinculoProfissionalId: string, h: { dia: Dia; hora: string; duracaoMin: number }, ignorar?: string) {
+    const pessoaDoVinculo = vinculoProfissionalPorId(vinculoProfissionalId)!.pessoaId;
+    const cruza = mundo.consultas.some((c) => {
+      if (c.id === ignorar || !ocupa(c) || c.dia !== h.dia) return false;
+      if (vinculoProfissionalPorId(c.vinculoProfissionalId)?.pessoaId !== pessoaDoVinculo) return false;
+      const a = minutosDe(c.hora);
+      const b = minutosDe(h.hora);
+      return a < b + h.duracaoMin && b < a + c.duracaoMin;
+    });
+    if (cruza) {
+      const frase = pessoaDoVinculo === pessoaId ? 'Já há consulta sua nesse horário.' : 'O profissional já tem consulta nesse horário.';
+      throw new ErroDaDemo(409, 'CONSULTA_SOBREPOSTA', frase, { hora: frase });
+    }
+  }
+
+  function listarConsultas(clinicaId: string, caminho: string) {
+    const eu = meuVinculo(clinicaId);
+    if (!eu || !ehProfissional) throw naoEncontrado();
+    const params = new URLSearchParams(caminho.split('?')[1] ?? '');
+    const daEquipe = params.get('escopo') === 'equipe';
+    if (daEquipe && !gereAgenda(clinicaId)) throw new ErroDaDemo(403, 'SEM_PERMISSAO', 'Só quem tem a permissão de agenda vê a agenda da equipe.');
+    const de = params.get('de');
+    const ate = params.get('ate');
+    if (!de || !ate) throw dadosInvalidos({ de: 'Use uma data no formato AAAA-MM-DD.' });
+    return mundo.consultas
+      .filter((c) => c.clinicaId === clinicaId && paraISO(c.dia) >= de && paraISO(c.dia) <= ate)
+      .filter((c) => daEquipe || c.vinculoProfissionalId === eu.id)
+      .sort(porQuando)
+      .map(consultaDto);
+  }
+
+  type ContatoNovo = { nome: string; telefone: string | null; email: string | null };
+
+  /** Nome e contato de quem ainda não tem conta, como o `PacientesDaClinica.conferir` do servidor. */
+  function conferirContato(novo: { nome?: string; telefone?: string; email?: string } | undefined, campos: Record<string, string>): ContatoNovo | null {
+    const nome = (novo?.nome ?? '').trim().replace(/\s+/g, ' ');
+    const telefone = (novo?.telefone ?? '').replace(/\D/g, '');
+    const email = (novo?.email ?? '').trim().toLowerCase();
+    const antes = Object.keys(campos).length;
+    if (nome.length < 2) campos.paciente = 'Escreva o nome do paciente.';
+    else if (nome.length > 120) campos.paciente = 'Use até 120 letras no nome.';
+    if (!telefone && !email) campos.contato = 'Informe um telefone ou um e-mail.';
+    else if (telefone && (telefone.length < 10 || telefone.length > 13)) campos.contato = 'Confira o telefone, com o DDD.';
+    else if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) campos.contato = 'Confira o e-mail.';
+    return Object.keys(campos).length > antes ? null : { nome, telefone: telefone || null, email: email || null };
+  }
+
+  /**
+   * O paciente sem conta da clínica com este contato: o que já existe com o mesmo telefone
+   * ou e-mail (CLI-A16), ou um novo, com vínculo. Só depois de tudo conferido: a demo não
+   * desfaz o que gravou.
+   */
+  function pacienteSemConta(clinicaId: string, c: ContatoNovo) {
+    const daClinica = mundo.vinculosPaciente.filter((v) => v.clinicaId === clinicaId && semConta(v.pacienteId));
+    const igual = daClinica.find((v) => {
+      const p = pessoa(v.pacienteId)!;
+      return (c.telefone && p.telefone === c.telefone) || (c.email && p.email === c.email);
+    });
+    if (igual) {
+      igual.ativo = true;
+      return igual;
+    }
+    const pessoaId = novoId('sc');
+    mundo.pessoas.push({ id: pessoaId, nome: c.nome, email: c.email ?? '', telefone: c.telefone ?? '', nascimento: '', semConta: true });
+    const v = { id: vinculoDoPaciente(clinicaId, pessoaId), clinicaId, pacienteId: pessoaId, ativo: true, desde: hoje };
+    mundo.vinculosPaciente.push(v);
+    return v;
+  }
+
+  /** Um acompanhamento que ainda vale para a consulta: ativo, ou esperando o paciente ou o pagamento (AGE-A05). */
+  const serveParaConsulta = (a: Acompanhamento) => a.situacao === 'ATIVO' || a.situacao === 'AGUARDANDO_PACIENTE' || a.situacao === 'AGUARDANDO_PAGAMENTO';
+
   function marcarConsulta(clinicaId: string, corpo: unknown) {
-    const { pacienteVinculoId } = (corpo ?? {}) as { pacienteVinculoId?: string };
-    const a = mundo.acompanhamentos.find(
-      (x) => x.clinicaId === clinicaId && x.profissionalId === pessoaId && ativo(x) && vinculoDoPaciente(x.clinicaId, x.pacienteId) === pacienteVinculoId,
-    );
-    if (!a) throw naoEncontrado();
-    agendar(a, corpo);
-    return consultaDto(a);
-  }
-
-  /** Marcar ou trocar a próxima consulta pela tela do tratamento: o profissional dele, com o acompanhamento ativo. */
-  function alterarConsulta(id: string, corpo: unknown) {
-    const a = acompanhamento(id);
-    if (a.profissionalId !== pessoaId) throw semPermissao();
-    if (!ativo(a)) throw new ErroDaDemo(409, 'SITUACAO_INVALIDA', 'Só um acompanhamento ativo tem consulta.');
-    agendar(a, corpo);
-    return acompanhamentoDto(a);
-  }
-
-  /** Dia de hoje em diante, horário válido e sem sobrepor outra consulta do mesmo profissional. */
-  function agendar(a: Acompanhamento, corpo: unknown) {
-    const { data, hora } = (corpo ?? {}) as { data?: string; hora?: string };
+    const pedido = (corpo ?? {}) as {
+      profissionalVinculoId?: string;
+      pacienteVinculoId?: string;
+      pacienteSemCadastro?: { nome?: string; telefone?: string; email?: string };
+      acompanhamentoId?: string;
+      data?: string;
+      hora?: string;
+      duracaoMin?: number;
+    };
+    const profissional = profissionalDoPedido(clinicaId, pedido.profissionalVinculoId);
     const campos: Record<string, string> = {};
-    if (!data || !/^\d{4}-\d{2}-\d{2}$/.test(data)) campos.data = 'Escolha o dia.';
-    else if (deISO(data) < hoje) campos.data = 'Escolha hoje ou um dia à frente.';
-    if (!hora || !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) campos.hora = 'Escolha o horário.';
-    if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
-    const dia = deISO(data!);
-    const minutos = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
-    const sobrepoe = mundo.acompanhamentos.some(
-      (x) =>
-        x !== a &&
-        x.profissionalId === pessoaId &&
-        x.proximaConsulta?.dia === dia &&
-        Math.abs(minutos(x.proximaConsulta.hora) - minutos(hora!)) < DURACAO_DA_CONSULTA_MIN,
-    );
-    if (sobrepoe) throw new ErroDaDemo(409, 'CONSULTA_SOBREPOSTA', 'Você já tem consulta nesse horário.', { hora: 'Já há consulta sua nesse horário.' });
-    a.proximaConsulta = { dia, hora: hora! };
+    let vinculoPacienteId: string | null = null;
+    let novo: ContatoNovo | null = null;
+    if (!pedido.pacienteVinculoId && !pedido.pacienteSemCadastro && pedido.acompanhamentoId) {
+      // Pela tela do acompanhamento: o paciente é o dele (a validação do tratamento vem depois).
+      const a = mundo.acompanhamentos.find((x) => x.id === pedido.acompanhamentoId && x.clinicaId === clinicaId);
+      const v = a && mundo.vinculosPaciente.find((x) => x.id === vinculoDoPaciente(a.clinicaId, a.pacienteId) && x.ativo);
+      if (v) vinculoPacienteId = v.id;
+      else campos.paciente = 'Escolha o paciente.';
+    } else if (pedido.pacienteVinculoId) {
+      const v = mundo.vinculosPaciente.find((x) => x.id === pedido.pacienteVinculoId && x.clinicaId === clinicaId && x.ativo);
+      if (v) vinculoPacienteId = v.id;
+      else campos.paciente = 'Escolha um paciente com vínculo ativo na clínica.';
+    } else if (pedido.pacienteSemCadastro) {
+      novo = conferirContato(pedido.pacienteSemCadastro, campos);
+    } else {
+      campos.paciente = 'Escolha o paciente.';
+    }
+    let acompanhamentoId: string | null = null;
+    if (pedido.acompanhamentoId) {
+      const a = mundo.acompanhamentos.find((x) => x.id === pedido.acompanhamentoId);
+      const serve = a && vinculoPacienteId && serveParaConsulta(a) && a.clinicaId === clinicaId && vinculoDoPaciente(a.clinicaId, a.pacienteId) === vinculoPacienteId;
+      if (serve) acompanhamentoId = a!.id;
+      else campos.acompanhamentoId = 'Escolha um tratamento ativo deste paciente.';
+    }
+    const h = horarioDoPedido(profissional.id, pedido.data, pedido.hora, pedido.duracaoMin, campos);
+    if (Object.keys(campos).length) throw dadosInvalidos(campos);
+    semSobrepor(profissional.id, h);
+    // Alguém novo vira paciente da clínica sem conta (AGE-L1, revista pela CLI-L1). Marcar não convida.
+    if (novo) vinculoPacienteId = pacienteSemConta(clinicaId, novo).id;
+    const nova: ConsultaDoMundo = {
+      id: novoId('con'),
+      clinicaId,
+      vinculoProfissionalId: profissional.id,
+      vinculoPacienteId: vinculoPacienteId!,
+      acompanhamentoId,
+      ...h,
+      situacao: 'MARCADA',
+    };
+    mundo.consultas.push(nova);
+    return consultaDto(nova);
+  }
+
+  /** Remarcar e cancelar: a própria consulta ou a permissão de agenda, antes de começar. */
+  function consultaParaMexer(id: string) {
+    const c = mundo.consultas.find((x) => x.id === id);
+    if (!c || !meuVinculo(c.clinicaId) || !ehProfissional) throw new ErroDaDemo(404, 'CONSULTA_NAO_ENCONTRADA', 'Não encontramos esta consulta.');
+    const minha = vinculoProfissionalPorId(c.vinculoProfissionalId)?.pessoaId === pessoaId;
+    if (!minha && !gereAgenda(c.clinicaId)) throw new ErroDaDemo(403, 'SEM_PERMISSAO', 'Só quem tem a permissão de agenda mexe na consulta de outro profissional.');
+    if (!ocupa(c)) throw new ErroDaDemo(409, 'CONSULTA_CANCELADA', 'Esta consulta já foi cancelada.');
+    if (instanteAgora() >= inicioDe(c)) throw new ErroDaDemo(409, 'CONSULTA_PASSADA', 'Esta consulta já começou. Ela fica na agenda como histórico.');
+    return c;
+  }
+
+  function remarcarConsulta(id: string, corpo: unknown) {
+    const c = consultaParaMexer(id);
+    const pedido = (corpo ?? {}) as { data?: string; hora?: string; duracaoMin?: number };
+    const campos: Record<string, string> = {};
+    const h = horarioDoPedido(c.vinculoProfissionalId, pedido.data, pedido.hora, pedido.duracaoMin ?? c.duracaoMin, campos);
+    if (Object.keys(campos).length) throw dadosInvalidos(campos);
+    semSobrepor(c.vinculoProfissionalId, h, c.id);
+    // A confirmação era para o horário antigo (AGE-A11).
+    Object.assign(c, h, { situacao: 'MARCADA' });
+    return consultaDto(c);
+  }
+
+  function cancelarConsulta(id: string) {
+    const c = consultaParaMexer(id);
+    c.situacao = 'CANCELADA';
+    return consultaDto(c);
+  }
+
+  function pacientesParaAgendar(clinicaId: string): PacienteParaAgendar[] {
+    if (!meuVinculo(clinicaId) || !ehProfissional) throw naoEncontrado();
+    return mundo.vinculosPaciente
+      .filter((v) => v.clinicaId === clinicaId && v.ativo)
+      .map((v) => ({
+        vinculoId: v.id,
+        nome: nomeVisivel(v.pacienteId),
+        avatar: avatarVisivel(v.pacienteId),
+        acompanhamentos: mundo.acompanhamentos
+          .filter((a) => a.clinicaId === clinicaId && a.pacienteId === v.pacienteId && serveParaConsulta(a))
+          .map((a) => ({ id: a.id, titulo: a.titulo })),
+        semConta: semConta(v.pacienteId),
+      }))
+      .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'));
+  }
+
+  function profissionaisParaAgendar(clinicaId: string): ProfissionalParaAgendar[] {
+    const eu = meuVinculo(clinicaId);
+    if (!eu || !ehProfissional) throw naoEncontrado();
+    const lista = gereAgenda(clinicaId) ? mundo.vinculos.filter((v) => v.clinicaId === clinicaId && v.ativo) : [eu];
+    return lista
+      .map((v) => ({ vinculoId: v.id, nome: nomeDe(v.pessoaId), avatar: pessoa(v.pessoaId)?.avatar ?? null, eu: v.id === eu.id }))
+      .sort((x, y) => Number(y.eu) - Number(x.eu) || x.nome.localeCompare(y.nome, 'pt-BR'));
+  }
+
+  const faixaDto = (f: FaixaDoMundo): Faixa => ({ id: f.id, diaSemana: f.diaSemana, inicio: f.inicio, fim: f.fim, duracaoMin: f.duracaoMin });
+  const horariosDe = (vinculoId: string) => ({
+    profissionalVinculoId: vinculoId,
+    faixas: mundo.horarios
+      .filter((f) => f.vinculoProfissionalId === vinculoId)
+      .sort((x, y) => x.diaSemana - y.diaSemana || x.inicio.localeCompare(y.inicio))
+      .map(faixaDto),
+  });
+
+  function verHorarios(clinicaId: string, caminho: string) {
+    const params = new URLSearchParams(caminho.split('?')[1] ?? '');
+    return horariosDe(profissionalDoPedido(clinicaId, params.get('profissional') ?? undefined).id);
+  }
+
+  /** Troca a semana inteira de faixas de uma vez, como o servidor. */
+  function salvarHorarios(clinicaId: string, corpo: unknown) {
+    const pedido = (corpo ?? {}) as { profissionalVinculoId?: string; faixas?: Array<Partial<Faixa>> };
+    const dele = profissionalDoPedido(clinicaId, pedido.profissionalVinculoId);
+    const campos: Record<string, string> = {};
+    const novas: FaixaDoMundo[] = [];
+    (pedido.faixas ?? []).forEach((f, i) => {
+      const chave = `faixas.${i}`;
+      const duracao = f.duracaoMin ?? DURACAO_PADRAO_MIN;
+      if (!f.diaSemana || f.diaSemana < 1 || f.diaSemana > 7) campos[chave] = 'Escolha o dia da semana.';
+      else if (!f.inicio || !f.fim || !HORA_VALIDA.test(f.inicio) || !HORA_VALIDA.test(f.fim)) campos[chave] = 'Escolha o começo e o fim.';
+      else if (minutosDe(f.fim) <= minutosDe(f.inicio)) campos[chave] = 'O fim vem depois do começo.';
+      else if (duracao < 5 || duracao > 480) campos[chave] = 'A duração vai de 5 minutos a 8 horas.';
+      else {
+        const cruza = novas.some((n) => n.diaSemana === f.diaSemana && minutosDe(n.inicio) < minutosDe(f.fim!) && minutosDe(f.inicio!) < minutosDe(n.fim));
+        if (cruza) campos[chave] = 'Esta faixa cruza outra do mesmo dia.';
+        else novas.push({ id: novoId('fai'), vinculoProfissionalId: dele.id, diaSemana: f.diaSemana, inicio: f.inicio, fim: f.fim, duracaoMin: duracao });
+      }
+    });
+    if (Object.keys(campos).length) throw dadosInvalidos(campos);
+    mundo.horarios = [...mundo.horarios.filter((f) => f.vinculoProfissionalId !== dele.id), ...novas];
+    return horariosDe(dele.id);
+  }
+
+  /* ---- O paciente (AGE-L5): vê, confirma nas 24 horas antes e cancela ---- */
+
+  function minhaConsultaDto(c: ConsultaDoMundo): MinhaConsulta {
+    const clinica = mundo.clinicas.find((x) => x.id === c.clinicaId)!;
+    const a = c.acompanhamentoId ? mundo.acompanhamentos.find((x) => x.id === c.acompanhamentoId) : undefined;
+    const inicio = inicioDe(c);
+    const agoraMs = instanteAgora();
+    const aPartirDe = new Date(inicio - JANELA_DE_CONFIRMACAO_MS);
+    const local = new Date(aPartirDe.getTime() - aPartirDe.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+    return {
+      id: c.id,
+      quando: quandoDe(c),
+      duracaoMin: c.duracaoMin,
+      situacao: c.situacao,
+      clinica: { id: clinica.id, nome: clinica.nome },
+      profissional: nomeDe(vinculoProfissionalPorId(c.vinculoProfissionalId)!.pessoaId),
+      tratamento: a ? { id: a.id, titulo: a.titulo } : null,
+      confirmaAPartirDe: `${local}:00`,
+      podeConfirmar: c.situacao === 'MARCADA' && agoraMs >= inicio - JANELA_DE_CONFIRMACAO_MS && agoraMs < inicio,
+      podeCancelar: ocupa(c) && agoraMs < inicio,
+    };
+  }
+
+  const minhas = () =>
+    mundo.consultas.filter((c) => {
+      const v = vinculoPacientePorId(c.vinculoPacienteId);
+      return v?.pacienteId === pessoaId;
+    });
+
+  function minhaConsulta(id: string) {
+    const c = minhas().find((x) => x.id === id);
+    if (!c) throw new ErroDaDemo(404, 'CONSULTA_NAO_ENCONTRADA', 'Não encontramos esta consulta.');
+    return c;
+  }
+
+  function confirmarPresenca(id: string) {
+    const c = minhaConsulta(id);
+    if (c.situacao === 'CANCELADA') throw new ErroDaDemo(409, 'CONSULTA_CANCELADA', 'Esta consulta já foi cancelada.');
+    if (c.situacao === 'CONFIRMADA') throw new ErroDaDemo(409, 'JA_CONFIRMADA', 'Você já confirmou esta consulta.');
+    if (!minhaConsultaDto(c).podeConfirmar) throw new ErroDaDemo(409, 'FORA_DA_JANELA', 'A presença se confirma nas 24 horas antes da consulta.');
+    c.situacao = 'CONFIRMADA';
+    return minhaConsultaDto(c);
+  }
+
+  function cancelarMinhaConsulta(id: string) {
+    const c = minhaConsulta(id);
+    if (c.situacao === 'CANCELADA') throw new ErroDaDemo(409, 'CONSULTA_CANCELADA', 'Esta consulta já foi cancelada.');
+    if (instanteAgora() >= inicioDe(c)) throw new ErroDaDemo(409, 'CONSULTA_PASSADA', 'Esta consulta já começou. Ela fica na agenda como histórico.');
+    c.situacao = 'CANCELADA';
+    return minhaConsultaDto(c);
   }
 
   /** Os pacientes ativos da clínica, para propor um acompanhamento: todo profissional ativo dela lê. */
@@ -905,59 +1285,252 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     if (!cargoEm(clinicaId)) throw naoEncontrado();
     return mundo.vinculosPaciente
       .filter((v) => v.clinicaId === clinicaId && v.ativo)
-      .map((v) => ({ vinculoId: v.id, nome: nomeVisivel(v.pacienteId) }))
+      .map((v) => ({ vinculoId: v.id, nome: nomeVisivel(v.pacienteId), semConta: semConta(v.pacienteId) }))
       .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'));
   }
 
   /**
-   * Propor um acompanhamento (ACO-Q3): nasce proposto, com quem propôs como
-   * profissional, e só libera exercício depois do aceite do paciente (ACO-A01).
-   * Os exercícios entram depois, pela tela dele.
+   * Criar o acompanhamento numa vez só, com os exercícios (ACO-L1): o paciente não aceita
+   * mais. Com conta, começa hoje ou espera o pagamento; sem conta (da clínica ou alguém
+   * novo), espera o paciente entrar, e o convite sai. Tudo é conferido antes de gravar,
+   * como a transação do servidor (ACO-A18).
    */
-  function proporAcompanhamento(clinicaId: string, corpo: unknown) {
+  function criarAcompanhamento(clinicaId: string, corpo: unknown) {
     if (!cargoEm(clinicaId) || !ehProfissional) throw naoEncontrado();
-    const { pacienteVinculoId, titulo: bruto, preco } = (corpo ?? {}) as { pacienteVinculoId?: string; titulo?: string; preco?: number | null };
-    const v = mundo.vinculosPaciente.find((x) => x.id === pacienteVinculoId && x.clinicaId === clinicaId && x.ativo);
-    const titulo = (bruto ?? '').trim();
+    const pedido = (corpo ?? {}) as {
+      pacienteVinculoId?: string;
+      novoPaciente?: { nome?: string; telefone?: string; email?: string };
+      titulo?: string;
+      preco?: number | null;
+      prescricoes?: unknown[];
+    };
     const campos: Record<string, string> = {};
-    if (!v) campos.pacienteVinculoId = 'Escolha o paciente.';
+    let v = pedido.pacienteVinculoId ? mundo.vinculosPaciente.find((x) => x.id === pedido.pacienteVinculoId && x.clinicaId === clinicaId && x.ativo) : undefined;
+    let novo: ContatoNovo | null = null;
+    if (pedido.pacienteVinculoId) {
+      if (!v) campos.pacienteVinculoId = 'Escolha o paciente.';
+    } else if (pedido.novoPaciente) {
+      novo = conferirContato(pedido.novoPaciente, campos);
+    } else {
+      campos.pacienteVinculoId = 'Escolha o paciente.';
+    }
+    const titulo = (pedido.titulo ?? '').trim();
     if (titulo.length < 2 || titulo.length > 80) campos.titulo = 'De 2 a 80 caracteres.';
+    const preco = pedido.preco;
     // Preço é opcional (PAG-01), e só com a conta de recebimento conectada (PAG-A02).
     if (preco !== undefined && preco !== null) {
       if (typeof preco !== 'number' || !(preco > 0) || Math.round(preco * 100) !== preco * 100) campos.preco = 'Use um valor maior que zero, em reais.';
       else if (!mundo.contasDeRecebimento[clinicaId]) campos.preco = 'Esta clínica ainda não recebe pela plataforma.';
     }
+    const pedidas = pedido.prescricoes ?? [];
+    if (pedidas.length > 30) campos.prescricoes = 'Até 30 exercícios por acompanhamento.';
+    const vistos = new Set<string>();
+    const prontas = pedidas.map((bruto, i) => {
+      const exercicioId = (bruto as { exercicioId?: string })?.exercicioId ?? '';
+      const exercicio = mundo.exercicios.find((x) => x.id === exercicioId && x.clinicaId === clinicaId && !x.arquivado);
+      if (!exercicio) campos[`prescricoes.${i}`] = 'Escolha um exercício da biblioteca.';
+      else if (vistos.has(exercicioId)) campos[`prescricoes.${i}`] = 'Este exercício já está no acompanhamento.';
+      vistos.add(exercicioId);
+      try {
+        return { exercicioId, ...validarPrescricao(bruto) };
+      } catch (erro) {
+        if (erro instanceof ErroDaDemo) campos[`prescricoes.${i}`] = Object.values(erro.campos ?? {})[0] ?? erro.message;
+        return null;
+      }
+    });
     if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
+
+    if (novo) v = pacienteSemConta(clinicaId, novo);
     const a: Acompanhamento = {
       id: novoId('aco'),
       clinicaId,
       pacienteId: v!.pacienteId,
       profissionalId: pessoaId,
       titulo,
-      situacao: 'PROPOSTO',
+      situacao: 'AGUARDANDO_PACIENTE',
       inicio: hoje,
-      ultimaConsulta: null,
-      proximaConsulta: null,
       preco: typeof preco === 'number' ? preco : null,
     };
     mundo.acompanhamentos.push(a);
-    registrar(clinicaId, 'TRATAMENTO_PROPOSTO', `propôs ${titulo} para`, { tipo: 'PACIENTE', id: v!.id, nome: nomeDe(v!.pacienteId) });
-    return { id: a.id };
+    for (const p of prontas) mundo.prescricoes.push({ id: novoId('pre'), acompanhamentoId: a.id, inicio: hoje, ...p! });
+    let convite: ConviteDto | null = null;
+    if (semConta(a.pacienteId)) convite = conviteDto(convidarPacienteSemConta(v!.id));
+    else comecarOuEsperar(a);
+    registrar(clinicaId, a.situacao === 'ATIVO' ? 'TRATAMENTO_INICIADO' : 'TRATAMENTO_PROPOSTO', `criou ${titulo} para`, { tipo: 'PACIENTE', id: v!.id, nome: nomeDe(v!.pacienteId) });
+    return { id: a.id, situacao: a.situacao, convite };
+  }
+
+  /** Começa hoje ou espera o pagamento (ACO-L1): ao criar para quem tem conta, ou ao aceitar o convite. */
+  function comecarOuEsperar(a: Acompanhamento) {
+    if (a.preco) {
+      a.situacao = 'AGUARDANDO_PAGAMENTO';
+      a.aguardandoDesde = hoje;
+    } else {
+      comecar(a);
+    }
+  }
+
+  /* ---- O convite (CLI-L1) ---- */
+
+  const codigoNovo = () => `demo${Math.random().toString(36).slice(2, 8)}`;
+
+  /**
+   * O convite de um paciente sem conta: o pendente (o mesmo link, renovado e "reenviado"),
+   * ou um novo. Na demo ninguém recebe nada: o envio sai "pelos canais" na hora, com o
+   * resumo que o servidor gravaria.
+   */
+  function convidarPacienteSemConta(vinculoPacienteId: string) {
+    const v = vinculoPacientePorId(vinculoPacienteId)!;
+    const p = pessoa(v.pacienteId)!;
+    const envio = [p.telefone && 'WHATSAPP', p.email && 'EMAIL'].filter(Boolean).join(', ');
+    const pendente = convitePendenteDe(v.id);
+    const c: ConviteDoMundo = pendente ?? {
+      id: novoId('cnv'),
+      codigo: codigoNovo(),
+      clinicaId: v.clinicaId,
+      papel: 'PACIENTE',
+      vinculoPacienteId: v.id,
+      nome: p.nome,
+      email: null,
+      telefone: null,
+      criadoPor: pessoaId,
+      expiraEm: hoje + 30,
+      enviadoEm: null,
+      envio: null,
+      aceito: false,
+    };
+    c.nome = p.nome;
+    c.email = vazioViraNulo(p.email);
+    c.telefone = vazioViraNulo(p.telefone);
+    c.expiraEm = hoje + 30;
+    c.enviadoEm = agora().toISOString();
+    c.envio = envio;
+    if (!pendente) mundo.convites.push(c);
+    return c;
   }
 
   /**
-   * Convidar pelo e-mail (CLI-08, CLI-10): quem tem a permissão do papel convida;
-   * o convidado aceita ou recusa. A resposta não diz se a conta existe, para o
-   * convite não servir de sonda (spec de clínicas). Vale 30 dias.
+   * Convidar pela equipe ou por Pacientes (CLI-08): paciente vira paciente da clínica sem
+   * conta (ou reaproveita quem tem o mesmo contato); profissional leva só nome e contato.
+   * A resposta não diz se o contato tem conta (CLI-A04).
    */
-  function convidar(clinicaId: string, corpo: unknown) {
-    const { email: bruto, papel } = (corpo ?? {}) as { email?: string; papel?: 'PACIENTE' | 'PROFISSIONAL' };
-    if (papel !== 'PACIENTE' && papel !== 'PROFISSIONAL') throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Diga quem você convida.');
-    exigir(clinicaId, papel === 'PACIENTE' ? 'PACIENTES' : 'PROFISSIONAIS');
-    const email = (bruto ?? '').trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', { email: 'Confira o e-mail.' });
-    convitesEnviados.push({ clinicaId, email, papel, em: hoje });
-    return { email, expiraEm: paraISO(hoje + 30) };
+  function convidar(clinicaId: string, corpo: unknown): ConviteDto {
+    const pedido = (corpo ?? {}) as { papel?: 'PACIENTE' | 'PROFISSIONAL'; nome?: string; email?: string; telefone?: string };
+    if (pedido.papel !== 'PACIENTE' && pedido.papel !== 'PROFISSIONAL') throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Diga quem você convida.');
+    exigir(clinicaId, pedido.papel === 'PACIENTE' ? 'PACIENTES' : 'PROFISSIONAIS');
+    const campos: Record<string, string> = {};
+    if (pedido.papel === 'PACIENTE') {
+      const contato = conferirContato(pedido, campos);
+      if (!contato) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
+      return conviteDto(convidarPacienteSemConta(pacienteSemConta(clinicaId, contato).id));
+    }
+    const nome = (pedido.nome ?? '').trim().replace(/\s+/g, ' ');
+    const email = (pedido.email ?? '').trim().toLowerCase();
+    const telefone = (pedido.telefone ?? '').replace(/\D/g, '');
+    if (!email && !telefone) campos.contato = 'Informe um e-mail ou um telefone.';
+    else if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) campos.contato = 'Confira o e-mail.';
+    else if (telefone && (telefone.length < 10 || telefone.length > 13)) campos.contato = 'Confira o telefone, com o DDD.';
+    if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
+    const c: ConviteDoMundo = {
+      id: novoId('cnv'),
+      codigo: codigoNovo(),
+      clinicaId,
+      papel: 'PROFISSIONAL',
+      vinculoPacienteId: null,
+      nome: nome || null,
+      email: email || null,
+      telefone: telefone || null,
+      criadoPor: pessoaId,
+      expiraEm: hoje + 30,
+      enviadoEm: agora().toISOString(),
+      envio: [telefone && 'WHATSAPP', email && 'EMAIL'].filter(Boolean).join(', '),
+      aceito: false,
+    };
+    mundo.convites.push(c);
+    return conviteDto(c);
+  }
+
+  /** "Convidar" ou "Reenviar" no paciente sem conta: qualquer profissional ativo da clínica. */
+  function convidarPacienteDaRota(clinicaId: string, vinculoId: string): ConviteDto {
+    if (!cargoEm(clinicaId) || !ehProfissional) throw naoEncontrado();
+    const v = mundo.vinculosPaciente.find((x) => x.id === vinculoId && x.clinicaId === clinicaId);
+    if (!v) throw naoEncontrado();
+    if (!semConta(v.pacienteId)) throw new ErroDaDemo(409, 'JA_VINCULADO', 'Este paciente já tem conta.');
+    return conviteDto(convidarPacienteSemConta(v.id));
+  }
+
+  function editarContato(clinicaId: string, vinculoId: string, corpo: unknown) {
+    if (!cargoEm(clinicaId) || !ehProfissional) throw naoEncontrado();
+    const v = mundo.vinculosPaciente.find((x) => x.id === vinculoId && x.clinicaId === clinicaId);
+    if (!v) throw naoEncontrado();
+    const campos: Record<string, string> = {};
+    if (!semConta(v.pacienteId)) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', { paciente: 'Quem tem conta muda os próprios dados no perfil.' });
+    const contato = conferirContato(corpo as { nome?: string; telefone?: string; email?: string }, campos);
+    if (!contato) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
+    const p = pessoa(v.pacienteId)!;
+    p.nome = contato.nome;
+    p.telefone = contato.telefone ?? '';
+    p.email = contato.email ?? '';
+    return null;
+  }
+
+  /** A página do convite: pública; os títulos dos acompanhamentos só para a sessão de paciente. */
+  function paginaDoConvite(codigo: string): PaginaDoConvite {
+    const c = mundo.convites.find((x) => x.codigo === codigo);
+    if (!c) throw new ErroDaDemo(404, 'CONVITE_NAO_ENCONTRADO', 'Convite não encontrado.');
+    const clinica = mundo.clinicas.find((x) => x.id === c.clinicaId)!;
+    const v = c.vinculoPacienteId ? vinculoPacientePorId(c.vinculoPacienteId) : undefined;
+    const esperando = v ? mundo.acompanhamentos.filter((a) => a.clinicaId === v.clinicaId && a.pacienteId === v.pacienteId && a.situacao === 'AGUARDANDO_PACIENTE') : [];
+    return {
+      codigo: c.codigo,
+      papel: c.papel,
+      situacao: situacaoDoConvite(c),
+      clinica: { id: clinica.id, nome: clinica.nome, cidade: clinica.cidade, uf: clinica.uf, especialidade: clinica.especialidade },
+      convidouPor: nomeDe(c.criadoPor) || null,
+      nome: c.nome,
+      expiraEm: paraISO(c.expiraEm),
+      esperando: esperando.length,
+      acompanhamentos: ehProfissional ? [] : esperando.map((a) => ({ titulo: a.titulo, profissional: nomeDe(a.profissionalId), comPreco: Boolean(a.preco) })),
+    };
+  }
+
+  /**
+   * Aceitar (CLI-10): o papel tem de ser o do convite (CLI-A18). Paciente: a conta de quem
+   * aceita é ligada ao paciente sem conta, ou, se já é paciente da clínica, as duas fichas se
+   * fundem (CLI-A17); depois, o que esperava por ele começa ou espera o pagamento.
+   */
+  function aceitarConvite(codigo: string) {
+    const c = mundo.convites.find((x) => x.codigo === codigo);
+    if (!c) throw new ErroDaDemo(404, 'CONVITE_NAO_ENCONTRADO', 'Convite não encontrado.');
+    if (situacaoDoConvite(c) !== 'PENDENTE') throw new ErroDaDemo(410, 'CONVITE_INDISPONIVEL', 'Este convite expirou, já foi usado ou foi revogado.');
+    if ((c.papel === 'PROFISSIONAL') !== ehProfissional) throw new ErroDaDemo(403, 'CONVITE_DE_OUTRO_TIPO', 'Este convite é para outro tipo de conta.');
+    if (c.papel === 'PROFISSIONAL') {
+      if (meuVinculo(c.clinicaId)) throw new ErroDaDemo(409, 'JA_VINCULADO', 'Você já faz parte desta clínica.');
+      mundo.vinculos.push({ id: `vf-${c.clinicaId}-${pessoaId}`, clinicaId: c.clinicaId, pessoaId, responsavel: false, permissoes: [], ativo: true, desde: hoje });
+    } else {
+      const v = vinculoPacientePorId(c.vinculoPacienteId)!;
+      const semContaId = v.pacienteId;
+      const jaEra = mundo.vinculosPaciente.find((x) => x.clinicaId === c.clinicaId && x.pacienteId === pessoaId);
+      for (const a of mundo.acompanhamentos) if (a.clinicaId === c.clinicaId && a.pacienteId === semContaId) a.pacienteId = pessoaId;
+      if (jaEra) {
+        for (const con of mundo.consultas) if (con.vinculoPacienteId === v.id) con.vinculoPacienteId = jaEra.id;
+        mundo.vinculosPaciente.splice(mundo.vinculosPaciente.indexOf(v), 1);
+        jaEra.ativo = true;
+      } else {
+        // O id do vínculo é o da clínica com a pessoa: a ficha nova ganha o id da conta.
+        const novoIdDoVinculo = vinculoDoPaciente(c.clinicaId, pessoaId);
+        for (const con of mundo.consultas) if (con.vinculoPacienteId === v.id) con.vinculoPacienteId = novoIdDoVinculo;
+        v.id = novoIdDoVinculo;
+        v.pacienteId = pessoaId;
+        v.ativo = true;
+      }
+      for (const a of mundo.acompanhamentos) {
+        if (a.clinicaId === c.clinicaId && a.pacienteId === pessoaId && a.situacao === 'AGUARDANDO_PACIENTE') comecarOuEsperar(a);
+      }
+      registrar(c.clinicaId, 'VINCULO_APROVADO', 'entrou pelo convite:', { tipo: 'PACIENTE', id: vinculoDoPaciente(c.clinicaId, pessoaId), nome: nomeDe(pessoaId) });
+    }
+    c.aceito = true;
+    return { clinicaId: c.clinicaId, papel: c.papel };
   }
 
   function criarClinica(corpo: unknown): MinhaClinica {
@@ -1033,8 +1606,9 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     if (!Number.isInteger(c.intervaloDias) || c.intervaloDias! < min || c.intervaloDias! > max) campos.intervaloDias = `Use um número inteiro entre ${min} e ${max}.`;
     const objetivo = c.objetivo?.trim() || null;
     if (objetivo && objetivo.length > 200) campos.objetivo = 'Até 200 caracteres.';
+    const posicao = validarPosicao(c.posicao, campos);
     if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
-    return { config: config!, acoes, intervalo: c.intervaloDias!, objetivo };
+    return { config: config!, acoes, intervalo: c.intervaloDias!, posicao, objetivo };
   }
 
   function editarTratamento(id: string, corpo: unknown) {
@@ -1072,38 +1646,18 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     return acompanhamentoDto(a);
   }
 
-  /** Finalizar é do acompanhamento ativo; a proposta se cancela, não se finaliza (ACO-P3). */
+  /** Finalizar é do acompanhamento ativo; o que ainda espera se cancela, não se finaliza (ACO-P3). */
   function finalizarTratamento(id: string) {
     const a = tratamentoEditavel(id);
+    if (a.situacao === 'AGUARDANDO_PACIENTE' || a.situacao === 'AGUARDANDO_PAGAMENTO') {
+      if (ultimoPagamentoDe(a.id)) throw new ErroDaDemo(409, 'SITUACAO_INVALIDA', 'O paciente já abriu o pagamento. Espere o prazo ou marque como recebido.');
+      a.situacao = 'CANCELADO';
+      registrar(a.clinicaId, 'TRATAMENTO_FINALIZADO', 'cancelou antes de começar', alvoDoTratamento(a));
+      return acompanhamentoDto(a);
+    }
     if (a.situacao !== 'ATIVO') throw new ErroDaDemo(409, 'SITUACAO_INVALIDA', 'Só um acompanhamento ativo pode ser finalizado.');
     a.situacao = 'FINALIZADO';
     registrar(a.clinicaId, 'TRATAMENTO_FINALIZADO', 'finalizou o acompanhamento', alvoDoTratamento(a));
-    return acompanhamentoDto(a);
-  }
-
-  /**
-   * A paciente responde à proposta (ACO-Q3). Aceitar começa hoje: o início do
-   * acompanhamento e o das prescrições que já estavam nele passam a ser o dia do
-   * aceite, porque o intervalo só conta dali.
-   */
-  function responderProposta(id: string, aceitar: boolean) {
-    const a = mundo.acompanhamentos.find((x) => x.id === id && x.pacienteId === pessoaId);
-    if (!a) throw naoEncontrado();
-    if (a.situacao !== 'PROPOSTO') throw new ErroDaDemo(409, 'SITUACAO_INVALIDA', 'Esta proposta já foi respondida.');
-    if (aceitar && a.preco) {
-      // Com preço, a cobrança nasce no aceite, e o acompanhamento espera o pagamento (PAG-02).
-      a.situacao = 'AGUARDANDO_PAGAMENTO';
-      const criadoEm = agora().toISOString();
-      pagamentosDaDemo.push({ id: novoId('pag'), acompanhamentoId: a.id, valor: a.preco, status: 'PENDENTE', metodo: null, criadoEm,
-        expiraEm: new Date(agora().getTime() + PRAZO_MS).toISOString(), pagoEm: null, reembolsoSolicitadoEm: null, reembolsadoEm: null });
-      registrar(a.clinicaId, 'TRATAMENTO_EDITADO', 'aceitou e vai pagar', alvoDoTratamento(a));
-    } else if (aceitar) {
-      comecar(a);
-      registrar(a.clinicaId, 'TRATAMENTO_INICIADO', 'aceitou e começou', alvoDoTratamento(a));
-    } else {
-      a.situacao = 'RECUSADO';
-      registrar(a.clinicaId, 'TRATAMENTO_EDITADO', 'recusou a proposta', alvoDoTratamento(a));
-    }
     return acompanhamentoDto(a);
   }
 
@@ -1118,6 +1672,26 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
 
   const ultimoPagamentoDe = (acompanhamentoId: string) =>
     pagamentosDaDemo.filter((p) => p.acompanhamentoId === acompanhamentoId).sort((x, y) => y.criadoEm.localeCompare(x.criadoEm))[0];
+
+  /** A cobrança, com o prazo contado de quando a espera começou (PAG-Q9). */
+  function novaCobranca(a: Acompanhamento): PagamentoDaDemo {
+    const desde = a.aguardandoDesde !== undefined ? new Date(`${paraISO(a.aguardandoDesde)}T${horaAgora()}:00`).getTime() : agora().getTime();
+    const p: PagamentoDaDemo = { id: novoId('pag'), acompanhamentoId: a.id, valor: a.preco!, status: 'PENDENTE', metodo: null, criadoEm: agora().toISOString(),
+      expiraEm: new Date(desde + PRAZO_MS).toISOString(), pagoEm: null, reembolsoSolicitadoEm: null, reembolsadoEm: null };
+    pagamentosDaDemo.push(p);
+    return p;
+  }
+
+  /** "Pagar" (PAG-A11): cria a cobrança, ou devolve a aberta. Só o paciente dele. */
+  function pagarNaDemo(id: string) {
+    const a = mundo.acompanhamentos.find((x) => x.id === id && x.pacienteId === pessoaId);
+    if (!a) throw naoEncontrado();
+    if (a.situacao !== 'AGUARDANDO_PAGAMENTO' || !a.preco) throw new ErroDaDemo(409, 'SITUACAO_INVALIDA', 'Este acompanhamento não espera pagamento.');
+    const aberta = ultimoPagamentoDe(a.id);
+    if (aberta) expirarSeVencido(aberta);
+    const p = aberta && aberta.status === 'PENDENTE' ? aberta : novaCobranca(a);
+    return meuPagamento(p);
+  }
 
   /** Na demo, o que venceu é visto como vencido na hora da leitura (o expirador do servidor roda de hora em hora). */
   function expirarSeVencido(p: PagamentoDaDemo) {
@@ -1200,8 +1774,10 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   function recebidoPorFora(id: string) {
     const a = acompanhamento(id);
     if (a.pacienteId === pessoaId) throw naoEncontrado();
-    const p = ultimoPagamentoDe(a.id);
+    let p = ultimoPagamentoDe(a.id);
     if (p) expirarSeVencido(p);
+    // Antes de o paciente tocar em "Pagar" não há cobrança: o registro nasce aqui (PAG-A11).
+    if ((!p || p.status !== 'PENDENTE') && a.situacao === 'AGUARDANDO_PAGAMENTO' && a.preco) p = novaCobranca(a);
     if (!p || p.status !== 'PENDENTE') throw new ErroDaDemo(409, 'SEM_COBRANCA_PENDENTE', 'Não há cobrança aguardando pagamento.');
     p.status = 'PAGO';
     p.metodo = 'FORA_DA_PLATAFORMA';
@@ -1276,6 +1852,7 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     }],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/pagamentos$/, (m, _, caminho) => pagamentosDaClinica(m[1], caminho)],
     ['GET', /^\/api\/acompanhamentos\/([\w-]+)\/pagamento$/, (m) => pagamentoDoAcompanhamento(m[1])],
+    ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/pagamento$/, (m) => pagarNaDemo(m[1])],
     ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/pagamento\/recebido-por-fora$/, (m) => recebidoPorFora(m[1])],
     ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/pagamento\/reembolso$/, (m) => reembolsarNaDemo(m[1])],
     ['GET', /^\/api\/me\/pagamentos$/, () =>
@@ -1340,16 +1917,48 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     return null;
   }
 
+  /* O telefone da sessão começa sem confirmar, para a demo mostrar o "Confirmar" (NOT-L1).
+     Na demo nada chega a celular nenhum: o código é fixo e a janela o mostra. */
+  const CODIGO_DA_DEMO = '123456';
+  let telefoneConfirmado = false;
+  let codigoPedidoEm: number | null = null;
+
   function perfil() {
     const p = pessoa(pessoaId);
     if (!p) throw naoEncontrado();
-    return { ...p, modoSeguro: ehProfissional ? Boolean(mundo.modoSeguro[pessoaId]) : undefined };
+    return { ...p, modoSeguro: ehProfissional ? Boolean(mundo.modoSeguro[pessoaId]) : undefined, emailConfirmado: true, telefoneConfirmado };
+  }
+
+  function pedirCodigoDoTelefone() {
+    if (telefoneConfirmado) throw new ErroDaDemo(409, 'TELEFONE_JA_CONFIRMADO', 'Este telefone já está confirmado.');
+    const agoraMs = agora().getTime();
+    if (codigoPedidoEm !== null && agoraMs - codigoPedidoEm < 60_000) {
+      throw new ErroDaDemo(429, 'ESPERE_PARA_REENVIAR', 'Espere um minuto para pedir outro código.');
+    }
+    codigoPedidoEm = agoraMs;
+    return {
+      enviado: true,
+      validoAte: new Date(agoraMs + 10 * 60_000).toISOString(),
+      reenviarApos: new Date(agoraMs + 60_000).toISOString(),
+      codigoDaDemo: CODIGO_DA_DEMO,
+    };
+  }
+
+  function confirmarTelefoneNaDemo(corpo: unknown) {
+    if (codigoPedidoEm === null) throw new ErroDaDemo(409, 'CODIGO_INDISPONIVEL', 'Este código não vale mais. Peça um novo.');
+    const codigo = String((corpo as { codigo?: string })?.codigo ?? '').replace(/\D/g, '');
+    if (codigo !== CODIGO_DA_DEMO) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', { codigo: 'Código errado. Restam 4 tentativas.' });
+    telefoneConfirmado = true;
+    codigoPedidoEm = null;
+    return perfil();
   }
 
   type Rota = [string, RegExp, (m: RegExpMatchArray, corpo: unknown, caminho: string) => unknown];
   const rotas: Rota[] = [
     ['GET', /^\/api\/minijogos$/, () => MINIJOGOS],
     ['GET', /^\/api\/me$/, () => perfil()],
+    ['POST', /^\/api\/me\/telefone\/codigo$/, () => pedirCodigoDoTelefone()],
+    ['POST', /^\/api\/me\/telefone\/confirmar$/, (_, corpo) => confirmarTelefoneNaDemo(corpo)],
     ['GET', /^\/api\/me\/acompanhamentos$/, () => mundo.acompanhamentos.filter((a) => a.pacienteId === pessoaId).map(resumoDto)],
     ['GET', /^\/api\/me\/streak$/, () => streakDto()],
     ['GET', /^\/api\/me\/clinicas$/, () => (avancarSimulacao(), minhasClinicas())],
@@ -1376,8 +1985,6 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['PUT', /^\/api\/acompanhamentos\/([\w-]+)$/, (m, corpo) => editarTratamento(m[1], corpo)],
     ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/prescricoes$/, (m, corpo) => adicionarPrescricao(m[1], corpo)],
     ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/finalizar$/, (m) => finalizarTratamento(m[1])],
-    ['POST', /^\/api\/acompanhamentos\/([\w-]+)\/(aceitar|recusar)$/, (m) => responderProposta(m[1], m[2] === 'aceitar')],
-    ['PUT', /^\/api\/acompanhamentos\/([\w-]+)\/consulta$/, (m, corpo) => alterarConsulta(m[1], corpo)],
     ['PUT', /^\/api\/prescricoes\/([\w-]+)$/, (m, corpo) => alterarPrescricao(m[1], corpo)],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/exercicios$/, (m) => bibliotecaDaClinica(m[1])],
     ['GET', /^\/api\/acompanhamentos\/([\w-]+)\/graficos$/, (m) => {
@@ -1396,10 +2003,24 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['GET', /^\/api\/clinicas\/([\w-]+)\/ao-vivo$/, (m) => aoVivo(m[1])],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/estatisticas$/, (m) => estatisticas(m[1])],
     ['POST', /^\/api\/clinicas\/([\w-]+)\/solicitacoes\/([\w-]+)\/(aprovar|recusar)$/, (m) => responderSolicitacao(m[1], m[2], m[3] === 'aprovar')],
+    ['GET', /^\/api\/clinicas\/([\w-]+)\/agenda\/consultas$/, (m, _, caminho) => listarConsultas(m[1], caminho)],
     ['POST', /^\/api\/clinicas\/([\w-]+)\/agenda\/consultas$/, (m, corpo) => marcarConsulta(m[1], corpo)],
+    ['GET', /^\/api\/clinicas\/([\w-]+)\/agenda\/pacientes$/, (m) => pacientesParaAgendar(m[1])],
+    ['GET', /^\/api\/clinicas\/([\w-]+)\/agenda\/profissionais$/, (m) => profissionaisParaAgendar(m[1])],
+    ['GET', /^\/api\/clinicas\/([\w-]+)\/agenda\/horarios$/, (m, _, caminho) => verHorarios(m[1], caminho)],
+    ['PUT', /^\/api\/clinicas\/([\w-]+)\/agenda\/horarios$/, (m, corpo) => salvarHorarios(m[1], corpo)],
+    ['PUT', /^\/api\/consultas\/([\w-]+)$/, (m, corpo) => remarcarConsulta(m[1], corpo)],
+    ['POST', /^\/api\/consultas\/([\w-]+)\/cancelar$/, (m) => cancelarConsulta(m[1])],
+    ['GET', /^\/api\/me\/consultas$/, () => minhas().sort((x, y) => porQuando(y, x)).map(minhaConsultaDto)],
+    ['POST', /^\/api\/me\/consultas\/([\w-]+)\/confirmar$/, (m) => confirmarPresenca(m[1])],
+    ['POST', /^\/api\/me\/consultas\/([\w-]+)\/cancelar$/, (m) => cancelarMinhaConsulta(m[1])],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/pacientes-para-acompanhar$/, (m) => pacientesParaAcompanhar(m[1])],
-    ['POST', /^\/api\/clinicas\/([\w-]+)\/acompanhamentos$/, (m, corpo) => proporAcompanhamento(m[1], corpo)],
+    ['POST', /^\/api\/clinicas\/([\w-]+)\/acompanhamentos$/, (m, corpo) => criarAcompanhamento(m[1], corpo)],
     ['POST', /^\/api\/clinicas\/([\w-]+)\/convites$/, (m, corpo) => convidar(m[1], corpo)],
+    ['POST', /^\/api\/clinicas\/([\w-]+)\/pacientes\/([\w-]+)\/convite$/, (m) => convidarPacienteDaRota(m[1], m[2])],
+    ['PUT', /^\/api\/clinicas\/([\w-]+)\/pacientes\/([\w-]+)\/contato$/, (m, corpo) => editarContato(m[1], m[2], corpo)],
+    ['GET', /^\/api\/convites\/([\w-]+)$/, (m) => paginaDoConvite(m[1])],
+    ['POST', /^\/api\/convites\/([\w-]+)\/aceitar$/, (m) => aceitarConvite(m[1])],
     ['PUT', /^\/api\/clinicas\/([\w-]+)$/, (m, corpo) => editarClinica(m[1], corpo)],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/pacientes\/([\w-]+)$/, (m) => detalheDoPaciente(m[1], m[2])],
     ['POST', /^\/api\/clinicas\/([\w-]+)\/pacientes\/([\w-]+)\/(desativar|reativar)$/, (m) => alterarVinculoPaciente(m[1], m[2], m[3] === 'reativar')],
@@ -1415,6 +2036,31 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['POST', /^\/api\/execucoes\/([\w-]+)\/feedback$/, (m, corpo) => feedback(m[1], corpo)],
     ['POST', /^\/api\/feedbacks\/([\w-]+)\/visto$/, (m) => marcarVisto(m[1])],
     ...rotasDePagamento,
+    /* A administração (`?demo=admin`): contas tiradas das pessoas do mundo, conselhos e cupons de exemplo. */
+    ...rotasDoAdmin({
+      hoje,
+      pessoas: mundo.pessoas,
+      profissionais: new Set(mundo.vinculos.map((v) => v.pessoaId)),
+      ehAdmin: pessoaId === 'admin',
+      clinicas: () =>
+        mundo.clinicas.map((c) => ({
+          id: c.id,
+          nome: c.nome,
+          tag: c.tag,
+          especialidade: c.especialidade,
+          cidade: c.cidade,
+          uf: c.uf,
+          cnpj: c.cnpj,
+          publica: c.publica,
+          responsavelId: mundo.vinculos.find((v) => v.clinicaId === c.id && v.responsavel && v.ativo)?.pessoaId ?? null,
+          profissionais: mundo.vinculos.filter((v) => v.clinicaId === c.id && v.ativo).length,
+          pacientes: mundo.vinculosPaciente.filter((v) => v.clinicaId === c.id && v.ativo).length,
+          acompanhamentosAtivos: mundo.acompanhamentos.filter((a) => a.clinicaId === c.id && ativo(a)).length,
+          exercicios: mundo.exercicios.filter((x) => x.clinicaId === c.id && !x.arquivado).length,
+        })),
+      novoId,
+      erro: (status, codigo, mensagem) => new ErroDaDemo(status, codigo, mensagem),
+    }),
     ...rotasDaFolha({
       folha: mundo.folha,
       exigirFolha: (clinicaId) => void exigir(clinicaId, 'FOLHA'),

@@ -34,3 +34,38 @@
     border-color: var(--cp-primary);
   }
 }
+
+/* A mesma ação como texto sublinhado. O alvo de toque continua com 44px de altura,
+   e a margem negativa o deixa avançar sobre as linhas vizinhas sem empurrá-las. */
+.link {
+  position: relative;
+  z-index: var(--cp-z-raised);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cp-touch-target);
+  margin-block: calc((var(--cp-touch-target) - 1lh) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cp-primary-text);
+  font: inherit;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: none;
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+}

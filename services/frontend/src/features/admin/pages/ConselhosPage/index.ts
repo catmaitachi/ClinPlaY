@@ -1,0 +1,1 @@
+export { ConselhosPage } from './ConselhosPage';

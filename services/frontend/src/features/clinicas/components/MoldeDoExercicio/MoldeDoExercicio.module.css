@@ -222,7 +222,7 @@
 
 .tabela th {
   width: 1%;
-  padding-right: var(--cp-space-6);
+  padding-right: var(--cp-space-4);
   white-space: nowrap;
   font-weight: 400;
   color: var(--cp-text-soft);
@@ -231,4 +231,5 @@
 .tabela td {
   font-weight: 700;
   color: var(--cp-ink);
+  text-align: right;
 }

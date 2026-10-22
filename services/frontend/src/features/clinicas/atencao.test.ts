@@ -3,14 +3,14 @@ import { describe, it } from 'node:test';
 import { motivoDeAtencao, porAtencao } from './atencao.ts';
 import type { AcompanhamentoNaClinica } from './types.ts';
 
-const barra = (percentual: number, esperadoHoje: number) => ({ percentual, esperadoHoje, feitas: percentual, previstas: 100, periodo: { de: '2026-10-01', ate: '2026-10-30' } });
+const adesao = (percentual: number) => ({ percentual, feitas: percentual, previstas: 100 });
 const base = (nome: string, extra: Partial<AcompanhamentoNaClinica> = {}): AcompanhamentoNaClinica => ({
   id: nome,
   titulo: 't',
   situacao: 'ATIVO',
   paciente: { id: nome, nome, avatar: null, vinculoId: `v-${nome}` },
   profissional: { id: 'p', nome: 'P', avatar: null },
-  barra: barra(80, 80),
+  adesao: adesao(80),
   ultimoFeedback: null,
   feedbacksNovos: [],
   proximaConsulta: '2026-10-25T10:00:00',
@@ -22,10 +22,10 @@ const feedback = { id: 'f', exercicio: 'e', dia: '2026-10-18', dificuldade: 3, o
 describe('pacientes por atenção', () => {
   it('feedback novo vem antes de consulta por marcar, que vem antes de atrasado', () => {
     assert.equal(motivoDeAtencao(base('a', { feedbacksNovos: [feedback], faltaMarcarConsulta: true })), 'feedback');
-    assert.equal(motivoDeAtencao(base('a', { faltaMarcarConsulta: true, barra: barra(10, 50) })), 'consulta');
-    assert.equal(motivoDeAtencao(base('a', { barra: barra(10, 50) })), 'atras');
-    // "Quase em dia" (até 5 pontos abaixo) não pede atenção: a barra já diz.
-    assert.equal(motivoDeAtencao(base('a', { barra: barra(76, 80) })), null);
+    assert.equal(motivoDeAtencao(base('a', { faltaMarcarConsulta: true, adesao: adesao(40) })), 'consulta');
+    assert.equal(motivoDeAtencao(base('a', { adesao: adesao(40) })), 'atras');
+    // "Quase em dia" (de 60% a 79%) não pede atenção: a etiqueta já diz.
+    assert.equal(motivoDeAtencao(base('a', { adesao: adesao(65) })), null);
   });
 
   it('só acompanhamento ativo pede atenção', () => {
@@ -35,7 +35,7 @@ describe('pacientes por atenção', () => {
   it('separa em três blocos e ordena cada um', () => {
     const r = porAtencao([
       base('Zélia'),
-      base('Bia', { barra: barra(10, 50) }),
+      base('Bia', { adesao: adesao(40) }),
       base('Ana', { feedbacksNovos: [feedback] }),
       base('Caio', { feedbacksNovos: [feedback, feedback] }),
       base('Davi', { proximaConsulta: '2026-10-19T08:00:00' }),

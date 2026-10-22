@@ -1,27 +1,25 @@
-/* Os números da clínica hoje, um por linha, nas linhas com fio das listas do
-   detalhe: o ícone da aba num círculo (o das permissões), o nome e, à direita,
-   o número grande. Os que levam a uma lista ganham o realce deslizante delas. */
-.numero {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--cp-space-4);
-  min-height: 4rem;
+/* As áreas do bento da clínica. Largo: "Hoje" e os dados em cima; a adesão em
+   destaque ao lado do andamento; os dois gráficos de ponta a ponta (os doze meses
+   não cabem em duas colunas). Médio: duas colunas. Estreito: uma, na ordem do DOM. */
+@container bento (min-width: 30rem) {
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'hoje      hoje'
+      'adesao    dados'
+      'andamento andamento'
+      'inicios   inicios'
+      'quem      quem';
+  }
 }
 
-.icone {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  background: var(--cp-tag-bg);
-  color: var(--cp-tag-text);
-}
-
-.valor {
-  font-family: var(--cp-font-display);
-  font-size: var(--cp-step-2);
-  line-height: 1.15;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--cp-ink);
+@container bento (min-width: 46rem) {
+  .areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'hoje      hoje      dados'
+      'adesao    andamento andamento'
+      'inicios   inicios   inicios'
+      'quem      quem      quem';
+  }
 }

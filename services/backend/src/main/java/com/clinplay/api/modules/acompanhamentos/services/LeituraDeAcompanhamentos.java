@@ -16,12 +16,11 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.AcompanhamentoDto;
-import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.BarraDto;
+import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.AdesaoRecente;
 import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.ClinicaResumo;
 import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.EstadoDaPrescricaoDto;
 import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.ExecucaoDto;
 import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.ExercicioDaPrescricao;
-import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.Periodo;
 import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.PessoaResumo;
 import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.PrescricaoDto;
 import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.ResumoDoAcompanhamento;
@@ -30,10 +29,11 @@ import com.clinplay.api.modules.acompanhamentos.models.Execucao;
 import com.clinplay.api.modules.acompanhamentos.models.Prescricao;
 import com.clinplay.api.modules.acompanhamentos.repositories.ExecucaoRepository;
 import com.clinplay.api.modules.agenda.models.Consulta;
-import com.clinplay.api.modules.agenda.repositories.ConsultaRepository;
+import com.clinplay.api.modules.agenda.models.SituacaoDaConsulta;
+import com.clinplay.api.modules.agenda.publico.ConsultasDoAcompanhamento;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.AcompanhamentoNaClinica;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.Acoes;
-import com.clinplay.api.modules.clinicas.dtos.PainelDtos.ConsultaDaAgenda;
+import com.clinplay.api.modules.clinicas.dtos.PainelDtos.Posicao;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.FeedbackNovo;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.PacienteDoAcompanhamento;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.Pessoa;
@@ -66,7 +66,7 @@ import lombok.RequiredArgsConstructor;
 public class LeituraDeAcompanhamentos {
 
     private final ExecucaoRepository execucoes;
-    private final ConsultaRepository consultas;
+    private final ConsultasDoAcompanhamento consultas;
     private final ClinProfissionalRepository vinculos;
     private final Clock relogio;
 
@@ -77,9 +77,7 @@ public class LeituraDeAcompanhamentos {
         Map<UUID, List<Execucao>> porPrescricao = prescricaoIds.isEmpty() ? Map.of()
                 : execucoes.concluidasDe(prescricaoIds).stream()
                         .collect(Collectors.groupingBy(e -> e.getPrescricao().getId()));
-        Map<UUID, List<Consulta>> porAcompanhamento = acompanhamentoIds.isEmpty() ? Map.of()
-                : consultas.deAcompanhamentos(acompanhamentoIds).stream()
-                        .collect(Collectors.groupingBy(c -> c.getAcompanhamento().getId()));
+        Map<UUID, List<Consulta>> porAcompanhamento = consultas.porAcompanhamento(acompanhamentoIds);
         Map<UUID, ClinProfissional> cargos = leitor.profissional()
                 ? vinculos.ativosDoProfissional(leitor.id()).stream()
                         .collect(Collectors.toMap(v -> v.getClinica().getId(), v -> v))
@@ -127,7 +125,7 @@ public class LeituraDeAcompanhamentos {
 
         /** O paciente, o profissional dele e quem tem a permissão de acompanhamentos na clínica. */
         public boolean acessivel(Acompanhamento a) {
-            return leitor.eu(paciente(a).getId()) || meu(a) || pode(a.getClinica().getId(), Permissao.ACOMPANHAMENTOS);
+            return a.getClinPaciente().ehDaConta(leitor.id()) || meu(a) || pode(a.getClinica().getId(), Permissao.ACOMPANHAMENTOS);
         }
 
         /** Quem conduz o acompanhamento. */
@@ -171,17 +169,18 @@ public class LeituraDeAcompanhamentos {
             return new PrescricaoDto(p.getId().toString(),
                     new ExercicioDaPrescricao(x.getId().toString(), x.getNome(), x.getInstrucoes(), x.getCuidados(), x.getVideo()),
                     x.getMinijogo(), Formato.data(p.getInicio()), tempos(p.getTempos()),
-                    new Acoes(p.getAcaoIda(), p.getAcaoVolta()), p.getIntervaloDias(), p.getObjetivo(),
+                    new Acoes(p.getAcaoIda(), p.getAcaoVolta()), p.getIntervaloDias(),
+                    p.getPosicao() == null ? null : new Posicao(p.getPosicao(), p.getPosicaoIcone()), p.getObjetivo(),
                     estado(a, p), feitas.isEmpty() ? null : Formato.data(feitas.getLast().getDia()));
         }
 
-        /* ---- Consultas e barra ---- */
+        /* ---- Consultas e adesão ---- */
 
         private List<Consulta> consultasDe(Acompanhamento a) {
             return consultasPorAcompanhamento.getOrDefault(a.getId(), List.of());
         }
 
-        /** A consulta de hoje em diante: no máximo uma (marcar de novo troca a data). */
+        /** A próxima consulta não cancelada vinculada a ele, de hoje em diante (AGE-L2). */
         public Optional<Consulta> proxima(Acompanhamento a) {
             LocalDate hoje = hoje(a);
             return consultasDe(a).stream().filter(c -> !c.getDia().isBefore(hoje))
@@ -198,39 +197,27 @@ public class LeituraDeAcompanhamentos {
             return proxima(a).map(c -> Formato.dataHora(c.getDia(), c.getHora())).orElse(null);
         }
 
-        /** O período da barra: da última consulta (ou do início) até a próxima. Igual a {@code periodoDe} da demo. */
-        private LocalDate[] periodo(Acompanhamento a) {
-            Optional<LocalDate> ultima = ultima(a);
-            Optional<Consulta> proxima = proxima(a);
-            if (proxima.isEmpty()) {
-                return new LocalDate[] {a.getInicio(), ultima.orElse(hoje(a))};
-            }
-            return new LocalDate[] {ultima.orElse(a.getInicio()), proxima.get().getDia()};
-        }
-
-        /** Só o ativo tem barra. */
-        public BarraDto barra(Acompanhamento a) {
+        /** A adesão dos últimos 7 dias (ENG-L1). Só o ativo tem: o resto não espera execução. */
+        public AdesaoRecente adesao(Acompanhamento a) {
             if (!a.isAtivo()) {
                 return null;
             }
-            LocalDate[] periodo = periodo(a);
-            Barra.Resultado b = Barra.calcular(periodo[0], periodo[1], hoje(a),
-                    a.getPrescricoes().stream().map(this::prescrito).toList());
-            return new BarraDto(b.feitas(), b.previstas(), b.percentual(), b.esperadoHoje(),
-                    new Periodo(Formato.data(periodo[0]), Formato.data(periodo[1])));
+            Barra.Resultado b = Barra.adesaoDaSemana(hoje(a), a.getPrescricoes().stream().map(this::prescrito).toList());
+            return new AdesaoRecente(b.feitas(), b.previstas(), b.percentual());
         }
 
         /* ---- As respostas ---- */
 
         public ResumoDoAcompanhamento resumo(Acompanhamento a) {
             Clinica c = a.getClinica();
-            Usuario paciente = paciente(a);
             Usuario profissional = profissional(a);
             return new ResumoDoAcompanhamento(a.getId().toString(), a.getTitulo(), a.getSituacao(),
                     new ClinicaResumo(c.getId().toString(), c.getNome(), c.getEspecialidade()),
                     new PessoaResumo(profissional.getId().toString(), profissional.getNome()),
-                    new PessoaResumo(paciente.getId().toString(), leitor.nomeDoPaciente(paciente.getId(), paciente.getNome())),
-                    proximaIso(a), barra(a), a.getPrescricoes().stream().map(p -> prescricao(a, p)).toList(), a.getValor());
+                    new PessoaResumo(contaId(a), leitor.nomeDe(a.getClinPaciente())),
+                    proximaIso(a), proxima(a).map(x -> x.getId().toString()).orElse(null),
+                    proxima(a).map(Consulta::getDuracaoMin).orElse(null),
+                    proxima(a).map(x -> x.getSituacao() == SituacaoDaConsulta.CONFIRMADA).orElse(false), adesao(a), a.getPrescricoes().stream().map(p -> prescricao(a, p)).toList(), a.getValor());
         }
 
         public List<ExecucaoDto> execucoes(Acompanhamento a) {
@@ -248,8 +235,10 @@ public class LeituraDeAcompanhamentos {
         public AcompanhamentoDto completo(Acompanhamento a) {
             ResumoDoAcompanhamento r = resumo(a);
             return new AcompanhamentoDto(r.id(), r.titulo(), r.situacao(), r.clinica(), r.profissional(), r.paciente(),
-                    r.proximaConsulta(), r.barra(), r.prescricoes(), r.preco(), Formato.data(a.getInicio()),
-                    execucoes(a), editavel(a), meu(a));
+                    r.proximaConsulta(), r.proximaConsultaId(), r.proximaConsultaDuracao(), r.proximaConsultaConfirmada(),
+                    r.adesao(), r.prescricoes(), r.preco(), Formato.data(a.getInicio()),
+                    execucoes(a), editavel(a), meu(a), leitor.profissional() ? a.getClinPaciente().getId().toString() : null,
+                    null);
         }
 
         /** O acompanhamento numa linha do painel, com o que a linha mostra sem trocar de tela. */
@@ -262,7 +251,8 @@ public class LeituraDeAcompanhamentos {
                     .sorted(Comparator.comparing((ComFeedback x) -> x.e().getDia())
                             .thenComparing(x -> x.e().getHora(), Comparator.nullsFirst(Comparator.naturalOrder())))
                     .toList();
-            Execucao ultimo = comFeedback.isEmpty() ? null : comFeedback.getLast().e();
+            ComFeedback ultimoComFeedback = comFeedback.isEmpty() ? null : comFeedback.getLast();
+            Execucao ultimo = ultimoComFeedback == null ? null : ultimoComFeedback.e();
             List<FeedbackNovo> novos = new ArrayList<>();
             for (int i = comFeedback.size() - 1; i >= 0; i--) {
                 ComFeedback x = comFeedback.get(i);
@@ -271,27 +261,18 @@ public class LeituraDeAcompanhamentos {
                             Formato.data(x.e().getDia()), x.e().getDificuldade(), leitor.doPaciente(x.e().getObservacao())));
                 }
             }
-            Usuario paciente = paciente(a);
             Usuario profissional = profissional(a);
             return new AcompanhamentoNaClinica(a.getId().toString(), a.getTitulo(), a.getSituacao(),
-                    new PacienteDoAcompanhamento(paciente.getId().toString(),
-                            leitor.nomeDoPaciente(paciente.getId(), paciente.getNome()),
-                            leitor.avatarDoPaciente(paciente.getId(), paciente.getAvatar()),
+                    new PacienteDoAcompanhamento(contaId(a), leitor.nomeDe(a.getClinPaciente()),
+                            leitor.avatarDe(a.getClinPaciente()),
                             a.getClinPaciente().getId().toString()),
                     // O modo seguro protege o paciente; a foto do colega continua.
                     new Pessoa(profissional.getId().toString(), profissional.getNome(), profissional.getAvatar()),
-                    barra(a),
-                    ultimo == null ? null : new UltimoFeedback(Formato.data(ultimo.getDia()), ultimo.getDificuldade()),
+                    adesao(a),
+                    ultimo == null ? null : new UltimoFeedback(Formato.data(ultimo.getDia()), ultimo.getDificuldade(),
+                            ultimoComFeedback.p().getExercicio().getNome(), leitor.doPaciente(ultimo.getObservacao())),
                     novos, proximaIso(a),
                     a.isAtivo() && proxima(a).isEmpty() && ultima(a).isPresent());
-        }
-
-        public ConsultaDaAgenda consulta(Acompanhamento a) {
-            Consulta c = proxima(a).orElseThrow();
-            Usuario paciente = paciente(a);
-            return new ConsultaDaAgenda("con-" + c.getId(), a.getId().toString(), a.getTitulo(),
-                    Formato.dataHora(c.getDia(), c.getHora()),
-                    leitor.nomeDoPaciente(paciente.getId(), paciente.getNome()), profissional(a).getNome());
         }
 
         public int feedbacksNaoVistos(Acompanhamento a) {
@@ -304,8 +285,15 @@ public class LeituraDeAcompanhamentos {
         return new Tempos(t.getSeries(), t.getRepeticoes(), t.getIda(), t.getVolta(), t.getDescanso());
     }
 
+    /** A conta do paciente; nula enquanto ele não tem conta (CLI-L1). */
     public static Usuario paciente(Acompanhamento a) {
         return a.getClinPaciente().getPaciente();
+    }
+
+    /** O id da conta do paciente, ou nulo se ele ainda não tem conta. */
+    public static String contaId(Acompanhamento a) {
+        Usuario p = paciente(a);
+        return p == null ? null : p.getId().toString();
     }
 
     public static Usuario profissional(Acompanhamento a) {

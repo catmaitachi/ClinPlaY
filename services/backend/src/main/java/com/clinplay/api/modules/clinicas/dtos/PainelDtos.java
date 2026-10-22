@@ -2,7 +2,8 @@ package com.clinplay.api.modules.clinicas.dtos;
 
 import java.util.List;
 
-import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.BarraDto;
+import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.AdesaoRecente;
+import com.clinplay.api.modules.agenda.dtos.AgendaDtos.ConsultaDto;
 import com.clinplay.api.modules.acompanhamentos.models.SituacaoDoAcompanhamento;
 import com.clinplay.api.modules.clinicas.models.EventoHistorico;
 import com.clinplay.api.modules.clinicas.models.Permissoes.Permissao;
@@ -43,11 +44,12 @@ public final class PainelDtos {
     public record Pessoa(String id, String nome, String avatar) {
     }
 
-    public record UltimoFeedback(String dia, int dificuldade) {
+    /** {@code observacao} nula sem observação ou com o modo seguro (IDE-18). */
+    public record UltimoFeedback(String dia, int dificuldade, String exercicio, String observacao) {
     }
 
     public record AcompanhamentoNaClinica(String id, String titulo, SituacaoDoAcompanhamento situacao,
-            PacienteDoAcompanhamento paciente, Pessoa profissional, BarraDto barra, UltimoFeedback ultimoFeedback,
+            PacienteDoAcompanhamento paciente, Pessoa profissional, AdesaoRecente adesao, UltimoFeedback ultimoFeedback,
             List<FeedbackNovo> feedbacksNovos, String proximaConsulta, boolean faltaMarcarConsulta) {
     }
 
@@ -55,17 +57,29 @@ public final class PainelDtos {
             int tratamentosAtivos) {
     }
 
+    /**
+     * Um paciente na lista da clínica, com ou sem conta (CLI-L1).
+     *
+     * @param id      o id da conta; nulo enquanto ele não tem conta
+     * @param convite sem conta: ENVIADO, NAO_ENVIADO (o envio falhou ou não há canal), EXPIRADO,
+     *                ou nulo sem convite; com conta, sempre nulo
+     */
     public record PacienteDaClinica(String vinculoId, String id, String nome, String avatar, boolean ativo,
-            String desde, int tratamentosAtivos) {
+            String desde, int tratamentosAtivos, boolean semConta, String convite) {
     }
 
     public record TratamentoDoPaciente(String id, String titulo, SituacaoDoAcompanhamento situacao, String profissional,
             boolean acessivel) {
     }
 
+    /**
+     * @param convite o convite pendente do paciente sem conta (o link, o envio); nulo com conta
+     *                ou sem convite
+     */
     public record DetalheDoPaciente(String vinculoId, String id, String nome, String avatar, boolean ativo,
             String desde, int tratamentosAtivos, String email, String telefone, String nascimento,
-            List<TratamentoDoPaciente> tratamentos, boolean podeGerir) {
+            List<TratamentoDoPaciente> tratamentos, boolean podeGerir, boolean semConta,
+            com.clinplay.api.modules.clinicas.dtos.ConviteDtos.ConviteDto convite) {
     }
 
     public record TratamentoDoProfissional(String id, String titulo, SituacaoDoAcompanhamento situacao,
@@ -97,20 +111,20 @@ public final class PainelDtos {
     public record Acoes(String ida, String volta) {
     }
 
+    /** Deitado, sentado, em pé ou o nome que a clínica escrever, com o ícone (Material Symbols). */
+    public record Posicao(String nome, String icone) {
+    }
+
     public record ExercicioDaBiblioteca(String id, String nome, Minijogo minijogo, int prescricoesAtivas,
-            Tempos tempos, Acoes acoes, int intervaloDias) {
+            Tempos tempos, Acoes acoes, int intervaloDias, Posicao posicao) {
     }
 
     public record DificuldadeDaSemana(String semana, Double media) {
     }
 
     public record DetalheDoExercicio(String id, String nome, Minijogo minijogo, int prescricoesAtivas, Tempos tempos,
-            Acoes acoes, int intervaloDias, String instrucoes, String cuidados, String video, boolean podeEditar,
+            Acoes acoes, int intervaloDias, Posicao posicao, String instrucoes, String cuidados, String video, boolean podeEditar,
             List<DificuldadeDaSemana> dificuldadePorSemana) {
-    }
-
-    public record ConsultaDaAgenda(String id, String acompanhamentoId, String tratamento, String quando,
-            String paciente, String profissional) {
     }
 
     public record Contagens(int profissionais, int pacientes, int exercicios, int tratamentosAtivos) {
@@ -126,9 +140,9 @@ public final class PainelDtos {
     /** Cada seção só vem quando o cargo a libera; ausente (e não vazia) quando não. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record PainelDaClinica(MinhaClinica clinica, List<AcompanhamentoNaClinica> meusAcompanhamentos,
-            List<AcompanhamentoNaClinica> acompanhamentosDaEquipe, List<ConsultaDaAgenda> minhaAgenda,
+            List<AcompanhamentoNaClinica> acompanhamentosDaEquipe, List<ConsultaDto> minhaAgenda,
             List<MembroDaEquipe> equipe, List<PacienteDaClinica> pacientes, List<ExercicioDaBiblioteca> exercicios,
-            List<ConsultaDaAgenda> agendaDaEquipe, List<EventoDoHistorico> historico, DadosDaClinica dados,
+            List<ConsultaDto> agendaDaEquipe, List<EventoDoHistorico> historico, DadosDaClinica dados,
             SecaoDaFolha folha) {
     }
 
@@ -138,7 +152,7 @@ public final class PainelDtos {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record AoVivoDaClinica(List<SolicitacaoDeVinculo> solicitacoes, List<EventoAoVivo> eventos,
-            List<ConsultaDaAgenda> consultasDeHoje) {
+            List<ConsultaDto> consultasDeHoje) {
     }
 
     public record ClinicaPublica(String id, String nome, String tag, String cidade, String uf, String especialidade,
@@ -151,6 +165,7 @@ public final class PainelDtos {
     public record MeuPedido(String id, ClinicaDoPedido clinica, String em) {
     }
 
-    public record PacienteParaAcompanhar(String vinculoId, String nome) {
+    /** Para escolher a quem acompanhar: com ou sem conta (CLI-L1). */
+    public record PacienteParaAcompanhar(String vinculoId, String nome, boolean semConta) {
     }
 }

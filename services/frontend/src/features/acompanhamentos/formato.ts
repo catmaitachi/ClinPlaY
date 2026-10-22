@@ -1,9 +1,9 @@
 import { CONTAGEM_INICIAL, type ConfiguracaoDeTempos, duracaoDaExecucao } from '../../lib/minijogos/roteiro.ts';
-import type { BarraDto } from './types.ts';
+import type { AdesaoRecente, SituacaoDoAcompanhamento } from './types.ts';
 
 /*
  * Como as telas de acompanhamento dizem datas, tempos e estados em português.
- * Puro e testado: as regras (o que está liberado, a barra) vêm prontas do
+ * Puro e testado: as regras (o que está liberado, a adesão) vêm prontas do
  * servidor; aqui só se escolhe a frase. Datas montadas à mão, sem `Intl`, que
  * em pt-BR põe pontos ("qui., 21 de out.") e muda de navegador para navegador.
  */
@@ -16,7 +16,7 @@ function partes(iso: string) {
   return { ano, mes, dia, semana: new Date(Date.UTC(ano, mes - 1, dia)).getUTCDay() };
 }
 
-function diasEntre(deISO: string, ateISO: string): number {
+export function diasEntre(deISO: string, ateISO: string): number {
   const a = partes(deISO);
   const b = partes(ateISO);
   return Math.round((Date.UTC(b.ano, b.mes - 1, b.dia) - Date.UTC(a.ano, a.mes - 1, a.dia)) / 86_400_000);
@@ -69,16 +69,42 @@ export function intervaloPorExtenso(dias: number): string {
   return dias === 1 ? 'todo dia' : `a cada ${dias} dias`;
 }
 
+/** As faixas da adesão dos últimos 7 dias (`spec/modulos/engajamento.md`, ENG-L1). */
+export const ADESAO_EM_DIA = 80;
+export const ADESAO_QUASE = 60;
+
+export type SituacaoDaAdesao = 'em-dia' | 'quase' | 'atras' | 'sem-dado';
+
 /**
- * Leitura da barra para quem tem pressa, ao lado de "esperado hoje": em dia só
- * quando alcança a marca; até 5 pontos atrás, quase; além disso, atrás. Uma
- * etiqueta "em dia" ao lado de um número visivelmente atrás da marca seria a tela
- * se contradizendo. Os dois números vêm do servidor.
+ * A adesão dos últimos 7 dias para quem tem pressa (ENG-L1, no lugar da barra até a
+ * consulta, 21/10/2026): 80% ou mais é em dia, de 60% a 79% é quase, abaixo disso,
+ * atrás. Sem execução prevista na semana, não há dado, e a tela não inventa um.
  */
-export function situacaoDaBarra(barra: BarraDto | null): 'em-dia' | 'quase' | 'atras' | 'sem-dado' {
-  if (!barra || barra.percentual === null) return 'sem-dado';
-  if (barra.percentual >= barra.esperadoHoje) return 'em-dia';
-  return barra.percentual >= barra.esperadoHoje - 5 ? 'quase' : 'atras';
+export function situacaoDaAdesao(adesao: AdesaoRecente | null): SituacaoDaAdesao {
+  if (!adesao || adesao.percentual === null) return 'sem-dado';
+  if (adesao.percentual >= ADESAO_EM_DIA) return 'em-dia';
+  return adesao.percentual >= ADESAO_QUASE ? 'quase' : 'atras';
+}
+
+/**
+ * Por que o gráfico de adesão por semana está sem ponto. A semana só tem percentual
+ * quando algum exercício foi feito ou perdeu o prazo (ENG-P1), então um tratamento que
+ * ainda não começou, ou que começou e nada venceu, chega aqui. O motivo muda com a
+ * situação: quem espera o paciente ou o pagamento ainda nem começou; o ativo começa
+ * com a primeira execução ou o primeiro prazo que passar.
+ */
+export function dicaDaAdesaoVazia(situacao: SituacaoDoAcompanhamento): string {
+  switch (situacao) {
+    case 'AGUARDANDO_PACIENTE':
+    case 'PROPOSTO':
+      return 'Começa quando o paciente aceitar.';
+    case 'AGUARDANDO_PAGAMENTO':
+      return 'Começa depois do pagamento.';
+    case 'ATIVO':
+      return 'Aparece com a primeira execução ou o primeiro prazo que passar.';
+    default:
+      return 'Nenhuma execução prevista no período.';
+  }
 }
 
 /**

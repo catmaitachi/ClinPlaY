@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { dataCurta } from '../../../acompanhamentos/formato';
 import type { AcompanhamentoNaClinica } from '../../types';
-import { BarraCurta } from '../BarraCurta/BarraCurta';
+import { AdesaoCurta } from '../AdesaoCurta/AdesaoCurta';
 import { RetratoDoPaciente } from '../RetratoDoPaciente/RetratoDoPaciente';
 import styles from './ListaSimplificada.module.css';
 
@@ -22,13 +22,13 @@ type Props = {
   daEquipe: boolean;
   /** O id do título da seção, que dá nome à tabela. */
   rotuloId: string;
-  /** Encerrados não têm barra nem consulta: a segunda coluna diz como terminou. */
+  /** Encerrados não têm adesão nem consulta: a segunda coluna diz como terminou. */
   encerrados?: boolean;
 };
 
 /**
  * A lista simplificada da tela de Acompanhamentos (pedido do Lucas, 20/10/2026): só o
- * paciente, a barra de progresso e a data da próxima consulta. É uma tabela de
+ * paciente, a adesão dos últimos 7 dias e a data da próxima consulta. É uma tabela de
  * verdade (colunas alinhadas de linha a linha); estreita, cada linha vira um bloco
  * com o nome da coluna ao lado do dado. O nome é o link e leva ao acompanhamento.
  */
@@ -43,7 +43,7 @@ export function ListaSimplificada({ itens, clinicaId, daEquipe, rotuloId, encerr
               <th scope="col">Como terminou</th>
             ) : (
               <>
-                <th scope="col">Até a consulta</th>
+                <th scope="col">Adesão 7 dias</th>
                 <th scope="col">Próxima consulta</th>
               </>
             )}
@@ -71,15 +71,17 @@ export function ListaSimplificada({ itens, clinicaId, daEquipe, rotuloId, encerr
                 </td>
               ) : (
                 <>
-                  <td data-rotulo="Até a consulta" className={styles.colunaDaBarra}>
-                    <BarraCurta a={a} />
+                  <td data-rotulo="Adesão 7 dias" className={styles.colunaDaBarra}>
+                    <AdesaoCurta a={a} />
                   </td>
                   <td data-rotulo="Próxima consulta" className={styles.quieta}>
                     {a.proximaConsulta && !a.faltaMarcarConsulta
                       ? `${capitalizar(dataCurta(a.proximaConsulta))}, ${a.proximaConsulta.slice(11, 16)}`
-                      : a.situacao === 'PROPOSTO'
-                        ? 'Aguardando aceite'
-                        : 'Por marcar'}
+                      : a.situacao === 'AGUARDANDO_PACIENTE'
+                        ? 'Esperando entrar'
+                        : a.situacao === 'AGUARDANDO_PAGAMENTO'
+                          ? 'Esperando pagamento'
+                          : 'Por marcar'}
                   </td>
                 </>
               )}

@@ -15,6 +15,9 @@ const PREFERENCIAS: Preferencias = {
 };
 
 const base = {
+  // O e-mail confirmado no cadastro; o telefone começa sem confirmar, para a demo mostrar o "Confirmar" (NOT-L1).
+  emailConfirmado: true,
+  telefoneConfirmado: false,
   telefone: '(11) 98765-4321',
   nascimento: '1979-05-14',
   preferencias: PREFERENCIAS,

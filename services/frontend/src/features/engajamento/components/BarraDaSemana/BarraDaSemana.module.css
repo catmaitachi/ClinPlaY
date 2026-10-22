@@ -1,0 +1,81 @@
+.barra {
+  display: grid;
+  gap: var(--cp-space-2);
+  min-width: 0;
+}
+
+/* Poço: a área que recebe o feito. */
+.trilho {
+  position: relative;
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.barra[data-tamanho='grande'] .trilho {
+  height: 1.125rem;
+}
+
+.preenchimento {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--cp-primary);
+  transform-origin: left center;
+  transform: scaleX(var(--feito));
+}
+
+/* Atrás do previsto: o tom de aviso, o mesmo do chip "Atrasado". */
+[data-situacao='atras'] .preenchimento {
+  background: var(--cp-warn-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .preenchimento {
+    animation: encher var(--cp-dur-slow) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes encher {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* A legenda é um <p>, e o global limita parágrafo a 65ch: aqui ela vai de ponta a ponta. */
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--cp-space-1) var(--cp-space-3);
+  max-width: none;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.percentual {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+.barra[data-tamanho='grande'] .percentual {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  font-weight: 800;
+}
+
+.feitas {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.semDado {
+  max-width: none;
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}

@@ -32,7 +32,7 @@ export function MenuDaClinica({ recolhido, aoAlternar }: Props) {
               <NavLink to={`/clinicas/${aberta.clinicaId}/${item}`} className={styles.item} title={recolhido ? rotulo : undefined}>
                 {({ isActive }) => (
                   <>
-                    <Simbolo nome={icone} cheio={isActive} tamanho={1.3} className={styles.icone} />
+                    <Simbolo nome={icone} cheio={isActive} tamanho={1.2} className={styles.icone} />
                     <span className={styles.rotulo}>{rotulo}</span>
                     {contagem > 0 && (
                       <span className={styles.contagem}>
@@ -52,7 +52,7 @@ export function MenuDaClinica({ recolhido, aoAlternar }: Props) {
         <AlternarModoSeguro aoMudar={aberta.recarregar} />
         {/* Entre 60rem e 75rem o menu já nasce estreito: o botão sai, porque não teria efeito. */}
         <button type="button" className={styles.recolher} onClick={aoAlternar} aria-pressed={recolhido}>
-          <Simbolo nome={recolhido ? 'left_panel_open' : 'left_panel_close'} tamanho={1.3} />
+          <Simbolo nome={recolhido ? 'left_panel_open' : 'left_panel_close'} tamanho={1.2} />
           <span className={styles.rotulo}>Recolher menu</span>
         </button>
       </div>

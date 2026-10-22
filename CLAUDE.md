@@ -25,8 +25,11 @@ commit. Módulo novo: leia o plano dele antes de escrever código.
 | Spring, Supabase, e-mail, FKs, RLS, Storage, sessões e dispositivos, pendências do painel | `docs/claude/auth-e-supabase.md` |
 | Demonstração (`/demo`, `?demo=`), API de demonstração, perfis de teste, `lib/modulos.ts` | `docs/claude/demo.md` |
 | Painel do profissional (`/clinicas/{id}/…`), menu lateral, trilho ao vivo, seletor de clínica | `docs/claude/painel-profissional.md` |
+| Agenda (consultas com ou sem cadastro, horários de atendimento, confirmação do paciente), `features/agenda/`, `modules/agenda` | `spec/modulos/agenda.md` e `docs/claude/agenda.md` |
 | Regras de clínica, vínculo, exercício e acompanhamento herdadas da branch da clínica (a spec vence onde divergir) | `docs/claude/clinica-exercicios-tratamentos.md` |
 | Folha de pagamento (contratos, descontos, benefícios, cálculo do salário com INSS e IRRF, fechamento do mês, contracheque em PDF, rescisões), item Pagamentos do painel | `docs/claude/folha-de-pagamento.md` |
+| Convites (link enviado pelo sistema), paciente sem conta na clínica, criar acompanhamento com os exercícios e sem aceite, a página `/convite/:codigo` | `spec/modulos/clinicas.md` (CLI-L1), `spec/modulos/acompanhamentos.md` (ACO-L1) e `docs/claude/convites.md` |
+| Mensagens ao usuário (e-mail pelo Resend, WhatsApp pela Meta), contato confirmado, o código do telefone no perfil | `spec/modulos/notificacoes.md` (NOT-L1) e `docs/claude/mensagens.md` |
 | Pagamento do acompanhamento pelo Mercado Pago (conta da clínica por OAuth, cobrança, aviso, reembolso), item Recebimentos do painel, o ciclo proposto → aguardando pagamento → ativo | `docs/claude/pagamentos.md` |
 
 ---

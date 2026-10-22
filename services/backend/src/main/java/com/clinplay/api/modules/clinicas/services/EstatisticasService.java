@@ -14,7 +14,7 @@ import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.BarraDto;
+import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.AdesaoRecente;
 import com.clinplay.api.modules.acompanhamentos.models.Acompanhamento;
 import com.clinplay.api.modules.acompanhamentos.models.SituacaoDoAcompanhamento;
 import com.clinplay.api.modules.acompanhamentos.repositories.AcompanhamentoRepository;
@@ -75,10 +75,11 @@ public class EstatisticasService {
                 .filter(a -> a.isAtivo() || a.getSituacao() == SituacaoDoAcompanhamento.FINALIZADO)
                 .map(Acompanhamento::getInicio).toList();
 
-        List<Integer> barras = ativos.stream().map(ctx::barra).filter(Objects::nonNull)
-                .map(BarraDto::percentual).filter(Objects::nonNull).toList();
-        Double adesao = barras.isEmpty() ? null
-                : Math.round(10.0 * barras.stream().mapToInt(Integer::intValue).average().orElse(0)) / 10.0;
+        // A média da adesão dos últimos 7 dias dos ativos (ENG-L1), sem os que não têm dado.
+        List<Integer> adesoes = ativos.stream().map(ctx::adesao).filter(Objects::nonNull)
+                .map(AdesaoRecente::percentual).filter(Objects::nonNull).toList();
+        Double adesao = adesoes.isEmpty() ? null
+                : Math.round(10.0 * adesoes.stream().mapToInt(Integer::intValue).average().orElse(0)) / 10.0;
         BigDecimal valor = ativos.stream().map(Acompanhamento::getValor).filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 

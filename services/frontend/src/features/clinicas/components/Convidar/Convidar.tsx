@@ -3,20 +3,25 @@ import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { AcoesDoDialogo, Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Pilula } from '../../../../components/ui/Pilula/Pilula';
-import { TextField } from '../../../../components/ui/TextField/TextField';
 import { useAcao } from '../../../../hooks/useAcao';
 import { ApiError } from '../../../../lib/api';
-import { convidar, mensagemDeErro } from '../../api';
+import { convidar } from '../../../convites/api';
+import { CamposDoContato, CONTATO_VAZIO, contatoParaEnviar, type Contato } from '../../../convites/components/CamposDoContato/CamposDoContato';
+import { estadoDoEnvio } from '../../../convites/envio';
+import type { ConviteDto } from '../../../convites/types';
+import { mensagemDeErro } from '../../api';
 import styles from '../NovoAcompanhamento/NovoAcompanhamento.module.css';
 
-type Props = { clinicaId: string; papel: 'PACIENTE' | 'PROFISSIONAL' };
+type Props = { clinicaId: string; papel: 'PACIENTE' | 'PROFISSIONAL'; aoConvidar?: () => void };
 
 /**
- * "Convidar", na barra de Pacientes e de Profissionais (CLI-08): o e-mail da
- * pessoa, e o papel vem da aba. O convidado aceita ou recusa (CLI-10); a
- * resposta não diz se a conta existe.
+ * "Convidar", na barra de Pacientes e de Profissionais (CLI-08, CLI-L1): o nome e o
+ * contato da pessoa; o papel vem da aba. O sistema manda o link para o contato, e a pessoa
+ * cria a conta ou entra por ele. Paciente já vira paciente da clínica, sem conta, na hora:
+ * dá para marcar consulta e criar acompanhamento antes de ele aceitar. A resposta não diz
+ * se a conta existe (CLI-A04).
  */
-export function Convidar({ clinicaId, papel }: Props) {
+export function Convidar({ clinicaId, papel, aoConvidar }: Props) {
   const [aberto, setAberto] = useState(false);
   const quem = papel === 'PACIENTE' ? 'paciente' : 'profissional';
   return (
@@ -25,34 +30,62 @@ export function Convidar({ clinicaId, papel }: Props) {
         Convidar
       </Pilula>
       <Dialogo aberto={aberto} titulo={`Convidar ${quem}`} aoFechar={() => setAberto(false)}>
-        <Formulario clinicaId={clinicaId} papel={papel} aoFechar={() => setAberto(false)} />
+        <Formulario clinicaId={clinicaId} papel={papel} aoConvidar={aoConvidar} aoFechar={() => setAberto(false)} />
       </Dialogo>
     </>
   );
 }
 
-function Formulario({ clinicaId, papel, aoFechar }: Props & { aoFechar: () => void }) {
-  const [email, setEmail] = useState('');
-  const [erroDoCampo, setErroDoCampo] = useState('');
-  const [enviado, setEnviado] = useState<string | null>(null);
+function Formulario({ clinicaId, papel, aoConvidar, aoFechar }: Props & { aoFechar: () => void }) {
+  const [contato, setContato] = useState<Contato>(CONTATO_VAZIO);
+  const [campos, setCampos] = useState<Record<string, string>>({});
+  const [convite, setConvite] = useState<ConviteDto | null>(null);
+  const [copiado, setCopiado] = useState(false);
   const acao = useAcao((erro) => {
-    setErroDoCampo(erro instanceof ApiError ? (erro.campos?.email ?? '') : '');
+    setCampos(erro instanceof ApiError && erro.campos ? erro.campos : {});
     return mensagemDeErro(erro);
   });
 
   async function enviar(ev: FormEvent) {
     ev.preventDefault();
-    setErroDoCampo('');
-    const r = await acao.executar(() => convidar(clinicaId, { email, papel }), '');
-    if (r.ok) setEnviado(r.valor.email);
+    setCampos({});
+    const r = await acao.executar(() => convidar(clinicaId, { papel, ...contatoParaEnviar(contato) }), '');
+    if (!r.ok) return;
+    setConvite(r.valor);
+    aoConvidar?.();
   }
 
-  if (enviado) {
+  async function copiar(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiado(true);
+    } catch {
+      acao.avisar(`Copie o link: ${link}`);
+    }
+  }
+
+  if (convite) {
+    const estado = estadoDoEnvio(convite);
     return (
       <div className={styles.form}>
-        <Callout tom="sucesso">Convite enviado para {enviado}. Ele vale 30 dias.</Callout>
+        <Callout tom={estado.tom === 'ok' ? 'sucesso' : 'aviso'} titulo={`Convite para ${convite.nome ?? 'a pessoa'}`}>
+          {estado.texto} O link vale 30 dias.
+        </Callout>
+        {acao.sucesso && <p className={styles.nota}>{acao.sucesso}</p>}
         <AcoesDoDialogo>
-          <Button type="button" variant="link" inline onClick={() => { setEnviado(null); setEmail(''); }}>
+          <Button type="button" variant="link" inline onClick={() => void copiar(convite.link)}>
+            {copiado ? 'Link copiado' : 'Copiar link'}
+          </Button>
+          <Button
+            type="button"
+            variant="link"
+            inline
+            onClick={() => {
+              setConvite(null);
+              setCopiado(false);
+              setContato(CONTATO_VAZIO);
+            }}
+          >
             Convidar outra pessoa
           </Button>
           <Button type="button" variant="primary" size="sm" inline onClick={aoFechar}>
@@ -65,12 +98,13 @@ function Formulario({ clinicaId, papel, aoFechar }: Props & { aoFechar: () => vo
 
   return (
     <form className={styles.form} onSubmit={(ev) => void enviar(ev)} noValidate>
-      <div className={styles.campo}>
-        <TextField label="E-mail" type="email" inputMode="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
-        {erroDoCampo && <p className={styles.erro}>{erroDoCampo}</p>}
-      </div>
-      <p className={styles.nota}>A pessoa recebe o convite e aceita ou recusa. Vale 30 dias.</p>
-      {acao.erro && !erroDoCampo && <Callout tom="erro">{acao.erro}</Callout>}
+      <CamposDoContato valor={contato} aoMudar={setContato} campos={campos} focar />
+      <p className={styles.nota}>
+        {papel === 'PACIENTE'
+          ? 'Enviamos um link para criar a conta. Enquanto isso, a pessoa já aparece em Pacientes, e você pode marcar consultas e montar o acompanhamento.'
+          : 'Enviamos um link para a pessoa criar a conta ou entrar. Ela chega à equipe sem permissões; você escolhe depois.'}
+      </p>
+      {acao.erro && Object.keys(campos).length === 0 && <Callout tom="erro">{acao.erro}</Callout>}
       <AcoesDoDialogo>
         <Button type="button" variant="link" inline onClick={aoFechar} disabled={acao.enviando}>
           Cancelar

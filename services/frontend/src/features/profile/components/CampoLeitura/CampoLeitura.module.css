@@ -56,3 +56,8 @@
 .largo {
   grid-column: 1 / -1;
 }
+
+/* O estado ao lado do valor ("Confirmado", "Confirmar") desce para a linha de baixo quando falta largura. */
+.valor {
+  flex-wrap: wrap;
+}

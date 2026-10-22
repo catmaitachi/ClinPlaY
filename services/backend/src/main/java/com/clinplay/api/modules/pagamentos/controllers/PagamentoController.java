@@ -48,6 +48,12 @@ public class PagamentoController {
                 .map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
     }
 
+    /** "Pagar" (PAG-A11): cria a cobrança, ou devolve a que está aberta. Só o paciente dele. */
+    @PostMapping("/api/acompanhamentos/{acompanhamentoId}/pagamento")
+    MeuPagamentoResponse pagar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID acompanhamentoId) {
+        return pagamentos.pagar(UsuarioAutenticado.id(jwt), acompanhamentoId);
+    }
+
     @PostMapping("/api/acompanhamentos/{acompanhamentoId}/pagamento/recebido-por-fora")
     PagamentoResponse recebidoPorFora(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID acompanhamentoId) {
         return pagamentos.recebidoPorFora(UsuarioAutenticado.id(jwt), acompanhamentoId);

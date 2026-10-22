@@ -55,14 +55,21 @@ gateway simulado no navegador. Decisão do grupo, aprovada pelo Lucas em 20/10/2
 
 `[R:PAG-Q5]` `[R:PAG-Q9]` `[R:PAG-Q3]`
 
-1. O profissional propõe o acompanhamento com um preço, em reais, maior que
-   zero.
-2. O paciente aceita. O acompanhamento passa a "aguardando pagamento" e uma
-   cobrança única é criada, com repasse para a conta da clínica.
-3. O paciente paga na página de pagamento, por Pix ou cartão.
-4. O aviso de "pago" chega do gateway, e o acompanhamento passa a ativo.
-5. Se a cobrança não for paga em 7 dias, ela expira e o acompanhamento é
-   cancelado. O profissional pode propor de novo.
+1. O profissional cria o acompanhamento com um preço, em reais, maior que
+   zero, e já com os exercícios.
+2. O acompanhamento passa a "aguardando pagamento" na criação, se o paciente
+   tem conta, ou quando o paciente aceita o convite da clínica, se não tem
+   (revisto em 22/10/2026, ACO-L1). Os exercícios ficam cadastrados, mas nada
+   libera antes do pagamento.
+3. A cobrança única, com repasse para a conta da clínica, nasce quando o
+   paciente toca em "Pagar", e não na criação: assim uma falha do gateway nunca
+   impede o profissional de criar o acompanhamento. Tocar de novo reaproveita a
+   cobrança aberta.
+4. O paciente paga na página de pagamento, por Pix ou cartão.
+5. O aviso de "pago" chega do gateway, e o acompanhamento passa a ativo.
+6. Os 7 dias para pagar contam de quando o acompanhamento passou a aguardar o
+   pagamento. Passado o prazo, a cobrança aberta expira e o acompanhamento é
+   cancelado, com ou sem cobrança criada. O profissional pode criar de novo.
 
 A cobrança é uma só, no início. Não há cobrança recorrente por acompanhamento no
 MVP.
@@ -132,7 +139,7 @@ Respondidas por mim em 10/10/2026, a pedido do Lucas. Valem até ele reclamar.
 | PAG-Q6 | Reembolso | Integral, só pelo responsável, e finaliza o acompanhamento |
 | PAG-Q7 | CPF do paciente | Não é pedido no MVP |
 | PAG-Q8 | Recebido por fora | O profissional pode marcar, com registro no histórico |
-| PAG-Q9 | Prazo para pagar | 7 dias; depois a cobrança expira e o acompanhamento é cancelado |
+| PAG-Q9 | Prazo para pagar | 7 dias, contados de quando o acompanhamento passou a aguardar o pagamento (revisto em 22/10/2026); depois a cobrança aberta expira e o acompanhamento é cancelado |
 | PAG-P1 | Dado de cartão | Nunca é guardado pelo servidor |
 | PAG-P2 | Aviso repetido | Sem efeito na segunda vez |
 
@@ -140,7 +147,7 @@ Respondidas por mim em 10/10/2026, a pedido do Lucas. Valem até ele reclamar.
 
 Cada critério tem um id, e o teste que o cobre cita esse id.
 
-- **PAG-A01** Um acompanhamento sem preço começa, depois do aceite, sem nenhuma cobrança.
+- **PAG-A01** Um acompanhamento sem preço começa sem nenhuma cobrança.
 - **PAG-A02** Registrar preço numa clínica sem conta de recebimento aprovada é recusado.
 - **PAG-A03** Um acompanhamento com preço fica aguardando até a chegada do aviso de pago;
   clicar em aprovar na página de teste não o ativa sozinho.
@@ -150,8 +157,10 @@ Cada critério tem um id, e o teste que o cobre cita esse id.
   vezes.
 - **PAG-A06** O valor pago é destinado à conta da clínica daquele acompanhamento, e a
   nenhuma outra.
-- **PAG-A07** Uma cobrança sem pagamento por 7 dias expira, e o acompanhamento passa a
-  cancelado.
+- **PAG-A07** Um acompanhamento que aguarda pagamento há mais de 7 dias é cancelado, e a
+  cobrança aberta, se houver, expira.
+- **PAG-A11** Criar um acompanhamento com preço não cria cobrança; ela nasce quando o
+  paciente toca em "Pagar", e tocar de novo reaproveita a mesma.
 - **PAG-A08** Marcar como recebido por fora ativa o acompanhamento, cancela a cobrança e
   aparece no histórico.
 - **PAG-A09** Um profissional que não é o responsável recebe 403 ao tentar reembolsar.

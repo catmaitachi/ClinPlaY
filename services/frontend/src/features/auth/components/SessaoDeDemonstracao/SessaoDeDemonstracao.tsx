@@ -47,11 +47,11 @@ export function SessaoDeDemonstracao({ nome, children }: SessaoDeDemonstracaoPro
     window.location.assign(SAIDA_DA_DEMO);
   }, []);
 
-  /* Relê o perfil na API de demonstração; hoje só o modo seguro muda por lá. */
+  /* Relê o perfil na API de demonstração; mudam por lá o modo seguro e a confirmação do telefone. */
   const recarregarPerfil = useCallback(async () => {
     if (!perfil || !(PERFIS_PUBLICOS as readonly string[]).includes(nome)) return;
     const atual = await api<Partial<Perfil>>('/api/me');
-    setUsuario((u) => (u ? { ...u, modoSeguro: atual.modoSeguro } : u));
+    setUsuario((u) => (u ? { ...u, modoSeguro: atual.modoSeguro, telefoneConfirmado: atual.telefoneConfirmado } : u));
   }, [perfil, nome]);
 
   const aplicarPreferencias = useCallback((preferencias: Preferencias) => {

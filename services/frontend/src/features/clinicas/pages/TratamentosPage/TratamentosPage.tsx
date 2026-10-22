@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Segmentado } from '../../../../components/ui/Segmentado/Segmentado';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
-import { hojeISO, situacaoDaBarra } from '../../../acompanhamentos/formato';
+import { hojeISO, situacaoDaAdesao } from '../../../acompanhamentos/formato';
 import { combina } from '../../busca';
 import type { PainelDaLinha } from '../../components/AcaoDoAcompanhamento/AcaoDoAcompanhamento';
 import { BarraDaAba, GrupoDeFiltro } from '../../components/BarraDaAba/BarraDaAba';
@@ -16,19 +16,23 @@ import styles from './TratamentosPage.module.css';
 import { SemResultado } from '../../../../components/ui/SemResultado/SemResultado';
 
 type Escopo = 'meus' | 'equipe';
-type Engajamento = 'todos' | ReturnType<typeof situacaoDaBarra>;
+type Engajamento = 'todos' | 'alto' | 'baixo' | 'sem-dado';
 
 const ENGAJAMENTOS: ReadonlyArray<{ id: Exclude<Engajamento, 'todos'>; nome: string }> = [
-  { id: 'em-dia', nome: 'Em dia' },
-  { id: 'quase', nome: 'Quase em dia' },
-  { id: 'atras', nome: 'Atrasado' },
-  { id: 'sem-dado', nome: 'Sem dado' },
+  { id: 'alto', nome: 'Engajamento alto' },
+  { id: 'baixo', nome: 'Engajamento baixo' },
+  { id: 'sem-dado', nome: 'Sem dados' },
 ];
+
+/** Baixo é o atrasado da adesão de 7 dias; alto é quem está em dia ou quase; sem dados é quem ainda não tem o que medir. */
+function nivelDeEngajamento(adesao: Parameters<typeof situacaoDaAdesao>[0]): Exclude<Engajamento, 'todos'> {
+  const s = situacaoDaAdesao(adesao);
+  return s === 'atras' ? 'baixo' : s === 'sem-dado' ? 'sem-dado' : 'alto';
+}
 
 /**
  * A tela de abertura da clínica (decisão F12): os acompanhamentos do profissional,
- * organizados pela próxima consulta, que é até onde vai a barra de cada paciente
- * (pedido do Lucas, 20/10/2026; escolhido num ensaio de seis layouts). Em
+ * organizados pela próxima consulta (pedido do Lucas, 20/10/2026; escolhido num ensaio de seis layouts). Em
  * destaque, as consultas desta semana, cada uma numa ficha com o gráfico de
  * engajamento do tratamento e a ação do momento; depois, em lista simplificada, quem
  * está sem consulta marcada, o que vem mais adiante e os encerrados. Resolvida uma
@@ -37,7 +41,7 @@ const ENGAJAMENTOS: ReadonlyArray<{ id: Exclude<Engajamento, 'todos'>; nome: str
  *
  * Com a permissão de acompanhamentos, "Da equipe" mostra os acompanhamentos da
  * clínica inteira, com quem conduz ao lado do título; a busca acha também pelo
- * profissional. O filtro de engajamento é a situação da barra.
+ * profissional. O filtro de engajamento é alto, baixo ou sem dados, lido da adesão dos últimos 7 dias.
  */
 export function TratamentosPage() {
   const { painel, carregando, erro, recarregar, clinicaId } = useClinicaAberta();
@@ -54,9 +58,9 @@ export function TratamentosPage() {
   if (!painel || !lista) return null;
 
   const buscados = lista.filter((a) => combina(busca, a.paciente.nome, a.titulo, a.profissional.nome));
-  const achados = buscados.filter((a) => engajamento === 'todos' || situacaoDaBarra(a.barra) === engajamento);
+  const achados = buscados.filter((a) => engajamento === 'todos' || nivelDeEngajamento(a.adesao) === engajamento);
   const { daSemana, semConsulta, adiante, encerrados } = porSemana(achados, hoje);
-  const contagem = (id: Engajamento) => buscados.filter((a) => situacaoDaBarra(a.barra) === id).length;
+  const contagem = (id: Engajamento) => buscados.filter((a) => nivelDeEngajamento(a.adesao) === id).length;
   const emCurso = daSemana.length + semConsulta.length + adiante.length;
 
   function concluir() {

@@ -39,3 +39,19 @@ export function dataAbreviada(iso: string): string {
   const [ano, mes, dia] = iso.slice(0, 10).split('-').map(Number);
   return `${dia} ${MESES[mes - 1]} ${ano}`;
 }
+
+/**
+ * Há quanto tempo, em uma unidade só: "hoje", "12 dias", "8 meses", "2 anos". Para o
+ * número grande do detalhe ("Paciente há 8 meses"), onde a data por extenso não cabe.
+ */
+export function tempoDesde(iso: string, agora: Date): string {
+  const [ano, mes, dia] = iso.slice(0, 10).split('-').map(Number);
+  const dias = Math.round((new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()).getTime() - new Date(ano, mes - 1, dia).getTime()) / 86_400_000);
+  if (dias <= 0) return 'hoje';
+  let meses = (agora.getFullYear() - ano) * 12 + agora.getMonth() - (mes - 1);
+  if (agora.getDate() < dia) meses -= 1;
+  if (meses < 1) return dias === 1 ? '1 dia' : `${dias} dias`;
+  if (meses < 12) return meses === 1 ? '1 mês' : `${meses} meses`;
+  const anos = Math.floor(meses / 12);
+  return anos === 1 ? '1 ano' : `${anos} anos`;
+}

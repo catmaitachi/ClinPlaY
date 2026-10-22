@@ -13,6 +13,9 @@ const NO_SERVIDOR = {
   // inclusive execução e feedback (docs/claude/clinica-exercicios-tratamentos.md).
   acompanhamentos: true,
   clinicas: true,
+  // Ligado em 21/10/2026: a agenda virou módulo à parte (`spec/modulos/agenda.md`), com
+  // `AgendaController` no backend e as mesmas rotas na demo.
+  agenda: true,
 } as const;
 
 export type ModuloComTela = keyof typeof NO_SERVIDOR;

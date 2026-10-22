@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
+import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Pilula, PilulaLink } from '../../../../components/ui/Pilula/Pilula';
+import { Simbolo, type NomeSimbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { Valor } from '../../../../components/ui/Valor/Valor';
 import { useConsulta } from '../../../../hooks/useConsulta';
-import { Bloco, CabecaDoDetalhe, Chip, DuasColunas, Ficha, Voltar } from '../../../clinicas/components/MoldeDoDetalhe/MoldeDoDetalhe';
+import { Bento, CabecaDoDetalhe, Celula, Chip, Ficha, NumeroGrande, Voltar } from '../../../clinicas/components/MoldeDoDetalhe/MoldeDoDetalhe';
+import { tempoDesde } from '../../../clinicas/tempo';
 import { RetratoDoPaciente } from '../../../clinicas/components/RetratoDoPaciente/RetratoDoPaciente';
 import { useClinicaAberta } from '../../../clinicas/contexto';
 import detalhe from '../../../clinicas/pages/detalhe.module.css';
@@ -21,8 +24,9 @@ import styles from './ContratoPage.module.css';
  * O contrato de uma pessoa da equipe (pedido do Lucas, 20/10/2026: uma página por
  * contrato, como as de paciente e profissional). Na cabeça, quem é, o cargo e a
  * situação, e as ações do contrato: "Editar", em janela, e "Rescisão" (ou "Ver
- * rescisão", para quem já saiu). No corpo, a ficha do contrato à direita e, à
- * esquerda, o desligamento. Sem contrato, a página diz isso e oferece o cadastro.
+ * rescisão", para quem já saiu). No bento, o salário em destaque, o tempo de casa, a
+ * ficha do contrato e o desligamento. Sem contrato, uma célula diz isso, o que muda com
+ * ele e cadastra ali mesmo, na mesma janela da aba Contratos.
  */
 export function ContratoPage() {
   const { vinculoId = '' } = useParams();
@@ -92,21 +96,30 @@ export function ContratoPage() {
           />
 
           {c ? (
-            <DuasColunas
-              lado={
+            <Bento className={styles.areas}>
+              <Celula area="salario" destaque>
+                <NumeroGrande icone="payments" rotulo="Salário base" valor={<Valor valor={c.salarioBase} />} detalhe="por mês" />
+              </Celula>
+              <Celula area="tempo">
+                <NumeroGrande
+                  icone="event_available"
+                  rotulo={c.demissao ? 'Ficou na clínica' : 'Na clínica há'}
+                  valor={tempoDesde(c.admissao, c.demissao ? new Date(`${c.demissao}T12:00:00`) : new Date())}
+                  detalhe={`desde ${dataCurta(c.admissao)}`}
+                />
+              </Celula>
+              <Celula area="contrato">
                 <Ficha
                   titulo="Contrato"
                   icone="contract"
                   itens={[
                     { rotulo: 'Cargo', valor: c.cargo },
-                    { rotulo: 'Salário base', valor: <Valor valor={c.salarioBase} /> },
                     { rotulo: 'Admissão', valor: dataCurta(c.admissao) },
                     ...(c.demissao ? [{ rotulo: 'Desligamento', valor: dataCurta(c.demissao) }] : []),
                   ]}
                 />
-              }
-            >
-              <Bloco id="desligamento-do-contrato" icone="work_off" titulo="Desligamento">
+              </Celula>
+              <Celula area="desligamento" id="desligamento-do-contrato" icone="work_off" titulo="Desligamento">
                 {rescisao?.id ? (
                   <dl className={styles.resumo}>
                     <div>
@@ -129,14 +142,19 @@ export function ContratoPage() {
                     Contrato vigente. A rescisão calcula o desligamento antes de registrar: saldo de salário, aviso prévio, férias proporcionais e multa.
                   </p>
                 )}
-              </Bloco>
-            </DuasColunas>
+              </Celula>
+            </Bento>
           ) : (
-            <p className={styles.semContrato}>{f.nome.split(' ')[0]} ainda não tem contrato. Para cadastrar, use "Cadastrar" na aba Contratos.</p>
+            <Bento>
+              <Celula area="vazio">
+                <SemContrato nome={f.nome} aoCadastrar={() => setEditando(true)} />
+              </Celula>
+            </Bento>
           )}
 
-          {c && !c.demissao && (
-            <Dialogo aberto={editando} titulo={`Contrato de ${f.nome}`} aoFechar={() => setEditando(false)}>
+          {/* A mesma janela cadastra (sem contrato) e edita (vigente); desligado não muda mais. */}
+          {(!c || !c.demissao) && (
+            <Dialogo aberto={editando} titulo={c ? `Contrato de ${f.nome}` : `Cadastrar o contrato de ${f.nome}`} aoFechar={() => setEditando(false)}>
               <FormularioDeContrato
                 atual={c}
                 salvar={(dados) => salvarContrato(clinicaId, vinculoId, dados)}
@@ -148,6 +166,43 @@ export function ContratoPage() {
           )}
         </>
       )}
+    </div>
+  );
+}
+
+/** O que o contrato guarda: dito por ícones, antes do formulário. */
+const CAMPOS: Array<{ icone: NomeSimbolo; rotulo: string }> = [
+  { icone: 'badge', rotulo: 'Cargo' },
+  { icone: 'payments', rotulo: 'Salário base' },
+  { icone: 'event_available', rotulo: 'Admissão' },
+];
+
+/**
+ * A pessoa está na equipe, mas sem contrato de trabalho. Diz isso, por que importa (só
+ * contrato vigente entra na folha do mês) e cadastra ali mesmo: a única tecla 3D da
+ * tela, porque é a única coisa a fazer nela.
+ */
+function SemContrato({ nome, aoCadastrar }: { nome: string; aoCadastrar: () => void }) {
+  return (
+    <div className={styles.vazio}>
+      <span className={styles.vazioIcone} aria-hidden="true">
+        <Simbolo nome="contract" tamanho={1.6} />
+      </span>
+      <div className={styles.vazioTexto}>
+        <h2 className={styles.vazioTitulo}>{nome} ainda não tem contrato</h2>
+        <p className={styles.vazioFrase}>Sem contrato vigente, {nome.split(' ')[0]} não entra na folha de pagamento do mês.</p>
+        <ul className={styles.campos} aria-label="O que o contrato guarda">
+          {CAMPOS.map((c) => (
+            <li key={c.rotulo}>
+              <Simbolo nome={c.icone} tamanho={1} />
+              {c.rotulo}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Button type="button" variant="primary" compact inline aria-haspopup="dialog" onClick={aoCadastrar} className={styles.vazioAcao}>
+        Cadastrar contrato
+      </Button>
     </div>
   );
 }

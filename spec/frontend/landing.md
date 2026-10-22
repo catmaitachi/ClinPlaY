@@ -11,8 +11,10 @@ A linguagem visual que ela estabeleceu vale para o produto inteiro e está em
 
 ## Objetivo
 
-Apresentar o ClinPlaY a quem decide adotá-lo, com foco na clínica, e levá-lo a
-criar a conta de profissional. `[D:LAN-Q1]` `[D:LAN-Q2]` `[D:F7]`
+Apresentar o ClinPlaY a quem decide adotá-lo como **o CRM da clínica de
+fisioterapia**, e levá-lo a criar a conta de profissional. O título do hero diz
+isso com essas palavras; o exercício em casa como jogo é o diferencial que vem
+logo depois. `[D:LAN-Q1]` `[D:LAN-Q2]` `[D:F7]` `[D:S-L1]`
 
 ## Público
 
@@ -37,8 +39,8 @@ visitante é o ator Visitante de [../00-sistema.md](../00-sistema.md).
 
 | # | Trecho | O que mostra |
 |---|---|---|
-| 1 | Hero | Título, uma frase, a tecla "Ver demonstração" e o notebook com o painel da clínica |
-| 2 | A clínica | A trilha de três passos: montar a equipe, aprovar os pacientes, acompanhar pelo histórico |
+| 1 | Hero | Título (o CRM da clínica de fisioterapia), uma frase, a tecla "Ver demonstração" e o notebook com o painel da clínica |
+| 2 | A clínica | A trilha de passos: montar a equipe e aprovar os pacientes, organizar a agenda, acompanhar pelo histórico |
 | 3 | O profissional | Prescrição, retorno do paciente e modo seguro |
 | 4 | O paciente | O exercício como jogo, a sequência de dias e o envio do link ao paciente |
 | 5 | Cadastro | Criar conta e Entrar no mesmo cartão; "É paciente?" leva a `/paciente` |

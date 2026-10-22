@@ -107,28 +107,34 @@ type OrientacaoProps = {
   instrucoes: string;
   cuidados: string | null;
   nivel?: Nivel;
+  /** Só uma das duas partes, para quem as põe em lugares separados (o bento do exercício). */
+  parte?: 'instrucoes' | 'cuidados';
 };
 
 /** O que o paciente lê, embaixo do vídeo: as instruções e os cuidados, cada um com o seu título. */
-export function OrientacaoDoExercicio({ instrucoes, cuidados, nivel = 2 }: OrientacaoProps) {
+export function OrientacaoDoExercicio({ instrucoes, cuidados, nivel = 2, parte }: OrientacaoProps) {
   const id = useId();
   const Titulo = nivel === 2 ? 'h2' : 'h3';
   return (
     <>
-      <section className={styles.leitura} aria-labelledby={`${id}-instrucoes`}>
-        <Titulo id={`${id}-instrucoes`} className={styles.titulo}>
-          <Simbolo nome="format_list_numbered" tamanho={1.15} className={styles.icone} />
-          Instruções
-        </Titulo>
-        <p className={styles.texto}>{instrucoes}</p>
-      </section>
-      <section className={styles.leitura} aria-labelledby={`${id}-cuidados`}>
-        <Titulo id={`${id}-cuidados`} className={styles.titulo}>
-          <Simbolo nome="flag" tamanho={1.15} className={`${styles.icone} ${styles.aviso}`} />
-          Cuidados
-        </Titulo>
-        <p className={cuidados ? styles.cuidados : styles.suave}>{cuidados ?? 'Nenhum cuidado registrado.'}</p>
-      </section>
+      {parte !== 'cuidados' && (
+        <section className={styles.leitura} aria-labelledby={`${id}-instrucoes`}>
+          <Titulo id={`${id}-instrucoes`} className={styles.titulo}>
+            <Simbolo nome="format_list_numbered" tamanho={1.15} className={styles.icone} />
+            Instruções
+          </Titulo>
+          <p className={styles.texto}>{instrucoes}</p>
+        </section>
+      )}
+      {parte !== 'instrucoes' && (
+        <section className={styles.leitura} aria-labelledby={`${id}-cuidados`}>
+          <Titulo id={`${id}-cuidados`} className={styles.titulo}>
+            <Simbolo nome="flag" tamanho={1.15} className={`${styles.icone} ${styles.aviso}`} />
+            Cuidados
+          </Titulo>
+          <p className={cuidados ? styles.cuidados : styles.suave}>{cuidados ?? 'Nenhum cuidado registrado.'}</p>
+        </section>
+      )}
     </>
   );
 }
@@ -152,7 +158,7 @@ export function TabelaDeTempos({ grupo, tempos, acoes, intervaloDias }: TabelaPr
     ['Ida', `${acoes.ida} · ${tempos.ida} s`],
     ['Volta', `${acoes.volta} · ${tempos.volta} s`],
     ['Descanso', `${tempos.descanso} s`],
-    ['Intervalo', intervaloPorExtenso(intervaloDias)],
+    ['Frequência', intervaloPorExtenso(intervaloDias)],
     ['Por vez', duracaoAproximada(tempos)],
   ];
   return (

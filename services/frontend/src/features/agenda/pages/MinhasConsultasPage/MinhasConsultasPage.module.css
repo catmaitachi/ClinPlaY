@@ -1,0 +1,62 @@
+.pagina {
+  display: grid;
+  gap: var(--cp-space-7);
+  width: min(100%, var(--cp-container-narrow));
+  margin-inline: auto;
+}
+
+.cabeca {
+  display: grid;
+  justify-items: start;
+  gap: var(--cp-space-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+}
+
+.secao {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+}
+
+.lista {
+  display: grid;
+  gap: var(--cp-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vazio {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  margin: 0;
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-text-soft);
+}
+
+.vazio > :first-child {
+  color: var(--cp-primary-text);
+}
+
+.esqueleto {
+  height: 16rem;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+}

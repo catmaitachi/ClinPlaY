@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { calcularBarra } from './barra.ts';
+import { adesaoDaSemana, calcularBarra } from './barra.ts';
 import { deISO, paraISO } from './dias.ts';
 import { estadoDaPrescricao } from './linhaDoTempo.ts';
 import { calcularStreak } from './streak.ts';
@@ -50,32 +50,51 @@ describe('linha do tempo da prescrição', () => {
   });
 });
 
-describe('barra de progresso', () => {
-  it('ENG-A01 com período de 14 dias e uma prescrição de intervalo 1, a barra tem 14 previstas', () => {
-    const b = calcularBarra({ de: SEG, ate: SEG + 14, hoje: SEG, prescricoes: [{ inicio: SEG, intervalo: 1, execucoes: [] }] });
-    assert.equal(b.previstas, 14);
-    assert.equal(b.percentual, 0);
+describe('adesão (ENG-P1): só conta o que foi feito ou o prazo que acabou sem execução', () => {
+  const hoje = SEG + 14;
+  const p = (inicio: number, intervalo: number, execucoes: number[] = []) => ({ inicio, intervalo, execucoes });
+
+  it('ENG-A01 sem fazer nada, com intervalo 1 são 7 vezes devidas na semana, e com intervalo 2 são 4', () => {
+    assert.deepEqual([adesaoDaSemana(hoje, [p(SEG, 1)]).previstas, adesaoDaSemana(hoje, [p(SEG, 1)]).percentual], [7, 0]);
+    assert.equal(adesaoDaSemana(hoje, [p(SEG, 2)]).previstas, 4);
   });
 
-  it('com intervalo 2 no mesmo período são 7 previstas', () => {
-    const b = calcularBarra({ de: SEG, ate: SEG + 14, hoje: SEG, prescricoes: [{ inicio: SEG, intervalo: 2, execucoes: [] }] });
-    assert.equal(b.previstas, 7);
+  it('ENG-A02 fazer todas leva a 100%, nunca passa disso, e a execução de hoje não conta', () => {
+    const semana = Array.from({ length: 8 }, (_, n) => hoje - n);
+    const a = adesaoDaSemana(hoje, [p(SEG, 1, semana)]);
+    assert.deepEqual([a.feitas, a.previstas, a.percentual], [7, 7, 100]);
   });
 
-  it('ENG-A02 fazer todas as previstas leva a 100%, e a barra nunca passa disso', () => {
-    const todas = Array.from({ length: 14 }, (_, i) => SEG + i);
-    const b = calcularBarra({ de: SEG, ate: SEG + 14, hoje: SEG + 14, prescricoes: [{ inicio: SEG, intervalo: 1, execucoes: todas }] });
-    assert.equal(b.percentual, 100);
+  it('prescrição que começou dentro da janela conta do dia em que entrou', () => {
+    const a = adesaoDaSemana(hoje, [p(hoje - 3, 1, [hoje - 1])]);
+    assert.deepEqual([a.feitas, a.previstas, a.percentual], [1, 3, 33]);
   });
 
-  it('marca onde a pessoa deveria estar hoje', () => {
-    const b = calcularBarra({ de: SEG, ate: SEG + 10, hoje: SEG + 5, prescricoes: [{ inicio: SEG, intervalo: 1, execucoes: [SEG, TER] }] });
-    assert.deepEqual([b.feitas, b.previstas, b.percentual, b.esperadoHoje], [2, 10, 20, 50]);
+  it('ENG-A10 o que ainda está no prazo não conta: sem nada devido, não há dado (e não 0%)', () => {
+    const a = adesaoDaSemana(hoje, [p(hoje - 2, 3)]);
+    assert.deepEqual([a.previstas, a.percentual], [0, null]);
+  });
+
+  it('ENG-A11 o que ainda nem liberou não conta: feito no prazo, o resto da semana não pesa', () => {
+    // Intervalo 3: feito há 7 dias e de novo há 2, dentro do prazo; a próxima só libera amanhã.
+    const a = adesaoDaSemana(hoje, [p(hoje - 7, 3, [hoje - 7, hoje - 2])]);
+    assert.deepEqual([a.feitas, a.previstas, a.percentual], [2, 2, 100]);
+  });
+
+  it('a semana em curso do gráfico conta o feito hoje e não cobra o que hoje ainda pode ser feito', () => {
+    const feitoOntem = calcularBarra({ de: hoje - 2, ate: hoje + 1, hoje, prescricoes: [p(hoje - 2, 1, [hoje - 2, hoje - 1])] });
+    assert.deepEqual([feitoOntem.feitas, feitoOntem.previstas, feitoOntem.percentual], [2, 2, 100]);
+    const feitoHoje = calcularBarra({ de: hoje - 2, ate: hoje + 1, hoje, prescricoes: [p(hoje - 2, 1, [hoje - 2, hoje - 1, hoje])] });
+    assert.deepEqual([feitoHoje.feitas, feitoHoje.previstas], [3, 3]);
   });
 
   it('prescrição adicionada no meio do período conta a partir do dia em que entrou', () => {
-    const b = calcularBarra({ de: SEG, ate: SEG + 14, hoje: SEG, prescricoes: [{ inicio: SEG + 7, intervalo: 1, execucoes: [] }] });
+    const b = calcularBarra({ de: SEG, ate: SEG + 14, hoje: SEG + 14, prescricoes: [p(SEG + 7, 1)] });
     assert.equal(b.previstas, 7);
+  });
+
+  it('sem nenhuma vez devida o percentual é nulo', () => {
+    assert.equal(adesaoDaSemana(SEG, [p(SEG, 1)]).percentual, null);
   });
 });
 

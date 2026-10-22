@@ -17,6 +17,7 @@ Profissional, profissional com permissão de acompanhamentos, paciente.
 | Id | Requisito | Origem |
 |---|---|---|
 | ACO-01 | Dentro de uma clínica, o paciente é vinculado a um profissional, e isso dá início a um acompanhamento | `[T]` |
+| ACO-18 | O profissional cria o acompanhamento já com os exercícios, para um paciente da clínica ou para alguém sem conta, informando nome e contato; o paciente não precisa aceitar o acompanhamento | `[D:ACO-L1]` |
 | ACO-02 | O acompanhamento tem vários exercícios | `[T]` |
 | ACO-03 | Cada exercício pode ser personalizado para aquela ocasião, com objetivo e configuração próprios | `[T]` `[V:RF13]` |
 | ACO-04 | O profissional propõe o intervalo de cada exercício: o tempo até a próxima vez em que ele tem de ser feito, por exemplo 1 dia | `[T]` `[D:ACO-Q1]` |
@@ -24,9 +25,9 @@ Profissional, profissional com permissão de acompanhamentos, paciente.
 | ACO-06 | O intervalo é obrigatório: depois de uma execução, o exercício fica bloqueado até o intervalo passar | `[T]` `[D:ACO-Q1]` |
 | ACO-07 | Depois de executar, o paciente registra o feedback: nível de dificuldade, de 0 a 5, e observação | `[T]` `[D:V9]` |
 | ACO-08 | O profissional monitora os feedbacks | `[T]` |
-| ACO-09 | O acompanhamento é registrado com a data da próxima consulta | `[T]` |
-| ACO-10 | O profissional pode registrar um preço; havendo preço, o acompanhamento só começa depois da cobrança | `[T]` `[D:V11]` |
-| ACO-11 | O paciente vê, em cada clínica, os acompanhamentos dele: progressão, exercícios e profissional responsável | `[V:RF08]` |
+| ACO-09 | O acompanhamento mostra a próxima consulta vinculada a ele na agenda | `[T]` `[D:AGE-L2]` |
+| ACO-10 | O profissional pode registrar um preço; havendo preço, o acompanhamento só começa depois do pagamento | `[T]` `[D:V11]` |
+| ACO-11 | O paciente vê, em cada clínica, os acompanhamentos dele: exercícios e profissional responsável | `[V:RF08]` `[D:ENG-L1]` |
 | ACO-12 | O paciente vê as instruções, o vídeo e o histórico de execuções de cada exercício | `[V:RF09]` |
 | ACO-13 | O profissional cria, vê, atualiza e finaliza acompanhamentos | `[V:RF13]` |
 | ACO-14 | O profissional com permissão gerencia acompanhamentos de outros profissionais da clínica, e isso entra no histórico | `[V:RF13]` `[D:V6]` |
@@ -48,18 +49,43 @@ Profissional, profissional com permissão de acompanhamentos, paciente.
 Os dois fazem parte da configuração de tempos da prescrição. O profissional
 parte dos valores recomendados no exercício e ajusta para aquele paciente.
 
+### Criar o acompanhamento
+
+`[D:ACO-L1]` Decisão do Lucas em 22/10/2026: a demora do paciente para criar a
+conta não pode travar o trabalho do profissional. Por isso o paciente não aprova
+mais o acompanhamento.
+
+- O profissional cria o acompanhamento numa vez só: o paciente, o nome, o preço
+  (se houver) e os exercícios, com os tempos de cada um.
+- O paciente é um paciente da clínica (com ou sem conta) ou alguém novo,
+  informado por nome e contato (telefone, e-mail ou os dois). Alguém novo vira
+  paciente da clínica sem conta (ver [clinicas](clinicas.md)).
+- Para um paciente **com conta**, o acompanhamento vale na hora: começa ativo ou,
+  com preço, aguardando pagamento.
+- Para um paciente **sem conta**, o acompanhamento espera o paciente, e o sistema
+  envia o convite para o contato dele (se já houver um convite pendente, ele é
+  aproveitado). Quando o convite é aceito, o acompanhamento segue a mesma regra
+  de quem tem conta. Se o convite expira, o acompanhamento continua esperando, e
+  o profissional reenvia o convite.
+- Enquanto espera o paciente ou o pagamento, o profissional continua podendo
+  ajustar, adicionar e tirar exercícios. Nenhum exercício libera antes de o
+  acompanhamento ficar ativo.
+
 ### Ciclo de vida do acompanhamento
 
-`[R:ACO-Q3]` `[R:ACO-P3]`
+`[D:ACO-L1]` `[R:ACO-P3]`
 
 | Situação | Como chega nela | O que o paciente pode fazer |
 |---|---|---|
-| Proposto | O profissional cria o acompanhamento | Aceitar ou recusar |
-| Aguardando pagamento | O paciente aceitou e há preço | Pagar |
-| Ativo | O paciente aceitou e não há preço, ou o pagamento foi confirmado | Executar e dar feedback |
+| Aguardando o paciente | Foi criado para um paciente sem conta | Aceitar o convite da clínica |
+| Aguardando pagamento | Foi criado com preço para um paciente com conta, ou o convite foi aceito e há preço | Pagar |
+| Ativo | Foi criado sem preço para um paciente com conta, o convite foi aceito e não há preço, ou o pagamento foi confirmado | Executar e dar feedback |
 | Finalizado | O profissional finalizou, o paciente saiu da clínica, ou houve reembolso | Só consultar o histórico |
-| Recusado | O paciente recusou a proposta | Nada |
-| Cancelado | O profissional desistiu da proposta, ou o pagamento não foi feito em 7 dias | Nada |
+| Cancelado | O profissional desistiu antes de começar, ou o pagamento não foi feito em 7 dias | Nada |
+
+As situações **proposto** e **recusado**, do ciclo antigo com aceite, ficam só no
+histórico: os acompanhamentos propostos que existiam viraram ativos (sem preço)
+ou aguardando pagamento (com preço).
 
 Um acompanhamento ativo fica **suspenso** enquanto o vínculo do paciente com a
 clínica está desativado ou enquanto a clínica está desativada pelo
@@ -111,22 +137,24 @@ cliente só exibe, e mostra quanto falta para a liberação. `[R:ACO-P1]`
 
 ### Próxima consulta
 
-`[R:AGE-Q1]` `[R:ACO-Q7]`
+`[R:AGE-Q1]` `[R:AGE-L2]` `[R:ACO-Q7]`
 
-- A data da próxima consulta é a da próxima consulta marcada na agenda entre
-  aquele paciente e aquele profissional naquela clínica. Informar a data ao
-  criar o acompanhamento marca a consulta na agenda.
-- Quando a consulta passa e não há outra marcada, a barra de progresso fecha no
-  valor final. Os exercícios continuam liberando e a streak continua. O
-  profissional vê um aviso de que falta marcar a próxima.
+- A próxima consulta é a próxima consulta não cancelada da agenda **vinculada
+  a este acompanhamento**. A consulta é que aponta para o acompanhamento, e
+  opcionalmente: ver [agenda](agenda.md).
+- O acompanhamento não tem data de fim. Ele segue até ser finalizado
+  `[D:ENG-L1]`.
+- Quando a consulta passa e não há outra vinculada, os exercícios continuam
+  liberando e a streak continua. O profissional vê um aviso de que falta marcar
+  a próxima.
 
 ### Quem pode o quê
 
 `[R:ACO-Q4]` `[R:ACO-Q5]` `[R:ACO-Q10]`
 
-- O profissional cria acompanhamento para qualquer paciente com vínculo ativo na
-  clínica. Quem tem a permissão de acompanhamentos cria em nome de outro
-  profissional.
+- O profissional cria acompanhamento para qualquer paciente da clínica com
+  vínculo ativo ou sem conta, e para alguém novo, por nome e contato. Quem tem a
+  permissão de acompanhamentos cria em nome de outro profissional.
 - Um paciente pode ter vários acompanhamentos ativos, mas só um por profissional
   em cada clínica.
 - Quem tem a permissão de acompanhamentos pode passar um acompanhamento para
@@ -139,15 +167,15 @@ cliente só exibe, e mostra quanto falta para a liberação. `[R:ACO-P1]`
 
 | Entidade | Campos |
 |---|---|
-| Acompanhamento | clínica, paciente, profissional, nome, descrição, início, término, preço (opcional), situação |
+| Acompanhamento | clínica, paciente da clínica, profissional, nome, descrição, início, preço (opcional), situação, desde quando espera o pagamento (sem término: `[D:ENG-L1]`) |
 | Prescrição | acompanhamento, exercício, objetivo, minijogo, configuração de tempos (séries, repetições, tempos de ida e de volta, descanso entre séries, intervalo em dias), ativa desde |
 | Execução | prescrição, início, fim (hora do servidor), concluída |
 | Feedback | execução, nível de dificuldade (0 a 5), observação, quando, visto pelo profissional |
 
 ## Tempo real
 
-- Proposta de acompanhamento chega ao paciente; a resposta chega ao
-  profissional.
+- Acompanhamento novo chega ao paciente com conta; o convite aceito chega ao
+  profissional, e o acompanhamento que esperava o paciente anda.
 - Prescrição nova ou alterada chega ao paciente.
 - Execução e feedback chegam ao profissional.
 - O exercício volta a ficar disponível quando o intervalo termina.
@@ -160,11 +188,11 @@ Respondidas por mim em 10/10/2026, a pedido do Lucas. Valem até ele reclamar.
 
 | Id | Assunto | Decisão |
 |---|---|---|
-| ACO-Q3 | O paciente precisa aceitar o início? | Sim. O profissional propõe e o paciente aceita ou recusa. Segue a regra de que todo vínculo exige aprovação |
+| ACO-Q3 | O paciente precisa aceitar o início? | Revogada em 22/10/2026 pela ACO-L1: não precisa. A aprovação que conta é o aceite do convite da clínica |
 | ACO-Q4 | Mais de um acompanhamento ativo | Vários por paciente, mas um só por profissional em cada clínica |
 | ACO-Q5 | Quem vincula paciente a profissional | O próprio profissional. Quem tem a permissão de acompanhamentos faz em nome de outro |
 | ACO-Q6 | Feedback obrigatório para contar? | Não. A execução conta ao concluir o minijogo. O feedback é pedido em seguida e, se ficar pendente, é cobrado antes da próxima execução |
-| ACO-Q7 | Consulta passou e ninguém marcou outra | A barra fecha no valor final; exercícios e streak seguem; o profissional é avisado |
+| ACO-Q7 | Consulta passou e ninguém marcou outra | Exercícios e streak seguem; o profissional é avisado (a barra saiu em 21/10/2026) |
 | ACO-Q8 | Prescrição alterada no meio do período | Vale dali em diante; o passado não é recalculado |
 | ACO-Q9 | Compensar execução perdida | Não |
 | ACO-Q10 | Trocar o profissional | Sim, por quem tem a permissão de acompanhamentos, com registro no histórico e aviso ao paciente |
@@ -174,7 +202,8 @@ Respondidas por mim em 10/10/2026, a pedido do Lucas. Valem até ele reclamar.
 | ACO-Q14 | Execução abandonada | Não conta, e recomeça do início |
 | ACO-P1 | Quem decide o bloqueio | O servidor, pela última execução e pelo intervalo |
 | ACO-P2 | Qual relógio vale | O do servidor |
-| ACO-P3 | Situações do acompanhamento | Proposto, aguardando pagamento, ativo, finalizado, recusado, cancelado |
+| ACO-P3 | Situações do acompanhamento | Revista pela ACO-L1: aguardando o paciente, aguardando pagamento, ativo, finalizado, cancelado |
+| ACO-L1 | Acompanhamento sem aceite (Lucas, 22/10/2026) | O profissional cria com os exercícios; vale na hora para quem tem conta e espera o convite para quem não tem; com preço, fica travado até o pagamento |
 
 A limitação mais visível aqui é a ACO-Q12: o MVP não tem "três vezes ao dia". O
 profissional compensa com mais séries na mesma execução. O intervalo é guardado
@@ -184,8 +213,8 @@ como quantidade e unidade, então somar "horas" depois não muda o modelo.
 
 Cada critério tem um id, e o teste que o cobre cita esse id.
 
-- **ACO-A01** Um acompanhamento proposto não libera nenhum exercício antes do aceite do
-  paciente.
+- **ACO-A01** Um acompanhamento aguardando o paciente ou o pagamento não libera nenhum
+  exercício, e os exercícios cadastrados nele liberam no dia em que ele fica ativo.
 - **ACO-A02** Tentar executar um exercício antes de o intervalo passar é recusado pelo
   servidor, mesmo chamando a API direto.
 - **ACO-A03** Com intervalo de 1 dia, executar na segunda às 23h libera o exercício na terça
@@ -209,6 +238,13 @@ Cada critério tem um id, e o teste que o cobre cita esse id.
   mesma clínica é recusado.
 - **ACO-A15** Com o vínculo do paciente desativado, nenhum exercício libera e nenhuma perda
   é contada.
+- **ACO-A16** Criar um acompanhamento sem preço para um paciente com conta o deixa ativo na
+  hora, sem nenhum passo do paciente.
+- **ACO-A17** Criar um acompanhamento para alguém novo, com nome e telefone, cria o paciente
+  sem conta, deixa o acompanhamento aguardando o paciente e cria o convite; aceitar o
+  convite o deixa ativo (ou aguardando pagamento, com preço).
+- **ACO-A18** O acompanhamento é criado com os exercícios numa transação só: se um deles é
+  inválido, nada é criado.
 
 ## Situação no código
 

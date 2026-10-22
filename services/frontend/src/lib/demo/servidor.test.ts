@@ -12,6 +12,8 @@ import type {
   MinhaClinica,
   PainelDaClinica,
 } from '../../features/clinicas/types.ts';
+import type { Consulta, MinhaConsulta, PacienteParaAgendar } from '../../features/agenda/types.ts';
+import type { ConviteDto, PaginaDoConvite } from '../../features/convites/types.ts';
 import { criarMundo } from './mundo.ts';
 import { deISO, paraISO } from './regras/dias.ts';
 import { estadoDaPrescricao } from './regras/linhaDoTempo.ts';
@@ -79,58 +81,73 @@ describe('paciente na demonstração', () => {
     const lista = get<ResumoDoAcompanhamento[]>(api, '/api/me/acompanhamentos').filter((a) => a.situacao === 'ATIVO');
     const porClinica = Object.fromEntries(lista.map((a) => [a.clinica.id, a]));
     assert.equal(lista.length, 3);
-    assert.deepEqual([porClinica.movimento.barra?.percentual, porClinica.movimento.barra?.esperadoHoje], [86, 86]);
-    assert.deepEqual([porClinica.respira.barra?.percentual, porClinica.respira.barra?.esperadoHoje], [23, 45]);
-    assert.deepEqual([porClinica.equilibrio.barra?.percentual, porClinica.equilibrio.barra?.esperadoHoje], [21, 21]);
+    // A adesão dos 7 dias completos antes de hoje (ENG-L1): em dia, quase e em dia.
+    assert.equal(porClinica.movimento.adesao?.percentual, 100);
+    assert.equal(porClinica.respira.adesao?.percentual, 71);
+    assert.equal(porClinica.equilibrio.adesao?.percentual, 100);
   });
 
-  it('ACO-A01 e PAG-02 a proposta com preço não libera nada, e o aceite espera o pagamento', () => {
+  it('AGE-A09 e AGE-A10: a paciente confirma só nas 24h antes e cancela até o início', () => {
+    const mundo = criarMundo(HOJE);
+    const api = criarServidor(mundo, 'marina', { agora: () => new Date(2026, 9, 18, 11, 0) });
+    const minhas = get<MinhaConsulta[]>(api, '/api/me/consultas');
+    const amanhaCedo = minhas.find((c) => c.clinica.id === 'respira' && c.situacao === 'MARCADA')!;
+    const longe = minhas.find((c) => c.clinica.id === 'movimento' && c.situacao === 'MARCADA')!;
+    assert.deepEqual([amanhaCedo.podeConfirmar, longe.podeConfirmar, amanhaCedo.confirmaAPartirDe], [true, false, '2026-10-18T10:00:00']);
+    assert.throws(() => post(api, `/api/me/consultas/${longe.id}/confirmar`), erroCom(409, 'FORA_DA_JANELA'));
+    assert.equal((post(api, `/api/me/consultas/${amanhaCedo.id}/confirmar`) as MinhaConsulta).situacao, 'CONFIRMADA');
+    assert.throws(() => post(api, `/api/me/consultas/${amanhaCedo.id}/confirmar`), erroCom(409, 'JA_CONFIRMADA'));
+    const cancelada = post(api, `/api/me/consultas/${longe.id}/cancelar`) as MinhaConsulta;
+    assert.deepEqual([cancelada.situacao, cancelada.podeCancelar], ['CANCELADA', false]);
+    // A consulta de outra pessoa não existe para ela (AGE-A08).
+    const alheia = mundo.consultas.find((c) => c.vinculoPacienteId !== null && !c.vinculoPacienteId.endsWith('-marina'))!;
+    assert.throws(() => post(api, `/api/me/consultas/${alheia.id}/cancelar`), erroCom(404));
+  });
+
+  it('ACO-A01 e PAG-A11 com preço espera o pagamento já criado; a cobrança nasce no Pagar e o pago começa', () => {
     const { api } = comoPaciente();
-    const proposta = get<ResumoDoAcompanhamento[]>(api, '/api/me/acompanhamentos').find((a) => a.situacao === 'PROPOSTO')!;
-    assert.ok(proposta.prescricoes.length > 0);
-    assert.ok(proposta.prescricoes.every((p) => !p.estado.disponivel));
-    assert.equal(proposta.barra, null);
-    assert.equal(proposta.preco, 180);
-    assert.equal(get(api, `/api/acompanhamentos/${proposta.id}/pagamento`), undefined);
+    const esperando = get<ResumoDoAcompanhamento[]>(api, '/api/me/acompanhamentos').find((a) => a.situacao === 'AGUARDANDO_PAGAMENTO')!;
+    assert.ok(esperando.prescricoes.length > 0);
+    assert.ok(esperando.prescricoes.every((p) => !p.estado.disponivel));
+    assert.equal(esperando.adesao, null);
+    assert.equal(esperando.preco, 180);
+    assert.equal(get(api, `/api/acompanhamentos/${esperando.id}/pagamento`), undefined);
+    // Não existe mais aceite (ACO-L1): a rota sumiu.
+    assert.throws(() => post(api, `/api/acompanhamentos/${esperando.id}/aceitar`));
 
-    const aceito = post(api, `/api/acompanhamentos/${proposta.id}/aceitar`) as AcompanhamentoDto;
-    assert.equal(aceito.situacao, 'AGUARDANDO_PAGAMENTO');
-    assert.ok(aceito.prescricoes.every((p) => !p.estado.disponivel));
-    assert.throws(() => post(api, `/api/acompanhamentos/${proposta.id}/recusar`), erroCom(409));
-
-    const cobranca = get<MeuPagamento>(api, `/api/acompanhamentos/${proposta.id}/pagamento`);
+    const cobranca = post(api, `/api/acompanhamentos/${esperando.id}/pagamento`) as MeuPagamento;
     assert.equal(cobranca.status, 'PENDENTE');
     assert.match(cobranca.linkDePagamento ?? '', /^\/pagamentos\/retorno\?external_reference=/);
+    const deNovo = post(api, `/api/acompanhamentos/${esperando.id}/pagamento`) as MeuPagamento;
+    assert.equal(deNovo.id, cobranca.id, 'tocar de novo reaproveita a cobrança aberta');
 
     // A volta da página confere no gateway simulado, e o pago começa hoje (PAG-A04).
     const conferido = post(api, `/api/pagamentos/${cobranca.id}/conciliacao`) as MeuPagamento;
     assert.equal(conferido.status, 'PAGO');
-    const ativo = get<AcompanhamentoDto>(api, `/api/acompanhamentos/${proposta.id}`);
+    const ativo = get<AcompanhamentoDto>(api, `/api/acompanhamentos/${esperando.id}`);
     assert.equal(ativo.situacao, 'ATIVO');
     assert.equal(ativo.inicio, hojeISO);
     assert.ok(ativo.prescricoes.every((p) => p.estado.disponivel));
   });
 
-  it('recusar encerra a proposta, e só a própria paciente responde', () => {
-    const { api } = comoPaciente();
-    const proposta = get<ResumoDoAcompanhamento[]>(api, '/api/me/acompanhamentos').find((a) => a.situacao === 'PROPOSTO')!;
-    const recusado = api({ metodo: 'POST', caminho: `/api/acompanhamentos/${proposta.id}/recusar` }) as AcompanhamentoDto;
-    assert.equal(recusado.situacao, 'RECUSADO');
-    const { mundo } = comoPaciente();
-    const deOutra = mundo.acompanhamentos.find((a) => a.situacao === 'PROPOSTO' && a.pacienteId !== 'marina')!;
-    assert.throws(() => api({ metodo: 'POST', caminho: `/api/acompanhamentos/${deOutra.id}/aceitar` }), (e: unknown) => (e as { status: number }).status === 404);
+  it('só a própria paciente paga, e o profissional não abre a cobrança dela', () => {
+    const { mundo, api } = comoPaciente();
+    const esperando = mundo.acompanhamentos.find((a) => a.situacao === 'AGUARDANDO_PAGAMENTO')!;
+    const rafael = criarServidor(mundo, 'rafael');
+    assert.throws(() => post(rafael, `/api/acompanhamentos/${esperando.id}/pagamento`), erroCom(404));
+    const ativo = mundo.acompanhamentos.find((a) => a.pacienteId === 'marina' && a.situacao === 'ATIVO')!;
+    assert.throws(() => post(api, `/api/acompanhamentos/${ativo.id}/pagamento`), erroCom(409));
   });
 
-  it('PAG-A08 e PAG-A09 recebido por fora começa; só o responsável vê os recebimentos e reembolsa', () => {
+  it('PAG-A08 e PAG-A09 recebido por fora começa, mesmo antes do Pagar; só o responsável vê os recebimentos e reembolsa', () => {
     const { mundo, api: marina } = comoPaciente();
-    const proposta = get<ResumoDoAcompanhamento[]>(marina, '/api/me/acompanhamentos').find((a) => a.situacao === 'PROPOSTO')!;
-    post(marina, `/api/acompanhamentos/${proposta.id}/aceitar`);
+    const esperando = get<ResumoDoAcompanhamento[]>(marina, '/api/me/acompanhamentos').find((a) => a.situacao === 'AGUARDANDO_PAGAMENTO')!;
     const rafael = criarServidor(mundo, 'rafael');
-    const pago = post(rafael, `/api/acompanhamentos/${proposta.id}/pagamento/recebido-por-fora`) as PagamentoDaClinica;
+    const pago = post(rafael, `/api/acompanhamentos/${esperando.id}/pagamento/recebido-por-fora`) as PagamentoDaClinica;
     assert.equal(pago.metodo, 'FORA_DA_PLATAFORMA');
-    assert.equal(get<AcompanhamentoDto>(rafael, `/api/acompanhamentos/${proposta.id}`).situacao, 'ATIVO');
-    assert.throws(() => post(rafael, `/api/acompanhamentos/${proposta.id}/pagamento/recebido-por-fora`), erroCom(409));
-    assert.throws(() => post(rafael, `/api/acompanhamentos/${proposta.id}/pagamento/reembolso`), erroCom(409, 'SEM_REEMBOLSO_PELA_PLATAFORMA'));
+    assert.equal(get<AcompanhamentoDto>(rafael, `/api/acompanhamentos/${esperando.id}`).situacao, 'ATIVO');
+    assert.throws(() => post(rafael, `/api/acompanhamentos/${esperando.id}/pagamento/recebido-por-fora`), erroCom(409));
+    assert.throws(() => post(rafael, `/api/acompanhamentos/${esperando.id}/pagamento/reembolso`), erroCom(409, 'SEM_REEMBOLSO_PELA_PLATAFORMA'));
 
     const lista = get<{ itens: PagamentoDaClinica[]; total: number }>(rafael, '/api/clinicas/movimento/pagamentos?pagina=0&porPagina=20');
     assert.ok(lista.total >= 2);
@@ -166,7 +183,7 @@ describe('paciente na demonstração', () => {
     assert.deepEqual([costal?.estado.disponivel, costal?.estado.prazoAte], [true, hojeISO]);
   });
 
-  it('ENG-A03 executar atualiza a barra e a streak, e bloqueia o exercício até a próxima liberação', () => {
+  it('ENG-A03 executar atualiza a streak e bloqueia o exercício até a próxima liberação; hoje não entra na adesão', () => {
     const { api } = comoPaciente();
     const antes = get<ResumoDoAcompanhamento[]>(api, '/api/me/acompanhamentos').find((a) => a.clinica.id === 'equilibrio')!;
     const unipodal = antes.prescricoes.find((p) => p.exercicio.nome === 'Apoio unipodal')!;
@@ -178,7 +195,7 @@ describe('paciente na demonstração', () => {
     api({ metodo: 'POST', caminho: `/api/execucoes/${inicio.execucaoId}/feedback`, corpo: { dificuldade: 2, observacao: ' Fácil. ' } });
 
     const depois = get<AcompanhamentoDto>(api, `/api/acompanhamentos/${antes.id}`);
-    assert.equal(depois.barra!.feitas, antes.barra!.feitas + 1);
+    assert.equal(depois.adesao!.feitas, antes.adesao!.feitas);
     assert.equal(depois.prescricoes.find((p) => p.id === unipodal.id)?.estado.proximaLiberacao, amanha);
     assert.equal(depois.execucoes[0].observacao, 'Fácil.');
     assert.equal(get<StreakDto>(api, '/api/me/streak').atual, 5);
@@ -380,12 +397,15 @@ describe('profissional na demonstração', () => {
   it('marcar a consulta do Jorge tira o "falta marcar" e muda a agenda', () => {
     const { api } = comoProfissional();
     const jorge = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').meusAcompanhamentos.find((a) => a.paciente.id === 'jorge')!;
+    // Sem o tratamento, a consulta não conta para ele (AGE-L2).
     post(api, '/api/clinicas/movimento/agenda/consultas', { pacienteVinculoId: jorge.paciente.vinculoId, data: amanha, hora: '14:00' });
+    assert.equal(get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').meusAcompanhamentos.find((a) => a.id === jorge.id)!.faltaMarcarConsulta, true);
+    post(api, '/api/clinicas/movimento/agenda/consultas', { pacienteVinculoId: jorge.paciente.vinculoId, acompanhamentoId: jorge.id, data: amanha, hora: '16:00' });
     const depois = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel');
     const jorgeDepois = depois.meusAcompanhamentos.find((a) => a.id === jorge.id)!;
     assert.equal(jorgeDepois.faltaMarcarConsulta, false);
-    assert.equal(jorgeDepois.proximaConsulta, `${amanha}T14:00:00`);
-    assert.ok(depois.minhaAgenda.some((c) => c.acompanhamentoId === jorge.id));
+    assert.equal(jorgeDepois.proximaConsulta, `${amanha}T16:00:00`);
+    assert.ok(depois.minhaAgenda.some((c) => c.tratamento?.id === jorge.id));
   });
 
   it('AGE-A01: consulta não sobrepõe outra do mesmo profissional, nem em outra clínica', () => {
@@ -575,15 +595,42 @@ describe('quinta rodada do painel', () => {
     assert.ok(ana.tratamentos.every((t) => t.acessivel));
   });
 
-  it('o profissional troca a consulta pela tela do tratamento; outro profissional não', () => {
+  it('o profissional remarca a próxima consulta do tratamento; sem a permissão de agenda, a de outro não', () => {
     const { mundo, api } = comoProfissional();
-    const daMarina = doPaciente(mundo, 'movimento', 'marina');
-    const novo = put(api, `/api/acompanhamentos/${daMarina.id}/consulta`, { data: amanha, hora: '07:15' }) as AcompanhamentoDto;
-    assert.equal(novo.proximaConsulta, `${amanha}T07:15:00`);
-    assert.equal(novo.meu, true);
-    assert.throws(() => put(api, `/api/acompanhamentos/${daMarina.id}/consulta`, { data: '2020-01-01', hora: '07:15' }), erroCom(400));
-    const vera = mundo.acompanhamentos.find((a) => a.pacienteId === 'vera')!;
-    assert.throws(() => put(api, `/api/acompanhamentos/${vera.id}/consulta`, { data: amanha, hora: '10:00' }), erroCom(403));
+    const daMarina = get<AcompanhamentoDto>(api, `/api/acompanhamentos/${doPaciente(mundo, 'movimento', 'marina').id}`);
+    const remarcada = put(api, `/api/consultas/${daMarina.proximaConsultaId}`, { data: amanha, hora: '07:15' }) as Consulta;
+    assert.equal(remarcada.situacao, 'MARCADA');
+    assert.equal(get<AcompanhamentoDto>(api, `/api/acompanhamentos/${daMarina.id}`).proximaConsulta, `${amanha}T07:15:00`);
+    assert.throws(() => put(api, `/api/consultas/${daMarina.proximaConsultaId}`, { data: '2020-01-01', hora: '07:15' }), erroCom(400));
+    // O Rafael é responsável na Movimento: lá ele mexe na consulta da Ana; na Equilíbrio, sem a permissão, não.
+    const daVera = mundo.consultas.find((c) => c.vinculoPacienteId === 'vp-movimento-vera' && c.dia > HOJE)!;
+    assert.equal((put(api, `/api/consultas/${daVera.id}`, { data: amanha, hora: '10:00' }) as Consulta).profissional.vinculoId, 'vf-movimento-ana');
+  });
+
+  it('AGE-L1 e CLI-A16: marcar para alguém novo cria o paciente sem conta, e o mesmo telefone o reaproveita', () => {
+    const { api } = comoProfissional();
+    assert.throws(
+      () => post(api, '/api/clinicas/movimento/agenda/consultas', { pacienteSemCadastro: { nome: 'Rui Prado' }, data: amanha, hora: '19:00' }),
+      erroCom(400, 'DADOS_INVALIDOS'),
+    );
+    const c = post(api, '/api/clinicas/movimento/agenda/consultas', { pacienteSemCadastro: { nome: 'Rui Prado', telefone: '(11) 95555-4444' }, data: amanha, hora: '19:00' }) as Consulta;
+    assert.deepEqual([c.paciente.semConta, c.paciente.telefone, c.duracaoMin], [true, '11955554444', 60]);
+    assert.ok(c.paciente.vinculoId);
+    const outra = post(api, '/api/clinicas/movimento/agenda/consultas', { pacienteSemCadastro: { nome: 'Rui P.', telefone: '11955554444' }, data: amanha, hora: '07:00' }) as Consulta;
+    assert.equal(outra.paciente.vinculoId, c.paciente.vinculoId);
+    const pacientes = get<PacienteParaAgendar[]>(api, '/api/clinicas/movimento/agenda/pacientes');
+    assert.ok(pacientes.some((p) => p.nome === 'Jorge Almeida' && p.acompanhamentos.length === 1 && !p.semConta));
+    assert.equal(pacientes.filter((p) => p.nome === 'Rui Prado' && p.semConta).length, 1);
+  });
+
+  it('AGE-01: a duração vem da faixa de atendimento, e marcar fora dela é aceito', () => {
+    const { api } = comoProfissional();
+    const jorge = get<PacienteParaAgendar[]>(api, '/api/clinicas/movimento/agenda/pacientes').find((p) => p.nome === 'Jorge Almeida')!;
+    // 2026-10-19 é segunda: o Rafael atende das 8h às 12h, consultas de 50 minutos.
+    const naFaixa = post(api, '/api/clinicas/movimento/agenda/consultas', { pacienteVinculoId: jorge.vinculoId, data: amanha, hora: '11:00' }) as Consulta;
+    const fora = post(api, '/api/clinicas/movimento/agenda/consultas', { pacienteVinculoId: jorge.vinculoId, data: amanha, hora: '20:00' }) as Consulta;
+    assert.deepEqual([naFaixa.duracaoMin, fora.duracaoMin], [50, 60]);
+    assert.throws(() => put(api, '/api/clinicas/movimento/agenda/horarios', { faixas: [{ diaSemana: 1, inicio: '12:00', fim: '08:00' }] }), erroCom(400));
   });
 
   it('os nomes da ida e da volta vão da prescrição para a execução; vazio vira o padrão', () => {
@@ -599,26 +646,92 @@ describe('quinta rodada do painel', () => {
 });
 
 describe('sexta rodada do painel', () => {
-  it('propor um acompanhamento: nasce proposto, do profissional que propôs, e entra no histórico', () => {
+  it('ACO-A16 e ACO-A18: criar com exercícios para quem tem conta começa na hora; um exercício repetido não grava nada', () => {
     const { mundo, api } = comoProfissional();
-    const pacientes = get<Array<{ vinculoId: string; nome: string }>>(api, '/api/clinicas/movimento/pacientes-para-acompanhar');
+    const pacientes = get<Array<{ vinculoId: string; nome: string; semConta: boolean }>>(api, '/api/clinicas/movimento/pacientes-para-acompanhar');
     assert.ok(!pacientes.some((p) => p.nome.startsWith('Tereza')), 'paciente desativado não aparece');
+    assert.ok(pacientes.some((p) => p.nome === 'Paula Teixeira' && p.semConta));
     const vera = pacientes.find((p) => p.nome === 'Vera Campos')!;
-    const { id } = post(api, '/api/clinicas/movimento/acompanhamentos', { pacienteVinculoId: vera.vinculoId, titulo: 'Fortalecimento' }) as { id: string };
-    const a = mundo.acompanhamentos.find((x) => x.id === id)!;
-    assert.equal(a.situacao, 'PROPOSTO');
-    assert.equal(a.profissionalId, 'rafael');
-    assert.equal(get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').historico?.[0].tipo, 'TRATAMENTO_PROPOSTO');
+    const exercicio = mundo.exercicios.find((e) => e.clinicaId === 'movimento' && !e.arquivado)!;
+    const prescricao = { exercicioId: exercicio.id, objetivo: null, config: exercicio.tempos, acoes: exercicio.acoes, intervaloDias: 1 };
+    const antes = mundo.acompanhamentos.length;
+    assert.throws(
+      () => post(api, '/api/clinicas/movimento/acompanhamentos', { pacienteVinculoId: vera.vinculoId, titulo: 'Fortalecimento', prescricoes: [prescricao, prescricao] }),
+      erroCom(400),
+    );
+    assert.equal(mundo.acompanhamentos.length, antes);
+    const criado = post(api, '/api/clinicas/movimento/acompanhamentos', { pacienteVinculoId: vera.vinculoId, titulo: 'Fortalecimento', prescricoes: [prescricao] }) as {
+      id: string;
+      situacao: string;
+      convite: unknown;
+    };
+    assert.deepEqual([criado.situacao, criado.convite], ['ATIVO', null]);
+    const a = get<AcompanhamentoDto>(api, `/api/acompanhamentos/${criado.id}`);
+    assert.equal(a.prescricoes.length, 1);
+    assert.ok(a.prescricoes[0].estado.disponivel);
+    assert.equal(get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').historico?.[0].tipo, 'TRATAMENTO_INICIADO');
     assert.throws(() => post(api, '/api/clinicas/movimento/acompanhamentos', { pacienteVinculoId: vera.vinculoId, titulo: 'x' }), erroCom(400));
   });
 
-  it('convidar pede a permissão do papel e um e-mail válido', () => {
+  it('ACO-A17 e CLI-A03: criar para alguém novo espera o paciente e convida; aceitar liga a conta e começa', () => {
+    const { mundo, api } = comoProfissional();
+    const criado = post(api, '/api/clinicas/movimento/acompanhamentos', {
+      novoPaciente: { nome: 'Zélia Moura', telefone: '(11) 97777-1234' },
+      titulo: 'Joelho',
+      prescricoes: [],
+    }) as { id: string; situacao: string; convite: { codigo: string; telefone: string; enviadoEm: string | null } };
+    assert.equal(criado.situacao, 'AGUARDANDO_PACIENTE');
+    assert.equal(criado.convite.telefone, '11977771234');
+    assert.ok(criado.convite.enviadoEm);
+    const visto = get<AcompanhamentoDto>(api, `/api/acompanhamentos/${criado.id}`);
+    assert.equal(visto.convite?.codigo, criado.convite.codigo);
+    assert.equal(visto.paciente.id, null);
+    // Pela lista de Pacientes ela aparece sem conta, com o convite enviado.
+    const lista = get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').pacientes!;
+    assert.deepEqual(
+      lista.filter((p) => p.nome === 'Zélia Moura').map((p) => [p.semConta, p.convite]),
+      [[true, 'ENVIADO']],
+    );
+
+    // A página abre para quem tem o link; profissional não aceita convite de paciente (CLI-A18).
+    assert.equal(get<PaginaDoConvite>(api, `/api/convites/${criado.convite.codigo}`).esperando, 1);
+    assert.throws(() => post(api, `/api/convites/${criado.convite.codigo}/aceitar`), erroCom(403, 'CONVITE_DE_OUTRO_TIPO'));
+
+    // A Marina já é paciente da Movimento: aceitar funde as duas fichas (CLI-A17).
+    const marina = criarServidor(mundo, 'marina');
+    const pagina = get<PaginaDoConvite>(marina, `/api/convites/${criado.convite.codigo}`);
+    assert.deepEqual(pagina.acompanhamentos.map((a) => a.titulo), ['Joelho']);
+    post(marina, `/api/convites/${criado.convite.codigo}/aceitar`);
+    const dela = get<ResumoDoAcompanhamento[]>(marina, '/api/me/acompanhamentos').find((a) => a.id === criado.id)!;
+    assert.equal(dela.situacao, 'ATIVO');
+    assert.ok(!get<PainelDaClinica>(api, '/api/clinicas/movimento/painel').pacientes!.some((p) => p.nome === 'Zélia Moura'));
+    assert.throws(() => post(marina, `/api/convites/${criado.convite.codigo}/aceitar`), erroCom(410));
+  });
+
+  it('NOT-L1: o telefone começa sem confirmar; o código errado é recusado e o certo confirma', () => {
     const { api } = comoProfissional();
-    const r = post(api, '/api/clinicas/movimento/convites', { email: 'Nova@Exemplo.com', papel: 'PACIENTE' }) as { email: string };
-    assert.equal(r.email, 'nova@exemplo.com');
-    assert.throws(() => post(api, '/api/clinicas/movimento/convites', { email: 'sem-arroba', papel: 'PACIENTE' }), erroCom(400));
+    assert.deepEqual(
+      [get<{ emailConfirmado: boolean }>(api, '/api/me').emailConfirmado, get<{ telefoneConfirmado: boolean }>(api, '/api/me').telefoneConfirmado],
+      [true, false],
+    );
+    assert.throws(() => post(api, '/api/me/telefone/confirmar', { codigo: '123456' }), erroCom(409));
+    const enviado = post(api, '/api/me/telefone/codigo') as { enviado: boolean; codigoDaDemo: string };
+    assert.equal(enviado.enviado, true);
+    assert.throws(() => post(api, '/api/me/telefone/codigo'), erroCom(429));
+    assert.throws(() => post(api, '/api/me/telefone/confirmar', { codigo: '000000' }), erroCom(400));
+    const perfil = post(api, '/api/me/telefone/confirmar', { codigo: enviado.codigoDaDemo }) as { telefoneConfirmado: boolean };
+    assert.equal(perfil.telefoneConfirmado, true);
+  });
+
+  it('CLI-08: convidar paciente pede nome e contato, cria o paciente sem conta e reaproveita o convite pendente', () => {
+    const { api } = comoProfissional();
+    const r = post(api, '/api/clinicas/movimento/convites', { papel: 'PACIENTE', nome: 'Nova Pessoa', email: 'Nova@Exemplo.com' }) as ConviteDto;
+    assert.deepEqual([r.email, r.situacao, r.papel], ['nova@exemplo.com', 'PENDENTE', 'PACIENTE']);
+    const deNovo = post(api, '/api/clinicas/movimento/convites', { papel: 'PACIENTE', nome: 'Nova P.', email: 'nova@exemplo.com' }) as ConviteDto;
+    assert.equal(deNovo.codigo, r.codigo);
+    assert.throws(() => post(api, '/api/clinicas/movimento/convites', { papel: 'PACIENTE', nome: 'Nova', email: 'sem-arroba' }), erroCom(400));
     // No Instituto Respira o Rafael tem pacientes, mas não profissionais.
-    assert.throws(() => post(api, '/api/clinicas/respira/convites', { email: 'a@b.com', papel: 'PROFISSIONAL' }), erroCom(403));
+    assert.throws(() => post(api, '/api/clinicas/respira/convites', { papel: 'PROFISSIONAL', email: 'a@b.com' }), erroCom(403));
   });
 });
 

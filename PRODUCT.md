@@ -14,17 +14,17 @@ web
 
 ## Product Purpose
 
-Levar o tratamento de fisioterapia para dentro de casa sem perder o acompanhamento. A clínica sabe, a cada execução e sem esperar a próxima consulta, se o paciente fez o exercício e como se sentiu; o paciente tem um motivo para fazer todo dia. Sucesso é adesão real ao tratamento, visível para os dois lados.
+O CRM da clínica de fisioterapia: agenda, pacientes, equipe e tratamentos num lugar só, levando o tratamento para dentro de casa sem perder o acompanhamento. A clínica sabe, a cada execução e sem esperar a próxima consulta, se o paciente fez o exercício e como se sentiu; o paciente tem um motivo para fazer todo dia. Sucesso é adesão real ao tratamento, visível para os dois lados.
 
 ## Positioning
 
-O exercício prescrito vira um minijogo que conduz o ritmo (ida, volta, séries e descanso) nos tempos que o profissional definiu, e cada execução volta para a clínica com dificuldade e observação. O ritmo do jogo é a própria prescrição; não é gamificação colada por cima.
+CRM para clínicas de fisioterapia (decisão do Lucas, 21/10/2026). O diferencial dentro do CRM: O exercício prescrito vira um minijogo que conduz o ritmo (ida, volta, séries e descanso) nos tempos que o profissional definiu, e cada execução volta para a clínica com dificuldade e observação. O ritmo do jogo é a própria prescrição; não é gamificação colada por cima.
 
 ## Operating Context
 
 - Multiclínica dos dois lados: um profissional atua em várias clínicas com permissões diferentes em cada uma, e um paciente pode ter acompanhamentos ativos em várias clínicas ao mesmo tempo.
 - Dentro da clínica, o cargo é um conjunto de permissões (dono, exercícios, pacientes, profissionais, clínica, acompanhamentos, agenda).
-- A barra de progresso vai até a próxima consulta marcada na agenda; a streak é uma só por paciente, para todas as clínicas.
+- O acompanhamento não tem data de fim; o "em dia" é a adesão dos últimos 7 dias. A consulta mora na agenda e aponta, se quiser, para um acompanhamento; a streak é uma só por paciente, para todas as clínicas.
 - Modo seguro do profissional, para quando outra pessoa pode ver a tela.
 
 ## Capabilities and Constraints

@@ -145,6 +145,8 @@
 }
 
 .pontoDificuldade {
+  /* Sem isto, num espaço apertado os pontos encolhem e a nota invade o texto ao lado. */
+  flex: none;
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;

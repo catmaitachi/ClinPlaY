@@ -47,18 +47,21 @@ do contrato; quem pede decide o que vem.
 5. **No histórico, quem agiu pode não ter vínculo de equipe**: "Mercado Pago confirmou o
    pagamento de R$ 150,00, e começou Joelho" e "ClinPlaY cancelou, por falta de pagamento
    em 7 dias, Joelho" (`HistoricoService.registrarSemEquipe`). A cobrança criada não gera
-   evento próprio: o aceite do paciente já entra ("aceitou e vai pagar").
+   evento próprio.
 6. **Pago ou recebido por fora, o acompanhamento começa no dia do pagamento**
    (`Acompanhamento.ativar`): é dali que o intervalo dos exercícios conta.
 
 ## O ciclo
 
+Revisto em 22/10/2026 (ACO-L1): não há mais proposta nem aceite (ver `convites.md`).
+
 | Acompanhamento | Pagamento | Como chega lá |
 |---|---|---|
-| `PROPOSTO` | (nenhum) | o profissional cria; com preço, só se a clínica tem conta conectada (PAG-A02) |
-| `RECUSADO` | (nenhum) | o paciente recusa |
-| `ATIVO` | (nenhum) | o paciente aceita sem preço (PAG-A01) |
-| `AGUARDANDO_PAGAMENTO` | `PENDENTE` | o paciente aceita com preço; a cobrança nasce na MESMA transação do aceite |
+| `AGUARDANDO_PACIENTE` | (nenhum) | criado para quem não tem conta; anda quando o convite é aceito |
+| `ATIVO` | (nenhum) | criado sem preço para quem tem conta, ou convite aceito sem preço (PAG-A01) |
+| `AGUARDANDO_PAGAMENTO` | (nenhum) | criado com preço para quem tem conta, ou convite aceito com preço; `aguardando_desde` marca o começo dos 7 dias; com preço, só se a clínica tem conta conectada (PAG-A02) |
+| `AGUARDANDO_PAGAMENTO` | `PENDENTE` | o paciente tocou em "Pagar" (`POST /api/acompanhamentos/{id}/pagamento`, PAG-A11): a cobrança nasce aqui, com o prazo contado da espera; tocar de novo devolve a mesma |
+| `CANCELADO` | (nenhum) | 7 dias de espera sem cobrança aberta (`cancelarEsperaVencida`, no mesmo expirador) |
 | `ATIVO` | `PAGO` | o Mercado Pago confirma (PAG-A04), ou o profissional marca "recebido por fora" (PAG-A08) |
 | `CANCELADO` | `EXPIRADO` | 7 dias sem pagamento (PAG-A07), pelo `ExpiradorDeCobrancas` de hora em hora |
 | `FINALIZADO` | `REEMBOLSADO` | o responsável reembolsa e o Mercado Pago confirma (PAG-A10) |
@@ -137,7 +140,7 @@ O paciente pagou, a tela disse que não, e ele pagou DE NOVO. Duas causas, as du
    `MERCADOPAGO_CLIENT_ID` e `MERCADOPAGO_CLIENT_SECRET` (das "Credenciais de produção" da
    aplicação; nunca o Access Token de uma conta), `MERCADOPAGO_REDIRECT_URI`,
    `MERCADOPAGO_TESTE=true` e `PAGAMENTOS_CHAVE_CIFRA` (`openssl rand -base64 32`).
-5. No ClinPlaY: o dono conecta a conta em Recebimentos (menu do painel) entrando com a conta
+5. No ClinPlaY: o dono conecta a conta em Pagamentos (menu do painel) entrando com a conta
    **vendedor**; o profissional propõe um acompanhamento com valor; o paciente aceita e paga
    entrando com a conta **comprador**. Use duas janelas (uma anônima), senão o login do
    Mercado Pago de uma conta atropela o da outra.
@@ -150,17 +153,18 @@ para `features/pagamentos` (`rotulos.ts` com o teste, `usePagamentoAoVivo`).
 
 | Quem | Onde | O quê |
 |---|---|---|
-| Profissional | `NovoAcompanhamento` | "Preço (opcional)" em `CampoNumerico` R$, só quando a clínica tem conta conectada; sem conta, uma frase diz que o responsável conecta em Recebimentos |
+| Profissional | `NovoAcompanhamento` | "Preço (opcional)" em `CampoNumerico` R$, só quando a clínica tem conta conectada; sem conta, uma frase diz que o responsável conecta em Pagamentos |
 | Profissional | acompanhamento no painel (`PagamentoNoPainel`) | situação (`EtiquetaDoPagamento`), valor, prazo ou quando foi pago, como; "Recebi por fora" e, para o responsável, "Reembolsar", as duas confirmando em `Dialogo` (dinheiro merece um segundo ato) |
 | Paciente | resposta à proposta | o preço na frase; o botão vira "Aceitar" quando há preço |
 | Paciente | acompanhamento (`PagamentoDoPaciente`) | "Falta pagar R$ X", o prazo, "Pagar" (a tecla 3D, sozinha) e "Já paguei" (link, que só pede a conferência); depois, o comprovante, o reembolso ou o prazo vencido |
 | Paciente | início | o que espera pagamento entra em "Aguardando você", com o cartão dizendo "Falta pagar" |
 | Paciente | `/pagamentos/retorno` | a volta do Checkout Pro: confere UMA vez (a `ref` trava o StrictMode) e leva ao acompanhamento |
-| Responsável | item **Recebimentos** (`receipt_long`, só com o cargo de responsável) | conta conectada no molde dos detalhes (ficha com a conta mascarada, desde quando e o ambiente), "Trocar de conta" e "Desconectar" (com `Dialogo`); sem conta, "Conectar Mercado Pago" é a tecla 3D; a lista dos pagamentos em linhas, com a situação e o valor, e `Paginacao` |
-| Responsável | `/mercadopago/retorno` | a volta do OAuth: envia `codigo` e `estado` UMA vez e leva a Recebimentos com o aviso |
+| Responsável | item **Pagamentos** (`payments`, a cédula; antes "Recebimentos", só com o cargo de responsável) | conta conectada no molde dos detalhes (ficha com a conta mascarada, desde quando e o ambiente), "Trocar de conta" e "Desconectar" (com `Dialogo`); sem conta, "Conectar Mercado Pago" é a tecla 3D; a lista é uma TABELA (paciente, data, situação, valor) com busca e filtro de situação no console (valem para a página carregada) e `Paginacao`; a conta, "Trocar de conta" e "Desconectar" ficam num pop-up do botão "Conta" (pedido do Lucas, 21/10/2026) |
+| Responsável | `/mercadopago/retorno` | a volta do OAuth: envia `codigo` e `estado` UMA vez e leva a Pagamentos com o aviso |
 
-- **"Pagamentos" continua sendo a folha.** O que os pacientes pagaram é "Recebimentos" no
-  menu e na tela, para as duas coisas não se confundirem (decisão do Lucas, 20/10/2026).
+- **Nomes do menu (21/10/2026, pedido do Lucas).** O que os pacientes pagaram é "Pagamentos"
+  (ícone `payments`, a cédula); a folha passou a ser "Financeiro" (`account_balance`, o banco),
+  e Contratos ganhou o selo (`verified`). A página usa `BarraDaAba`, como as outras abas.
 - **Só o pagamento é relido a cada 15 segundos**, nunca o acompanhamento inteiro: quando a
   situação do pagamento muda (o Mercado Pago confirmou, a cobrança venceu), a tela relê o
   acompanhamento uma vez, por efeito, e os exercícios liberados aparecem.

@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { Simbolo } from '../Simbolo/Simbolo';
 import styles from './LineChart.module.css';
 
 export type PontoDaLinha = {
@@ -23,11 +24,16 @@ type LineChartProps = {
   marcas?: readonly number[];
   /** Como o valor aparece ("62%"); o leitor de tela lê o mesmo texto. */
   formatar?: (valor: number) => string;
+  /** O que dizer quando nenhum ponto tem valor: o título do aviso que fica dentro da moldura do gráfico. */
   vazio?: string;
+  /** Por que não há dado, ou quando passa a haver: a segunda linha do aviso. Sem ela, só o título. */
+  vazioDica?: string;
   /** Mais baixo e com menos rótulos, para caber ao lado de outros dados. */
   compacto?: boolean;
   /** Estica na altura do contêiner (que precisa ter altura): o gráfico ao lado de um bloco de texto, da altura dele. */
   preencher?: boolean;
+  /** `perigo` pinta a série de vermelho: o número que está mal, e não só mais um. */
+  tom?: 'perigo';
   className?: string;
 };
 
@@ -46,11 +52,16 @@ const MARGEM = 5;
  * Valor ausente interrompe a linha: uma semana sem feedback não é dificuldade
  * zero, e ligar os vizinhos inventaria um caminho que ninguém percorreu.
  *
+ * Sem nenhum valor, o gráfico NÃO some numa frase: a moldura fica (a régua, as
+ * semanas embaixo, a altura) e o aviso entra dentro dela. Uma frase solta não
+ * reserva o lugar, e a célula pulava de 1,5rem para 9rem quando o dado chegava (a
+ * mesma regra do carregamento, em "Carregamento tem a forma do que vem"). A linha
+ * nunca é desenhada, nem pontilhada: um traço de enfeite lê como zero.
+ *
  * Sem biblioteca, pelo mesmo motivo do `BarChart`.
  */
-export function LineChart({ pontos, rotulo, maximo, minimo = 0, marcas = [], formatar = String, vazio = 'Nada a medir ainda.', compacto, preencher, className }: LineChartProps) {
-  if (pontos.every((p) => p.valor === null)) return <p className={styles.vazio}>{vazio}</p>;
-
+export function LineChart({ pontos, rotulo, maximo, minimo = 0, marcas = [], formatar = String, vazio = 'Nada a medir ainda.', vazioDica, compacto, preencher, tom, className }: LineChartProps) {
+  const semDado = pontos.every((p) => p.valor === null);
   const n = pontos.length;
   const x = (i: number) => (n === 1 ? 50 : MARGEM + (i * (100 - 2 * MARGEM)) / (n - 1));
   const y = (v: number) => (Math.min(Math.max(v, minimo), maximo) - minimo) / (maximo - minimo || 1) * 100;
@@ -67,7 +78,7 @@ export function LineChart({ pontos, rotulo, maximo, minimo = 0, marcas = [], for
   const todosOsRotulos = !compacto || n <= 5;
 
   return (
-    <div className={[styles.area, className].filter(Boolean).join(' ')} data-compacto={compacto || undefined} data-preencher={preencher || undefined}>
+    <div className={[styles.area, className].filter(Boolean).join(' ')} data-compacto={compacto || undefined} data-preencher={preencher || undefined} data-vazio={semDado || undefined} data-tom={tom}>
       <div className={styles.plot}>
         <div className={styles.grade} aria-hidden="true">
           {marcas.map((m) => (
@@ -90,33 +101,47 @@ export function LineChart({ pontos, rotulo, maximo, minimo = 0, marcas = [], for
           ))}
         </svg>
 
-        <ul className={styles.pontos} aria-label={rotulo}>
-          {pontos.map((p, i) => {
-            const rotuloVisivel = todosOsRotulos || i === 0 || i === n - 1;
-            const valorVisivel = !compacto || i === ultimoComValor;
-            return (
-              <li
-                key={p.id}
-                className={styles.ponto}
-                style={{ '--x': x(i), '--y': p.valor === null ? 0 : y(p.valor) } as CSSProperties}
-                data-ultimo={i === ultimoComValor || undefined}
-              >
-                {p.descricao && <span className="sr-only">{p.descricao}: </span>}
-                {p.valor === null ? (
-                  <span className="sr-only">sem dado</span>
-                ) : (
-                  <>
-                    <span className={styles.marcador} aria-hidden="true" />
-                    <span className={valorVisivel ? styles.valor : 'sr-only'}>{formatar(p.valor)}</span>
-                  </>
-                )}
-                <span className={rotuloVisivel ? styles.rotulo : 'sr-only'} aria-hidden={p.descricao ? 'true' : undefined}>
-                  {p.rotulo}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        {semDado && (
+          <div className={styles.semDado}>
+            <Simbolo nome="monitoring" tamanho={1.6} className={styles.semDadoIcone} />
+            <p className={styles.semDadoTexto}>
+              <strong className={styles.semDadoTitulo}>{vazio}</strong>
+              {vazioDica && <span className={styles.semDadoDica}>{vazioDica}</span>}
+            </p>
+          </div>
+        )}
+
+        {n > 0 && (
+          <ul className={styles.pontos} aria-label={rotulo}>
+            {pontos.map((p, i) => {
+              const rotuloVisivel = todosOsRotulos || i === 0 || i === n - 1;
+              const valorVisivel = !compacto || i === ultimoComValor;
+              return (
+                <li
+                  key={p.id}
+                  className={styles.ponto}
+                  style={{ '--x': x(i), '--y': p.valor === null ? 0 : y(p.valor) } as CSSProperties}
+                  data-ultimo={i === ultimoComValor || undefined}
+                  // Muitos pontos: os alternados podem esconder o rótulo quando o gráfico estreita (CSS).
+                  data-alterna={(n > 6 && (i % 2 === 1 || i === n - 2) && i !== n - 1) || undefined}
+                >
+                  {p.descricao && <span className="sr-only">{p.descricao}: </span>}
+                  {p.valor === null ? (
+                    <span className="sr-only">sem dado</span>
+                  ) : (
+                    <>
+                      <span className={styles.marcador} aria-hidden="true" />
+                      <span className={valorVisivel ? styles.valor : 'sr-only'}>{formatar(p.valor)}</span>
+                    </>
+                  )}
+                  <span className={rotuloVisivel ? styles.rotulo : 'sr-only'} aria-hidden={p.descricao ? 'true' : undefined}>
+                    {p.rotulo}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </div>
   );

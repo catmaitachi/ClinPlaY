@@ -1,0 +1,1 @@
+export { ConsultaDoPaciente } from './ConsultaDoPaciente';

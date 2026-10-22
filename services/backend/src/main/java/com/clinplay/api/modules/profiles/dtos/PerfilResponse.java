@@ -36,7 +36,10 @@ public record PerfilResponse(
         PreferenciasDto preferencias,
         DadosProfissionaisResponse dadosProfissionais,
         /* Só do profissional (IDE-18); ausente para o paciente, como na demo. */
-        Boolean modoSeguro) {
+        Boolean modoSeguro,
+        /* Notificação só sai por contato confirmado (NOT-L1). */
+        boolean emailConfirmado,
+        boolean telefoneConfirmado) {
 
     /** Presente apenas quando o usuário é fisioterapeuta. */
     public record DadosProfissionaisResponse(
@@ -60,7 +63,9 @@ public record PerfilResponse(
                 usuario.getExclusaoPrevistaEm(),
                 PreferenciasDto.de(usuario.getPreferencias()),
                 usuario instanceof Fisioterapeuta fisio ? dadosDe(fisio) : null,
-                usuario instanceof Fisioterapeuta fisio ? fisio.isModoSeguro() : null);
+                usuario instanceof Fisioterapeuta fisio ? fisio.isModoSeguro() : null,
+                usuario.getEmailConfirmadoEm() != null,
+                usuario.getTelefoneConfirmadoEm() != null);
     }
 
     private static DadosProfissionaisResponse dadosDe(Fisioterapeuta fisio) {

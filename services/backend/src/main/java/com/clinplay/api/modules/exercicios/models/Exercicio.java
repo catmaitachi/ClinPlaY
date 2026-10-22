@@ -49,6 +49,7 @@ public class Exercicio {
     public static final int NOME_DA_ACAO_MAXIMO = 16;
     public static final String IDA_PADRAO = "Ida";
     public static final String VOLTA_PADRAO = "Volta";
+    public static final int POSICAO_TAMANHO_MAXIMO = 24;
 
     public enum Situacao { PUBLICADO, PROPOSTO, ARQUIVADO }
 
@@ -94,6 +95,13 @@ public class Exercicio {
     @Column(nullable = false)
     private int intervaloDias = 1;
 
+    /** Opcional; com ela vem o ícone, da lista fechada do {@code BibliotecaService}. */
+    @Column(length = POSICAO_TAMANHO_MAXIMO)
+    private String posicao;
+
+    @Column(length = 40)
+    private String posicaoIcone;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Situacao situacao = Situacao.PUBLICADO;
@@ -112,6 +120,8 @@ public class Exercicio {
         acaoIda = outro.getAcaoIda();
         acaoVolta = outro.getAcaoVolta();
         intervaloDias = outro.getIntervaloDias();
+        posicao = outro.getPosicao();
+        posicaoIcone = outro.getPosicaoIcone();
     }
 
 }

@@ -3,6 +3,19 @@
   gap: var(--cp-space-5);
 }
 
+/* Na célula do bento, a navegação é a faixa de baixo do cabeçalho: o fio vai de
+   borda a borda (a célula tem recuo de space-5) e separa o cabeçalho, que escolhe,
+   do item, que se lê. Do lado do item, mais respiro que do lado das abas. */
+.carrossel[data-na-celula] {
+  gap: var(--cp-space-6);
+}
+
+.carrossel[data-na-celula] .navegacao {
+  margin-inline: calc(-1 * var(--cp-space-5));
+  padding: 0 var(--cp-space-5) var(--cp-space-4);
+  border-bottom: 1px solid var(--cp-border-soft);
+}
+
 /* Setas nas pontas, os nomes no meio (rolam de lado quando não cabem) e a posição. */
 .navegacao {
   display: flex;

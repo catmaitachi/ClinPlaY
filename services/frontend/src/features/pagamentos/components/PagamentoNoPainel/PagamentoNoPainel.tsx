@@ -49,23 +49,6 @@ export function PagamentoNoPainel({ a, responsavel, aoMudar }: Props) {
 
   if (!pronto || a.preco === null) return null;
 
-  if (!pagamento) {
-    if (a.situacao !== 'PROPOSTO') return null;
-    return (
-      <section className={styles.bloco} aria-labelledby="pagamento">
-        <Cabeca />
-        <p className={styles.frase}>
-          A cobrança de <Valor valor={a.preco} /> nasce quando o paciente aceitar. Ele tem 7 dias para pagar, por Pix ou cartão, e o
-          acompanhamento começa quando o pagamento for confirmado.
-        </p>
-      </section>
-    );
-  }
-
-  const pedindoReembolso = !!pagamento.reembolsoSolicitadoEm && !pagamento.reembolsadoEm;
-  const podeFora = pagamento.status === 'PENDENTE';
-  const podeReembolsar = responsavel && pagamento.reembolsavel && !pedindoReembolso;
-
   async function confirmar(tipo: Acao) {
     const r = await acao.executar(() => (tipo === 'fora' ? marcarRecebidoPorFora : reembolsar)(a.id), '');
     if (r.ok) {
@@ -74,6 +57,69 @@ export function PagamentoNoPainel({ a, responsavel, aoMudar }: Props) {
       aoMudar();
     }
   }
+
+  const janela = (
+    <Dialogo aberto={confirmando !== null} titulo={confirmando === 'fora' ? 'Recebido por fora' : 'Reembolsar'} aoFechar={() => setConfirmando(null)}>
+      <div className={styles.janela}>
+        <p className={styles.aviso}>
+          {confirmando === 'fora'
+            ? 'O paciente pagou por outro meio? O acompanhamento começa agora, a página de pagamento fecha e isso entra no histórico com o seu nome.'
+            : 'O valor volta inteiro ao paciente, e o acompanhamento é finalizado quando o Mercado Pago confirmar.'}
+        </p>
+        {acao.erro && <Callout tom="erro">{acao.erro}</Callout>}
+        <AcoesDoDialogo>
+          <Button type="button" variant="link" inline onClick={() => setConfirmando(null)} disabled={acao.enviando}>
+            Cancelar
+          </Button>
+          <Button
+            type="button"
+            variant={confirmando === 'fora' ? 'primary' : 'perigo'}
+            size="sm"
+            inline
+            onClick={() => confirmando && void confirmar(confirmando)}
+            disabled={acao.enviando}
+          >
+            {acao.enviando ? 'Enviando…' : confirmando === 'fora' ? 'Confirmar recebimento' : 'Reembolsar'}
+          </Button>
+        </AcoesDoDialogo>
+      </div>
+    </Dialogo>
+  );
+
+  /* Sem cobrança ainda: ela nasce quando o paciente toca em "Pagar" (PAG-A11). A clínica
+     já pode marcar que recebeu por fora. */
+  if (!pagamento) {
+    const esperaPagar = a.situacao === 'AGUARDANDO_PAGAMENTO';
+    if (!esperaPagar && a.situacao !== 'AGUARDANDO_PACIENTE') return null;
+    return (
+      <section className={styles.bloco} aria-labelledby="pagamento">
+        <Cabeca>
+          {esperaPagar && (
+            <Pilula icone="done_all" aria-haspopup="dialog" onClick={() => setConfirmando('fora')}>
+              Recebi por fora
+            </Pilula>
+          )}
+        </Cabeca>
+        <p className={styles.frase}>
+          {esperaPagar ? (
+            <>
+              Falta o paciente pagar <Valor valor={a.preco} />, por Pix ou cartão, em até 7 dias. A cobrança abre quando ele toca em Pagar, e os
+              exercícios liberam com o pagamento confirmado.
+            </>
+          ) : (
+            <>
+              Depois de criar a conta, o paciente paga <Valor valor={a.preco} /> para começar, por Pix ou cartão, em até 7 dias.
+            </>
+          )}
+        </p>
+        {janela}
+      </section>
+    );
+  }
+
+  const pedindoReembolso = !!pagamento.reembolsoSolicitadoEm && !pagamento.reembolsadoEm;
+  const podeFora = pagamento.status === 'PENDENTE';
+  const podeReembolsar = responsavel && pagamento.reembolsavel && !pedindoReembolso;
 
   return (
     <section className={styles.bloco} aria-labelledby="pagamento">
@@ -91,7 +137,7 @@ export function PagamentoNoPainel({ a, responsavel, aoMudar }: Props) {
       </Cabeca>
 
       <dl className={styles.resumo}>
-        <div>
+        <div className={styles.valor}>
           <dt>Valor</dt>
           <dd>
             <Valor valor={pagamento.valor} />
@@ -131,37 +177,28 @@ export function PagamentoNoPainel({ a, responsavel, aoMudar }: Props) {
       )}
       {pagamento.pagamentosExcedentes > 0 && (
         <Callout tom="aviso" titulo="Pago mais de uma vez">
-          {responsavel ? 'Devolva o valor a mais pelo painel do Mercado Pago da clínica.' : 'O responsável pela clínica precisa devolver o valor a mais.'}
+          {responsavel
+            ? 'Devolva o valor a mais pelo painel do Mercado Pago da clínica.'
+            : 'O responsável pela clínica precisa devolver o valor a mais.'}
         </Callout>
       )}
-      {pagamento.status === 'PENDENTE' && <p className={styles.nota}>A tela confere sozinha: o acompanhamento começa assim que o pagamento for confirmado.</p>}
-      {pagamento.modoTeste && <p className={styles.nota}>Ambiente de teste do Mercado Pago: nenhum dinheiro de verdade circula.</p>}
-
-      <Dialogo aberto={confirmando !== null} titulo={confirmando === 'fora' ? 'Recebido por fora' : 'Reembolsar'} aoFechar={() => setConfirmando(null)}>
-        <div className={styles.janela}>
-          <p className={styles.aviso}>
-            {confirmando === 'fora'
-              ? 'O paciente pagou por outro meio? O acompanhamento começa agora, a página de pagamento fecha e isso entra no histórico com o seu nome.'
-              : 'O valor volta inteiro ao paciente, e o acompanhamento é finalizado quando o Mercado Pago confirmar.'}
-          </p>
-          {acao.erro && <Callout tom="erro">{acao.erro}</Callout>}
-          <AcoesDoDialogo>
-            <Button type="button" variant="link" inline onClick={() => setConfirmando(null)} disabled={acao.enviando}>
-              Cancelar
-            </Button>
-            <Button
-              type="button"
-              variant={confirmando === 'fora' ? 'primary' : 'perigo'}
-              size="sm"
-              inline
-              onClick={() => confirmando && void confirmar(confirmando)}
-              disabled={acao.enviando}
-            >
-              {acao.enviando ? 'Enviando…' : confirmando === 'fora' ? 'Confirmar recebimento' : 'Reembolsar'}
-            </Button>
-          </AcoesDoDialogo>
+      {(pagamento.status === 'PENDENTE' || pagamento.modoTeste) && (
+        <div className={styles.rodape}>
+          {pagamento.status === 'PENDENTE' && (
+            <p className={styles.nota}>
+              <Simbolo nome="schedule" tamanho={1} />A tela confere sozinha: o acompanhamento começa assim que o pagamento for confirmado.
+            </p>
+          )}
+          {pagamento.modoTeste && (
+            <p className={styles.nota}>
+              <Simbolo nome="privacy_tip" tamanho={1} />
+              Ambiente de teste do Mercado Pago: nenhum dinheiro de verdade circula.
+            </p>
+          )}
         </div>
-      </Dialogo>
+      )}
+
+      {janela}
     </section>
   );
 }
@@ -169,10 +206,8 @@ export function PagamentoNoPainel({ a, responsavel, aoMudar }: Props) {
 function Cabeca({ etiqueta, children }: { etiqueta?: ReactNode; children?: ReactNode }) {
   return (
     <div className={styles.cabeca}>
-      <span className={styles.icone} aria-hidden="true">
-        <Simbolo nome="payments" tamanho={1.15} />
-      </span>
       <h2 id="pagamento" className={styles.titulo}>
+        <Simbolo nome="payments" tamanho={1.15} className={styles.icone} />
         Pagamento
       </h2>
       {etiqueta}

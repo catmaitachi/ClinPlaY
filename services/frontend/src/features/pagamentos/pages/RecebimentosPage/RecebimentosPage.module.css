@@ -1,5 +1,5 @@
-/* Recebimentos: sem conta, o convite a conectar (a tecla 3D sozinha, a ação da tela);
-   com conta, a lista em linhas do molde dos detalhes, o valor alinhado à direita. */
+/* Pagamentos: sem conta, o convite a conectar (a tecla 3D sozinha, a ação da tela);
+   com conta, a tabela do molde das abas, o valor alinhado à direita. */
 .conectar {
   display: grid;
   gap: var(--cp-space-4);
@@ -23,25 +23,11 @@
   color: var(--cp-text-soft);
 }
 
-.linha {
-  grid-template-columns: minmax(0, 1fr) auto auto;
-}
-
+/* O valor da coluna: à direita e em negrito. No estreito a coluna some, e o valor vai junto da etiqueta. */
 .valor {
-  min-width: 6.5rem;
   text-align: end;
   font-weight: 700;
-}
-
-@media (max-width: 30rem) {
-  .linha {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .linha > :nth-child(2) {
-    grid-row: 2;
-    justify-self: start;
-  }
+  color: var(--cp-ink);
 }
 
 .esqueleto {
@@ -59,4 +45,19 @@
   margin: 0;
   max-width: none;
   color: var(--cp-text);
+}
+
+/* A etiqueta ao lado do nome da aba: lê-se, não se toca (a mesma do mês dos Pagamentos da folha). */
+.situacao {
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+}
+
+.situacao[data-tom='ok'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
 }

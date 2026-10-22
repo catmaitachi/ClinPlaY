@@ -14,7 +14,15 @@ import lombok.RequiredArgsConstructor;
 public class EstatisticasAdminService {
     private final JdbcTemplate jdbc;
     public record Estatisticas(Map<String, Object> totais, List<Map<String, Object>> porPapel,
-            List<Map<String, Object>> cadastros, LocalDate inicio, LocalDate fim) {}
+            List<Map<String, Object>> cadastros, LocalDate inicio, LocalDate fim,
+            Clinicas clinicas, long acompanhamentosAtivos) {}
+
+    /**
+     * As clínicas do sistema (ADM-Q4). {@code desativadas} é zero de verdade, e não dado
+     * ausente: a desativação ainda não existe, então nenhuma clínica está desativada.
+     * Profissionais e pacientes são os vínculos ativos, somados de todas as clínicas.
+     */
+    public record Clinicas(long total, long ativas, long desativadas, long profissionais, long pacientes) {}
 
     @Transactional(readOnly = true)
     public Estatisticas consultar(LocalDate inicio, LocalDate fim) {
@@ -47,6 +55,15 @@ public class EstatisticasAdminService {
                 select to_char(m.mes, 'YYYY-MM') as mes, coalesce(d.total, 0) as total
                 from meses m left join dados d using(mes) order by m.mes
                 """, inicio.toString(), fim.toString(), inicio.toString(), fim.toString());
-        return new Estatisticas(totais, papeis, cadastros, inicio, fim);
+        Clinicas clinicas = jdbc.queryForObject("""
+                select (select count(*) from clinplay.clinicas) as total,
+                  (select count(*) from clinplay.clin_profissionais where ativo) as profissionais,
+                  (select count(*) from clinplay.clin_pacientes where ativo) as pacientes
+                """, (rs, n) -> new Clinicas(rs.getLong("total"), rs.getLong("total"), 0,
+                        rs.getLong("profissionais"), rs.getLong("pacientes")));
+        // Ativo é a situação ATIVO, a mesma de Acompanhamento.isAtivo(): proposto e finalizado não contam.
+        long acompanhamentosAtivos = jdbc.queryForObject(
+                "select count(*) from clinplay.acompanhamentos where situacao = 'ATIVO'", Long.class);
+        return new Estatisticas(totais, papeis, cadastros, inicio, fim, clinicas, acompanhamentosAtivos);
     }
 }
