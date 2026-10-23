@@ -1,0 +1,40 @@
+/* Os verdes fundos da faixa da landing: o 800 dá 5,4:1 com branco, e todo texto
+   em cima dela é claro. A faixa sai da coluna até as bordas da janela, e o
+   padding devolve o conteúdo exatamente para a coluna (o mesmo `vw` nos dois
+   lados, então a barra de rolagem não desalinha nada; o excesso é cortado pelo
+   `overflow-x: clip` da casca). */
+
+/* Quanto o vizinho de baixo sobe sobre a onda. Os dois leem o mesmo valor e são
+   irmãos, então ele nasce nos dois. */
+:where(.faixa, .faixa + *) {
+  --sobe: 4.5rem;
+}
+
+.faixa {
+  /* Ondas mais baixas que as da landing: na coluna estreita, as de lá crescem com
+     a janela e empurram a tecla do exercício para baixo da dobra no computador. */
+  --onda-alt-topo: clamp(2rem, 3vw, 2.5rem);
+  --onda-alt-base: clamp(1.5rem, 2.5vw, 2rem);
+  display: grid;
+  gap: var(--cp-space-4);
+  /* Encosta no cabeçalho: o respiro do topo da casca fica para as outras telas. */
+  margin-top: calc(-1 * var(--cp-space-4));
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+  padding-block: calc(var(--onda-alt-topo) + var(--cp-space-3)) calc(var(--onda-alt-base) + var(--sobe));
+  background: linear-gradient(180deg, var(--cp-green-800) 0%, var(--cp-green-900) 100%);
+  color: var(--cp-text-on-dark);
+}
+
+.faixa[data-topo-da-tela] {
+  margin-top: 0;
+  padding-top: var(--cp-space-7);
+}
+
+/* O que vem logo depois da faixa sobe sobre a onda de baixo. As páginas do
+   paciente separam os blocos com `--cp-space-7`, e a subida desconta esse vão. */
+.faixa + * {
+  position: relative;
+  z-index: var(--cp-z-raised);
+  margin-top: calc(-1 * (var(--sobe) + var(--cp-space-7)));
+}

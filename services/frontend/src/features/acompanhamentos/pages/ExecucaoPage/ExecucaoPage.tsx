@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { ScrollRestoration, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { chaveDaRolagem } from '../../../../lib/rolagem';
+import { FaixaVerde } from '../../../../components/layout/FaixaVerde/FaixaVerde';
 import { ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { api, ApiError } from '../../../../lib/api';
@@ -10,7 +12,7 @@ import styles from './ExecucaoPage.module.css';
 
 type Etapa =
   | { tag: 'iniciando' }
-  | { tag: 'jogando'; inicio: InicioDeExecucaoDto; exercicio: string; instrucoes: string; streakAntes: number }
+  | { tag: 'jogando'; inicio: InicioDeExecucaoDto; exercicio: string; instrucoes: string; profissional: string; streakAntes: number }
   | { tag: 'concluindo' }
   | { tag: 'falha'; mensagem: string };
 
@@ -40,7 +42,7 @@ export function ExecucaoPage() {
           if (pendente && vivo) {
             navigate(`/execucoes/${pendente.id}/feedback`, {
               replace: true,
-              state: { exercicio: prescricao.exercicio.nome, prescricaoId },
+              state: { exercicio: prescricao.exercicio.nome, prescricaoId, profissional: acompanhamento.profissional.nome },
             });
             return;
           }
@@ -52,6 +54,7 @@ export function ExecucaoPage() {
             inicio,
             exercicio: prescricao.exercicio.nome,
             instrucoes: prescricao.exercicio.instrucoes,
+            profissional: acompanhamento.profissional.nome,
             streakAntes: streak.atual,
           });
         }
@@ -66,11 +69,11 @@ export function ExecucaoPage() {
 
   async function aoConcluir() {
     if (etapa.tag !== 'jogando') return;
-    const { inicio, exercicio, streakAntes } = etapa;
+    const { inicio, exercicio, profissional, streakAntes } = etapa;
     setEtapa({ tag: 'concluindo' });
     try {
       await concluirExecucao(inicio.execucaoId);
-      navigate(`/execucoes/${inicio.execucaoId}/feedback`, { replace: true, state: { exercicio, streakAntes, prescricaoId } });
+      navigate(`/execucoes/${inicio.execucaoId}/feedback`, { replace: true, state: { exercicio, streakAntes, prescricaoId, profissional } });
     } catch (erro) {
       setEtapa({ tag: 'falha', mensagem: mensagemDeErro(erro) });
     }
@@ -78,21 +81,26 @@ export function ExecucaoPage() {
 
   return (
     <main className={styles.pagina}>
+      {/* Chega-se aqui do meio do início: a tela de foco começa pelo topo. */}
+      <ScrollRestoration getKey={chaveDaRolagem} />
       {etapa.tag === 'jogando' && (
-        <>
-          <header className={styles.cabeca}>
+        <div className={styles.coluna}>
+          {/* A faixa verde do paciente com o nome e o como fazer; o jogo num cartão que cruza a onda. */}
+          <FaixaVerde noTopoDaTela>
             <h1 className={styles.titulo}>{etapa.exercicio}</h1>
             <p className={styles.instrucoes}>{etapa.instrucoes}</p>
-          </header>
-          <Jogador
-            minijogo={etapa.inicio.minijogo}
-            config={etapa.inicio.config}
-            acoes={etapa.inicio.acoes}
-            modo="execucao"
-            aoConcluir={() => void aoConcluir()}
-            aoSair={() => (primeiraEntrada ? navigate('/dashboard', { replace: true }) : navigate(-1))}
-          />
-        </>
+          </FaixaVerde>
+          <div className={styles.cartao}>
+            <Jogador
+              minijogo={etapa.inicio.minijogo}
+              config={etapa.inicio.config}
+              acoes={etapa.inicio.acoes}
+              modo="execucao"
+              aoConcluir={() => void aoConcluir()}
+              aoSair={() => (primeiraEntrada ? navigate('/dashboard', { replace: true }) : navigate(-1))}
+            />
+          </div>
+        </div>
       )}
 
       {(etapa.tag === 'iniciando' || etapa.tag === 'concluindo') && (

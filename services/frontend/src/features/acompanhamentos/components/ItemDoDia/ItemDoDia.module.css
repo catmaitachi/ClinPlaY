@@ -1,68 +1,78 @@
-/* O exercício da vez: placa em relevo com fio (o usuário manipula), sobre o
-   fundo médio, onde o neumorfismo funciona. */
+/* O exercício de agora: cartão branco que flutua sobre a onda da faixa, como os
+   cartões sobre o verde da landing. Ele não é clicável inteiro; quem age é a
+   tecla, que ocupa a largura toda (o alvo da tela, fácil para qualquer dedo). */
 .destaque {
   display: grid;
   gap: var(--cp-space-4);
-  padding: var(--cp-space-5);
+  padding: var(--cp-space-5) clamp(var(--cp-space-5), 5vw, var(--cp-space-7));
   border-radius: var(--cp-radius-2xl);
-  background: var(--cp-bg);
-  border: 1px solid var(--cp-border-soft);
-  box-shadow: var(--cp-neu-sm);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
 }
 
 .cabeca {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--cp-space-3);
 }
 
-.nome {
-  margin: 0;
-  font-size: var(--cp-step-3);
-  line-height: var(--cp-leading-3);
-  letter-spacing: var(--cp-tracking-3);
-  font-weight: 800;
+.quem {
+  display: grid;
+  gap: var(--cp-space-2);
+  min-width: 0;
 }
 
-/* Clínica e acompanhamento empilhados, sem separador: um ponto entre os dois
+.nome {
+  margin: 0;
+  font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  font-weight: 800;
+  color: var(--cp-ink);
+  text-wrap: balance;
+}
+
+/* Clínica e tratamento empilhados, sem separador: um ponto entre os dois
    sobrava sozinho no fim da linha quando a clínica quebrava no celular. */
 .origem {
   display: grid;
-  margin-top: var(--cp-space-1);
-  font-size: var(--cp-step--1);
-  color: var(--cp-text-soft);
-}
-
-.titulo {
-  color: var(--cp-text-soft);
-}
-
-.detalhes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cp-space-2) var(--cp-space-5);
   margin: 0;
-  padding: 0;
-  list-style: none;
   font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  color: var(--cp-text-soft);
+}
+
+.objetivo {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
   color: var(--cp-text);
 }
 
-.detalhes li {
-  display: inline-flex;
-  align-items: center;
+/* Os três dados do exercício, um por linha com o ícone na frente: sem caixa
+   dentro do cartão, e cada frase inteira numa linha só. */
+.dados {
+  display: grid;
   gap: var(--cp-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* Os ícones (o `Simbolo` é um span) no verde de texto da marca. */
-.detalhes li > span {
+.dados li {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  font-weight: 600;
+  color: var(--cp-ink);
+}
+
+.dados li > span {
   color: var(--cp-primary-text);
-}
-
-/* A tecla anda sozinha na linha dela. */
-.tecla {
-  justify-self: start;
 }
 
 .etiqueta {
@@ -70,6 +80,7 @@
   align-items: center;
   gap: var(--cp-space-1);
   flex: none;
+  justify-self: start;
   padding: var(--cp-space-1) var(--cp-space-3);
   border-radius: var(--cp-radius-pill);
   font-size: var(--cp-step--1);
@@ -77,8 +88,7 @@
   white-space: nowrap;
 }
 
-/* Último dia: urgência, não recompensa. Neutra, com o relógio; o dourado da
-   tela fica na semana. */
+/* Último dia: urgência, não recompensa. Neutra, com o relógio. */
 .etiqueta[data-tom='ultimo'] {
   background: var(--cp-bg-sunken);
   color: var(--cp-ink);
@@ -89,40 +99,64 @@
   color: var(--cp-tag-text);
 }
 
-/* As outras: linhas inteiras clicáveis, em relevo discreto. */
+/* As outras: linhas grandes, inteiras clicáveis, em relevo discreto sobre o
+   fundo médio (onde o relevo funciona). */
 .linha {
   display: flex;
   align-items: center;
-  gap: var(--cp-space-3);
-  min-height: var(--cp-touch-target);
-  padding: var(--cp-space-3) var(--cp-space-4);
-  border-radius: var(--cp-radius-xl);
+  gap: var(--cp-space-4);
+  min-height: 5rem;
+  padding: var(--cp-space-4);
+  border-radius: var(--cp-radius-2xl);
   background: var(--cp-bg);
   border: 1px solid var(--cp-border-soft);
   box-shadow: var(--cp-neu-xs);
   color: inherit;
   text-decoration: none;
-  transition: transform var(--cp-dur-fast) var(--cp-ease-out), box-shadow var(--cp-dur-fast) var(--cp-ease-out);
+  transition:
+    transform var(--cp-dur-fast) var(--cp-ease-out),
+    box-shadow var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+/* O play da marca num disco: começa um exercício. */
+.play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-primary-text);
 }
 
 .texto {
   display: grid;
+  gap: var(--cp-space-1);
   flex: 1;
   min-width: 0;
 }
 
 .nomeLinha {
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
   font-weight: 700;
   color: var(--cp-ink);
 }
 
 .texto .origem {
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--cp-space-3);
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+}
+
+.texto .etiqueta {
+  margin-top: var(--cp-space-1);
 }
 
 .duracao {
-  font-size: var(--cp-step--1);
-  color: var(--cp-text-soft);
   font-variant-numeric: tabular-nums;
 }
 
@@ -147,15 +181,15 @@
   box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
 }
 
-/* Já feito hoje: plano (só se lê), no fim da lista, com a marca verde. */
+/* Já feito hoje: plano (só se lê), no fim da lista, com o carimbo. */
 .feito {
   display: flex;
   align-items: center;
-  gap: var(--cp-space-3);
-  min-height: var(--cp-touch-target);
-  padding: var(--cp-space-3) var(--cp-space-4);
-  border-radius: var(--cp-radius-xl);
-  /* Fio contínuo, nunca tracejado: na semana logo acima, tracejado quer dizer "perdeu". */
+  gap: var(--cp-space-4);
+  min-height: 5rem;
+  padding: var(--cp-space-4);
+  border-radius: var(--cp-radius-2xl);
+  /* Fio contínuo, nunca tracejado: na cartela, tracejado quer dizer "perdeu". */
   border: 1px solid var(--cp-border-soft);
 }
 
@@ -164,23 +198,26 @@
   border-color: var(--cp-primary);
 }
 
-.marca {
+/* O mesmo carimbo da cartela, em ponto menor e com o mesmo giro de borracha. */
+.carimbo {
   display: grid;
   place-items: center;
   flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 3rem;
+  height: 3rem;
   border-radius: 50%;
+  border: 2px solid var(--cp-primary-deep);
   background: var(--cp-primary);
+  box-shadow: inset 0 0 0 2px var(--cp-primary), inset 0 0 0 3.5px rgba(255, 255, 255, 0.85);
   color: var(--cp-surface);
+  transform: rotate(-6deg);
 }
 
-.quando {
-  display: grid;
-  justify-items: end;
-  font-size: var(--cp-step--1);
-  color: var(--cp-text-soft);
-  text-align: right;
+.feito .origem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--cp-space-3);
+  font-size: var(--cp-step-0);
 }
 
 .agora {

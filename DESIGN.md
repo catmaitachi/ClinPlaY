@@ -180,13 +180,13 @@ components:
 
 # Design System: ClinPlaY
 
-Fonte normativa dos valores: `services/frontend/src/styles/theme.css`. Este arquivo descreve o sistema como ele foi entregue (branch `feat/design-system-no-app`, HEAD `c3b5f38`). Onde um documento e o código discordam, vale o código. Em CSS, use sempre o token `--cp-*` de **camada 2** (papel), nunca a paleta bruta nem o hex.
+Fonte normativa dos valores: `services/frontend/src/styles/theme.css`. Este arquivo descreve o sistema como ele foi entregue (branch `feat/design-system-no-app`, HEAD `c3b5f38`), mais as telas do paciente de 22/10/2026 (`docs/claude/paciente.md`). Onde um documento e o código discordam, vale o código. Em CSS, use sempre o token `--cp-*` de **camada 2** (papel), nunca a paleta bruta nem o hex.
 
 ## Overview
 
 **Creative North Star: "A clínica de bolso que se joga"**
 
-ClinPlaY tem a seriedade de um produto de saúde para clínica, com o jogo aparecendo só nos detalhes: a tecla 3D que afunda, o triângulo de play da marca, o gradiente que anda no logotipo, a semana que se preenche. O jogo nunca disputa a leitura. A tela é minimalista, tem pouco texto, usa ícone para indicar item, ação e estado, e respira muito: na dúvida entre apertar e respirar, respire.
+ClinPlaY tem a seriedade de um produto de saúde para clínica, com o jogo aparecendo só nos detalhes: a tecla 3D que afunda, o triângulo de play da marca, o gradiente que anda no logotipo, a cartela que se carimba. O jogo nunca disputa a leitura. A tela é minimalista, tem pouco texto, usa ícone para indicar item, ação e estado, e respira muito: na dúvida entre apertar e respirar, respire.
 
 O fundo é um cinza-frio médio-claro (`--cp-bg`), e o material de cada peça vem da **função**, nunca do gosto: o que é ação principal vira tecla 3D, o que se manipula ganha relevo neomórfico discreto, o que só se lê fica flat e o que recebe conteúdo é um poço. A luz vem sempre do canto superior esquerdo. Verde-esmeralda claro faz a ação e o "feito", navy faz os títulos, e o dourado aparece uma vez por tela como recompensa.
 
@@ -205,14 +205,15 @@ O tema escuro existe como segunda calibragem completa da camada 2 (`[data-tema='
 Paleta fixa da marca (esmeralda, navy, dourado) sobre neutros frios puxados para o azul; nenhum preto puro, nem em sombra.
 
 ### Primary
-- **Esmeralda da marca** (`emerald`, `--cp-primary`): preenchimento da tecla primária, disco "fez" da semana, preenchimento das barras, marca de check, opção ativa do `Segmentado`. Branco sobre ele dá só 3:1, então ele carrega texto apenas em peso de botão e tamanho de rótulo grande.
+- **Esmeralda da marca** (`emerald`, `--cp-primary`): preenchimento da tecla primária, tinta do carimbo da cartela e da escala do feedback, preenchimento das barras, marca de check, opção ativa do `Segmentado`. Branco sobre ele dá só 3:1, então ele carrega texto apenas em peso de botão e tamanho de rótulo grande.
 - **Esmeralda brilhante** (`emerald-bright`, `--cp-primary-bright`): topo do degradê vertical da tecla primária.
 - **Esmeralda profundo** (`emerald-deep`, `--cp-primary-deep` e `--cp-primary-text`): a espessura da tecla 3D e, como texto, o único verde que passa AA (5,3:1 sobre branco). Ícones de detalhe e links usam `--cp-primary-text`.
+- **Verde fundo da faixa** (`emerald-deep` para `emerald-900`, `--cp-green-800` a `900`): o degradê vertical da faixa da landing e da `FaixaVerde`. O 800 dá 5,4:1 com branco, e todo texto em cima é claro (`--cp-white`, `--cp-text-on-dark`).
 - **Escala esmeralda 50 a 900** (`--cp-green-*`): só a camada 2 lê dela. 50 e 100 viram fundos de seleção e etiqueta (`--cp-selected-bg`, `--cp-tag-bg`); 700 é texto de estado (`--cp-info-text`, `--cp-success-text`).
 
 ### Secondary
-- **Dourado da marca** (`gold`, `--cp-accent`): a tecla de acento (com texto navy, nunca branco: 1,8:1) e o anel externo do dia de hoje.
-- **Dourado fundo** (`gold-deep`, `--cp-accent-deep`): a chama da streak, a borda do disco de hoje e o triângulo do logotipo (a 30%).
+- **Dourado da marca** (`gold`, `--cp-accent`): a tecla de acento (com texto navy, nunca branco: 1,8:1) e o anel externo da casa de hoje na cartela.
+- **Dourado fundo** (`gold-deep`, `--cp-accent-deep`): a chama da streak, a borda da casa de hoje (vazia) e o triângulo do logotipo (a 30%).
 - **Dourado de texto** (`gold-text`, `--cp-accent-text`): o único dourado legível como texto sobre claro.
 
 ### Neutral
@@ -228,7 +229,7 @@ Paleta fixa da marca (esmeralda, navy, dourado) sobre neutros frios puxados para
 ### Named Rules
 **The Two Layers Rule.** Componente lê só papéis (`--cp-primary`, `--cp-text`, `--cp-surface`). Quem lê `--cp-green-600` direto quebra o tema escuro e qualquer recalibragem futura.
 
-**The One Gold Call Rule.** Um chamado dourado por tela. No início do paciente ele é a semana (chama e anel de hoje); por isso a etiqueta "Último dia" é neutra e não dourada. Texto dourado só em `--cp-accent-text`.
+**The One Gold Call Rule.** Um chamado dourado por tela. No início do paciente ele é a cartela (a chama em `--cp-accent-deep` e o anel de hoje em `--cp-accent`); por isso a etiqueta "Último dia" é neutra e não dourada. Texto dourado só em `--cp-accent-text`.
 
 **The Tinted Shadow Rule.** Toda sombra sai de `rgba(var(--cp-shadow-tint), α)`, o navy da marca. Preto puro sobre fundo frio lê como sujeira.
 
@@ -251,15 +252,18 @@ Paleta fixa da marca (esmeralda, navy, dourado) sobre neutros frios puxados para
 ### Named Rules
 **The Paired Step Rule.** Quem escolhe `--cp-step-N` declara também `--cp-tracking-N` e `--cp-leading-N` do mesmo índice. O padrão global de `h1..h4` dá o par do nível 3 e esconde o erro.
 
+**The Patient Floor Rule.** Texto que o paciente precisa ler fica em `--cp-step-0` ou acima (destinos da barra, dias da cartela, legenda, recorde, pontas da escala, linha de clínica e duração). `--cp-step--1` só em chip e no rótulo de campo do design system.
+
 **The Rem Only Rule.** Nenhum `font-size`, espaço, raio ou alvo de toque em pixel. As únicas exceções são o desenho dos mocks da landing e a geometria SVG da marca.
 
 ## Layout
 
-- **Mobile primeiro, grade que se resolve sozinha.** `repeat(auto-fit, minmax(min(100%, 22rem), 1fr))` antes de media query; uma media query entra só para fixar proporção em tela larga (início do paciente: `1.45fr / 1fr` a partir de `64rem`).
+- **Mobile primeiro, grade que se resolve sozinha.** `repeat(auto-fit, minmax(min(100%, 22rem), 1fr))` antes de media query; uma media query entra só para fixar proporção em tela larga.
 - **Contêiner:** `--cp-container` (1240px) e `--cp-container-narrow` (780px), com `--cp-gutter` fluido nas laterais.
 - **Ritmo:** escala de 4px em `rem` (`--cp-space-1` a `--cp-space-10`). Dentro de card, `space-3` a `space-5`; entre blocos de uma página, `space-6` a `space-7`; entre colunas, `space-8`; entre seções de página pública, `--cp-section-y`.
 - **Pilha de botões** com `gap` de 16px ou mais, porque a espessura da tecla vive fora da caixa.
-- **Primeira tela do paciente (390px):** cabeçalho do app, cumprimento curto, semana, "Para hoje" com o exercício da vez em destaque e os demais em linhas; acompanhamentos abaixo da dobra (ao lado, no desktop).
+- **Casca do paciente:** uma coluna centrada em toda largura, também no computador. `data-paciente` troca `--cp-container` por `--cp-container-narrow` (o cabeçalho lê o mesmo token) e corta o excesso com `overflow-x: clip`. Os blocos se separam por `--cp-space-7`. A `BarraDoPaciente` reserva o próprio espaço no pé; exercício e feedback são telas de foco, sem barra e sem cabeçalho. O início é só o dia; consultas e tratamentos têm abas próprias.
+- **Primeira tela do paciente (375x812):** cabeçalho, faixa verde com o cumprimento e a cartela, o cartão do exercício de agora cruzando a onda com "Começar"; depois "Aguardando você", "Também hoje", a próxima consulta e os tratamentos. "Para hoje" fica só para o leitor de tela. A tecla termina acima da barra (medido: 702px contra 735px); mexeu no topo, meça de novo.
 - **Esqueleto do mesmo tamanho** do que vem, para nada pular ao carregar. Mídia entra com dimensão reservada.
 - Cabeçalho público fixo: o topo de página pública soma `--cp-fim-cabecalho-publico` ao próprio respiro.
 
@@ -268,12 +272,12 @@ Paleta fixa da marca (esmeralda, navy, dourado) sobre neutros frios puxados para
 Sistema híbrido: profundidade por relevo neomórfico discreto e por poço, com a luz sempre do canto superior esquerdo; espessura sólida só em botão; sombra projetada só para o que paira sobre o conteúdo. O relevo é dica de manipulação, não o assunto da tela, e só funciona sobre `--cp-bg`.
 
 ### Shadow Vocabulary
-- **Relevo xs a lg** (`--cp-neu-xs`, `--cp-neu-sm`, `--cp-neu-md`, `--cp-neu-lg`): par luz branca acima e à esquerda, sombra navy abaixo e à direita. `xs` em linha e cartão de lista, `sm` na placa do exercício da vez e no núcleo do `Bezel`, `md` em `Surface raised`.
+- **Relevo xs a lg** (`--cp-neu-xs`, `--cp-neu-sm`, `--cp-neu-md`, `--cp-neu-lg`): par luz branca acima e à esquerda, sombra navy abaixo e à direita. `xs` em linha e cartão de lista, `sm` no núcleo do `Bezel` e no hover da casa da escala, `md` em `Surface raised`.
 - **Relevo hover** (`--cp-neu-hover`): a peça clicável sobe.
 - **Pressionado** (`--cp-neu-pressed`): a peça afunda virando poço; é o vocabulário de "pressionado" de todo o sistema.
-- **Poço** (`--cp-neu-inset`): trilho, campo, faixa da semana, trilho das barras, estado vazio, esqueleto.
+- **Poço** (`--cp-neu-inset`): trilho, campo, trilho das barras, estado vazio, esqueleto.
 - **Tecla** (`--cp-key-primary`, `--cp-key-accent`, com `-hover` e `-active`, mais `--cp-key-gloss`): espessura sólida vertical de 6px (8px no hover, 1px pressionada) e brilho interno no topo.
-- **Flutuação** (`--cp-shadow-card`, `--cp-shadow-float`): vidro, botão `float`, `Surface moss`.
+- **Flutuação** (`--cp-shadow-card`, `--cp-shadow-float`): vidro, botão `float`, `Surface moss`. Nas telas do paciente, `--cp-shadow-card` na cartela e `--cp-shadow-float` no cartão branco que cruza a onda. A `BarraDoPaciente` leva a mesma flutuação virada para cima.
 - **Foco** (`--cp-ring-focus`, `--cp-ring-focus-dark` sobre cor).
 
 ### Named Rules
@@ -291,19 +295,19 @@ Formas macias e arredondadas, com regra de uso por papel e tudo em `rem` para o 
 - **Pílula** (`--cp-radius-pill`): tudo que é interativo e tem rótulo (botão, aba, etiqueta, chip, trilho de barra).
 - **lg** (18px): campo, poço pequeno, opção de segmentado.
 - **xl** (24px): bloco dentro de bloco, linha de lista, trilho do segmentado.
-- **2xl** (32px): cartão e seção (placa do exercício, cartão de acompanhamento, faixa da semana).
+- **2xl** (32px): cartão e seção (cartão do exercício, cartão de acompanhamento, cartela, linha do dia do paciente).
 - **3xl** (44px): superfície grande e palco de mídia (`Bezel fundo`).
-- **Círculo**: discos da semana, marca de feito, avatar.
+- **Círculo**: casas e carimbos da cartela, casas da escala do feedback, disco do play, avatar.
 - **Orgânico** (`--cp-radius-organic`, `-2`, `-3`): só blocos de cor que se leem na landing, nunca controle ou campo; vizinhos usam variações diferentes.
 
-Fio de 1px `--cp-border-soft` em volta das peças em relevo; tracejado só no disco "perdeu".
+Fio de 1px `--cp-border-soft` em volta das peças em relevo; tracejado só na casa "perdeu". A onda (classe global `.onda`) é a única borda orgânica fora da landing, e só na faixa verde.
 
 ## Components
 
 ### Buttons
 Tátil e físico; a tecla é a assinatura do produto. Importe `components/ui/Button/Button`, nunca o barril.
 - **Shape:** pílula, altura mínima de 44px, `14px 22px` (`sm`: `9px 16px`; `lg`: `18px 32px`). Largura 100% por padrão; em barra de ação e landing, `inline`.
-- **Primary (tecla 3D verde):** degradê vertical `--cp-primary-bright` para `--cp-primary`, rótulo branco, espessura `--cp-key-primary` mais `--cp-key-gloss`, nenhuma sombra projetada. Hover sobe 2px, a espessura vai a 8px e um reflexo diagonal cruza a face; clique desce 5px e a espessura vai a 1px. Uma por tela ou por bloco; no início do paciente, "Fazer agora" só no exercício da vez.
+- **Primary (tecla 3D verde):** degradê vertical `--cp-primary-bright` para `--cp-primary`, rótulo branco, espessura `--cp-key-primary` mais `--cp-key-gloss`, nenhuma sombra projetada. Hover sobe 2px, a espessura vai a 8px e um reflexo diagonal cruza a face; clique desce 5px e a espessura vai a 1px. Uma por tela ou por bloco; no início do paciente, "Começar" (`lg`, na largura toda) só no cartão do exercício de agora; "Confirmar presença" também vai na largura toda.
 - **Accent (tecla 3D dourada):** degradê `--cp-accent-bright` para `--cp-accent-deep`, rótulo navy. Conta como o chamado dourado da tela.
 - **Neu e Secondary (apoio):** `--cp-bg` (neu) ou `--cp-surface` (secondary, sobre card claro ou campo de cor), espessura de 4px em `--cp-border-soft` com fio interno, sobe 2px no hover e desce 3px no clique.
 - **Link:** texto sublinhado (2px, deslocamento 5px) em `--cp-link-cor`, padrão `--cp-primary-text`. É a ação secundária ao lado de uma tecla, e leva a mesma `margin-bottom: 6px` para alinhar ao centro da face.
@@ -319,10 +323,12 @@ Tátil e físico; a tecla é a assinatura do produto. Importe `components/ui/But
 - **`Segmentado`:** trilho em poço (`xl`), opções dentro dele (`lg`, 44px), a escolhida sai do poço em `--cp-primary` com rótulo branco.
 
 ### Cards / Containers
-- **Placa em relevo** (exercício da vez, cartão de acompanhamento clicável): `--cp-bg`, raio 2xl, fio `--cp-border-soft`, `--cp-neu-xs` ou `--cp-neu-sm`, padding `--cp-space-5`.
-- **Linha clicável** (demais exercícios do dia): `--cp-bg`, raio xl, 44px mínimo, `--cp-neu-xs`, seta `chevron_right` à direita.
-- **Linha feita** (já feito hoje): flat, fio contínuo `--cp-border-soft`, marca verde circular; fio em `--cp-primary` enquanto for recente, até a próxima visita.
-- **Poço** (`Surface sunken`, faixa da semana, estado vazio): `--cp-neu-inset`, raio 2xl.
+- **Placa em relevo** (cartão de acompanhamento clicável): `--cp-bg`, raio 2xl, fio `--cp-border-soft`, `--cp-neu-xs` ou `--cp-neu-sm`, padding `--cp-space-5`.
+- **Cartão que cruza a onda** (exercício de agora, primeiro bloco do tratamento e das consultas, palco do minijogo, cartão do feedback): `--cp-surface`, raio 2xl, `--cp-shadow-float`. No exercício de agora: nome em Nunito 800 `--cp-step-4`, clínica e tratamento empilhados, os três dados em linhas flat com o ícone verde na frente ("Jogo Bolha", "2 séries de 3 repetições", a duração) e a tecla "Começar". Só a tecla age; o cartão não é clicável. Sem exercício, o mesmo cartão diz "Tudo feito por hoje" ou "Nada para hoje".
+- **Linha do dia** ("Também hoje"): inteira clicável, `--cp-bg`, raio 2xl, 5rem mínimo, fio `--cp-border-soft`, `--cp-neu-xs`, o play da marca num disco `--cp-tag-bg` de 3rem à esquerda.
+- **Linha feita** (já feito hoje): flat, fio contínuo `--cp-border-soft`, com um carimbo pequeno no lugar do play.
+- **Aviso flat de apoio** (o porquê do feedback): `--cp-tag-bg`, texto `--cp-tag-text` 600 em `--cp-step-0`, raio xl, o ícone (`lightbulb`) num disco branco. Só se lê.
+- **Poço** (`Surface sunken`, estado vazio): `--cp-neu-inset`, raio 2xl.
 - **`Surface`:** `raised` (relevo), `sunken` (poço), `flat` (branco com fio), `glass`/`glassLg` (vidro; pastilha versus painel grande), `moss` (gradiente navy). `interactive` só no que é clicável.
 - **`Bezel`:** bandeja em poço com placa branca em relevo e raios concêntricos; `fundo` para superfície grande.
 - **`Callout`:** faixa flat de estado (`info`, `sucesso`, `aviso`, `erro`), raio lg, ícone alinhado à primeira linha.
@@ -359,10 +365,19 @@ Tátil e físico; a tecla é a assinatura do produto. Importe `components/ui/But
 ### Navigation
 - **Cabeçalho do app** (`CabecalhoApp`): `LogoHorizontal` à esquerda, avatar circular à direita. Páginas públicas usam `CabecalhoPublico`, a mesma barra do painel do profissional (de ponta a ponta, `--cp-bg` opaco, fio `--cp-border-soft` embaixo, altura `--cp-altura-cabecalho`), que some ao descer e volta ao subir, e `RodapePublico` com o `Logo` empilhado.
 - **Marca:** "Clin" em navy, "PlaY" em `--cp-grad-logo` (deslizando 8 s por trecho, parado sob movimento reduzido), triângulo em `--cp-accent-deep` no alfa `--cp-logo-mark-alfa`. As duas formas carregam os mesmos valores.
+- **`BarraDoPaciente`:** fixa no pé, `--cp-surface` com fio `--cp-border-soft` em cima, 4.75rem mais a margem do gesto de casa, na largura da coluna estreita. Quatro destinos (Início, Tratamentos, Consultas, Perfil), cada um com ícone E nome em Inter 700, `--cp-text-soft`, no tamanho `clamp(--cp-step--1, 3.7vw, --cp-step-0)`: com quatro abas, "Tratamentos" é a régua (cabe de 320px para cima). O aceso fica em `--cp-primary-text` com o ícone cheio numa pílula `--cp-tag-bg`; um tratamento aberto acende Tratamentos. Só o paciente a vê, também no perfil. Monta o `ScrollRestoration` com a chave de `lib/rolagem.ts`.
+- **Retrato do cabeçalho:** fixo no canto (sticky) para profissional e administração; no paciente ele rola com a página (`CabecalhoApp retratoFixo={false}`), porque parado pousava sobre a faixa e os cartões.
+- **Perfil (todos os papéis, 22/10/2026):** dentro da casca do app, na coluna estreita, com a `FaixaVerde` no topo (retrato com a física da `Bezel`, nome em branco `--cp-step-4`, o tipo de conta em texto claro e "Editar perfil" em `onColor` no fim da linha) e cada seção num cartão branco (`SecaoPerfil`: ícone num disco `--cp-tag-*`, título Nunito 800 `--cp-step-2`, ação na linha do título). A zona de risco é o cartão com moldura `--cp-danger-border` e véu de `--cp-danger-bg`. Sem botão de voltar, malha de pontos nem marca d'água do papel.
+- **`FaixaVerde`:** a faixa verde da landing no topo de toda tela do paciente, de borda a borda da janela (`margin-inline: calc(50% - 50vw)` e o padding oposto), com ondas mais baixas que as da landing. Título em `--cp-white`, o resto em `--cp-text-on-dark`; o voltar do tratamento troca `--cp-link-cor` e usa `--cp-ring-focus-dark`. O bloco seguinte sobe sobre a onda de baixo (`--sobe` mais `--cp-space-7`). `noTopoDaTela` nas telas de foco: só a base em onda.
 - **Barra da demonstração:** pílula navy flutuante no rodapé com links sublinhados.
 
-### Semana viva (signature)
-Faixa em poço com sete discos de 44px no máximo. **Fez:** disco verde cheio com check branco. **Folga:** anel vazio de 2px em `--cp-text-muted` (3:1 ou mais). **Perdeu:** o mesmo anel, tracejado. **Hoje:** borda `--cp-accent-deep` e anel externo `--cp-accent` de 3px; inicial "Hoje" em navy. Topo com a chama dourada, o número em Nunito 800 `--cp-step-5` e o recorde em `--cp-text-soft`. Legenda com os três estados. O disco de hoje assenta (escala de 0,6 a 1, `--cp-dur-slow`) quando o primeiro exercício do dia termina.
+### Cartela de carimbos (signature)
+A semana do paciente (`SemanaViva`) é um cartão de fidelidade: cartão branco flat sobre a faixa verde (raio 2xl, `--cp-shadow-card`, sem relevo, não reage). Em cima, a chama em `--cp-accent-deep`, o número em Nunito 800 `--cp-step-5` e o recorde à direita. Sete casas redondas de até 3.25rem, com o dia em três letras (Dom, Seg, Ter) em `--cp-step-0`. **Fez:** o carimbo, tinta `--cp-primary`, borda `--cp-primary-deep`, um fio branco por dentro e um giro fixo por dia da semana. **Folga:** casa vazia, anel de 2px em `--cp-text-muted`. **Perdeu:** o mesmo anel, tracejado. **Hoje:** anel `--cp-accent` de 3px com 2px de folga; vazia, a borda vai a `--cp-accent-deep`; o dia em navy 800. Legenda com os três estados.
+
+**O gesto da tela:** na volta de um exercício, o carimbo cai na casa de hoje, de 1,3 e 10° a mais até o lugar, `--cp-dur-slow` com `--cp-ease-out`, sem rebote, e a tinta espalha num anel que some. Com menos movimento (do sistema ou da conta) ele já está lá, e a frase na faixa diz o mesmo ("Feito: <exercício>. ..."). O mesmo carimbo, menor, marca a linha feita e a nota escolhida no feedback.
+
+### Escala de dificuldade do feedback
+Seis casas redondas de 0 a 5 numa fileira (46px a 375px; o padding lateral curto do cartão é o que garante isso), em relevo (`--cp-bg`, fio, `--cp-neu-xs`) com o número em Nunito 800 `--cp-step-3`; afundam no toque. Por baixo, rádios nativos (setas do teclado funcionam). A escolhida vira carimbo, com giro fixo e uma queda curta (`--cp-dur-base`). "Muito fácil" e "Muito difícil" nas pontas, em `--cp-step-0`; os números do meio não têm rótulo. Antes da escala, o aviso flat com a lâmpada.
 
 ### Adesão dos últimos 7 dias (no lugar da barra até a consulta, 21/10/2026)
 O acompanhamento não tem fim. O andamento é a adesão dos 7 dias completos antes de hoje. Para o profissional, o número com o chip de situação (`AdesaoCurta`); para o paciente, a `BarraDaSemana` (`features/engajamento`): trilho em poço em pílula (12px; 18px na versão grande), preenchimento `--cp-primary` por `scaleX` que enche ao montar (parado com menos movimento), e `--cp-warn-text` quando está atrás do previsto (abaixo de 60%), com o texto dizendo o mesmo. Sem marca de "esperado hoje": a janela é toda passado. Legenda com o percentual (Nunito 800 na grande) e "N de M nos últimos 7 dias" em `--cp-text-soft`. Sem execução prevista, uma frase no lugar da barra. O chip de situação (Em dia, Quase em dia, Atrasado) continua onde já estava.

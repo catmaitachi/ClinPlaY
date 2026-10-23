@@ -1,8 +1,7 @@
 /**
  * Zona de risco: a única parte da página com moldura vermelha.
  *
- * As demais seções são separadas por um fio claro e por respiro, sem caixa.
- * Esta é a exceção de propósito: a moldura é o que faz o olho parar antes de a
+ * As demais seções são cartões brancos. Esta é a exceção de propósito: a moldura é o que faz o olho parar antes de a
  * frase ser lida. Se outra seção usar vermelho, esta para de significar
  * "cuidado" e vira mais uma cor da paleta.
  *
@@ -11,14 +10,11 @@
  * cor fora do sistema.
  */
 
+/* A moldura vermelha é o próprio cartão da seção (`SecaoPerfil tom="perigo"`,
+   22/10/2026): uma caixa dentro do cartão seria caixa dentro de caixa. */
 .moldura {
-  border: 1px solid var(--cp-danger-border);
-  border-radius: var(--cp-radius-xl);
-  /* Um véu muito claro, não o `--cp-danger-bg` cheio: a caixa precisa avisar,
-     não alarmar, e um bloco vermelho sólido no fim de toda visita ao perfil
-     cansa até deixar de ser visto. */
-  background: color-mix(in srgb, var(--cp-danger-bg) 45%, var(--cp-surface));
-  padding: clamp(18px, 2.4vw, 28px);
+  display: grid;
+  gap: var(--cp-space-4);
 }
 
 /**

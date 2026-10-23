@@ -4,89 +4,55 @@ Parte do `CLAUDE.md` da raiz, separada para não ser carregada em toda sessão.
 
 ### Perfil do usuário (`features/profile`)
 
-Rota `/perfil`, dentro do `ProtectedRoute`. É a tela do **próprio** usuário: ela
-lê o perfil da sessão e não aceita id na rota. Perfil público de terceiro, quando
-existir, nasce como outra rota, com outro endpoint e outro recorte de dados,
-porque telefone e nascimento não podem sair para quem não é o dono. O acesso é
-pelo link "Meu perfil" no cabeçalho do dashboard, e a saída é um botão de voltar
-dentro da própria faixa: a página não usa cabeçalho de aplicação.
+Rota `/perfil`, dentro do `ProtectedRoute` e, desde 22/10/2026, dentro da casca
+do app (`AppLayout`): o cabeçalho com a marca e o retrato no topo e, para o
+paciente, a barra de baixo. É a tela do **próprio** usuário: ela lê o perfil da
+sessão e não aceita id na rota. Perfil público de terceiro, quando existir, nasce
+como outra rota, com outro endpoint e outro recorte de dados, porque telefone e
+nascimento não podem sair para quem não é o dono. O acesso é pelo "Meu perfil" do
+menu do retrato e, no paciente, pela aba Perfil.
 
-**A página é branca de ponta a ponta, e isso muda o vocabulário.** Sem o cinza do
-app por baixo, cartão branco não separa nada de branco: quem separa as seções é
-um fio em `--cp-border-faint` mais respiro, e nenhuma delas tem caixa. Duas
-consequências que valem para qualquer tela futura sobre `--cp-surface`:
+### O perfil no design do site (22/10/2026, pedido do Lucas, para todos os papéis)
 
-- **Peça neomórfica não funciona aqui.** Sobre branco a sombra clara some e sobra
-  meia sombra suja. Botão nesta página é `secondary`, que é a mesma peça
-  manipulável desenhada para claro, nunca `neu`.
-- **A exceção da moldura é a zona de risco**, e é exceção justamente porque é a
-  única. Se outra seção ganhar contorno, essa para de significar "cuidado".
+A página era branca de ponta a ponta, com uma capa verde de malha de pontos, a
+marca d'água do papel em letra grande, um botão de voltar fixo que encolhia ao
+rolar e as seções num índice à esquerda ligado por um fio. O Lucas pediu o perfil
+"mais de acordo com o design do site", e ele passou a usar o vocabulário das
+outras telas:
 
-**A faixa vai de borda a borda da janela**, e é a única peça da página que ignora
-a coluna de conteúdo: o contraste entre a largura dela e a coluna estreita do
-texto é o que dá a leitura de capa. A medida da coluna é `--perfil-largura`,
-declarada na página e lida pelo cabeçalho: repetida nos dois arquivos, uma das
-cópias mudaria sozinha.
+- **Fundo médio do app e uma coluna estreita** (`--cp-container-narrow`), para
+  todo papel.
+- **No topo, a `FaixaVerde`** (a faixa da landing, a mesma das telas do paciente):
+  o retrato à esquerda, o nome em branco (`--cp-step-4`), o tipo de conta numa
+  linha de texto claro e, no fim da linha, "Editar perfil" no véu branco
+  (`onColor`), a peça do sistema para botão sobre cor. É um flex que quebra: no
+  celular o botão desce para a linha de baixo sozinho, sem ponto de virada.
+- **Cada seção é um cartão branco** (`SecaoPerfil`): o ícone num disco em verde
+  de etiqueta, o título em Nunito 800 (`--cp-step-2`) e a ação à direita, na mesma
+  linha. O primeiro cartão sobe sobre a onda da faixa. O conteúdo das seções foi
+  desenhado para fundo branco (botão `secondary`, fio claro entre linhas) e
+  continuou valendo: só a caixa em volta mudou.
+- **A zona de risco é o próprio cartão com a moldura vermelha**
+  (`SecaoPerfil tom="perigo"`), e não mais uma caixa dentro da seção.
 
-O banner **não carrega texto de leitura**. Nome e etiquetas ficam abaixo da
-divisa; sobre a cor ficam só a marca d'água do papel e o botão de voltar.
+O que saiu, e por quê: o botão de voltar (a casca já leva para fora, pela marca e,
+no paciente, pela barra), a malha de pontos e a marca d'água (o papel virou uma
+linha de texto, que é dado), e o retrato cruzando a borda da capa (a faixa já tem
+o cartão cruzando a onda; dois cruzamentos competiam).
 
-**O botão de voltar é FIXO, e troca de material no caminho** (04/09/2026). Sair
-do perfil é a ação que a pessoa pode querer a qualquer altura de uma tela longa,
-e preso na capa ele obrigava a rolar de volta ao topo só para desistir de uma
-edição. Quatro consequências, e nenhuma é detalhe:
+**Em edição**, o nome vira um campo branco no mesmo tamanho e lugar do título, com
+o anel de foco claro (`--cp-ring-focus-dark`) sobre o verde; o aviso de tamanho da
+foto fica em texto claro e o erro dela numa pílula `--cp-danger-bg`, porque o
+vermelho de texto não lê sobre a faixa. A câmera do retrato tem um anel branco que
+a separa do verde.
 
-1. **Ele vive FORA da `.faixa`.** Ela tem `overflow: hidden` para recortar a
-   malha, e um filho fixo lá dentro passa a ser recortado assim que qualquer
-   ancestral criar um bloco de contenção (`transform`, `filter`, `will-change`).
-   Aqui fora nada o alcança.
-2. **Ele encolhe para só o ícone depois da capa.** Quem decide é uma sentinela
-   com `IntersectionObserver` encostada na BASE da faixa, com
-   `rootMargin: '-60px'` (o `top` do botão mais o alvo de toque). No topo da
-   faixa a sentinela já nasce fora dessa margem e o botão abriria a página
-   encolhido, que é o oposto do pretendido. O rótulo continua no DOM, escondido à
-   moda do `.sr-only`, porque é ele que dá o nome acessível: um `aria-label` no
-   lugar manteria dois textos dizendo a mesma coisa, e um deles envelhece.
-3. **A variante troca junto com o tamanho, e é o mais importante dos dois.**
-   Expandido ele está sobre o verde, onde `onColor` (véu branco translúcido) é a
-   peça certa; compacto ele está sobre o BRANCO da página, onde o mesmo véu
-   simplesmente desaparece. Nasceu daí a variante **`float`** do design system:
-   superfície opaca, contorno e sombra de flutuação, que é o material de quem
-   paira sobre conteúdo. `onColor` e `float` são os dois lados da mesma peça.
-4. **A correção foi por `variant`, não por CSS local.** `.onColor:hover:not(:disabled)`
-   tem especificidade 0-3-0 e ganharia de qualquer classe da página, em silêncio,
-   exatamente como já aconteceu com o `ghost` sobre o gradiente. Trocar a variante
-   em React é o que impede a próxima pessoa de refazer o mesmo remendo.
-
-Compacto, ele pousa sobre o conteúdo que passa por baixo. Isso é assumido: é o
-comportamento normal de chrome flutuante, e só funciona porque a variante `float`
-o faz LER como camada. Foi medido: com o botão compacto (51px a partir do gutter)
-sobra folga para o ícone da primeira seção em 1280px, e em 900px eles se cruzam.
-
-**A marca d'água do papel** (`FISIOTERAPEUTA`) é tipografia da capa, não etiqueta:
-degradê recortado em `background-clip: text`, que faz a palavra nascer visível e
-se dissolver na direção da borda. No desktop ela fica à direita e centrada na
-vertical; no mobile ela desce dois degraus de tamanho (em `step-4` estourava os
-390px) e passa a dividir a LINHA do botão de voltar, no lado oposto. Quem alinha
-os dois é a altura do alvo de toque emprestada como `line-height`, e não um `top`
-chutado igual nos dois, e é `line-height` em vez de flexbox porque trocar a caixa
-por um contêiner flex tira o texto do fluxo direto do elemento pintado e o
-`background-clip` para de recortar.
-
-**O avatar é a peça que costura capa e conteúdo.** Fica à esquerda, alinhado com
-a coluna, e sobe metade do próprio corpo sobre a borda da faixa. Ele é filho do
-cabeçalho, e não da seção seguinte, porque cruza a fronteira entre as duas:
-posicioná-lo de fora exigiria margem negativa em dois lugares que não sabem um do
-outro. A subida mora no WRAPPER, não no disco — com a margem no disco, o texto de
-apoio da edição era puxado junto e aparecia por cima da foto. E o disco **não**
-tem `overflow: hidden`: o badge da câmera é filho dele e ficava cortado ao meio;
-quem precisa do recorte é a foto, que o faz com o próprio raio.
-
-Ele não reaproveita o `DiscoAvatar` do cadastro, cujos tamanhos são fixos em 56 e
-86px e cuja moldura tracejada é a de um campo vazio. O que ele reaproveita é o
-`useAvatarPreview`, que subiu de `features/auth/components/AvatarUpload/` para
-`hooks/` ao ganhar o segundo dono: a regra de posse da URL de objeto é o tipo de
-coisa que não pode existir em duas cópias.
+**O retrato mantém a física da `Bezel`** em versão circular (bandeja em poço,
+placa em relevo, anel branco), e não reaproveita o `DiscoAvatar` do cadastro, cujos
+tamanhos são fixos e cuja moldura tracejada é a de um campo vazio. O que ele
+reaproveita é o `useAvatarPreview` (`hooks/`): a regra de posse da URL de objeto
+não pode existir em duas cópias. O disco **não** tem `overflow: hidden`: o selo da
+câmera é filho dele e ficaria cortado; quem precisa do recorte é a foto, com o
+próprio raio.
 
 **A ordem dos dados é a do cadastro** — nome, nascimento, telefone, e-mail — e
 não a que daria o layout mais compacto. Quem confere o próprio perfil procura
@@ -191,7 +157,7 @@ não acende `loading` e portanto não apaga a tela no meio do envio.
 
 **A zona de risco reúne por consequência, não por assunto.** Sair, trocar senha e
 desabilitar a conta respondem à mesma pergunta ("e se eu não quiser mais esta
-conta como ela está"), e por isso dividem o único bloco vermelho da tela, no fim
+conta como ela está"), e por isso dividem o único cartão vermelho da tela, no fim
 da página. O formulário da troca de senha abre em janela (desde 19/10/2026, quando o
 Lucas pediu pop-up para tudo o que abre formulário): ninguém abre o perfil para
 trocar senha, e um campo de senha sempre aberto convida ao engano.
@@ -352,95 +318,16 @@ entrada 10,10 → 10,22 kB gzip, JS de entrada 80,60 → 80,70 kB gzip. A
 
 ### Perfil: a pessoa é o assunto
 
-O nome está em `--cp-step-4` e é a maior peça do cabeçalho. Numa tela de perfil
-quem entra procura a pessoa antes de procurar o dado, e a hierarquia tem de dizer
-isso antes da leitura começar.
+O nome está em `--cp-step-4` e é o maior texto da página. Numa tela de perfil quem
+entra procura a pessoa antes de procurar o dado, e a hierarquia tem de dizer isso
+antes da leitura começar.
 
-O retrato usa a física da `Bezel` em versão circular: bandeja em poço, placa em
-relevo. Um anel branco sozinho separava o disco do fundo mas o deixava chapado,
-encostado na página em vez de apoiado nela.
+O piso da grade de dados é 16rem, medido: valores menores abriam três colunas e
+sobrava uma célula morta em toda linha.
 
-O piso da grade de dados é 16rem, medido: valores menores abriam três colunas na
-coluna de conteúdo e sobrava uma célula morta em toda linha.
-
-
-### Perfil: rótulo à esquerda, conteúdo à direita (`SecaoPerfil`)
-
-A página foi refeita em 03/09/2026 sobre o padrão de página de conta que os
-produtos bons convergiram para usar, e a razão é de LEITURA, não de moda: a
-coluna da esquerda vira um índice vertical que o olho percorre de cima a baixo
-para achar o assunto, sem ler nenhum campo. Numa lista empilhada, achar "onde
-troco meu telefone" exige varrer o conteúdo inteiro; aqui exige varrer três
-títulos.
-
-O ganho de sobra é geométrico. A versão anterior era uma coluna estreita centrada
-numa página larga, com metade da tela vazia dos dois lados. O índice ocupa esse
-espaço com informação em vez de com nada.
-
-**A ação da seção mora no índice**, junto do assunto a que pertence, e não
-flutuando no canto do conteúdo: proximidade é o que diz a que ela se aplica.
-
-**O cabeçalho usa as MESMAS colunas do corpo** (17rem e o resto), e isso não é
-coincidência: com elas iguais, o nome começa exatamente na vertical em que
-começam "Nome", "Conselho" e "Trocar senha". A página inteira ganha uma única
-linha de leitura, em vez de um cabeçalho que segue uma régua e um corpo que segue
-outra. É o tipo de alinhamento que ninguém nota conscientemente e que separa uma
-página composta de uma pilha de blocos.
-
-**O ponto de virada é o mesmo nos dois** (`@container (min-width: 52rem)`). Se um
-virasse antes do outro, haveria uma faixa de largura em que a página teria duas
-réguas diferentes.
-
-A pilha centralizada é o PADRÃO e o desktop é a exceção, não o contrário: abaixo
-de 52rem o disco de um lado e o nome do outro viram duas manchas desencontradas.
-
-**O cabeçalho da seção é ícone e título deitados, nos DOIS arranjos** (04/09/2026).
-Ele já foi ícone empilhado acima do título, e já foi um bloco centralizado no
-mobile; as duas versões caíram pelo mesmo motivo. Empilhado, o índice deixa de ser
-índice e vira o cabeçalho da seção logo abaixo, e um cabeçalho centrado sobre
-conteúdo alinhado à esquerda (campo, rótulo, valor) faz cada seção parecer torta.
-Com o ícone ao lado, o cabeçalho começa na mesma margem do conteúdo.
-
-**O subtítulo por seção foi removido.** Ele não sobreviveu ao próprio teste: o
-título já diz do que a seção trata, e a linha extra existia para dar corpo à
-coluna do índice, ou seja, para preencher espaço. Texto que existe para ocupar
-espaço é texto que o leitor aprende a pular.
-
-**Cada arranjo tem a sua marca de divisa, e só uma:**
-
-- **No mobile, a LISTRA**: um traço vertical de 2px ao lado do nome, em degradê
-  mais forte em cima. Com respiro generoso dos dois lados, o cabeçalho passa a
-  flutuar entre dois blocos de conteúdo sem dizer a qual pertence; a listra
-  resolve isso na altura em que o olho já está. O fio horizontal entre seções
-  fica, porque separa conteúdo de conteúdo.
-- **No desktop, o FIO DE LIGAÇÃO**: desce do centro do ícone e vai até o ícone da
-  seção SEGUINTE, atravessando o respiro entre as duas. É ele que transforma uma
-  pilha de blocos numa coluna, porque cada ícone vira uma parada e não uma peça
-  solta ao lado de um texto. Lá o fio horizontal SAI: os dois juntos formariam uma
-  cruz em cada divisa.
-
-O fio nasce do `.indice`, que é item de grade e por isso é esticado até o fim da
-seção sem precisar de altura declarada. Da última seção não sai fio, que apontaria
-para uma parada inexistente.
-
-**Ele para a 8px de cada círculo, e o ponto de medida é o `.indice`, não a
-`.secao`** (04/09/2026). Ancorado na seção, as duas pontas eram calculadas contra
-o `padding-block`, e o resultado é que o fio ATRAVESSAVA os discos: começava
-dentro do ícone desta seção e terminava embaixo do ícone da próxima. Na primeira
-seção errava por outro tanto ainda, porque `.secao:first-child` tem padding-top
-próprio. Ancorado no `.indice`, o topo do elemento É o topo do ícone e nenhum
-padding entra na conta: `top` é o ícone mais a folga, e `bottom` desconta a folga
-dos dois respiros que separam este ícone do seguinte. É por isso que o respiro é a
-variável `--secao-py` e não um número repetido: duas cópias divergem na primeira
-vez que alguém o ajusta, e o fio volta a furar o ícone.
-
-A folga não é estética: um fio que morre rente à borda de um disco parece
-continuar por dentro dele, e é ela que separa "ligação entre paradas" de "risco
-que atravessa".
-
-Os dois traços são em degradê, e não em cor chapada, pela mesma razão: um fio de
-opacidade única lê como borda esquecida; um que desvanece lê como marca
-proposital.
+O índice à esquerda com o fio de ligação entre as seções (03 e 04/09/2026) saiu em
+22/10/2026, com o resto do desenho antigo: o perfil agora é uma coluna de cartões,
+como o resto do site, e a ação de cada seção mora na linha do título dela.
 
 ### Aparelhos conectados (19/10/2026)
 

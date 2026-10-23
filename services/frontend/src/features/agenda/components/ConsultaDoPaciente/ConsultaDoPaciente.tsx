@@ -91,7 +91,7 @@ export function ConsultaDoPaciente({ consulta: c, hoje, aoMudar }: Props) {
             Presença confirmada
           </span>
         ) : c.podeConfirmar ? (
-          <Button variant="primary" size="sm" inline onClick={() => void confirmarAgora()} disabled={confirmar.enviando}>
+          <Button variant="primary" onClick={() => void confirmarAgora()} disabled={confirmar.enviando}>
             {confirmar.enviando ? 'Confirmando…' : 'Confirmar presença'}
           </Button>
         ) : (

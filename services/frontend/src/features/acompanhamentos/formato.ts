@@ -8,6 +8,16 @@ import type { AdesaoRecente, SituacaoDoAcompanhamento } from './types.ts';
  * em pt-BR põe pontos ("qui., 21 de out.") e muda de navegador para navegador.
  */
 
+/** A situação do tratamento que vale uma etiqueta; ativo não leva nenhuma. */
+export const SITUACAO_DO_TRATAMENTO: Partial<Record<SituacaoDoAcompanhamento, string>> = {
+  AGUARDANDO_PACIENTE: 'Esperando o paciente entrar',
+  PROPOSTO: 'Proposto',
+  AGUARDANDO_PAGAMENTO: 'Esperando o pagamento',
+  FINALIZADO: 'Finalizado',
+  RECUSADO: 'Recusado',
+  CANCELADO: 'Cancelado',
+};
+
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -54,6 +64,11 @@ export function quandoEhAConsulta(instante: string, hoje: string): string {
 /** "2 séries de 3". */
 export function resumoDaConfig(c: ConfiguracaoDeTempos): string {
   return `${c.series} ${c.series === 1 ? 'série' : 'séries'} de ${c.repeticoes}`;
+}
+
+/** O mesmo resumo com a unidade, para o paciente: "2 séries de 3 repetições". */
+export function resumoParaOPaciente(c: ConfiguracaoDeTempos): string {
+  return `${resumoDaConfig(c)} ${c.repeticoes === 1 ? 'repetição' : 'repetições'}`;
 }
 
 /** Quanto a execução dura, com a contagem inicial: "47 s", "3 min 7 s", "2 min". */

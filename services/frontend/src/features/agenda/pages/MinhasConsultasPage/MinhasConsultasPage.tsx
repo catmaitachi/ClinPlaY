@@ -1,4 +1,4 @@
-import { ButtonLink } from '../../../../components/ui/Button/Button';
+import { FaixaVerde } from '../../../../components/layout/FaixaVerde/FaixaVerde';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { useConsulta } from '../../../../hooks/useConsulta';
@@ -24,54 +24,49 @@ export function MinhasConsultasPage() {
 
   return (
     <div className={styles.pagina}>
-      <div className={styles.cabeca}>
-        <ButtonLink to="/dashboard" variant="link" size="sm" inline>
-          <Simbolo nome="chevron_left" tamanho={1.1} />
-          Início
-        </ButtonLink>
+      {/* A volta ao início é a barra do paciente, sempre à mão: a faixa leva só o título. */}
+      <FaixaVerde>
         <h1 className={styles.titulo}>Suas consultas</h1>
-      </div>
+        <h2 id="proximas" className={styles.subtituloClaro}>
+          Próximas
+        </h2>
+      </FaixaVerde>
 
-      {consultas.erro && <Callout tom="erro">{consultas.erro}</Callout>}
-      {!consultas.dados && !consultas.erro && <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando as consultas" />}
+      <section className={styles.secao} aria-labelledby="proximas">
+        {consultas.erro && <Callout tom="erro">{consultas.erro}</Callout>}
+        {!consultas.dados && !consultas.erro && <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando as consultas" />}
+        {consultas.dados &&
+          (proximas.length === 0 ? (
+            <p className={styles.vazio}>
+              <span className={styles.vazioIcone}>
+                <Simbolo nome="calendar_month" tamanho={2} />
+              </span>
+              Nenhuma consulta marcada. Quem marca é a clínica.
+            </p>
+          ) : (
+            <ol className={styles.lista}>
+              {proximas.map((c) => (
+                <li key={c.id}>
+                  <ConsultaDoPaciente consulta={c} hoje={hoje} aoMudar={consultas.recarregar} />
+                </li>
+              ))}
+            </ol>
+          ))}
+      </section>
 
-      {consultas.dados && (
-        <>
-          <section className={styles.secao} aria-labelledby="proximas">
-            <h2 id="proximas" className={styles.subtitulo}>
-              Próximas
-            </h2>
-            {proximas.length === 0 ? (
-              <p className={styles.vazio}>
-                <Simbolo nome="calendar_month" tamanho={1.4} />
-                Nenhuma consulta marcada. Quem marca é a clínica.
-              </p>
-            ) : (
-              <ol className={styles.lista}>
-                {proximas.map((c) => (
-                  <li key={c.id}>
-                    <ConsultaDoPaciente consulta={c} hoje={hoje} aoMudar={consultas.recarregar} />
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
-
-          {anteriores.length > 0 && (
-            <section className={styles.secao} aria-labelledby="anteriores">
-              <h2 id="anteriores" className={styles.subtitulo}>
-                Anteriores e canceladas
-              </h2>
-              <ol className={styles.lista}>
-                {anteriores.map((c) => (
-                  <li key={c.id}>
-                    <ConsultaDoPaciente consulta={c} hoje={hoje} aoMudar={consultas.recarregar} />
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-        </>
+      {anteriores.length > 0 && (
+        <section className={styles.secao} aria-labelledby="anteriores">
+          <h2 id="anteriores" className={styles.subtitulo}>
+            Anteriores e canceladas
+          </h2>
+          <ol className={styles.lista}>
+            {anteriores.map((c) => (
+              <li key={c.id}>
+                <ConsultaDoPaciente consulta={c} hoje={hoje} aoMudar={consultas.recarregar} />
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
     </div>
   );

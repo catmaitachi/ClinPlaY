@@ -1,67 +1,345 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-18T12:00:00-03:00",
+  "generatedAt": "2026-10-22T12:00:00-03:00",
   "title": "Design System: ClinPlaY",
   "extensions": {
     "colorMeta": {
-      "emerald": { "role": "primary", "displayName": "Esmeralda da marca", "canonical": "#12a97e", "token": "--cp-primary", "tonalRamp": ["#075640", "#0c7a5b", "#0e8a66", "#12a97e", "#16b98a", "#2bc492", "#a9e7d3", "#eefaf6"] },
-      "emerald-bright": { "role": "primary", "displayName": "Esmeralda brilhante", "canonical": "#16b98a", "token": "--cp-primary-bright", "tonalRamp": ["#075640", "#0c7a5b", "#0e8a66", "#12a97e", "#16b98a", "#2bc492", "#a9e7d3", "#eefaf6"] },
-      "emerald-deep": { "role": "primary", "displayName": "Esmeralda profundo", "canonical": "#0c7a5b", "token": "--cp-primary-deep / --cp-primary-text", "tonalRamp": ["#075640", "#0c7a5b", "#0e8a66", "#12a97e", "#16b98a", "#2bc492", "#a9e7d3", "#eefaf6"] },
-      "gold": { "role": "secondary", "displayName": "Dourado da marca", "canonical": "#fcd34d", "token": "--cp-accent", "tonalRamp": ["#a86707", "#c47d05", "#f59e0b", "#fcd34d", "#ffd34d", "#fdeec0", "#fff6e9", "#fffbf3"] },
-      "gold-deep": { "role": "secondary", "displayName": "Dourado fundo", "canonical": "#f59e0b", "token": "--cp-accent-deep" },
-      "gold-text": { "role": "secondary", "displayName": "Dourado de texto", "canonical": "#a86707", "token": "--cp-accent-text" },
-      "key-gold-thickness": { "role": "secondary", "displayName": "Espessura da tecla dourada", "canonical": "#c47d05", "token": "--cp-key-accent (literal)" },
-      "navy": { "role": "neutral", "displayName": "Navy dos títulos", "canonical": "#1f2b3a", "token": "--cp-ink / --cp-shadow-tint", "tonalRamp": ["#141c26", "#1f2b3a", "#4d5b6b", "#5b6b7c", "#b7c4ce", "#dce4e9", "#e3ebed", "#eef3f4"] },
-      "cool-mist": { "role": "neutral", "displayName": "Névoa fria", "canonical": "#eef3f4", "token": "--cp-bg" },
-      "cool-well": { "role": "neutral", "displayName": "Poço frio", "canonical": "#e3ebed", "token": "--cp-bg-sunken" },
-      "side-panel": { "role": "neutral", "displayName": "Painel lateral", "canonical": "#f5f8f9", "token": "--cp-painel-lateral" },
-      "field-bg": { "role": "neutral", "displayName": "Fundo de campo", "canonical": "#f5f8fa", "token": "--cp-field-bg" },
-      "white": { "role": "neutral", "displayName": "Superfície branca", "canonical": "#ffffff", "token": "--cp-surface" },
-      "text-body": { "role": "neutral", "displayName": "Texto de corpo", "canonical": "#4d5b6b", "token": "--cp-text" },
-      "text-soft": { "role": "neutral", "displayName": "Texto de apoio", "canonical": "#5b6b7c", "token": "--cp-text-soft" },
-      "text-muted": { "role": "neutral", "displayName": "Texto mínimo", "canonical": "#5e6e7c", "token": "--cp-text-muted" },
-      "text-faint": { "role": "neutral", "displayName": "Decorativo (nunca texto)", "canonical": "#b7c4ce", "token": "--cp-text-faint" },
-      "warn-text": { "role": "neutral", "displayName": "Texto de aviso", "canonical": "#8a6212", "token": "--cp-warn-text" },
-      "danger-text": { "role": "neutral", "displayName": "Texto de erro", "canonical": "#9b2c2c", "token": "--cp-danger-text" }
+      "emerald": {
+        "role": "primary",
+        "displayName": "Esmeralda da marca",
+        "canonical": "#12a97e",
+        "token": "--cp-primary",
+        "tonalRamp": [
+          "#075640",
+          "#0c7a5b",
+          "#0e8a66",
+          "#12a97e",
+          "#16b98a",
+          "#2bc492",
+          "#a9e7d3",
+          "#eefaf6"
+        ]
+      },
+      "emerald-bright": {
+        "role": "primary",
+        "displayName": "Esmeralda brilhante",
+        "canonical": "#16b98a",
+        "token": "--cp-primary-bright",
+        "tonalRamp": [
+          "#075640",
+          "#0c7a5b",
+          "#0e8a66",
+          "#12a97e",
+          "#16b98a",
+          "#2bc492",
+          "#a9e7d3",
+          "#eefaf6"
+        ]
+      },
+      "emerald-deep": {
+        "role": "primary",
+        "displayName": "Esmeralda profundo",
+        "canonical": "#0c7a5b",
+        "token": "--cp-primary-deep / --cp-primary-text",
+        "tonalRamp": [
+          "#075640",
+          "#0c7a5b",
+          "#0e8a66",
+          "#12a97e",
+          "#16b98a",
+          "#2bc492",
+          "#a9e7d3",
+          "#eefaf6"
+        ]
+      },
+      "gold": {
+        "role": "secondary",
+        "displayName": "Dourado da marca",
+        "canonical": "#fcd34d",
+        "token": "--cp-accent",
+        "tonalRamp": [
+          "#a86707",
+          "#c47d05",
+          "#f59e0b",
+          "#fcd34d",
+          "#ffd34d",
+          "#fdeec0",
+          "#fff6e9",
+          "#fffbf3"
+        ]
+      },
+      "gold-deep": {
+        "role": "secondary",
+        "displayName": "Dourado fundo",
+        "canonical": "#f59e0b",
+        "token": "--cp-accent-deep"
+      },
+      "gold-text": {
+        "role": "secondary",
+        "displayName": "Dourado de texto",
+        "canonical": "#a86707",
+        "token": "--cp-accent-text"
+      },
+      "key-gold-thickness": {
+        "role": "secondary",
+        "displayName": "Espessura da tecla dourada",
+        "canonical": "#c47d05",
+        "token": "--cp-key-accent (literal)"
+      },
+      "navy": {
+        "role": "neutral",
+        "displayName": "Navy dos títulos",
+        "canonical": "#1f2b3a",
+        "token": "--cp-ink / --cp-shadow-tint",
+        "tonalRamp": [
+          "#141c26",
+          "#1f2b3a",
+          "#4d5b6b",
+          "#5b6b7c",
+          "#b7c4ce",
+          "#dce4e9",
+          "#e3ebed",
+          "#eef3f4"
+        ]
+      },
+      "cool-mist": {
+        "role": "neutral",
+        "displayName": "Névoa fria",
+        "canonical": "#eef3f4",
+        "token": "--cp-bg"
+      },
+      "cool-well": {
+        "role": "neutral",
+        "displayName": "Poço frio",
+        "canonical": "#e3ebed",
+        "token": "--cp-bg-sunken"
+      },
+      "side-panel": {
+        "role": "neutral",
+        "displayName": "Painel lateral",
+        "canonical": "#f5f8f9",
+        "token": "--cp-painel-lateral"
+      },
+      "field-bg": {
+        "role": "neutral",
+        "displayName": "Fundo de campo",
+        "canonical": "#f5f8fa",
+        "token": "--cp-field-bg"
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Superfície branca",
+        "canonical": "#ffffff",
+        "token": "--cp-surface"
+      },
+      "text-body": {
+        "role": "neutral",
+        "displayName": "Texto de corpo",
+        "canonical": "#4d5b6b",
+        "token": "--cp-text"
+      },
+      "text-soft": {
+        "role": "neutral",
+        "displayName": "Texto de apoio",
+        "canonical": "#5b6b7c",
+        "token": "--cp-text-soft"
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Texto mínimo",
+        "canonical": "#5e6e7c",
+        "token": "--cp-text-muted"
+      },
+      "text-faint": {
+        "role": "neutral",
+        "displayName": "Decorativo (nunca texto)",
+        "canonical": "#b7c4ce",
+        "token": "--cp-text-faint"
+      },
+      "warn-text": {
+        "role": "neutral",
+        "displayName": "Texto de aviso",
+        "canonical": "#8a6212",
+        "token": "--cp-warn-text"
+      },
+      "danger-text": {
+        "role": "neutral",
+        "displayName": "Texto de erro",
+        "canonical": "#9b2c2c",
+        "token": "--cp-danger-text"
+      },
+      "emerald-900": {
+        "role": "primary",
+        "displayName": "Verde fundo da faixa",
+        "canonical": "#075640",
+        "token": "--cp-green-900 (faixa, com --cp-green-800)",
+        "tonalRamp": [
+          "#075640",
+          "#0c7a5b",
+          "#0e8a66",
+          "#12a97e",
+          "#16b98a",
+          "#2bc492",
+          "#a9e7d3",
+          "#eefaf6"
+        ]
+      },
+      "text-on-dark": {
+        "role": "neutral",
+        "displayName": "Texto sobre o verde",
+        "canonical": "#eaf6f2",
+        "token": "--cp-text-on-dark"
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Título do hero da landing (--cp-step-6)." },
-      "headline": { "displayName": "Headline", "purpose": "Título de página do app (--cp-step-4); --cp-step-5 para o número de destaque." },
-      "title": { "displayName": "Title", "purpose": "Título de bloco e nome do exercício em destaque (--cp-step-3)." },
-      "title-sm": { "displayName": "Title small", "purpose": "Subtítulo de seção e título de cartão (--cp-step-2)." },
-      "body": { "displayName": "Body", "purpose": "Texto corrido, teto de 65ch (--cp-step-0)." },
-      "label": { "displayName": "Label", "purpose": "Rótulo de campo, metadado, chip, botão (--cp-step--1; botão em --cp-step-0)." },
-      "label-caps": { "displayName": "Label caps", "purpose": "Só rótulo de estado curto em caixa alta (--cp-step--2)." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título do hero da landing (--cp-step-6)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Título de página do app (--cp-step-4); --cp-step-5 para o número de destaque."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Título de bloco e nome do exercício em destaque (--cp-step-3)."
+      },
+      "title-sm": {
+        "displayName": "Title small",
+        "purpose": "Subtítulo de seção e título de cartão (--cp-step-2)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto corrido, teto de 65ch (--cp-step-0)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Rótulo de campo, metadado, chip, botão (--cp-step--1; botão em --cp-step-0)."
+      },
+      "label-caps": {
+        "displayName": "Label caps",
+        "purpose": "Só rótulo de estado curto em caixa alta (--cp-step--2)."
+      }
     },
     "shadows": [
-      { "name": "neu-xs", "value": "-1px -1px 3px rgba(255,255,255,0.9), 1px 2px 4px rgba(31,43,58,0.08)", "purpose": "Relevo de linha e cartão de lista." },
-      { "name": "neu-sm", "value": "-2px -2px 6px rgba(255,255,255,0.9), 3px 4px 8px rgba(31,43,58,0.08)", "purpose": "Placa do exercício da vez, núcleo do Bezel, hover de linha." },
-      { "name": "neu-md", "value": "-3px -3px 9px rgba(255,255,255,0.9), 4px 6px 14px rgba(31,43,58,0.08)", "purpose": "Surface raised." },
-      { "name": "neu-hover", "value": "-6px -6px 16px rgba(255,255,255,0.9), 8px 12px 26px rgba(31,43,58,0.08)", "purpose": "Peça clicável em relevo no hover." },
-      { "name": "neu-pressed", "value": "inset -2px -2px 5px rgba(255,255,255,0.9), inset 2px 3px 7px rgba(31,43,58,0.12)", "purpose": "Pressionado: a peça afunda." },
-      { "name": "neu-inset", "value": "inset -1px -1px 4px rgba(255,255,255,0.9), inset 2px 2px 5px rgba(31,43,58,0.08)", "purpose": "Poço: campo, trilho, faixa da semana, estado vazio." },
-      { "name": "key-primary", "value": "0 6px 0 #0c7a5b", "purpose": "Espessura da tecla verde (8px no hover, 1px pressionada). Só em botão." },
-      { "name": "key-accent", "value": "0 6px 0 #c47d05", "purpose": "Espessura da tecla dourada." },
-      { "name": "key-gloss", "value": "inset 0 2px 0 rgba(255,255,255,0.42), inset 0 -2px 6px rgba(31,43,58,0.16)", "purpose": "Brilho interno no topo da tecla." },
-      { "name": "shadow-card", "value": "0 12px 32px -12px rgba(31,43,58,0.22)", "purpose": "Vidro de pastilha." },
-      { "name": "shadow-float", "value": "0 24px 60px -20px rgba(31,43,58,0.3)", "purpose": "Chrome flutuante sobre conteúdo, vidro grande." },
-      { "name": "ring-focus", "value": "0 0 0 3px #eef3f4, 0 0 0 5px #12a97e", "purpose": "Anel de foco padrão; --cp-ring-focus-dark sobre cor." }
+      {
+        "name": "neu-xs",
+        "value": "-1px -1px 3px rgba(255,255,255,0.9), 1px 2px 4px rgba(31,43,58,0.08)",
+        "purpose": "Relevo de linha e cartão de lista."
+      },
+      {
+        "name": "neu-sm",
+        "value": "-2px -2px 6px rgba(255,255,255,0.9), 3px 4px 8px rgba(31,43,58,0.08)",
+        "purpose": "Núcleo do Bezel, hover de linha e da casa da escala."
+      },
+      {
+        "name": "neu-md",
+        "value": "-3px -3px 9px rgba(255,255,255,0.9), 4px 6px 14px rgba(31,43,58,0.08)",
+        "purpose": "Surface raised."
+      },
+      {
+        "name": "neu-hover",
+        "value": "-6px -6px 16px rgba(255,255,255,0.9), 8px 12px 26px rgba(31,43,58,0.08)",
+        "purpose": "Peça clicável em relevo no hover."
+      },
+      {
+        "name": "neu-pressed",
+        "value": "inset -2px -2px 5px rgba(255,255,255,0.9), inset 2px 3px 7px rgba(31,43,58,0.12)",
+        "purpose": "Pressionado: a peça afunda."
+      },
+      {
+        "name": "neu-inset",
+        "value": "inset -1px -1px 4px rgba(255,255,255,0.9), inset 2px 2px 5px rgba(31,43,58,0.08)",
+        "purpose": "Poço: campo, trilho, estado vazio."
+      },
+      {
+        "name": "key-primary",
+        "value": "0 6px 0 #0c7a5b",
+        "purpose": "Espessura da tecla verde (8px no hover, 1px pressionada). Só em botão."
+      },
+      {
+        "name": "key-accent",
+        "value": "0 6px 0 #c47d05",
+        "purpose": "Espessura da tecla dourada."
+      },
+      {
+        "name": "key-gloss",
+        "value": "inset 0 2px 0 rgba(255,255,255,0.42), inset 0 -2px 6px rgba(31,43,58,0.16)",
+        "purpose": "Brilho interno no topo da tecla."
+      },
+      {
+        "name": "shadow-card",
+        "value": "0 12px 32px -12px rgba(31,43,58,0.22)",
+        "purpose": "Vidro de pastilha; a cartela sobre a faixa verde."
+      },
+      {
+        "name": "shadow-float",
+        "value": "0 24px 60px -20px rgba(31,43,58,0.3)",
+        "purpose": "Chrome flutuante sobre conteúdo, vidro grande, cartão branco que cruza a onda."
+      },
+      {
+        "name": "ring-focus",
+        "value": "0 0 0 3px #eef3f4, 0 0 0 5px #12a97e",
+        "purpose": "Anel de foco padrão; --cp-ring-focus-dark sobre cor."
+      },
+      {
+        "name": "carimbo",
+        "value": "inset 0 0 0 2px var(--cp-primary), inset 0 0 0 3.5px rgba(255,255,255,0.85)",
+        "purpose": "O fio branco por dentro do carimbo (cartela e escala do feedback)."
+      }
     ],
     "motion": [
-      { "name": "dur-fast", "value": "120ms", "purpose": "Press, transform e sombra de botão e linha." },
-      { "name": "dur-base", "value": "220ms", "purpose": "Cor e fundo em resposta a ação. Teto de resposta: 300ms." },
-      { "name": "dur-slow", "value": "420ms", "purpose": "Revelação (disco de hoje que assenta)." },
-      { "name": "dur-slower", "value": "720ms", "purpose": "Entrada de cena da landing, reordenação por View Transition, varredura de brilho da tecla." },
-      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Curva padrão." },
-      { "name": "ease-in-out", "value": "cubic-bezier(0.65, 0, 0.35, 1)", "purpose": "Movimento de ida e volta." },
-      { "name": "ease-spring", "value": "cubic-bezier(0.34, 1.56, 0.64, 1)", "purpose": "Só movimento com momento (arremesso, soltura de arrasto), nunca clique." },
-      { "name": "cena-passo", "value": "110ms", "purpose": "Escalonamento único das cenas da landing." }
+      {
+        "name": "dur-fast",
+        "value": "120ms",
+        "purpose": "Press, transform e sombra de botão e linha."
+      },
+      {
+        "name": "dur-base",
+        "value": "220ms",
+        "purpose": "Cor e fundo em resposta a ação. Teto de resposta: 300ms."
+      },
+      {
+        "name": "dur-slow",
+        "value": "420ms",
+        "purpose": "Revelação (o carimbo que cai na casa de hoje)."
+      },
+      {
+        "name": "dur-slower",
+        "value": "720ms",
+        "purpose": "Entrada de cena da landing, reordenação por View Transition, varredura de brilho da tecla."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Curva padrão."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Movimento de ida e volta."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Só movimento com momento (arremesso, soltura de arrasto), nunca clique."
+      },
+      {
+        "name": "cena-passo",
+        "value": "110ms",
+        "purpose": "Escalonamento único das cenas da landing."
+      }
     ],
     "breakpoints": [
-      { "name": "cabecalho-publico", "value": "860px" },
-      { "name": "duas-colunas-app", "value": "64rem" }
+      {
+        "name": "cabecalho-publico",
+        "value": "860px"
+      }
     ],
-    "darkTheme": { "status": "dormant", "note": "[data-tema='escuro'] recalibra só a camada 2; desligado por TEMA_ESCURO_LIGADO = false em lib/tema.ts desde 17/10/2026." }
+    "darkTheme": {
+      "status": "dormant",
+      "note": "[data-tema='escuro'] recalibra só a camada 2; desligado por TEMA_ESCURO_LIGADO = false em lib/tema.ts desde 17/10/2026."
+    }
   },
   "components": [
     {
@@ -69,7 +347,7 @@
       "kind": "button",
       "refersTo": "button-primary",
       "description": "Ação principal, uma por tela ou bloco; sobe 2px no hover, afunda 5px no clique, sem sombra projetada.",
-      "html": "<button class=\"ds-btn-primary\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z\" fill=\"currentColor\"/></svg>Fazer agora</button>",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z\" fill=\"currentColor\"/></svg>Começar</button>",
       "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 10px; min-height: 2.75rem; margin-bottom: 6px; padding: 14px 22px; border: none; border-radius: 62.5rem; background: linear-gradient(180deg, var(--cp-primary-bright, #16b98a) 0%, var(--cp-primary, #12a97e) 100%); color: #fff; font: 700 var(--cp-step-0, 0.95rem)/1.2 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 0 var(--cp-primary-deep, #0c7a5b), inset 0 2px 0 rgba(255,255,255,0.42), inset 0 -2px 6px rgba(31,43,58,0.16); transition: transform 120ms cubic-bezier(0.22,1,0.36,1), box-shadow 120ms cubic-bezier(0.22,1,0.36,1), filter 220ms; } .ds-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--cp-primary-deep, #0c7a5b), inset 0 2px 0 rgba(255,255,255,0.42), inset 0 -2px 6px rgba(31,43,58,0.16); filter: brightness(1.04); } .ds-btn-primary:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--cp-primary-deep, #0c7a5b), inset 0 2px 0 rgba(255,255,255,0.42), inset 0 -2px 6px rgba(31,43,58,0.16); } .ds-btn-primary:focus-visible { outline: 2px solid transparent; box-shadow: 0 6px 0 #0c7a5b, 0 0 0 3px #eef3f4, 0 0 0 5px #12a97e; }"
     },
     {
@@ -108,9 +386,9 @@
       "name": "Linha do dia",
       "kind": "card",
       "refersTo": "list-row",
-      "description": "Exercício clicável em relevo discreto; afunda ao pressionar.",
-      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-row-text\"><strong>Apoio unipodal</strong><small>Clínica Equilíbrio</small></span><span class=\"ds-row-dur\">47 s</span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.3 6.7a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4l-4.6 4.6a1 1 0 1 1-1.4-1.4L13.2 12 9.3 8.1a1 1 0 0 1 0-1.4z\" fill=\"currentColor\"/></svg></a>",
-      "css": ".ds-row { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.75rem 1rem; border-radius: 1.5rem; background: var(--cp-bg, #eef3f4); border: 1px solid var(--cp-border-soft, #dce4e9); box-shadow: -1px -1px 3px rgba(255,255,255,0.9), 1px 2px 4px rgba(31,43,58,0.08); color: var(--cp-text-soft, #5b6b7c); text-decoration: none; font-family: Inter, system-ui, sans-serif; transition: transform 120ms cubic-bezier(0.22,1,0.36,1), box-shadow 120ms; } .ds-row-text { display: grid; flex: 1; min-width: 0; } .ds-row-text strong { font-weight: 700; color: var(--cp-ink, #1f2b3a); } .ds-row-text small, .ds-row-dur { font-size: var(--cp-step--1, 0.82rem); } .ds-row:hover { transform: translateY(-1px); box-shadow: -2px -2px 6px rgba(255,255,255,0.9), 3px 4px 8px rgba(31,43,58,0.08); } .ds-row:active { transform: none; box-shadow: inset -2px -2px 5px rgba(255,255,255,0.9), inset 2px 3px 7px rgba(31,43,58,0.12); } .ds-row:focus-visible { outline: none; box-shadow: -1px -1px 3px rgba(255,255,255,0.9), 0 0 0 3px #eef3f4, 0 0 0 5px #12a97e; }"
+      "description": "Exercício de \"Também hoje\": linha inteira clicável em relevo discreto, 5rem, play da marca num disco; afunda ao pressionar.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-row-play\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z\" fill=\"currentColor\"/></svg></span><span class=\"ds-row-text\"><strong>Apoio unipodal</strong><small>Clínica Equilíbrio · 47 s</small></span></a>",
+      "css": ".ds-row { display: flex; align-items: center; gap: 1rem; min-height: 5rem; padding: 1rem; border-radius: 2rem; background: var(--cp-bg, #eef3f4); border: 1px solid var(--cp-border-soft, #dce4e9); box-shadow: -1px -1px 3px rgba(255,255,255,0.9), 1px 2px 4px rgba(31,43,58,0.08); color: var(--cp-text-soft, #5b6b7c); text-decoration: none; font-family: Inter, system-ui, sans-serif; transition: transform 120ms cubic-bezier(0.22,1,0.36,1), box-shadow 120ms; } .ds-row-play { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: var(--cp-tag-bg, #d6f3e9); color: var(--cp-primary-text, #0c7a5b); } .ds-row-text { display: grid; gap: 0.25rem; flex: 1; min-width: 0; } .ds-row-text strong { font: 800 var(--cp-step-1, 1.05rem) Nunito, system-ui, sans-serif; color: var(--cp-ink, #1f2b3a); } .ds-row-text small { font-size: var(--cp-step-0, 0.95rem); } .ds-row:hover { transform: translateY(-1px); box-shadow: -2px -2px 6px rgba(255,255,255,0.9), 3px 4px 8px rgba(31,43,58,0.08); } .ds-row:active { transform: none; box-shadow: inset -2px -2px 5px rgba(255,255,255,0.9), inset 2px 3px 7px rgba(31,43,58,0.12); } .ds-row:focus-visible { outline: none; box-shadow: -1px -1px 3px rgba(255,255,255,0.9), 0 0 0 3px #eef3f4, 0 0 0 5px #12a97e; }"
     },
     {
       "name": "Chip de situação",
@@ -121,25 +399,41 @@
       "css": ".ds-chip { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 62.5rem; font: 700 var(--cp-step--1, 0.82rem) Inter, system-ui, sans-serif; white-space: nowrap; } .ds-chip-ok { background: var(--cp-tag-bg, #d6f3e9); color: var(--cp-tag-text, #0c7a5b); } .ds-chip-quase { background: var(--cp-bg-sunken, #e3ebed); color: var(--cp-ink, #1f2b3a); } .ds-chip-atras { background: var(--cp-warn-bg, #fff6e9); color: var(--cp-warn-text, #8a6212); }"
     },
     {
-      "name": "Semana viva",
+      "name": "Cartela de carimbos",
       "kind": "custom",
-      "refersTo": "well",
-      "description": "Faixa em poço com sete discos: fez (cheio com check), folga (anel), perdeu (anel tracejado), hoje (anel dourado).",
-      "html": "<div class=\"ds-semana\"><p class=\"ds-semana-topo\"><strong>4</strong> dias seguidos</p><ol class=\"ds-dias\"><li><span class=\"ds-disco ds-perdeu\"></span>S</li><li><span class=\"ds-disco ds-fez\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 16.2 5.8 12.5a1 1 0 1 0-1.4 1.4l4.4 4.4a1 1 0 0 0 1.4 0l9.4-9.4a1 1 0 0 0-1.4-1.4z\" fill=\"currentColor\"/></svg></span>T</li><li><span class=\"ds-disco\"></span>Q</li><li class=\"ds-hoje\"><span class=\"ds-disco\"></span>Hoje</li></ol></div>",
-      "css": ".ds-semana { display: grid; gap: 1.5rem; padding: 1.5rem; border-radius: 2rem; background: var(--cp-bg, #eef3f4); box-shadow: inset -1px -1px 4px rgba(255,255,255,0.9), inset 2px 2px 5px rgba(31,43,58,0.08); font-family: Inter, system-ui, sans-serif; } .ds-semana-topo { margin: 0; font: 800 var(--cp-step-3, 1.4rem)/1.16 Nunito, system-ui, sans-serif; letter-spacing: -0.02em; color: var(--cp-ink, #1f2b3a); } .ds-semana-topo strong { font-size: var(--cp-step-5, 2.2rem); font-variant-numeric: tabular-nums; } .ds-dias { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; } .ds-dias li { display: grid; justify-items: center; gap: 0.5rem; font-size: var(--cp-step--1, 0.82rem); font-weight: 700; color: var(--cp-text-soft, #5b6b7c); } .ds-disco { display: grid; place-items: center; width: min(100%, 2.75rem); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--cp-text-muted, #5e6e7c); color: transparent; } .ds-fez { border-color: var(--cp-primary, #12a97e); background: var(--cp-primary, #12a97e); color: #fff; } .ds-perdeu { border-style: dashed; } .ds-hoje .ds-disco { border-color: var(--cp-accent-deep, #f59e0b); outline: 3px solid var(--cp-accent, #fcd34d); outline-offset: 2px; } .ds-hoje { color: var(--cp-ink, #1f2b3a) !important; }"
+      "refersTo": "card-flat",
+      "description": "Cartão branco flat sobre a faixa verde com sete casas: fez (carimbo girado), folga (anel), perdeu (tracejada), hoje (anel dourado).",
+      "html": "<div class=\"ds-cartela\"><p class=\"ds-cartela-topo\"><strong>4</strong> dias seguidos</p><ol class=\"ds-casas\"><li><span class=\"ds-casa ds-perdeu\"></span>Seg</li><li><span class=\"ds-casa ds-fez\" style=\"--giro:-8deg\"></span>Ter</li><li><span class=\"ds-casa\"></span>Qua</li><li class=\"ds-hoje\"><span class=\"ds-casa\"></span>Qui</li></ol></div>",
+      "css": ".ds-cartela { display: grid; gap: 1rem; padding: 1rem 1.5rem; border-radius: 2rem; background: var(--cp-surface, #fff); box-shadow: 0 12px 32px -12px rgba(31,43,58,0.22); font-family: Inter, system-ui, sans-serif; } .ds-cartela-topo { margin: 0; font: 800 var(--cp-step-3, 1.4rem)/1.16 Nunito, system-ui, sans-serif; color: var(--cp-ink, #1f2b3a); } .ds-cartela-topo strong { font-size: var(--cp-step-5, 2.2rem); font-variant-numeric: tabular-nums; } .ds-casas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; } .ds-casas li { display: grid; justify-items: center; gap: 0.5rem; font-size: var(--cp-step-0, 0.95rem); font-weight: 700; color: var(--cp-text-soft, #5b6b7c); } .ds-casa { width: min(100%, 3.25rem); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--cp-text-muted, #5e6e7c); } .ds-fez { border-color: var(--cp-primary-deep, #0c7a5b); background: var(--cp-primary, #12a97e); box-shadow: inset 0 0 0 2px var(--cp-primary, #12a97e), inset 0 0 0 3.5px rgba(255,255,255,0.85); transform: rotate(var(--giro, 0deg)); } .ds-perdeu { border-style: dashed; } .ds-hoje .ds-casa { border-color: var(--cp-accent-deep, #f59e0b); outline: 3px solid var(--cp-accent, #fcd34d); outline-offset: 2px; } .ds-hoje { color: var(--cp-ink, #1f2b3a) !important; font-weight: 800; }"
     },
     {
-      "name": "Barra até a consulta",
+      "name": "Barra dos últimos 7 dias",
       "kind": "custom",
       "refersTo": "well",
-      "description": "Trilho em poço, preenchimento verde e marca navy no ponto esperado hoje.",
-      "html": "<div class=\"ds-barra\"><div class=\"ds-trilho\"><span class=\"ds-feito\" style=\"transform: scaleX(.23)\"></span><span class=\"ds-marca\" style=\"left: 45%\"></span></div><p class=\"ds-barra-legenda\"><strong>23%</strong><span>esperado hoje: 45%</span></p></div>",
-      "css": ".ds-barra { display: grid; gap: 0.5rem; font-family: Inter, system-ui, sans-serif; } .ds-trilho { position: relative; height: 0.75rem; border-radius: 62.5rem; background: var(--cp-bg, #eef3f4); box-shadow: inset -1px -1px 4px rgba(255,255,255,0.9), inset 2px 2px 5px rgba(31,43,58,0.08); } .ds-feito { position: absolute; inset: 0; border-radius: inherit; background: var(--cp-primary, #12a97e); transform-origin: left center; } .ds-marca { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 0.1875rem; border-radius: 62.5rem; background: var(--cp-ink, #1f2b3a); transform: translateX(-50%); } .ds-barra-legenda { display: flex; justify-content: space-between; margin: 0; font-variant-numeric: tabular-nums; } .ds-barra-legenda strong { font-weight: 700; color: var(--cp-ink, #1f2b3a); } .ds-barra-legenda span { font-size: var(--cp-step--1, 0.82rem); color: var(--cp-text-soft, #5b6b7c); }"
+      "description": "BarraDaSemana: trilho em poço e preenchimento verde com a adesão dos 7 dias antes de hoje; sem marca de esperado.",
+      "html": "<div class=\"ds-barra\"><div class=\"ds-trilho\"><span class=\"ds-feito\" style=\"transform: scaleX(.71)\"></span></div><p class=\"ds-barra-legenda\"><strong>71%</strong><span>5 de 7 nos últimos 7 dias</span></p></div>",
+      "css": ".ds-barra { display: grid; gap: 0.5rem; font-family: Inter, system-ui, sans-serif; } .ds-trilho { position: relative; height: 0.75rem; border-radius: 62.5rem; background: var(--cp-bg, #eef3f4); box-shadow: inset -1px -1px 4px rgba(255,255,255,0.9), inset 2px 2px 5px rgba(31,43,58,0.08); } .ds-feito { position: absolute; inset: 0; border-radius: inherit; background: var(--cp-primary, #12a97e); transform-origin: left center; } .ds-barra-legenda { display: flex; justify-content: space-between; margin: 0; font-variant-numeric: tabular-nums; } .ds-barra-legenda strong { font-weight: 700; color: var(--cp-ink, #1f2b3a); } .ds-barra-legenda span { font-size: var(--cp-step--1, 0.82rem); color: var(--cp-text-soft, #5b6b7c); }"
+    },
+    {
+      "name": "Barra do paciente",
+      "kind": "nav",
+      "refersTo": "card-flat",
+      "description": "Fixa no pé, quatro destinos (Início, Tratamentos, Consultas, Perfil) com ícone e nome; o aceso tem o ícone cheio numa pílula verde de etiqueta.",
+      "html": "<nav class=\"ds-barra-pac\"><a aria-current=\"page\" href=\"#\"><span class=\"ds-ic\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z\" fill=\"currentColor\"/></svg></span>Início</a><a href=\"#\"><span class=\"ds-ic\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3v2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2V3h-2v2H9V3zm-2 7h14v9H5z\" fill=\"currentColor\"/></svg></span>Consultas</a></nav>",
+      "css": ".ds-barra-pac { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; height: 4.75rem; padding: 0.5rem 1.5rem; background: var(--cp-surface, #fff); border-top: 1px solid var(--cp-border-soft, #dce4e9); box-shadow: 0 -12px 32px -20px rgba(31,43,58,0.22); font: 700 var(--cp-step-0, 0.95rem) Inter, system-ui, sans-serif; } .ds-barra-pac a { display: grid; justify-items: center; align-content: center; gap: 0.25rem; border-radius: 1.5rem; color: var(--cp-text-soft, #5b6b7c); text-decoration: none; transition: color 120ms; } .ds-ic { display: grid; place-items: center; width: 4rem; height: 2rem; border-radius: 62.5rem; transition: background 220ms, transform 120ms; } .ds-barra-pac a[aria-current='page'] { color: var(--cp-primary-text, #0c7a5b); } .ds-barra-pac a[aria-current='page'] .ds-ic { background: var(--cp-tag-bg, #d6f3e9); } .ds-barra-pac a:hover { color: var(--cp-ink, #1f2b3a); } .ds-barra-pac a:active .ds-ic { transform: scale(0.92); } .ds-barra-pac a:focus-visible { outline: none; box-shadow: 0 0 0 3px #eef3f4, 0 0 0 5px #12a97e; }"
+    },
+    {
+      "name": "Escala de dificuldade",
+      "kind": "custom",
+      "refersTo": "card-relief",
+      "description": "Seis casas redondas em relevo sobre rádios nativos; a escolhida vira carimbo.",
+      "html": "<div class=\"ds-escala\"><label><input type=\"radio\" name=\"n\"><span>0</span></label><label><input type=\"radio\" name=\"n\" checked><span>1</span></label><label><input type=\"radio\" name=\"n\"><span>2</span></label></div>",
+      "css": ".ds-escala { display: grid; grid-template-columns: repeat(3, 3rem); gap: 0.25rem; } .ds-escala label { display: grid; place-items: center; min-height: 2.75rem; cursor: pointer; } .ds-escala input { position: absolute; opacity: 0; } .ds-escala span { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--cp-border-soft, #dce4e9); background: var(--cp-bg, #eef3f4); box-shadow: -1px -1px 3px rgba(255,255,255,0.9), 1px 2px 4px rgba(31,43,58,0.08); font: 800 var(--cp-step-3, 1.4rem) Nunito, system-ui, sans-serif; color: var(--cp-ink, #1f2b3a); transition: transform 120ms, box-shadow 120ms, background 120ms; } .ds-escala label:hover span { transform: translateY(-1px); } .ds-escala label:active span { box-shadow: inset -2px -2px 5px rgba(255,255,255,0.9), inset 2px 3px 7px rgba(31,43,58,0.12); } .ds-escala input:focus-visible + span { box-shadow: 0 0 0 3px #eef3f4, 0 0 0 5px #12a97e; } .ds-escala input:checked + span { border: 2px solid var(--cp-primary-deep, #0c7a5b); background: var(--cp-primary, #12a97e); box-shadow: inset 0 0 0 2px var(--cp-primary, #12a97e), inset 0 0 0 3.5px rgba(255,255,255,0.85); color: #fff; transform: rotate(-6deg); }"
     }
   ],
   "narrative": {
     "northStar": "A clínica de bolso que se joga",
-    "overview": "ClinPlaY tem a seriedade de um produto de saúde para clínica, com o jogo aparecendo só nos detalhes: a tecla 3D que afunda, o triângulo de play da marca, o gradiente que anda no logotipo, a semana que se preenche. O jogo nunca disputa a leitura. A tela é minimalista, tem pouco texto, usa ícone para indicar item, ação e estado, e respira muito: na dúvida entre apertar e respirar, respire.\n\nO fundo é um cinza-frio médio-claro (`--cp-bg`), e o material de cada peça vem da **função**, nunca do gosto: o que é ação principal vira tecla 3D, o que se manipula ganha relevo neomórfico discreto, o que só se lê fica flat e o que recebe conteúdo é um poço. A luz vem sempre do canto superior esquerdo. Verde-esmeralda claro faz a ação e o \"feito\", navy faz os títulos, e o dourado aparece uma vez por tela como recompensa.\n\nO tema escuro existe como segunda calibragem completa da camada 2 (`[data-tema='escuro']`), mas está **desligado** desde 17/10/2026 (`TEMA_ESCURO_LIGADO = false` em `lib/tema.ts`). Tela nova não precisa de nada para ele além de ler só tokens de papel.",
+    "overview": "ClinPlaY tem a seriedade de um produto de saúde para clínica, com o jogo aparecendo só nos detalhes: a tecla 3D que afunda, o triângulo de play da marca, o gradiente que anda no logotipo, a cartela que se carimba. O jogo nunca disputa a leitura. A tela é minimalista, tem pouco texto, usa ícone para indicar item, ação e estado, e respira muito: na dúvida entre apertar e respirar, respire.\n\nO fundo é um cinza-frio médio-claro (`--cp-bg`), e o material de cada peça vem da **função**, nunca do gosto: o que é ação principal vira tecla 3D, o que se manipula ganha relevo neomórfico discreto, o que só se lê fica flat e o que recebe conteúdo é um poço. A luz vem sempre do canto superior esquerdo. Verde-esmeralda claro faz a ação e o \"feito\", navy faz os títulos, e o dourado aparece uma vez por tela como recompensa.\n\nO tema escuro existe como segunda calibragem completa da camada 2 (`[data-tema='escuro']`), mas está **desligado** desde 17/10/2026 (`TEMA_ESCURO_LIGADO = false` em `lib/tema.ts`). Tela nova não precisa de nada para ele além de ler só tokens de papel.",
     "keyCharacteristics": [
       "Fundo cinza-frio médio, onde o neumorfismo funciona; branco só para card flat e conteúdo de contraste máximo.",
       "Material por função: tecla 3D, relevo, flat, poço.",
@@ -149,15 +443,56 @@
       "Movimento curto e físico, com feedback que troca de canal (nunca some) sob movimento reduzido."
     ],
     "rules": [
-      { "name": "The Two Layers Rule", "body": "Componente lê só papéis (`--cp-primary`, `--cp-text`, `--cp-surface`). Quem lê `--cp-green-600` direto quebra o tema escuro e qualquer recalibragem futura.", "section": "colors" },
-      { "name": "The One Gold Call Rule", "body": "Um chamado dourado por tela. No início do paciente ele é a semana (chama e anel de hoje); por isso a etiqueta \"Último dia\" é neutra e não dourada. Texto dourado só em `--cp-accent-text`.", "section": "colors" },
-      { "name": "The Tinted Shadow Rule", "body": "Toda sombra sai de `rgba(var(--cp-shadow-tint), α)`, o navy da marca. Preto puro sobre fundo frio lê como sujeira.", "section": "colors" },
-      { "name": "The Paired Step Rule", "body": "Quem escolhe `--cp-step-N` declara também `--cp-tracking-N` e `--cp-leading-N` do mesmo índice. O padrão global de `h1..h4` dá o par do nível 3 e esconde o erro.", "section": "typography" },
-      { "name": "The Rem Only Rule", "body": "Nenhum `font-size`, espaço, raio ou alvo de toque em pixel. As únicas exceções são o desenho dos mocks da landing e a geometria SVG da marca.", "section": "typography" },
-      { "name": "The Top-Left Light Rule", "body": "A luz vem sempre do canto superior esquerdo, no CSS e no shader da lava lamp. Peça com luz invertida lê como furo.", "section": "elevation" },
-      { "name": "The Mid-Tone Ground Rule", "body": "Neumorfismo só sobre `--cp-bg`. Sobre branco a luz some e sobra meia sombra suja; branco é para card flat.", "section": "elevation" },
-      { "name": "The Two Heights Rule", "body": "Profundidade de verdade vem de duas alturas (bandeja em poço e placa em relevo, o `Bezel`), não de sombra mais escura. Raio interno igual ao externo menos a espessura da bandeja.", "section": "elevation" },
-      { "name": "The Never None Rule", "body": "Token de sombra nunca vira `none`: as declarações compõem (`var(--cp-neu-inset), var(--cp-ring-focus)`) e `none` invalida a lista. \"Sem sombra\" é `0 0 0 0 transparent`.", "section": "elevation" }
+      {
+        "name": "The Two Layers Rule",
+        "body": "Componente lê só papéis (`--cp-primary`, `--cp-text`, `--cp-surface`). Quem lê `--cp-green-600` direto quebra o tema escuro e qualquer recalibragem futura.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Gold Call Rule",
+        "body": "Um chamado dourado por tela. No início do paciente ele é a cartela (a chama em `--cp-accent-deep` e o anel de hoje em `--cp-accent`); por isso a etiqueta \"Último dia\" é neutra e não dourada. Texto dourado só em `--cp-accent-text`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Shadow Rule",
+        "body": "Toda sombra sai de `rgba(var(--cp-shadow-tint), α)`, o navy da marca. Preto puro sobre fundo frio lê como sujeira.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paired Step Rule",
+        "body": "Quem escolhe `--cp-step-N` declara também `--cp-tracking-N` e `--cp-leading-N` do mesmo índice. O padrão global de `h1..h4` dá o par do nível 3 e esconde o erro.",
+        "section": "typography"
+      },
+      {
+        "name": "The Patient Floor Rule",
+        "body": "Texto que o paciente precisa ler fica em `--cp-step-0` ou acima (destinos da barra, dias da cartela, legenda, recorde, pontas da escala, linha de clínica e duração). `--cp-step--1` só em chip e no rótulo de campo do design system.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rem Only Rule",
+        "body": "Nenhum `font-size`, espaço, raio ou alvo de toque em pixel. As únicas exceções são o desenho dos mocks da landing e a geometria SVG da marca.",
+        "section": "typography"
+      },
+      {
+        "name": "The Top-Left Light Rule",
+        "body": "A luz vem sempre do canto superior esquerdo, no CSS e no shader da lava lamp. Peça com luz invertida lê como furo.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Mid-Tone Ground Rule",
+        "body": "Neumorfismo só sobre `--cp-bg`. Sobre branco a luz some e sobra meia sombra suja; branco é para card flat.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Two Heights Rule",
+        "body": "Profundidade de verdade vem de duas alturas (bandeja em poço e placa em relevo, o `Bezel`), não de sombra mais escura. Raio interno igual ao externo menos a espessura da bandeja.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Never None Rule",
+        "body": "Token de sombra nunca vira `none`: as declarações compõem (`var(--cp-neu-inset), var(--cp-ring-focus)`) e `none` invalida a lista. \"Sem sombra\" é `0 0 0 0 transparent`.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "**Do** escolher o material pela função: tecla 3D para a ação principal, relevo para o que se manipula, flat para o que se lê, poço para o que recebe conteúdo.",

@@ -14,6 +14,7 @@ import { metadadosDe } from '../../../minijogo/catalogo';
 import { caminhoDoAcompanhamento, mensagemDeErro } from '../../api';
 import { AteAConsulta } from '../../components/AteAConsulta/AteAConsulta';
 import { CabecaDoTratamento } from '../../components/CabecaDoTratamento/CabecaDoTratamento';
+import { FaixaVerde } from '../../../../components/layout/FaixaVerde/FaixaVerde';
 import { ListaDeExecucoes } from '../../components/ListaDeExecucoes/ListaDeExecucoes';
 import { CelulaDoConvite } from '../../../convites/components/CelulaDoConvite/CelulaDoConvite';
 import { PagamentoDoPaciente } from '../../../pagamentos/components/PagamentoDoPaciente/PagamentoDoPaciente';
@@ -26,7 +27,8 @@ import {
   hojeISO,
   intervaloPorExtenso,
   quandoLibera,
-  resumoDaConfig,
+  resumoParaOPaciente,
+  SITUACAO_DO_TRATAMENTO,
 } from '../../formato';
 import type { AcompanhamentoDto, PrescricaoDto } from '../../types';
 import styles from './AcompanhamentoPage.module.css';
@@ -59,68 +61,42 @@ export function AcompanhamentoPage() {
     clinicaAberta?.recarregar();
   }
 
-  return (
-    <div className={styles.pagina} data-profissional={!ehPaciente || undefined}>
-      <ButtonLink
-        to={ehPaciente || !a ? '/dashboard' : `/clinicas/${a.clinica.id}/tratamentos`}
-        variant="link"
-        inline
-        className={styles.voltar}
-      >
-        <ArrowLeftIcon size={16} aria-hidden="true" />
-        {ehPaciente || !a ? 'Início' : 'Acompanhamentos'}
-      </ButtonLink>
+  if (ehPaciente) {
+    const situacao = a && SITUACAO_DO_TRATAMENTO[a.situacao];
+    return (
+      <div className={styles.pagina} data-paciente>
+        {/* A faixa verde do paciente no lugar da cabeça: o nome do tratamento e quem cuida dele. */}
+        <FaixaVerde className={styles.faixa}>
+          <ButtonLink to="/tratamentos" variant="link" inline className={styles.voltar}>
+            <ArrowLeftIcon size={18} aria-hidden="true" />
+            Tratamentos
+          </ButtonLink>
+          {a && (
+            <>
+              <h1 className={styles.tituloClaro}>{a.titulo}</h1>
+              {situacao && <span className={styles.situacaoClara}>{situacao}</span>}
+              <p className={styles.quemClaro}>
+                <span>
+                  <Simbolo nome="domain" tamanho={1.25} />
+                  {a.clinica.nome}
+                </span>
+                <span>
+                  <Simbolo nome="person" tamanho={1.25} />
+                  {a.profissional.nome}
+                </span>
+              </p>
+            </>
+          )}
+        </FaixaVerde>
 
-      {consulta.carregando && !a && <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando" />}
-      {consulta.erro && <Callout tom="erro">{consulta.erro}</Callout>}
-
-      {a && (
-        <>
-          <CabecaDoTratamento
-            a={a}
-            aoMudar={mudou}
-            quem={
-              ehPaciente && (
-                <p className={styles.quem}>
-                  <span>
-                    <Simbolo nome="domain" tamanho={1.05} />
-                    {a.clinica.nome}
-                  </span>
-                  <span>
-                    <Simbolo nome="person" tamanho={1.05} />
-                    {a.profissional.nome}
-                  </span>
-                </p>
-              )
-            }
-            paciente={
-              ehPaciente
-                ? undefined
-                : {
-                    nome: a.paciente.nome,
-                    retrato: <RetratoDoPaciente nome={a.paciente.nome} avatar={naLista?.paciente.avatar ?? cadastro?.avatar ?? null} />,
-                    // O cadastro só vem com a permissão de pacientes: sem ela, não há ficha para abrir.
-                    detalhe: cadastro && (
-                      <p className={styles.quem}>
-                        <span>
-                          <Simbolo nome="event_available" tamanho={1.05} />
-                          Paciente há {tempoDesde(cadastro.desde, new Date())}
-                        </span>
-                        <Link to={`/clinicas/${a.clinica.id}/pacientes/${cadastro.vinculoId}`} className={styles.ficha}>
-                          Ficha do paciente
-                        </Link>
-                      </p>
-                    ),
-                  }
-            }
-          />
-
-          {ehPaciente && a.situacao === 'RECUSADO' && (
+        <div className={styles.corpo}>
+          {consulta.carregando && !a && <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando" />}
+          {consulta.erro && <Callout tom="erro">{consulta.erro}</Callout>}
+          {a?.situacao === 'RECUSADO' && (
             <Callout tom="info">Você recusou esta proposta. Para começar depois, fale com quem a propôs.</Callout>
           )}
-
-          {ehPaciente ? (
-            /* A paciente lê numa coluna só, no celular: as células em pilha, na ordem do que ela faz. */
+          {a && (
+            /* A paciente lê numa coluna só: as células em pilha, na ordem do que ela faz. */
             <Bento>
               {a.preco !== null && (
                 <Celula area="pagamento" material="solta">
@@ -134,8 +110,46 @@ export function AcompanhamentoPage() {
               )}
               <VistaDaPaciente a={a} hoje={hoje} />
             </Bento>
-          ) : (
-            <Bento className={a.preco !== null || esperandoEntrar ? styles.areasComPagamento : styles.areas}>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.pagina} data-profissional>
+      <ButtonLink to={a ? `/clinicas/${a.clinica.id}/tratamentos` : '/dashboard'} variant="link" inline className={styles.voltar}>
+        <ArrowLeftIcon size={16} aria-hidden="true" />
+        {a ? 'Acompanhamentos' : 'Início'}
+      </ButtonLink>
+
+      {consulta.carregando && !a && <div className={styles.esqueleto} aria-busy="true" aria-label="Carregando" />}
+      {consulta.erro && <Callout tom="erro">{consulta.erro}</Callout>}
+
+      {a && (
+        <>
+          <CabecaDoTratamento
+            a={a}
+            aoMudar={mudou}
+            paciente={{
+              nome: a.paciente.nome,
+              retrato: <RetratoDoPaciente nome={a.paciente.nome} avatar={naLista?.paciente.avatar ?? cadastro?.avatar ?? null} />,
+              // O cadastro só vem com a permissão de pacientes: sem ela, não há ficha para abrir.
+              detalhe: cadastro && (
+                <p className={styles.quem}>
+                  <span>
+                    <Simbolo nome="event_available" tamanho={1.05} />
+                    Paciente há {tempoDesde(cadastro.desde, new Date())}
+                  </span>
+                  <Link to={`/clinicas/${a.clinica.id}/pacientes/${cadastro.vinculoId}`} className={styles.ficha}>
+                    Ficha do paciente
+                  </Link>
+                </p>
+              ),
+            }}
+          />
+
+          <Bento className={a.preco !== null || esperandoEntrar ? styles.areasComPagamento : styles.areas}>
               {/* Criado para quem não tem conta (ACO-L1): o convite vem antes de tudo, porque é
                   dele que o começo depende. O preço, se houver, é dito ali mesmo. */}
               {esperandoEntrar && a.pacienteVinculoId && (
@@ -161,7 +175,6 @@ export function AcompanhamentoPage() {
               )}
               <VistaDoProfissional a={a} hoje={hoje} aoMudar={mudou} />
             </Bento>
-          )}
         </>
       )}
     </div>
@@ -229,7 +242,7 @@ function VistaDaPaciente({ a, hoje }: { a: AcompanhamentoDto; hoje: string }) {
                     <Simbolo nome="sports_esports" tamanho={1.05} />
                     {metadadosDe(p.minijogo)?.nome}
                   </span>
-                  <span>{resumoDaConfig(p.config)}</span>
+                  <span>{resumoParaOPaciente(p.config)}</span>
                   <span>{intervaloPorExtenso(p.intervaloDias)}</span>
                   <span>{duracaoAproximada(p.config)}</span>
                 </span>

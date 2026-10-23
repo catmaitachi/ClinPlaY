@@ -17,6 +17,8 @@ type CabecalhoAppProps = {
   papel: string;
   avatar?: string;
   onSair: () => void;
+  /** O retrato acompanha a rolagem colado no topo (o padrão) ou rola com a página, como no paciente. */
+  retratoFixo?: boolean;
 };
 
 /**
@@ -58,13 +60,13 @@ type CabecalhoAppProps = {
  *
  * Ele não intercepta o ponteiro; só o retrato o faz.
  */
-export function CabecalhoApp({ children, nome, papel, avatar, onSair }: CabecalhoAppProps) {
+export function CabecalhoApp({ children, nome, papel, avatar, onSair, retratoFixo = true }: CabecalhoAppProps) {
   return (
     <>
       {/* A camada do retrato vem ANTES da faixa: com altura zero ela não ocupa
           linha, e vindo primeiro o `top: 0` da colagem parte do topo da página, e
           não de onde a faixa termina. */}
-      <div className={styles.trilhoFixo}>
+      <div className={styles.trilhoFixo} data-solto={!retratoFixo || undefined}>
         <div className={styles.trilho}>
           <MenuUsuario nome={nome} papel={papel} avatar={avatar} onSair={onSair} />
         </div>

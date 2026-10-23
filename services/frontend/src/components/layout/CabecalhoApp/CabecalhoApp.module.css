@@ -72,6 +72,12 @@
   pointer-events: none;
 }
 
+/* Nas telas do paciente o retrato rola com a página (22/10/2026): parado no canto,
+   ele pousava sobre a faixa verde e sobre os cartões a cada rolagem. */
+.trilhoFixo[data-solto] {
+  position: relative;
+}
+
 .trilho {
   display: flex;
   justify-content: flex-end;

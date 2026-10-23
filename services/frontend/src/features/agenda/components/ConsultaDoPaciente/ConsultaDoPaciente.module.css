@@ -1,18 +1,20 @@
-/* Uma consulta é leitura com uma ação: flat, com fio, sobre o fundo (o cartão inteiro
-   não leva a lugar nenhum, então não sobe no hover). */
+/* Uma consulta é leitura com uma ação: o cartão branco do paciente (22/10/2026),
+   flat e com fio; o cartão inteiro não leva a lugar nenhum, então não sobe no hover. */
 .consulta {
   display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr);
+  grid-template-columns: 4.75rem minmax(0, 1fr);
   align-items: start;
-  gap: var(--cp-space-3) var(--cp-space-4);
-  padding: var(--cp-space-4);
+  gap: var(--cp-space-4) var(--cp-space-4);
+  padding: var(--cp-space-5);
   border: 1px solid var(--cp-border-soft);
-  border-radius: var(--cp-radius-xl);
+  border-radius: var(--cp-radius-2xl);
   background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-card);
 }
 
 .consulta[data-encerrada] {
   background: transparent;
+  box-shadow: 0 0 0 0 transparent;
 }
 
 .consulta[data-encerrada] .titulo,
@@ -32,7 +34,7 @@
 }
 
 .calendarioDia {
-  font-size: var(--cp-step--2);
+  font-size: var(--cp-step--1);
   font-weight: 700;
   color: var(--cp-text-soft);
   text-transform: capitalize;
@@ -40,7 +42,7 @@
 
 .calendarioNumero {
   font-family: var(--cp-font-display);
-  font-size: var(--cp-step-3);
+  font-size: var(--cp-step-4);
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -73,7 +75,8 @@
 .titulo {
   margin: 0;
   font-family: var(--cp-font-body);
-  font-size: var(--cp-step-0);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
   font-weight: 700;
   color: var(--cp-ink);
 }
@@ -88,7 +91,7 @@
   align-items: center;
   gap: var(--cp-space-2);
   margin: 0;
-  font-size: var(--cp-step--1);
+  font-size: var(--cp-step-0);
   color: var(--cp-text-soft);
 }
 
@@ -97,9 +100,10 @@
   color: var(--cp-primary-text);
 }
 
-/* A ação ocupa a linha de baixo, alinhada ao texto: no celular cabe sem apertar. */
+/* A ação ocupa a linha de baixo de ponta a ponta: a tecla de confirmar fica
+   larga, fácil de acertar. */
 .acao {
-  grid-column: 2;
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -129,8 +133,8 @@
 .aPartirDe {
   display: inline-flex;
   align-items: center;
-  gap: var(--cp-space-1);
-  font-size: var(--cp-step--1);
+  gap: var(--cp-space-2);
+  font-size: var(--cp-step-0);
   color: var(--cp-text-soft);
 }
 

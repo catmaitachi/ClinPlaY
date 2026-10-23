@@ -1,20 +1,22 @@
-/* Tela de foco: nada além do exercício. Fundo médio, coluna central, e espaço
-   embaixo para o selo da demonstração quando houver. */
+/* Tela de foco: nada além do exercício, sem a barra do paciente. A faixa verde
+   leva o nome e o como fazer; o jogo vem num cartão que cruza a onda. O `clip`
+   corta o que a faixa passaria da barra de rolagem. */
 .pagina {
   display: grid;
   align-content: start;
   justify-items: center;
-  gap: var(--cp-space-6);
   min-height: 100dvh;
-  padding: clamp(2rem, 6vh, 4rem) var(--cp-gutter) var(--cp-space-10);
+  padding: 0 var(--cp-gutter) var(--cp-space-10);
   background: var(--cp-bg);
+  overflow-x: clip;
 }
 
-.cabeca {
+/* Os blocos se separam por `--cp-space-7`, o vão que a faixa desconta para o
+   cartão subir. A largura é a de um celular, também no computador. */
+.coluna {
   display: grid;
-  gap: var(--cp-space-2);
-  max-width: 30rem;
-  text-align: center;
+  gap: var(--cp-space-7);
+  width: min(100%, 32rem);
 }
 
 .titulo {
@@ -23,16 +25,28 @@
   line-height: var(--cp-leading-4);
   letter-spacing: var(--cp-tracking-4);
   font-weight: 800;
+  color: var(--cp-white);
+  text-wrap: balance;
 }
 
 .instrucoes {
-  margin: 0 auto;
-  color: var(--cp-text-soft);
-  text-wrap: balance;
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-text-on-dark);
+}
+
+.cartao {
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
 }
 
 .espera {
   margin: auto 0;
+  padding-top: var(--cp-space-9);
+  font-size: var(--cp-step-1);
   color: var(--cp-text-soft);
 }
 
@@ -41,4 +55,5 @@
   justify-items: center;
   gap: var(--cp-space-5);
   max-width: 28rem;
+  padding-top: var(--cp-space-9);
 }

@@ -142,6 +142,24 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                /* Perfil do PRÓPRIO usuário: sem id na rota, porque o dado vem da
+                   sessão. Perfil público de terceiro, quando existir, é outra rota
+                   com outro endpoint: telefone e nascimento não saem para quem não
+                   é o dono. Na casca do app desde 22/10/2026 (cabeçalho e, no
+                   paciente, a barra), para todos os papéis. */
+                path: '/perfil',
+                lazy: async () => ({
+                  Component: (await import('../features/profile/pages/PerfilPage/PerfilPage')).PerfilPage,
+                }),
+              },
+              {
+                /* Os tratamentos do paciente, uma aba da barra dele (22/10/2026). */
+                path: '/tratamentos',
+                lazy: async () => ({
+                  Component: (await import('../features/acompanhamentos/pages/TratamentosPage/TratamentosPage')).TratamentosPage,
+                }),
+              },
+              {
                 path: '/acompanhamentos/:acompanhamentoId',
                 lazy: async () => ({
                   Component: (await import('../features/acompanhamentos/pages/AcompanhamentoPage/AcompanhamentoPage'))
@@ -337,17 +355,6 @@ export const routes: RouteObject[] = [
               /* As estatísticas moram na visão geral desde 21/10/2026; o endereço antigo leva lá. */
               { path: 'estatisticas', element: <Navigate to="/admin" replace /> },
             ],
-          },
-          {
-            /* Perfil do PRÓPRIO usuário: sem id na rota, porque o dado vem da
-               sessão. Perfil público de terceiro, quando existir, é outra rota
-               com outro endpoint — telefone e nascimento não saem para quem não
-               é o dono. */
-            path: '/perfil',
-            lazy: async () => ({
-              Component: (await import('../features/profile/pages/PerfilPage/PerfilPage'))
-                .PerfilPage,
-            }),
           },
         ],
       },

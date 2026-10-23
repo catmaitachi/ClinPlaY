@@ -1,6 +1,20 @@
 .pagina {
   min-height: 100dvh;
   background: var(--cp-bg);
+  /* A faixa verde (telas do paciente e o perfil de todos) sai da coluna até as
+     bordas da janela; o `clip` corta o que ela passaria da barra de rolagem. */
+  overflow-x: clip;
+}
+
+/* O paciente lê numa coluna só, também no computador (22/10/2026): o contêiner
+   estreito vale para a página E para o cabeçalho, que lê o mesmo token, e assim a
+   marca e o retrato ficam nas bordas da coluna. */
+.pagina[data-paciente] {
+  --cp-container: var(--cp-container-narrow);
+}
+
+.pagina[data-paciente] .conteudo {
+  padding-bottom: var(--cp-space-8);
 }
 
 /* Folga embaixo para o selo da demonstração, quando houver, não cobrir o fim da

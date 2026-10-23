@@ -25,6 +25,7 @@ commit. Módulo novo: leia o plano dele antes de escrever código.
 | Spring, Supabase, e-mail, FKs, RLS, Storage, sessões e dispositivos, pendências do painel | `docs/claude/auth-e-supabase.md` |
 | Demonstração (`/demo`, `?demo=`), API de demonstração, perfis de teste, `lib/modulos.ts` | `docs/claude/demo.md` |
 | Painel do profissional (`/clinicas/{id}/…`), menu lateral, trilho ao vivo, seletor de clínica | `docs/claude/painel-profissional.md` |
+| Telas do paciente (início, tratamento, exercício, feedback, consultas), `BarraDoPaciente`, `FaixaVerde`, a cartela de carimbos | `docs/claude/paciente.md` |
 | Agenda (consultas com ou sem cadastro, horários de atendimento, confirmação do paciente), `features/agenda/`, `modules/agenda` | `spec/modulos/agenda.md` e `docs/claude/agenda.md` |
 | Regras de clínica, vínculo, exercício e acompanhamento herdadas da branch da clínica (a spec vence onde divergir) | `docs/claude/clinica-exercicios-tratamentos.md` |
 | Folha de pagamento (contratos, descontos, benefícios, cálculo do salário com INSS e IRRF, fechamento do mês, contracheque em PDF, rescisões), item Pagamentos do painel | `docs/claude/folha-de-pagamento.md` |
@@ -162,7 +163,8 @@ pontos ou ponto. E nenhuma métrica de resultado inventada (ver "Tela inicial").
 src/
   components/
     background/   LavaLamp (metaballs em raymarching, WebGL), DotMesh
-    layout/       AuthLayout, CabecalhoApp, CabecalhoPublico e RodapePublico (landing e páginas públicas)
+    layout/       AuthLayout, CabecalhoApp, CabecalhoPublico e RodapePublico (landing e páginas públicas),
+                  BarraDoPaciente e FaixaVerde (telas do paciente)
     ui/           Button/ButtonLink, Surface, Bezel, Tag, Callout, campos (DateField para data), Logo, icons,
                   Simbolo (ícones Material 3: a lista de nomes espelha o index.html),
                   TextoFlutuante (título que entra letra a letra)

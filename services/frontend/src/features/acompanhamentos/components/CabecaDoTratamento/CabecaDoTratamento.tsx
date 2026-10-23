@@ -8,6 +8,7 @@ import { useAcao } from '../../../../hooks/useAcao';
 import { ApiError } from '../../../../lib/api';
 import { finalizarTratamento, mensagemDeErro, renomearTratamento } from '../../api';
 import type { AcompanhamentoDto } from '../../types';
+import { SITUACAO_DO_TRATAMENTO } from '../../formato';
 import styles from './CabecaDoTratamento.module.css';
 
 type Props = {
@@ -24,15 +25,6 @@ type Props = {
 
 type Janela = 'renomear' | 'finalizar' | null;
 
-const SITUACAO: Partial<Record<AcompanhamentoDto['situacao'], string>> = {
-  AGUARDANDO_PACIENTE: 'Esperando o paciente entrar',
-  PROPOSTO: 'Proposto',
-  AGUARDANDO_PAGAMENTO: 'Esperando o pagamento',
-  FINALIZADO: 'Finalizado',
-  RECUSADO: 'Recusado',
-  CANCELADO: 'Cancelado',
-};
-
 /**
  * O nome do acompanhamento e, para quem pode mudá-lo (ACO-13, ACO-14), as ações dele
  * lado a lado e com o mesmo desenho: renomear e finalizar. Marcar ou trocar a
@@ -45,7 +37,7 @@ export function CabecaDoTratamento({ a, quem, paciente, aoMudar }: Props) {
   const ativo = a.situacao === 'ATIVO';
   /* O que ainda espera o paciente ou o pagamento não começou: ele se cancela, não se finaliza (ACO-P3). */
   const esperando = a.situacao === 'AGUARDANDO_PACIENTE' || a.situacao === 'AGUARDANDO_PAGAMENTO';
-  const situacao = SITUACAO[a.situacao];
+  const situacao = SITUACAO_DO_TRATAMENTO[a.situacao];
   const concluir = (novo: AcompanhamentoDto) => {
     setJanela(null);
     aoMudar(novo);

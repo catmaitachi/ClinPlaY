@@ -1,0 +1,1 @@
+export { BarraDoPaciente } from './BarraDoPaciente';

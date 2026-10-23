@@ -1,313 +1,103 @@
 /**
- * Cabeçalho do perfil: a faixa da lava lamp de borda a borda, e sob ela o
- * avatar cruzando a divisa, o nome e as etiquetas.
+ * O topo do perfil na faixa verde (22/10/2026). Ver o `.tsx` para o que saiu e
+ * por quê; aqui a geometria.
  *
- * A faixa é a ÚNICA peça da página que ignora a coluna de conteúdo. É o
- * contraste entre a largura dela e a coluna estreita do texto que dá a leitura
- * de capa; um banner da mesma largura do resto seria só mais um bloco.
- *
- * `--perfil-largura` vem da página e é a mesma medida da coluna de conteúdo.
- * Via custom property, e não repetida aqui, porque duas cópias divergiriam no
- * dia em que alguém ajustasse a largura da coluna.
- */
-.cabecalho {
-  /* O arranjo da identidade é decidido pela largura do PRÓPRIO cabeçalho, não da
-     janela: `@container` no fim do arquivo.
-
-     As duas medidas abaixo são as MESMAS de `SecaoPerfil`. Existem como variáveis
-     porque três peças precisam concordar (a coluna do avatar, a do nome e o recuo
-     da marca d'água), e três cópias do mesmo número divergem na primeira vez que
-     alguém ajusta uma delas. */
-  --indice: 17rem;
-  --vao: clamp(1rem, 3vw, 3rem);
-
-  container-type: inline-size;
-}
-
-/* ---- Faixa: de borda a borda da janela ---- */
-.faixa {
-  position: relative;
-  /* Baixa e larga: capa, não seção. Alta demais, ela empurra o nome para fora
-     da primeira tela num notebook. */
-  height: clamp(8.5rem, 16vw, 13rem);
-  /* O verde da marca é o FUNDO agora, e as bolhas são a luz. É a única superfície
-     colorida da página. */
-  background: var(--cp-grad-banner);
-  overflow: hidden;
-  /* Canvas é camada de composição e nem sempre obedece ao recorte de um
-     ancestral. A outra metade da correção é o `border-radius: inherit` no
-     canvas do LavaLamp. */
-  isolation: isolate;
-}
-
-/* A malha já se posiciona sozinha (`inset: 0`, `pointer-events: none`); aqui só
-   o recorte, que ela precisa herdar porque canvas é camada de composição e nem
-   sempre obedece ao `overflow` de um ancestral. */
-.malha {
-  border-radius: inherit;
-}
-
-/**
- * O papel como marca d'água da capa: à direita, centrado na vertical, em verde
- * escuro sobre o verde da marca.
- *
- * Ele se disfarça no fundo de propósito — é textura de identidade, não rótulo
- * para ser lido de relance. Por isso fica no lado OPOSTO ao do nome e do avatar:
- * ocupa o vazio da direita da faixa sem disputar leitura com nada, e o disco não
- * come as primeiras letras como acontecia quando ele começava à esquerda.
- *
- * **Consequência assumida:** neste contraste ele é decorativo. É o único lugar
- * onde o tipo de conta aparece, então quem só passa o olho pode não registrar.
- * Se isso incomodar, o caminho é subir o alfa, não mover a peça.
- */
-.papel {
-  position: absolute;
-  /* No mobile ele divide a LINHA do botão de voltar: mesmo topo, lado oposto.
-     Quem os alinha é a altura do alvo de toque emprestada como `line-height`, e
-     não um `top` chutado igual nos dois; o botão tem 44px de altura mínima por
-     acessibilidade, então centrar a palavra nesses mesmos 44px acerta a linha de
-     base dos dois sem medir nada.
-
-     `line-height` e não flexbox porque `background-clip: text` recorta o degradê
-     na forma das letras, e trocar a caixa por um contêiner flex tira o texto do
-     fluxo direto do elemento pintado. */
-  top: var(--cp-space-4);
-  right: 0;
-  margin: 0;
-  max-width: var(--perfil-largura);
-  margin-inline: auto;
-  padding-inline: var(--cp-gutter);
-  left: 0;
-  text-align: right;
-  /* Nunito, não Space Grotesk. A display é geométrica e de traço firme, e em
-     caixa alta a 900 ela vira um bloco duro justamente onde se quer maciez. A
-     do corpo tem terminações mais redondas e, num peso mais leve com bastante
-     tracking, lê como textura em vez de anúncio. */
-  font-family: var(--cp-font-body);
-  /* Dois degraus abaixo do que era: em `step-6` a marca d'água tinha o mesmo peso
-     visual do nome, e a capa passava a ter dois assuntos. Marca d'água é textura,
-     e textura não disputa. */
-  /* `step-2` no mobile: em `step-4` a palavra estourava os 390px e as duas
-     pontas saíam do quadro, o que num texto centralizado vira um fragmento sem
-     começo nem fim. */
-  font-size: var(--cp-step-2);
-  font-weight: 800;
-  line-height: var(--cp-touch-target);
-  /* Caixa alta pede ar: sem contraste de altura entre as letras, elas colam. */
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-
-  /* Degradê no lugar de uma cor chapada: a palavra nasce visível junto ao nome e
-     se dissolve para fora, na direção da borda. Um alfa único deixava a última
-     letra tão presente quanto a primeira, e o que se lia era um texto fraco em
-     vez de uma marca d'água que some. `background-clip: text` é o que recorta o
-     degradê na forma das letras. */
-  /* O verde é o do texto da marca (`--cp-primary-text`), com o alfa por
-     `color-mix`: o valor cru que estava aqui era o mesmo verde escrito à mão, e não
-     acompanharia uma troca de tema. */
-  background-image: linear-gradient(
-    100deg,
-    color-mix(in srgb, var(--cp-primary-text) 50%, transparent) 0%,
-    color-mix(in srgb, var(--cp-primary-text) 28%, transparent) 55%,
-    color-mix(in srgb, var(--cp-primary-text) 8%, transparent) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  /* Decorativo no fluxo do ponteiro: nada aqui é clicável, e o texto não pode
-     roubar o clique do botão de voltar. */
-  pointer-events: none;
-  user-select: none;
-}
-
-/**
- * ---- O botão de voltar é FIXO, e encolhe depois da capa ----
- *
- * Fixo porque sair do perfil é a ação que a pessoa pode querer a qualquer altura
- * da página, e uma tela de conta é longa. Preso na capa, ele exigia rolar de
- * volta ao topo só para desistir de uma edição.
- *
- * Ele vive FORA da faixa, e isso não é arrumação: a faixa tem `overflow: hidden`
- * para recortar a malha, e um filho fixo lá dentro passa a ser recortado assim
- * que qualquer ancestral criar um bloco de contenção (um `transform`, um
- * `filter`, um `will-change`). Aqui fora nada o alcança.
- *
- * Ele NÃO está na coluna de conteúdo, e sim colado no gutter da janela: o que
- * flutua sobre a página se alinha com a janela, não com um bloco que passa
- * rolando por baixo.
- */
-.voltar {
-  position: fixed;
-  top: var(--cp-space-4);
-  left: var(--cp-gutter);
-  z-index: var(--cp-z-sticky);
-  transition:
-    padding var(--cp-dur-base) var(--cp-ease-out),
-    background var(--cp-dur-base) var(--cp-ease-out);
-}
-
-/* Sentinela do encolhimento: o FIM da capa, não o começo dela.
-   No começo ela já nasce fora da margem negativa do observador e o botão abriria
-   a página encolhido, que é o oposto do que se quer. No fim, "saiu da tela"
-   significa exatamente "a capa passou por baixo do botão". */
-.sentinela {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-}
-
-/**
- * Compacto: sobra o ícone, e o MATERIAL troca junto (ver a variante `float` no
- * `Button`). O rótulo continua no DOM, escondido à moda do `.sr-only`, porque é
- * ele que dá o nome acessível ao botão: trocar por um `aria-label` seria manter
- * dois textos dizendo a mesma coisa, e um deles envelhece.
- */
-.voltarCompacto {
-  padding-inline: 0.7rem;
-}
-
-.voltarCompacto .voltarRotulo {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/**
- * ---- Identidade: avatar na coluna do índice, nome na do conteúdo ----
- *
- * As colunas são as MESMAS de `SecaoPerfil` (17rem e o resto), e isso não é
- * coincidência: com elas iguais, o nome começa exatamente na vertical em que
- * começam "Nome", "Conselho" e "Trocar senha", lá embaixo. A página inteira
- * passa a ter uma única linha de leitura, de cima a baixo, em vez de um
- * cabeçalho que segue uma régua e um corpo que segue outra.
- *
- * É o tipo de alinhamento que ninguém nota conscientemente e que separa uma
- * página composta de uma pilha de blocos.
+ * O retrato à esquerda, o nome ao lado e o "Editar perfil" no fim da linha. Quando
+ * falta largura (no celular), o botão quebra para a linha de baixo sozinho: é um
+ * flex que quebra, sem ponto de virada para manter. Tudo alinhado à esquerda, como
+ * o resto do site.
  */
 .identidade {
-  display: grid;
-  grid-template-columns: 1fr;
-  justify-items: center;
-  text-align: center;
-  gap: var(--cp-space-3);
-  max-width: var(--perfil-largura);
-  margin: 0 auto;
-  /* Sem respiro embaixo: quem separa a identidade dos dados é o padding da
-     primeira seção, e somar os dois abria um vão que fazia o nome e os dados
-     lerem como duas telas diferentes. */
-  padding: 0 var(--cp-gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-4) var(--cp-space-5);
 }
 
 .textos {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: var(--cp-space-1);
   min-width: 0;
 }
 
-/**
- * O nome é O ASSUNTO da página, e estava menor que o avatar e que a faixa.
- * Numa tela de perfil, quem entra procura a pessoa antes de procurar o dado, e a
- * hierarquia tem de dizer isso antes da leitura começar.
- */
-/**
- * O campo do nome herda a MÉTRICA do título, não a dos outros campos: ele ocupa o
- * mesmo lugar, no mesmo tamanho, e a troca entre ler e editar não desloca nada na
- * página. Um input de 16px no lugar de um título de 46px faria a linha inteira
- * saltar a cada clique em "Editar".
- */
-.nomeCampo {
-  width: 100%;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0.25rem 0.75rem;
-  font-family: var(--cp-font-display);
-  font-size: var(--cp-step-4);
-  font-weight: 800;
-  line-height: var(--cp-leading-4);
-  letter-spacing: var(--cp-tracking-4);
-  color: var(--cp-ink);
-  background: var(--cp-field-bg);
-  border: 1px solid var(--cp-border);
-  border-radius: var(--cp-radius-lg);
-  outline: none;
-  box-shadow: var(--cp-neu-inset);
-  transition:
-    border-color var(--cp-dur-fast) var(--cp-ease-out),
-    box-shadow var(--cp-dur-fast) var(--cp-ease-out);
-}
-
-.nomeCampo:focus {
-  border-color: var(--cp-primary);
-  background: var(--cp-surface);
-  box-shadow: var(--cp-neu-inset), var(--cp-ring-focus);
-}
-
-/* Encosta no topo da própria coluna, para ficar na altura da primeira linha do
-   nome mesmo quando ele quebra em duas. */
-/* No mobile a identidade é uma pilha centralizada, e o botão segue a pilha. O
-   `justify-self: end` que o encosta na direita vale só a partir de 52rem, junto
-   com o resto do arranjo em colunas. */
-.editar {
-  justify-self: center;
-  /* Colado no nome: os dois são a mesma peça (o dado e a ação sobre ele), e o
-     respiro maior os fazia ler como duas coisas separadas. */
-  margin-top: var(--cp-space-1);
-}
-
+/* O nome é o assunto da página: o maior texto dela, em branco sobre o verde. */
 .nome {
   margin: 0;
   font-size: var(--cp-step-4);
   font-weight: 800;
   line-height: var(--cp-leading-4);
   letter-spacing: var(--cp-tracking-4);
-  color: var(--cp-ink);
+  color: var(--cp-white);
   overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/**
+ * O campo do nome herda a MÉTRICA do título: ele ocupa o mesmo lugar, no mesmo
+ * tamanho, e a troca entre ler e editar não desloca nada. Sobre o verde ele é um
+ * campo branco, o material de quem recebe conteúdo sobre cor.
+ */
+.nomeCampo {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--cp-space-1) var(--cp-space-3);
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-4);
+  font-weight: 800;
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  color: var(--cp-ink);
+  background: var(--cp-surface);
+  border: 1px solid transparent;
+  border-radius: var(--cp-radius-lg);
+  outline: none;
+  transition: box-shadow var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.nomeCampo:focus {
+  box-shadow: var(--cp-ring-focus-dark);
+}
+
+/* O tipo de conta, numa linha de texto claro: é dado, não enfeite. */
+.papel {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 600;
+  color: var(--cp-text-on-dark);
 }
 
 .etiquetas {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--cp-space-2);
-  margin-top: var(--cp-space-3);
+  margin-top: var(--cp-space-2);
 }
 
-/* ---- Avatar ----
-   A subida sobre a borda da faixa vive no WRAPPER, não no disco: com a margem
-   negativa no próprio disco, o texto de apoio da edição era puxado junto e
-   aparecia por cima da foto. */
+/* Em edição o campo do nome desce para o alto da linha, rente ao retrato. */
+.identidadeEditando {
+  align-items: flex-start;
+}
+
+/* ---- Retrato ---- */
 .avatarCampo {
-  --disco: clamp(6.5rem, 13vw, 9.5rem);
+  --disco: clamp(5.5rem, 12vw, 7.5rem);
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--cp-space-2);
-  /* Metade do corpo do disco para cima: é isto, e só isto, que faz a peça
-     cruzar a divisa e costurar a capa ao conteúdo. */
-  margin-top: calc(var(--disco) / -2);
-  z-index: var(--cp-z-raised);
 }
 
 /**
- * O retrato é uma placa assentada numa bandeja, em versão circular: a mesma
- * física do mock do hero, aqui em volta da foto.
+ * O retrato é uma placa assentada numa bandeja, em versão circular: a mesma física
+ * da `Bezel`. O anel branco o separa do verde.
  *
- * `--disco` é herdada do wrapper, que é quem precisa dela para a margem.
- *
- * A bandeja é o `padding` mais o poço; a placa é a foto, que ganha relevo
- * próprio. Antes havia só um anel branco, que separava o disco do fundo mas o
- * deixava chapado: ele encostava na página em vez de estar apoiado nela. Duas
- * alturas resolvem o que nenhuma sombra a mais resolvia.
- *
- * SEM `overflow: hidden`: o badge da câmera é filho deste elemento e ficava
- * cortado ao meio pelo recorte circular. Quem precisa do recorte é a foto, e ela
- * o faz sozinha com o próprio raio.
+ * SEM `overflow: hidden`: o selo da câmera é filho deste elemento e ficaria cortado
+ * ao meio pelo recorte circular. Quem precisa do recorte é a foto, e ela o faz
+ * sozinha com o próprio raio.
  */
 .avatar {
   position: relative;
@@ -316,15 +106,13 @@
   justify-content: center;
   width: var(--disco);
   height: var(--disco);
-  padding: 0.5rem;
+  padding: var(--cp-space-2);
   border-radius: 50%;
   background: var(--cp-bg-sunken);
   color: var(--cp-text-muted);
-  /* Poço da bandeja, mais o anel na cor da página que a separa da lava lamp por
-     cima e some contra o branco por baixo. */
   box-shadow:
     var(--cp-neu-inset),
-    0 0 0 6px var(--cp-surface),
+    0 0 0 4px var(--cp-surface),
     var(--cp-shadow-card);
 }
 
@@ -334,15 +122,12 @@
   object-fit: cover;
   display: block;
   border-radius: 50%;
-  /* A placa sai da bandeja: relevo discreto e um fio de luz no topo, como a
-     `Bezel`. */
   box-shadow:
     inset 0 1px 0 var(--cp-highlight-inset),
     var(--cp-neu-sm);
 }
 
-/* Estado vazio: o ícone ocupa a placa, com o mesmo relevo da foto, para o disco
-   não parecer um buraco enquanto ninguém enviou retrato. */
+/* Sem foto: o ícone ocupa a placa, com o mesmo relevo da foto. */
 .avatarVazio {
   display: flex;
   align-items: center;
@@ -352,10 +137,9 @@
   border-radius: 50%;
   background: var(--cp-bg);
   box-shadow: var(--cp-neu-sm);
-  opacity: 0.9;
 }
 
-/* ---- Avatar em edição: o disco vira campo ---- */
+/* ---- Retrato em edição: o disco vira campo ---- */
 .avatarBotao {
   padding: 0;
   border: none;
@@ -367,13 +151,11 @@
 
 .avatarBotao:focus-visible {
   outline: none;
-  box-shadow: var(--cp-ring-focus), var(--cp-shadow-card);
+  box-shadow: 0 0 0 4px var(--cp-surface), var(--cp-ring-focus-dark), var(--cp-shadow-card);
 }
 
-/* A câmera com a espessura da tecla 3D, como marca de "isto se troca". Fica no
-   canto inferior direito, abaixo da divisa, onde o disco encosta no branco e
-   não na lava lamp. Encostada na borda do disco, e não dentro dela: o anel a
-   separa do fundo, e o dedo alcança as duas coisas sem mirar. */
+/* A câmera no verde da tecla, como marca de "isto se troca", com um anel branco
+   que a separa do verde da faixa. */
 .avatarBadge {
   position: absolute;
   right: -2px;
@@ -381,114 +163,42 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 50%;
   background: linear-gradient(180deg, var(--cp-primary-bright) 0%, var(--cp-primary) 100%);
   color: var(--cp-white);
-  box-shadow: 0 3px 0 var(--cp-primary-deep), var(--cp-key-gloss);
+  box-shadow: 0 0 0 3px var(--cp-surface), var(--cp-key-gloss);
 }
 
 .avatarHint,
 .avatarErro {
+  max-width: 15ch;
   font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
   font-weight: 700;
   text-align: center;
-  max-width: 15ch;
-  line-height: var(--cp-leading--1);
 }
 
 .avatarHint {
-  color: var(--cp-text-muted);
+  color: var(--cp-text-on-dark);
 }
 
+/* O erro sobre o verde vem numa pílula clara: o vermelho de texto não lê sobre a faixa. */
 .avatarErro {
+  padding: var(--cp-space-1) var(--cp-space-2);
+  border-radius: var(--cp-radius-md);
+  background: var(--cp-danger-bg);
   color: var(--cp-danger-text);
 }
 
-/**
- * ---- Duas colunas quando as duas cabem ----
- *
- * O padrão é a pilha centralizada (o mobile), e o desktop é que vira exceção:
- * abaixo desta largura, o disco de um lado e o nome do outro viram duas manchas
- * desencontradas.
- *
- * O limite é o mesmo de `SecaoPerfil`, para o cabeçalho e o corpo trocarem de
- * arranjo no MESMO ponto. Se um virasse antes do outro, haveria uma faixa de
- * largura em que a página teria duas réguas diferentes.
- */
-@container (min-width: 52rem) {
-  /* Com largura, a marca d'água não divide linha com nada: volta ao centro
-     vertical da faixa e cresce dois degraus. */
-  .papel {
-    top: 50%;
-    transform: translateY(-50%);
-    line-height: 1;
-    font-size: var(--cp-step-4);
-  }
-
-  .identidade {
-    /* Três colunas: o avatar na do índice, o nome na do conteúdo, e a ação
-       encostada na borda direita do bloco. As duas primeiras têm a mesma medida
-       de `SecaoPerfil`, e é isso que põe o nome na mesma vertical de "Nascimento"
-       e "Conselho" lá embaixo. */
-    grid-template-columns: minmax(0, var(--indice)) minmax(0, 1fr) auto;
-    justify-items: start;
-    text-align: left;
-    gap: var(--vao);
-  }
-
-  /**
-   * Em edição o bloco de texto abraça da coluna do NOME até o fim da do BOTÃO.
-   *
-   * A grade continua com as três colunas: mudar o número delas moveria o avatar
-   * junto. O campo cresce exatamente sobre o espaço que o botão ocupava, que é o
-   * que sobra quando ele some — começa onde o nome começava e termina onde o
-   * botão terminava, sem invadir a coluna do avatar nem sobrar borda.
-   */
-  .editar {
-    justify-self: end;
-    align-self: start;
-    margin-top: clamp(1rem, 2.6vw, 1.75rem);
-  }
-
-  .identidadeEditando .textos {
-    grid-column: 2 / -1;
-    justify-self: stretch;
-    width: 100%;
-  }
-
-
-  .textos {
-    /* Desce o texto até o miolo do disco, em vez de alinhá-lo com a borda de
-       cima dele. */
-    padding-top: clamp(1rem, 2.6vw, 1.75rem);
-  }
-
-  .etiquetas {
-    justify-content: flex-start;
-  }
-}
-
-
-/* ---- Hover só onde existe ponteiro de verdade ----
-   Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
-   outro lugar: o card fica elevado, o botão fica aceso, e nada disso responde a
-   nada. A regra do projeto já dizia que feedback dependente de hover não existe
-   no mobile; este bloco é o CSS finalmente obedecendo. O que precisa de resposta
-   ao toque vive em `:active`, que existe nos dois mundos. */
 @media (hover: hover) and (pointer: fine) {
   .avatarBotao:hover {
     transform: translateY(-2px);
-    box-shadow: 0 0 0 6px var(--cp-surface), 0 0 0 8px var(--cp-primary), var(--cp-shadow-float);
+    box-shadow: 0 0 0 6px var(--cp-surface), var(--cp-shadow-float);
   }
 }
 
-/* ---- Resposta ao pressionar ----
-   A peça afunda no toque e volta ao soltar. Existe nos dois mundos, ponteiro e
-   dedo, e é o que confirma que a interface ouviu: sem isso, a única confirmação
-   de um toque é a tela seguinte aparecer, e até lá o usuário não sabe se acertou
-   o alvo. Rápido de propósito (a resposta é o assunto, não a animação). */
 .avatarBotao:active {
   transform: scale(0.97);
   transition-duration: var(--cp-dur-fast);

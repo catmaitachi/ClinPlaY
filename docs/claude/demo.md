@@ -156,7 +156,9 @@ em vez de esperar.
   "Contar como foi" (com o ícone de conversa, não o triângulo, que é começar
   exercício) e a etiqueta some; na linha, que não tem tecla, a etiqueta fica. Quem
   volta pelo "Agora não" lê "A clínica já recebeu. Falta contar como foi."
-- **O início da paciente é a "Semana viva"**, escolhida pelo Lucas entre três
-  estruturas (contrato em `.impeccable/surfaces/`).
+- **O início da paciente é a "Cartela de carimbos"** (22/10/2026, escolhida pelo
+  Lucas entre três estruturas; antes era a "Semana viva"). Contrato em
+  `.impeccable/surfaces/`, decisões em `docs/claude/paciente.md`. Para ver o carimbo
+  cair, faça um exercício da Marina até o fim e envie o feedback (ou "Agora não").
 - **Cargo legível:** "Responsável" (dourado), "Profissional" (sem permissão) ou as
   permissões em lista natural ("Pacientes e agenda"), em `features/clinicas/cargo.ts`.

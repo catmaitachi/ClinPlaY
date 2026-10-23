@@ -14,6 +14,64 @@
   justify-self: start;
 }
 
+/* ---- A vista da paciente (22/10/2026): a faixa verde no topo e, cruzando a
+   onda, as células em pilha. Os blocos se separam por `--cp-space-7`, o vão
+   que a faixa desconta para o primeiro deles subir. ---- */
+.pagina[data-paciente] {
+  gap: var(--cp-space-7);
+  max-width: none;
+}
+
+.faixa .voltar {
+  --cp-link-cor: var(--cp-white);
+  margin-inline-start: -6px;
+}
+
+.faixa .voltar:focus-visible {
+  box-shadow: var(--cp-ring-focus-dark);
+}
+
+.tituloClaro {
+  margin: 0;
+  font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  font-weight: 800;
+  color: var(--cp-white);
+  text-wrap: balance;
+}
+
+.situacaoClara {
+  justify-self: start;
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-white);
+}
+
+.quemClaro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-2) var(--cp-space-5);
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-text-on-dark);
+}
+
+.quemClaro > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+.corpo {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
 .quem,
 .detalhes {
   display: flex;
@@ -55,19 +113,20 @@
 
 .prescricoes {
   display: grid;
-  gap: var(--cp-space-3);
+  gap: var(--cp-space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Exercício bloqueado é flat (só se lê); liberado é relevo e leva à execução. */
+/* Exercício bloqueado é flat (só se lê); liberado é relevo e leva à execução.
+   Grandes, com letra de um degrau acima: a lista é da paciente. */
 .prescricao {
   position: relative;
   display: grid;
-  gap: var(--cp-space-2);
-  padding: var(--cp-space-4) var(--cp-space-5);
-  border-radius: var(--cp-radius-xl);
+  gap: var(--cp-space-3);
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
   border: 1px solid var(--cp-border-soft);
   color: inherit;
   text-decoration: none;
@@ -117,6 +176,8 @@
    quebrava palavra por palavra ("Ponte / de / glúteo"); assim o estado desce. */
 .prescricaoNome {
   flex: 1 1 10rem;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
   font-weight: 700;
   color: var(--cp-ink);
 }
@@ -126,7 +187,7 @@
 }
 
 .detalhes {
-  font-size: var(--cp-step--1);
+  font-size: var(--cp-step-0);
 }
 
 .estado {

@@ -85,7 +85,7 @@ export function ZonaDeRisco({ troca, desabilitacao }: ZonaDeRiscoProps) {
   };
 
   return (
-    <SecaoPerfil titulo="Zona de risco" icone={<AlertIcon size={18} />}>
+    <SecaoPerfil titulo="Zona de risco" icone={<AlertIcon size={18} />} tom="perigo">
       <div className={styles.moldura}>
         <div className={styles.acoes}>
           {/* A zona é ordenada por REVERSIBILIDADE, do barato para o definitivo,

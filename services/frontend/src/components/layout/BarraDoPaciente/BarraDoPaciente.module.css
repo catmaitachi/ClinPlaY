@@ -1,0 +1,96 @@
+/* A barra do paciente: superfície branca presa ao pé, com um fio em cima. Ela
+   paira sobre o conteúdo que rola por baixo, por isso leva a sombra de
+   flutuação, virada para cima. */
+:where(.reserva, .barra) {
+  --altura-barra: 4.75rem;
+}
+
+/* O lugar da barra no fluxo, com a margem do gesto de casa do celular. */
+.reserva {
+  height: calc(var(--altura-barra) + env(safe-area-inset-bottom, 0px));
+}
+
+.barra {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--cp-z-sticky);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--cp-border-soft);
+  background: var(--cp-surface);
+  box-shadow: 0 -12px 32px -20px rgba(var(--cp-shadow-tint), 0.22);
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: var(--cp-container-narrow);
+  height: var(--altura-barra);
+  margin: 0 auto;
+  /* Quatro destinos dividem a largura: a margem lateral do celular fica curta para
+     "Tratamentos" caber inteiro. */
+  padding: var(--cp-space-2) clamp(var(--cp-space-1), 2vw, var(--cp-gutter));
+  list-style: none;
+}
+
+/* O alvo é a coluna inteira, não só o ícone. */
+.item {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--cp-space-1);
+  height: 100%;
+  border-radius: var(--cp-radius-xl);
+  /* O tamanho do texto, mas seguindo a largura da tela no celular estreito: com
+     quatro abas, "Tratamentos" é a régua (medido de 320 a 390px). */
+  font-size: clamp(var(--cp-step--1), 3.7vw, var(--cp-step-0));
+  line-height: var(--cp-leading-0);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 2rem;
+  border-radius: var(--cp-radius-pill);
+  transition:
+    background var(--cp-dur-base) var(--cp-ease-out),
+    transform var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.item[aria-current='page'] {
+  color: var(--cp-primary-text);
+}
+
+.item[aria-current='page'] .icone {
+  background: var(--cp-tag-bg);
+}
+
+.item:active .icone {
+  transform: scale(0.92);
+}
+
+.item:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    color: var(--cp-ink);
+  }
+
+  .item:hover .icone {
+    background: var(--cp-bg);
+  }
+
+  .item[aria-current='page']:hover .icone {
+    background: var(--cp-tag-bg);
+  }
+}

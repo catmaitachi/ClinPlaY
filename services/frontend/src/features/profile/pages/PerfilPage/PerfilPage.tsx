@@ -72,7 +72,7 @@ function PerfilPageConteudo({
   const dispositivos = useDispositivos();
 
   return (
-    <main className={styles.pagina}>
+    <div className={styles.pagina}>
       {/* Pula a capa e o avatar, que são identidade e não conteúdo acionável. */}
       <a href="#dados-do-perfil" className="skip-link">
         Pular para os dados
@@ -102,6 +102,6 @@ function PerfilPageConteudo({
             deve encontrar por acidente enquanto confere o telefone. */}
         <ZonaDeRisco troca={troca} desabilitacao={desabilitacao} />
       </div>
-    </main>
+    </div>
   );
 }

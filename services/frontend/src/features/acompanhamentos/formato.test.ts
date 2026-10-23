@@ -10,6 +10,7 @@ import {
   quandoEhAConsulta,
   quandoLibera,
   resumoDaConfig,
+  resumoParaOPaciente,
   situacaoDaAdesao,
 } from './formato.ts';
 
@@ -37,6 +38,8 @@ describe('prescrição por extenso', () => {
   it('resumo da configuração', () => {
     assert.equal(resumoDaConfig({ series: 2, repeticoes: 3, ida: 3, volta: 3, descanso: 8 }), '2 séries de 3');
     assert.equal(resumoDaConfig({ series: 1, repeticoes: 1, ida: 3, volta: 3, descanso: 0 }), '1 série de 1');
+    assert.equal(resumoParaOPaciente({ series: 2, repeticoes: 3, ida: 3, volta: 3, descanso: 8 }), '2 séries de 3 repetições');
+    assert.equal(resumoParaOPaciente({ series: 1, repeticoes: 1, ida: 3, volta: 3, descanso: 0 }), '1 série de 1 repetição');
   });
 
   it('duração aproximada, contagem incluída', () => {
