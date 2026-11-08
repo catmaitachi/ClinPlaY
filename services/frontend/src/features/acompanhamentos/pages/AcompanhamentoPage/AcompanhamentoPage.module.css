@@ -182,10 +182,6 @@
   color: var(--cp-ink);
 }
 
-.objetivo {
-  color: var(--cp-text);
-}
-
 .detalhes {
   font-size: var(--cp-step-0);
 }

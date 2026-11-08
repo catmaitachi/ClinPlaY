@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { ButtonLink } from '../../../../components/ui/Button/Button';
 import { PlayMark } from '../../../../components/ui/icons';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
-import { metadadosDe } from '../../../minijogo/catalogo';
 import { duracaoAproximada, quandoLibera, resumoParaOPaciente } from '../../formato';
 import { caminhoDaExecucao } from '../../rotas';
 import type { PrescricaoDto, ResumoDoAcompanhamento } from '../../types';
@@ -21,13 +20,13 @@ type ItemDoDiaProps = {
 };
 
 /**
- * Um exercício do dia. O de agora é um cartão branco com a tecla 3D "Começar" na
- * largura toda (é o alvo da tela); os outros são linhas grandes, inteiras
+ * Um exercício do dia. O de agora é um cartão branco com o básico (nome, clínica,
+ * séries e duração) e a tecla 3D "Começar" na largura toda; o resto (vídeo, como
+ * fazer, cuidados) fica no preparo, antes do jogo (27/10/2026). Os outros são linhas grandes, inteiras
  * clicáveis (o relevo e o hover só existem porque levam a algum lugar); o já feito
  * hoje desce para o fim, plano, com o carimbo e quando volta a liberar.
  */
 export function ItemDoDia({ prescricao, acompanhamento, forma, ultimoDia, recente = false, hoje }: ItemDoDiaProps) {
-  const minijogo = metadadosDe(prescricao.minijogo);
   const destino = caminhoDaExecucao(acompanhamento.id, prescricao.id);
   const pendente = prescricao.estado.feedbackPendente;
 
@@ -68,22 +67,13 @@ export function ItemDoDia({ prescricao, acompanhamento, forma, ultimoDia, recent
         <div className={styles.cabeca}>
           <div className={styles.quem}>
             <h3 className={styles.nome}>{prescricao.exercicio.nome}</h3>
-            <p className={styles.origem}>
-              <span>{acompanhamento.clinica.nome}</span>
-              <span>{acompanhamento.titulo}</span>
-            </p>
+            <p className={styles.origem}>{acompanhamento.clinica.nome}</p>
           </div>
           {/* Com feedback pendente a tecla já diz "Contar como foi": a etiqueta repetiria. */}
           {!pendente && etiqueta}
         </div>
 
-        {prescricao.objetivo && <p className={styles.objetivo}>{prescricao.objetivo}</p>}
-
         <ul className={styles.dados}>
-          <li>
-            <Simbolo nome="sports_esports" tamanho={1.5} />
-            Jogo {minijogo?.nome}
-          </li>
           <li>
             <Simbolo nome="repeat" tamanho={1.5} />
             {resumoParaOPaciente(prescricao.config)}

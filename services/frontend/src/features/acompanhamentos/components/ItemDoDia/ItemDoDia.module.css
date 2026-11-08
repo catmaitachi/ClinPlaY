@@ -34,8 +34,7 @@
   text-wrap: balance;
 }
 
-/* Clínica e tratamento empilhados, sem separador: um ponto entre os dois
-   sobrava sozinho no fim da linha quando a clínica quebrava no celular. */
+/* Só a clínica: com acompanhamentos em várias, é o que diz de onde vem. */
 .origem {
   display: grid;
   margin: 0;
@@ -44,18 +43,12 @@
   color: var(--cp-text-soft);
 }
 
-.objetivo {
-  margin: 0;
-  font-size: var(--cp-step-1);
-  line-height: var(--cp-leading-1);
-  color: var(--cp-text);
-}
-
-/* Os três dados do exercício, um por linha com o ícone na frente: sem caixa
-   dentro do cartão, e cada frase inteira numa linha só. */
+/* Séries e duração lado a lado, com o ícone na frente; quebram para baixo
+   no celular estreito sem partir a frase. */
 .dados {
-  display: grid;
-  gap: var(--cp-space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-2) var(--cp-space-5);
   margin: 0;
   padding: 0;
   list-style: none;

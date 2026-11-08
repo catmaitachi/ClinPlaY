@@ -1,0 +1,1 @@
+export { PreparoDoExercicio } from './PreparoDoExercicio';

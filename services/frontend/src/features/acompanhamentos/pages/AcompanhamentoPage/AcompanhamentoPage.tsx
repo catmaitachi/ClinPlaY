@@ -10,7 +10,6 @@ import { Bento, Celula } from '../../../clinicas/components/MoldeDoDetalhe/Molde
 import { RetratoDoPaciente } from '../../../clinicas/components/RetratoDoPaciente/RetratoDoPaciente';
 import { useClinicaAbertaSeHouver } from '../../../clinicas/contexto';
 import { tempoDesde } from '../../../clinicas/tempo';
-import { metadadosDe } from '../../../minijogo/catalogo';
 import { caminhoDoAcompanhamento, mensagemDeErro } from '../../api';
 import { AteAConsulta } from '../../components/AteAConsulta/AteAConsulta';
 import { CabecaDoTratamento } from '../../components/CabecaDoTratamento/CabecaDoTratamento';
@@ -25,7 +24,6 @@ import {
   duracaoAproximada,
   ehUltimoDia,
   hojeISO,
-  intervaloPorExtenso,
   quandoLibera,
   resumoParaOPaciente,
   SITUACAO_DO_TRATAMENTO,
@@ -230,21 +228,16 @@ function VistaDaPaciente({ a, hoje }: { a: AcompanhamentoDto; hoje: string }) {
                   <span className={styles.prescricaoNome}>{p.exercicio.nome}</span>
                   <EstadoDaPrescricao p={p} hoje={hoje} situacao={a.situacao} />
                 </span>
-                {p.objetivo && <span className={styles.objetivo}>{p.objetivo}</span>}
+                {/* Só o básico: o resto (vídeo, como fazer, posição, cuidados) está no preparo. */}
                 <span className={styles.detalhes}>
-                  {p.posicao && (
-                    <span>
-                      <Simbolo nome={p.posicao.icone} tamanho={1.05} />
-                      {p.posicao.nome}
-                    </span>
-                  )}
                   <span>
-                    <Simbolo nome="sports_esports" tamanho={1.05} />
-                    {metadadosDe(p.minijogo)?.nome}
+                    <Simbolo nome="repeat" tamanho={1.05} />
+                    {resumoParaOPaciente(p.config)}
                   </span>
-                  <span>{resumoParaOPaciente(p.config)}</span>
-                  <span>{intervaloPorExtenso(p.intervaloDias)}</span>
-                  <span>{duracaoAproximada(p.config)}</span>
+                  <span>
+                    <Simbolo nome="schedule" tamanho={1.05} />
+                    {duracaoAproximada(p.config)}
+                  </span>
                 </span>
               </>
             );

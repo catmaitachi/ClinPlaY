@@ -6,18 +6,22 @@ import { ButtonLink } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { api, ApiError } from '../../../../lib/api';
 import { Jogador } from '../../../minijogo/components/Jogador/Jogador';
+import { PreparoDoExercicio } from '../../components/PreparoDoExercicio/PreparoDoExercicio';
 import { caminhoDoAcompanhamento, CAMINHO_STREAK, concluirExecucao, iniciarExecucao, mensagemDeErro } from '../../api';
-import type { AcompanhamentoDto, InicioDeExecucaoDto, StreakDto } from '../../types';
+import type { AcompanhamentoDto, InicioDeExecucaoDto, PrescricaoDto, StreakDto } from '../../types';
 import styles from './ExecucaoPage.module.css';
 
 type Etapa =
   | { tag: 'iniciando' }
+  /* Antes do jogo, o paciente lê o exercício; `comecando` é o pedido ao servidor em curso. */
+  | { tag: 'preparo'; prescricao: PrescricaoDto; acompanhamento: AcompanhamentoDto; comecando: boolean }
   | { tag: 'jogando'; inicio: InicioDeExecucaoDto; exercicio: string; instrucoes: string; profissional: string; streakAntes: number }
   | { tag: 'concluindo' }
   | { tag: 'falha'; mensagem: string };
 
 /**
- * A execução de um exercício, em tela de foco: o servidor libera (ou recusa), o
+ * A execução de um exercício, em tela de foco: primeiro o preparo (vídeo, como
+ * fazer, cuidados); no "Começar" o servidor libera (ou recusa), o
  * minijogo conduz o ritmo com os tempos da prescrição, e a conclusão é
  * registrada no fim de todas as séries. Sair no meio não cria execução (ACO-A07).
  * Depois da conclusão, o feedback (ACO-A08).
@@ -47,17 +51,7 @@ export function ExecucaoPage() {
             return;
           }
         }
-        const [inicio, streak] = await Promise.all([iniciarExecucao(prescricaoId), api<StreakDto>(CAMINHO_STREAK)]);
-        if (vivo) {
-          setEtapa({
-            tag: 'jogando',
-            inicio,
-            exercicio: prescricao.exercicio.nome,
-            instrucoes: prescricao.exercicio.instrucoes,
-            profissional: acompanhamento.profissional.nome,
-            streakAntes: streak.atual,
-          });
-        }
+        if (vivo) setEtapa({ tag: 'preparo', prescricao, acompanhamento, comecando: false });
       } catch (erro) {
         if (vivo) setEtapa({ tag: 'falha', mensagem: mensagemDeErro(erro) });
       }
@@ -66,6 +60,27 @@ export function ExecucaoPage() {
       vivo = false;
     };
   }, [acompanhamentoId, prescricaoId, navigate]);
+
+  async function aoComecar() {
+    if (etapa.tag !== 'preparo' || etapa.comecando) return;
+    const { prescricao, acompanhamento } = etapa;
+    setEtapa({ ...etapa, comecando: true });
+    try {
+      const [inicio, streak] = await Promise.all([iniciarExecucao(prescricao.id), api<StreakDto>(CAMINHO_STREAK)]);
+      setEtapa({
+        tag: 'jogando',
+        inicio,
+        exercicio: prescricao.exercicio.nome,
+        instrucoes: prescricao.exercicio.instrucoes,
+        profissional: acompanhamento.profissional.nome,
+        streakAntes: streak.atual,
+      });
+    } catch (erro) {
+      setEtapa({ tag: 'falha', mensagem: mensagemDeErro(erro) });
+    }
+  }
+
+  const sair = () => (primeiraEntrada ? navigate('/dashboard', { replace: true }) : navigate(-1));
 
   async function aoConcluir() {
     if (etapa.tag !== 'jogando') return;
@@ -83,6 +98,18 @@ export function ExecucaoPage() {
     <main className={styles.pagina}>
       {/* Chega-se aqui do meio do início: a tela de foco começa pelo topo. */}
       <ScrollRestoration getKey={chaveDaRolagem} />
+      {etapa.tag === 'preparo' && (
+        <div className={styles.coluna}>
+          <PreparoDoExercicio
+            prescricao={etapa.prescricao}
+            acompanhamento={etapa.acompanhamento}
+            comecando={etapa.comecando}
+            aoComecar={() => void aoComecar()}
+            aoVoltar={sair}
+          />
+        </div>
+      )}
+
       {etapa.tag === 'jogando' && (
         <div className={styles.coluna}>
           {/* A faixa verde do paciente com o nome e o como fazer; o jogo num cartão que cruza a onda. */}
@@ -97,7 +124,7 @@ export function ExecucaoPage() {
               acoes={etapa.inicio.acoes}
               modo="execucao"
               aoConcluir={() => void aoConcluir()}
-              aoSair={() => (primeiraEntrada ? navigate('/dashboard', { replace: true }) : navigate(-1))}
+              aoSair={sair}
             />
           </div>
         </div>

@@ -99,9 +99,9 @@ escolhida no feedback.
 
 Só o dia (22/10/2026): a próxima consulta mora na aba Consultas, e a lista de
 tratamentos na aba Tratamentos. Numa coluna: a faixa com "Olá, Marina" e a cartela; cruzando a onda, o cartão do
-exercício de agora (nome em `--cp-step-4`, clínica e tratamento, os três dados em
-linhas com o ícone na frente, "Jogo Bolha", "2 séries de 3 repetições" e a duração,
-e a tecla "Começar" na largura toda); depois
+exercício de agora (nome em `--cp-step-4`, a clínica, "2 séries de 3 repetições"
+e a duração lado a lado com o ícone na frente, e a tecla "Começar" na largura toda;
+o resto mora no preparo, ver "Exercício e feedback"); depois
 "Aguardando você" (o que falta pagar, que é uma pendência do dia e por isso fica
 também aqui) e "Também hoje" em linhas de 5rem com o play da marca num disco. "Para hoje" ficou só para
 o leitor de tela: o cartão já diz o que é, e o título visível empurrava a tecla
@@ -126,12 +126,41 @@ andamento, Encerrados (finalizado, cancelado ou recusado). Cada cartão é o
 As duas abrem com a faixa (título em branco; no tratamento, o voltar, a clínica e
 quem atende) e o primeiro cartão cruza a onda. No tratamento, a vista da paciente
 é um ramo próprio do `AcompanhamentoPage`; a do profissional não mudou e não lê
-mais nada de paciente. Os exercícios ganharam um degrau de letra e raio `2xl`. A
+mais nada de paciente. Os exercícios ganharam um degrau de letra e raio `2xl`, e
+desde 27/10/2026 dizem só o básico: nome, estado, séries e duração. Objetivo,
+posição, jogo e frequência foram para o preparo. A
 consulta (`ConsultaDoPaciente`, só do paciente) ficou maior: o bloco do calendário,
 o título em `--cp-step-1` e "Confirmar presença" na largura toda. Consultas perdeu
 o link de voltar ao início, que a barra já dá.
 
 ## Exercício e feedback
+
+**O preparo vem antes do jogo** (27/10/2026, pedido do Lucas: o cartão e a lista
+dizem o básico, e o detalhe tem um momento seu). `PreparoDoExercicio`, primeira
+etapa da `ExecucaoPage`. Duas versões foram recusadas no mesmo dia: a lista de
+linhas com ícone e um `Callout` ("péssimo"), e a de quatro linguagens (etiquetas
+na faixa, poço de números, blocos de ritmo, notas soltas e aviso), que repetia a
+posição e não tinha ordem de leitura ("informações bagunçadas"). A que ficou:
+
+- **Na faixa**, só voltar, nome, objetivo e quem cuida.
+- **No cartão, passos na ordem em que o paciente faz**: Posição, Movimento,
+  Quanto e Cuidado, todos no mesmo molde (`Passo`: o ícone num disco de 2,75rem,
+  título em `--cp-step-1` alinhado ao meio do disco, conteúdo embaixo) e ligados
+  por um fio de disco a disco. Um molde só é a regra: informação nova entra como
+  passo, nunca como peça de outro desenho.
+- **Movimento** leva as instruções e o ritmo: as duas metades lado a lado com o
+  nome que o jogo diz ("Estique", "Dobre") e os segundos, cada uma na largura do
+  seu tempo (`flex-grow` = segundos). A ida em `--cp-primary-deep` com texto
+  branco (AA), a volta em `--cp-tag-bg`.
+- **Quanto**: "3 séries de 8 repetições", e embaixo, um por linha, o descanso
+  entre as séries e o tempo total.
+- **Cuidado** troca o disco e o texto para o trio de aviso.
+
+O vídeo, quando houver, abre o cartão (`VideoDoExercicio` das clínicas). A tecla
+"Começar" mora numa barra fixa no pé, a mesma flutuação da `BarraDoPaciente`; o
+padding de baixo da página já reserva o lugar dela. **A execução só é pedida ao servidor no "Começar"**: ler e voltar não
+cria nada, e enquanto o pedido corre a tecla diz "Preparando…". Feedback pendente
+continua desviando para o feedback antes do preparo.
 
 O exercício é a faixa com o nome e as instruções e o minijogo num cartão branco que
 cruza a onda. O `Jogador` não mudou, porque ele é também a prévia do profissional.
