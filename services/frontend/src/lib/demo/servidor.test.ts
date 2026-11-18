@@ -575,6 +575,36 @@ describe('mudar o tratamento na demonstração (ACO-13, ACO-14, ACO-Q8)', () => 
   });
 });
 
+describe('RF06: lembretes do paciente, gerais e por clínica (NOT-03, NOT-P1, NOT-P2)', () => {
+  type Lembretes = { ligados: boolean; horario: string; fuso: string | null; clinicas: Array<{ clinicaId: string; ligados: boolean }> };
+
+  it('nasce tudo desligado às 9h; a geral e cada clínica mudam separadas, e desligar a geral guarda as clínicas', () => {
+    const { api } = comoPaciente();
+    const lido = get<Lembretes>(api, '/api/me/notificacoes');
+    assert.equal(lido.ligados, false);
+    assert.equal(lido.horario, '09:00');
+    assert.ok(lido.clinicas.length > 0 && lido.clinicas.every((c) => !c.ligados));
+    const primeira = lido.clinicas[0].clinicaId;
+
+    const ligado = put(api, '/api/me/notificacoes', { ligados: true, fuso: 'America/Sao_Paulo', clinicas: [{ clinicaId: primeira, ligados: true }] }) as Lembretes;
+    assert.equal(ligado.ligados, true);
+    assert.equal(ligado.fuso, 'America/Sao_Paulo');
+    assert.equal(ligado.clinicas.find((c) => c.clinicaId === primeira)!.ligados, true);
+
+    assert.equal((put(api, '/api/me/notificacoes', { horario: '07:30' }) as Lembretes).horario, '07:30');
+    const desligado = put(api, '/api/me/notificacoes', { ligados: false }) as Lembretes;
+    assert.equal(desligado.ligados, false);
+    assert.equal(desligado.clinicas.find((c) => c.clinicaId === primeira)!.ligados, true);
+  });
+
+  it('recusa horário inválido e clínica de que a pessoa não é paciente; o profissional recebe 403', () => {
+    const { mundo, api } = comoPaciente();
+    assert.throws(() => put(api, '/api/me/notificacoes', { horario: '24:00' }), erroCom(400));
+    assert.throws(() => put(api, '/api/me/notificacoes', { clinicas: [{ clinicaId: 'nao-existe', ligados: true }] }), erroCom(400));
+    assert.throws(() => get(criarServidor(mundo, 'rafael'), '/api/me/notificacoes'), erroCom(403, 'LEMBRETES_DO_PACIENTE'));
+  });
+});
+
 describe('RF35: passagem de posse da clínica (CLI-Q2, CLI-A12)', () => {
   const del = (api: ReturnType<typeof criarServidor>, caminho: string) => api({ metodo: 'DELETE', caminho });
 

@@ -31,6 +31,7 @@ commit. Módulo novo: leia o plano dele antes de escrever código.
 | Folha de pagamento (contratos, descontos, benefícios, cálculo do salário com INSS e IRRF, fechamento do mês, contracheque em PDF, rescisões), item Pagamentos do painel | `docs/claude/folha-de-pagamento.md` |
 | Convites (link enviado pelo sistema), paciente sem conta na clínica, criar acompanhamento com os exercícios e sem aceite, a página `/convite/:codigo` | `spec/modulos/clinicas.md` (CLI-L1), `spec/modulos/acompanhamentos.md` (ACO-L1) e `docs/claude/convites.md` |
 | Mensagens ao usuário (e-mail pelo Resend, WhatsApp pela Meta), contato confirmado, o código do telefone no perfil | `spec/modulos/notificacoes.md` (NOT-L1) e `docs/claude/mensagens.md` |
+| Preferências de lembrete do paciente (geral e por clínica), `GET/PUT /api/me/notificacoes`, `features/notificacoes/`, a seção Lembretes do perfil | `spec/modulos/notificacoes.md` (NOT-03) e `docs/claude/notificacoes.md` |
 | Pagamento do acompanhamento pelo Mercado Pago (conta da clínica por OAuth, cobrança, aviso, reembolso), item Recebimentos do painel, o ciclo proposto → aguardando pagamento → ativo | `docs/claude/pagamentos.md` |
 
 ---

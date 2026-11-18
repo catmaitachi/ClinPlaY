@@ -214,7 +214,12 @@ export type Mundo = {
   contasDeRecebimento: Record<string, string>;
   pagamentos: PagamentoDoMundo[];
   posses: PosseDoMundo[];
+  /** As preferências de lembrete de cada paciente (NOT-03); sem entrada, tudo desligado (NOT-P1). */
+  lembretes: Record<string, LembretesDoMundo>;
 };
+
+/** A geral (ligados, horário, fuso) e a escolha de cada clínica, pelo id dela. */
+export type LembretesDoMundo = { ligados: boolean; horario: string | null; fuso: string | null; clinicas: Record<string, boolean> };
 
 /* Gerador pseudoaleatório com semente fixa (mulberry32): a mesma demo sempre. */
 function sorteador(semente: number) {
@@ -786,6 +791,7 @@ export function criarMundo(hoje: Dia): Mundo {
     // A Movimento recebe pela plataforma; o que já começou com preço aparece pago no começo dele.
     contasDeRecebimento: { movimento: `${paraISO(d(-40))}T13:00:00.000Z` },
     posses: [],
+    lembretes: {},
     pagamentos: acompanhamentos
       .filter((a) => a.preco && (a.situacao === 'ATIVO' || a.situacao === 'FINALIZADO'))
       .map((a) => {

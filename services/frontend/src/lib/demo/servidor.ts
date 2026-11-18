@@ -845,6 +845,54 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     };
   }
 
+  /* ---- Lembretes do paciente (RF06; NOT-03, NOT-P1, NOT-P2) ---- */
+
+  function exigirPacienteDosLembretes() {
+    if (mundo.vinculos.some((v) => v.pessoaId === pessoaId)) {
+      throw new ErroDaDemo(403, 'LEMBRETES_DO_PACIENTE', 'Os lembretes de exercício são do paciente.');
+    }
+  }
+
+  /** As clínicas em que a pessoa é paciente hoje, na ordem do nome. */
+  const clinicasDoPaciente = () =>
+    mundo.vinculosPaciente
+      .filter((v) => v.pacienteId === pessoaId && v.ativo)
+      .map((v) => mundo.clinicas.find((c) => c.id === v.clinicaId)!)
+      .filter(Boolean)
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+  function lembretesDto() {
+    const l = mundo.lembretes[pessoaId];
+    return {
+      ligados: l?.ligados ?? false,
+      horario: l?.horario ?? '09:00',
+      fuso: l?.fuso ?? null,
+      clinicas: clinicasDoPaciente().map((c) => ({ clinicaId: c.id, nome: c.nome, ligados: l?.clinicas[c.id] ?? false })),
+    };
+  }
+
+  function lerLembretes() {
+    exigirPacienteDosLembretes();
+    return lembretesDto();
+  }
+
+  function salvarLembretes(corpo: unknown) {
+    exigirPacienteDosLembretes();
+    const p = (corpo ?? {}) as { ligados?: boolean; horario?: string; fuso?: string; clinicas?: Array<{ clinicaId?: string; ligados?: boolean }> };
+    const campos: Record<string, string> = {};
+    if (p.horario != null && !HORA_VALIDA.test(p.horario)) campos.horario = 'Escolha um horário entre 00:00 e 23:59.';
+    const minhas = new Set(clinicasDoPaciente().map((c) => c.id));
+    if ((p.clinicas ?? []).some((c) => !c?.clinicaId || !minhas.has(c.clinicaId))) campos.clinicas = 'Só dá para escolher as clínicas em que você é paciente.';
+    if (Object.keys(campos).length) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', campos);
+    const l = (mundo.lembretes[pessoaId] ??= { ligados: false, horario: null, fuso: null, clinicas: {} });
+    if (typeof p.ligados === 'boolean') l.ligados = p.ligados;
+    if (p.horario != null) l.horario = p.horario;
+    else if (l.ligados && !l.horario) l.horario = '09:00';
+    if (p.fuso) l.fuso = p.fuso;
+    for (const c of p.clinicas ?? []) if (typeof c.ligados === 'boolean') l.clinicas[c.clinicaId!] = c.ligados;
+    return lembretesDto();
+  }
+
   /* ---- Passagem de posse (RF35; CLI-Q2, CLI-A12) ---- */
 
   const possePendenteDa = (clinicaId: string) => mundo.posses.find((p) => p.clinicaId === clinicaId && p.situacao === 'PENDENTE');
@@ -2192,6 +2240,8 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['POST', /^\/api\/clinicas\/([\w-]+)\/posse$/, (m, corpo) => proporPosse(m[1], corpo)],
     ['DELETE', /^\/api\/clinicas\/([\w-]+)\/posse$/, (m) => cancelarPosse(m[1])],
     ['GET', /^\/api\/me\/posses$/, () => possesRecebidas()],
+    ['GET', /^\/api\/me\/notificacoes$/, () => lerLembretes()],
+    ['PUT', /^\/api\/me\/notificacoes$/, (_, corpo) => salvarLembretes(corpo)],
     ['POST', /^\/api\/me\/posses\/([\w-]+)\/(aceitar|recusar)$/, (m) => responderPosse(m[1], m[2] === 'aceitar')],
     ['POST', /^\/api\/clinicas\/([\w-]+)\/profissionais\/([\w-]+)\/(desativar|reativar)$/, (m) => alterarVinculoProfissional(m[1], m[2], m[3] === 'reativar')],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/exercicios\/([\w-]+)$/, (m) => detalheDoExercicio(m[1], m[2])],

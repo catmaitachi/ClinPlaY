@@ -1,5 +1,6 @@
 import type { Perfil, Preferencias } from '../../../auth/types';
 import { useAuth } from '../../../auth/useAuth';
+import { SecaoDeLembretes } from '../../../notificacoes/components/SecaoDeLembretes/SecaoDeLembretes';
 import { DadosPessoais } from '../../components/DadosPessoais/DadosPessoais';
 import { DadosProfissionais } from '../../components/DadosProfissionais/DadosProfissionais';
 import { Dispositivos } from '../../components/Dispositivos/Dispositivos';
@@ -93,6 +94,9 @@ function PerfilPageConteudo({
             corrente, e quem vem mexer nela não deve passar pelas ações que
             encerram a conta para chegar lá. */}
         <PreferenciasSecao preferencias={preferencias} />
+        {/* Os lembretes de exercício são do paciente (RF06; NOT-Q4: o profissional
+            não recebe push, e a API responde 403 a ele). */}
+        {usuario.papel === 'PACIENTE' && <SecaoDeLembretes />}
 
         {/* Conferência de uso, como as preferências, mas a ação dela tira acesso:
             por isso fica logo antes da zona de risco. */}

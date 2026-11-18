@@ -1,0 +1,73 @@
+.blocos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-5);
+}
+
+.esqueleto {
+  min-height: 8rem;
+  border-radius: var(--cp-radius-md);
+  background: var(--cp-bg-sunken);
+}
+
+/* A chave ocupa a linha: o texto à esquerda, o trilho à direita, alvo de 44px ou mais. */
+.chave {
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--cp-space-2) 0;
+}
+
+.texto {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+  text-align: left;
+}
+
+.nome {
+  color: var(--cp-ink);
+  font-weight: 700;
+}
+
+.detalhe {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.horario {
+  max-width: 12rem;
+}
+
+.grupo {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+
+/* O mesmo rótulo da seção de preferências: os blocos do perfil leem como irmãos. */
+.rotulo {
+  display: block;
+  padding: 0;
+  margin-bottom: var(--cp-space-2);
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  color: var(--cp-text);
+}
+
+.nota {
+  margin: 0 0 var(--cp-space-2);
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista > li + li {
+  border-top: 1px solid var(--cp-border-soft);
+}
