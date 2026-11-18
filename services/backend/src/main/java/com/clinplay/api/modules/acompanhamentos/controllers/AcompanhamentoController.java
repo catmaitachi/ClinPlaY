@@ -23,6 +23,7 @@ import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.ResumoDo
 import com.clinplay.api.modules.acompanhamentos.dtos.AcompanhamentoDtos.StreakDto;
 import com.clinplay.api.modules.acompanhamentos.services.AcompanhamentoService;
 import com.clinplay.api.modules.acompanhamentos.services.AcompanhamentoService.NovoTitulo;
+import com.clinplay.api.modules.acompanhamentos.services.AcompanhamentoService.PedidoDeTroca;
 import com.clinplay.api.modules.acompanhamentos.services.AcompanhamentoService.PedidoDePrescricao;
 import com.clinplay.api.modules.acompanhamentos.services.AcompanhamentoService.Criado;
 import com.clinplay.api.modules.acompanhamentos.services.AcompanhamentoService.NovoAcompanhamento;
@@ -31,6 +32,7 @@ import com.clinplay.api.modules.acompanhamentos.services.ExecucaoService.Feedbac
 import com.clinplay.api.modules.acompanhamentos.services.ExecucaoService.PedidoDeConclusao;
 import com.clinplay.api.modules.auth.UsuarioAutenticado;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.PacienteParaAcompanhar;
+import com.clinplay.api.modules.clinicas.dtos.PainelDtos.ProfissionalParaAcompanhar;
 import com.clinplay.api.modules.engajamento.services.StreakService;
 
 import lombok.RequiredArgsConstructor;
@@ -96,6 +98,19 @@ public class AcompanhamentoController {
     @GetMapping("/api/clinicas/{clinicaId}/pacientes-para-acompanhar")
     List<PacienteParaAcompanhar> pacientesParaAcompanhar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId) {
         return acompanhamentos.pacientesParaAcompanhar(clinicaId, UsuarioAutenticado.id(jwt));
+    }
+
+    /** A equipe ativa, para criar em nome de outro ou passar o acompanhamento (ACO-Q5, ACO-Q10). */
+    @GetMapping("/api/clinicas/{clinicaId}/profissionais-para-acompanhar")
+    List<ProfissionalParaAcompanhar> profissionaisParaAcompanhar(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID clinicaId) {
+        return acompanhamentos.profissionaisParaAcompanhar(clinicaId, UsuarioAutenticado.id(jwt));
+    }
+
+    /** Passar o acompanhamento a outro profissional da clínica (ACO-Q10); entra no histórico. */
+    @PutMapping("/api/acompanhamentos/{id}/profissional")
+    AcompanhamentoDto trocarProfissional(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+            @RequestBody(required = false) PedidoDeTroca pedido) {
+        return acompanhamentos.trocarProfissional(UsuarioAutenticado.id(jwt), id, pedido);
     }
 
     @PutMapping("/api/acompanhamentos/{id}")

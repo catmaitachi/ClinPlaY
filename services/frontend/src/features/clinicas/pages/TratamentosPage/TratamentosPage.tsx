@@ -114,7 +114,8 @@ export function TratamentosPage() {
             : undefined
         }
       >
-        <NovoAcompanhamento clinicaId={clinicaId} aoCriar={recarregar} />
+        {/* A lista da equipe só vem com a permissão de acompanhamentos, a mesma que cria em nome de outro. */}
+        <NovoAcompanhamento clinicaId={clinicaId} aoCriar={recarregar} emNomeDeOutro={Boolean(painel.acompanhamentosDaEquipe)} />
       </BarraDaAba>
 
       {lista.length > 0 && achados.length === 0 && (

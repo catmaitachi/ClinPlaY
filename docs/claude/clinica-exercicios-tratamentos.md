@@ -145,7 +145,9 @@ finalizado continua guardado e legível. `progressao`, `sequencia` e `ultimaAcao
 execução pelo paciente e nascem zerados.
 
 Cada profissional cuida dos seus. Ver, editar, finalizar ou excluir o tratamento de
-outro exige `adminTratamentos`; sem ela, o tratamento alheio responde 404.
+outro exige `adminTratamentos`; sem ela, LER o tratamento alheio responde 404, e MUDAR
+responde 403 a quem é da equipe (ACO-A11, desde 18/11/2026: ver "Acompanhamentos de
+outros profissionais (RF11)" abaixo).
 
 O PUT substitui o plano **preservando a identidade** das prescrições que continuam nele
 (o item traz o `id`), para o feedback do RF10 continuar apontando para a mesma
@@ -326,6 +328,45 @@ executável; o servidor é a mesma coisa contra o banco. Plano:
   criar e o painel do responsável, fronteira, busca e pedidos, dados da clínica, permissões
   e vínculos, convite, biblioteca, o ciclo da proposta, execução e feedback, consultas e
   modo seguro.
+
+### Acompanhamentos de outros profissionais (RF11, 18/11/2026)
+
+O RF11 da lista da disciplina ("fisioterapeuta com permissão deve manter tratamentos de
+outros, com registro no histórico") é a ACO-14 da spec, com as decisões ACO-Q5 e ACO-Q10.
+Ver, renomear, prescrever, ajustar e finalizar o de outro já funcionavam com a permissão de
+acompanhamentos; o que faltava e entrou:
+
+- **403 para quem é da equipe** (ACO-A11). Mudar o acompanhamento de outro sem a permissão
+  responde 403, mesmo pela API direto; quem não é da clínica continua recebendo 404, para
+  não confirmar que o id existe. LER o de outro sem a permissão segue 404: a spec só fala
+  de alterar.
+- **Criar em nome de outro** (ACO-Q5): `profissionalVinculoId`, opcional, no corpo de
+  `POST /api/clinicas/{id}/acompanhamentos`. Vazio (ou o próprio vínculo) é quem cria;
+  outro exige a permissão (403 sem ela) e um vínculo de equipe ativo (erro no campo).
+- **Passar a outro profissional** (ACO-Q10): `PUT /api/acompanhamentos/{id}/profissional
+  {profissionalVinculoId}`, só com a permissão (nem o próprio condutor passa sem ela), só
+  enquanto ele ainda muda (ativo ou esperando), para alguém da equipe ativa que não seja
+  quem já conduz. O paciente não aceita de novo: ele vê o novo profissional no
+  acompanhamento. **As consultas já marcadas ficam na agenda de quem as tinha**, porque a
+  consulta tem o próprio `clin_profissional_id` e mexer na agenda de outro é da permissão de
+  agenda (AGE-04). O aviso ao paciente por mensagem não entrou: a NOT-L1 deixa para quando
+  cada notificação for desenhada.
+- **A equipe para escolher**: `GET /api/clinicas/{id}/profissionais-para-acompanhar`
+  (`ProfissionalParaAcompanhar`: vínculo, conta, nome e foto), só com a permissão. É o par
+  de `pacientes-para-acompanhar`; o painel só traz `equipe` com a permissão de
+  profissionais, que é outra.
+- **Um em andamento por profissional e paciente** (ACO-Q4, ACO-A14), conferido ao criar
+  (para si ou em nome de outro) e ao passar. "Em andamento" é o que ainda muda: ativo,
+  aguardando o paciente ou o pagamento. Até aqui nada conferia isso.
+- **O histórico diz de quem era.** Quando quem age não conduz, a frase ganha "de
+  [condutor]:" antes do alvo ("renomeou o acompanhamento de Rafael Moreira: Lombalgia");
+  criar em nome de outro vira "criou Lombalgia, com Rafael Moreira, para [paciente]"; passar
+  é o tipo novo `TRATAMENTO_TRANSFERIDO` ("passou de A para B o acompanhamento"), sem
+  migration porque a coluna perdeu o CHECK na V5. Na tela ele cai em Acompanhamentos, com
+  o ícone `autorenew`.
+- `AcompanhamentoDto.podeTrocarProfissional` diz à tela se mostra "Passar". A demo responde
+  as mesmas rotas com as mesmas regras e frases (`servidor.test.ts`, "RF11"), e o
+  `AreaClinicaIT.acompanhamentosDeOutros` cobre o fluxo contra o banco.
 
 ### Estatísticas da clínica (RF22, 20/10/2026)
 

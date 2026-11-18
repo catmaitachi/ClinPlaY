@@ -409,7 +409,12 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   desde 22/10/2026 (ACO-L1): paciente (a busca da agenda, com "paciente novo" e o
   contato), nome e preço; depois os exercícios. Não há mais proposta: a nota diz se
   começa agora, quando ele pagar ou quando ele entrar pelo convite. Ver
-  `docs/claude/convites.md`.
+  `docs/claude/convites.md`. Com a permissão de acompanhamentos (RF11, 18/11/2026),
+  o primeiro passo ganha **"Quem conduz"** (`SelectField`, "Você" por padrão, os
+  colegas da `profissionais-para-acompanhar`), e o segundo diz "Conduzido por
+  Fulano" acima da lista. Sem a permissão o campo não aparece; quem decide se ele
+  existe é a presença de `acompanhamentosDaEquipe` no painel, a mesma regra do
+  "Da equipe".
 - **Convidar** (`Convidar`, na barra de Pacientes e de Profissionais): nome, WhatsApp e
   e-mail; o papel vem da aba e a permissão é a dele (CLI-08). Paciente vira paciente
   sem conta na hora. O sistema manda o link; a resposta diz se saiu e oferece "Copiar
@@ -501,7 +506,12 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   (`FormularioDePrescricao`, que copia os tempos recomendados ao escolher). Tudo
   entra no histórico. Remover exercício ficou de fora: no backend ele é
   `removida_em` (plano 08), e a demo não tem como tirar uma prescrição sem
-  reescrever o passado.
+  reescrever o passado. **"Passar"** (RF11, 18/11/2026) é a pílula do meio, entre
+  renomear e finalizar, só com `podeTrocarProfissional`: a janela diz quem conduz
+  hoje, que o paciente não aceita de novo e que as consultas marcadas ficam na
+  agenda de quem as tinha, e escolhe na equipe ativa menos quem já conduz. As
+  regras estão em "Acompanhamentos de outros profissionais (RF11)" de
+  `clinica-exercicios-tratamentos.md`.
 - **A tela do tratamento avisa o painel** por `useClinicaAbertaSeHouver`: fora do
   painel (paciente) não há contexto, e dentro ele recarrega a lista da clínica.
 - **"Acompanhamentos" é o nome na tela** (sexta rodada, a pedido do Lucas; da

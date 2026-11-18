@@ -62,7 +62,7 @@ public final class AcompanhamentoDtos {
             String proximaConsultaId, Integer proximaConsultaDuracao, boolean proximaConsultaConfirmada, AdesaoRecente adesao,
             List<PrescricaoDto> prescricoes, BigDecimal preco, String inicio,
             List<ExecucaoDto> execucoes, boolean podeEditar, boolean meu, String pacienteVinculoId,
-            com.clinplay.api.modules.clinicas.dtos.ConviteDtos.ConviteDto convite) {
+            com.clinplay.api.modules.clinicas.dtos.ConviteDtos.ConviteDto convite, boolean podeTrocarProfissional) {
 
         /**
          * O mesmo acompanhamento com o convite pendente do paciente sem conta, para quem o
@@ -71,7 +71,7 @@ public final class AcompanhamentoDtos {
         public AcompanhamentoDto comConvite(com.clinplay.api.modules.clinicas.dtos.ConviteDtos.ConviteDto c) {
             return new AcompanhamentoDto(id, titulo, situacao, clinica, profissional, paciente, proximaConsulta,
                     proximaConsultaId, proximaConsultaDuracao, proximaConsultaConfirmada, adesao, prescricoes, preco, inicio,
-                    execucoes, podeEditar, meu, pacienteVinculoId, c);
+                    execucoes, podeEditar, meu, pacienteVinculoId, c, podeTrocarProfissional);
         }
     }
 

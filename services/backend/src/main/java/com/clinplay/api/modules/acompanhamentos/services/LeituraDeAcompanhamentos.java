@@ -139,6 +139,15 @@ public class LeituraDeAcompanhamentos {
             return leitor.profissional() && dele && a.getSituacao().editavel();
         }
 
+        /**
+         * Passar o acompanhamento a outro profissional (ACO-Q10): só quem tem a permissão de
+         * acompanhamentos, nem o próprio condutor sem ela, enquanto ele ainda muda.
+         */
+        public boolean podeTrocarProfissional(Acompanhamento a) {
+            return leitor.profissional() && pode(a.getClinica().getId(), Permissao.ACOMPANHAMENTOS)
+                    && a.getSituacao().editavel();
+        }
+
         /* ---- Execuções e intervalo ---- */
 
         public List<Execucao> execucoesDe(Prescricao p) {
@@ -238,7 +247,7 @@ public class LeituraDeAcompanhamentos {
                     r.proximaConsulta(), r.proximaConsultaId(), r.proximaConsultaDuracao(), r.proximaConsultaConfirmada(),
                     r.adesao(), r.prescricoes(), r.preco(), Formato.data(a.getInicio()),
                     execucoes(a), editavel(a), meu(a), leitor.profissional() ? a.getClinPaciente().getId().toString() : null,
-                    null);
+                    null, podeTrocarProfissional(a));
         }
 
         /** O acompanhamento numa linha do painel, com o que a linha mostra sem trocar de tela. */

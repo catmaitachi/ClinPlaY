@@ -111,6 +111,8 @@ export type AcompanhamentoDto = ResumoDoAcompanhamento & {
   pacienteVinculoId: string | null;
   /** O convite pendente de quem ainda não tem conta, para quem conduz; nulo no resto. */
   convite: ConviteDto | null;
+  /** Quem vê tem a permissão de acompanhamentos e pode passá-lo a outro profissional (ACO-Q10). */
+  podeTrocarProfissional: boolean;
 };
 
 /** O que o profissional ajusta numa prescrição; vale dali em diante (ACO-Q8). */

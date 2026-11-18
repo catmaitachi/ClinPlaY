@@ -168,4 +168,12 @@ public final class PainelDtos {
     /** Para escolher a quem acompanhar: com ou sem conta (CLI-L1). */
     public record PacienteParaAcompanhar(String vinculoId, String nome, boolean semConta) {
     }
+
+    /**
+     * Para escolher quem conduz, ao criar em nome de outro ou ao passar o acompanhamento
+     * (ACO-Q5, ACO-Q10): a equipe ativa da clínica. {@code id} é a conta, para a tela marcar
+     * quem já conduz; {@code vinculoId} é o que vai no pedido.
+     */
+    public record ProfissionalParaAcompanhar(String vinculoId, String id, String nome, String avatar) {
+    }
 }

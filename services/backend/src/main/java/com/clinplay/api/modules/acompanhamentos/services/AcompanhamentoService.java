@@ -29,12 +29,15 @@ import com.clinplay.api.modules.acompanhamentos.repositories.PrescricaoRepositor
 import com.clinplay.api.modules.acompanhamentos.services.LeituraDeAcompanhamentos.Contexto;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.PacienteParaAcompanhar;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.Posicao;
+import com.clinplay.api.modules.clinicas.dtos.PainelDtos.ProfissionalParaAcompanhar;
 import com.clinplay.api.modules.clinicas.errors.ClinicaErros;
 import com.clinplay.api.modules.clinicas.models.ClinPaciente;
 import com.clinplay.api.modules.clinicas.models.ClinProfissional;
 import com.clinplay.api.modules.clinicas.models.EventoHistorico.Tipo;
 import com.clinplay.api.modules.clinicas.models.EventoHistorico.TipoDeAlvo;
+import com.clinplay.api.modules.clinicas.models.Permissoes.Permissao;
 import com.clinplay.api.modules.clinicas.repositories.ClinPacienteRepository;
+import com.clinplay.api.modules.clinicas.repositories.ClinProfissionalRepository;
 import com.clinplay.api.modules.clinicas.dtos.ConviteDtos.ConviteDto;
 import com.clinplay.api.modules.clinicas.services.AcessoClinica;
 import com.clinplay.api.modules.clinicas.services.ConviteService;
@@ -63,7 +66,12 @@ import lombok.RequiredArgsConstructor;
  * <p>Duas regras atravessam tudo, herdadas da branch da clínica: <b>só se atende paciente da
  * mesma clínica</b> (o vínculo do paciente precisa existir e estar ativo), e <b>cada
  * profissional cuida dos seus</b>: ver ou mudar o de outro exige a permissão de
- * acompanhamentos, e sem ela o acompanhamento alheio responde 404, como se não existisse.
+ * acompanhamentos (ACO-14). Sem ela, LER o acompanhamento alheio responde 404, como se não
+ * existisse; MUDAR responde 403 a quem é da equipe da clínica (ACO-A11) e 404 a quem não é.
+ *
+ * <p>Com a permissão, o profissional cria em nome de outro (ACO-Q5) e passa o acompanhamento
+ * a outro profissional (ACO-Q10). Tudo o que ele faz no acompanhamento de outro entra no
+ * histórico dizendo de quem era (RF11 da lista da disciplina).
  */
 @Service
 @RequiredArgsConstructor
@@ -73,6 +81,7 @@ public class AcompanhamentoService {
     private final PrescricaoRepository prescricoes;
     private final ExercicioRepository exercicios;
     private final ClinPacienteRepository pacientes;
+    private final ClinProfissionalRepository profissionais;
     private final AcessoClinica acesso;
     private final HistoricoService historico;
     private final LeituraDeAcompanhamentos leitura;
@@ -84,9 +93,15 @@ public class AcompanhamentoService {
     /**
      * Criar (ACO-L1): o paciente é um da clínica ({@code pacienteVinculoId}, com ou sem conta)
      * ou alguém novo ({@code novoPaciente}, nome e contato); os exercícios já vêm junto.
+     * {@code profissionalVinculoId}, opcional, é quem vai conduzir: vazio é quem cria, e outro
+     * profissional exige a permissão de acompanhamentos (ACO-Q5).
      */
     public record NovoAcompanhamento(String pacienteVinculoId, PacientesDaClinica.NovoPaciente novoPaciente,
-            String titulo, Number preco, List<PedidoDePrescricao> prescricoes) {
+            String titulo, Number preco, List<PedidoDePrescricao> prescricoes, String profissionalVinculoId) {
+    }
+
+    /** Passar o acompanhamento a outro profissional da clínica (ACO-Q10). */
+    public record PedidoDeTroca(String profissionalVinculoId) {
     }
 
     /**
@@ -175,6 +190,20 @@ public class AcompanhamentoService {
                 .toList();
     }
 
+    /**
+     * A equipe ativa da clínica, para escolher quem conduz (ACO-Q5, ACO-Q10). Só para quem tem
+     * a permissão de acompanhamentos: sem ela, o profissional só cria para si e não passa nada.
+     */
+    @Transactional(readOnly = true)
+    public List<ProfissionalParaAcompanhar> profissionaisParaAcompanhar(UUID clinicaId, UUID usuarioId) {
+        acesso.exigir(clinicaId, usuarioId, Permissao.ACOMPANHAMENTOS);
+        return profissionais.daClinica(clinicaId).stream().filter(ClinProfissional::isAtivo)
+                .map(v -> new ProfissionalParaAcompanhar(v.getId().toString(), v.getProfissional().getId().toString(),
+                        v.getProfissional().getNome(), v.getProfissional().getAvatar()))
+                .sorted(Comparator.comparing(ProfissionalParaAcompanhar::nome, BibliotecaService::compararNomes))
+                .toList();
+    }
+
     /* ---- Criar (ACO-L1) ---- */
 
     /**
@@ -187,8 +216,9 @@ public class AcompanhamentoService {
     @Transactional
     public Criado criar(UUID clinicaId, UUID usuarioId, NovoAcompanhamento pedido) {
         ClinProfissional quem = acesso.profissional(clinicaId, usuarioId);
-        NovoAcompanhamento p = pedido == null ? new NovoAcompanhamento(null, null, null, null, null) : pedido;
+        NovoAcompanhamento p = pedido == null ? new NovoAcompanhamento(null, null, null, null, null, null) : pedido;
         Map<String, String> campos = new LinkedHashMap<>();
+        ClinProfissional conduz = quemConduz(quem, p.profissionalVinculoId(), campos);
 
         ClinPaciente vinculo = null;
         PacientesDaClinica.Contato novo = null;
@@ -207,6 +237,11 @@ public class AcompanhamentoService {
         BigDecimal preco = preco(p.preco(), clinicaId, campos);
         List<PedidoDePrescricao> pedidas = p.prescricoes() == null ? List.of() : p.prescricoes();
         List<Exercicio> escolhidos = exercicios(clinicaId, pedidas, campos);
+        if (vinculo != null && conduz != null && jaAcompanha(vinculo, conduz, null)) {
+            campos.put("pacienteVinculoId", conduz == quem
+                    ? "Você já tem um acompanhamento em andamento com este paciente."
+                    : conduz.getProfissional().getNome() + " já tem um acompanhamento em andamento com este paciente.");
+        }
         if (!campos.isEmpty()) {
             throw ApiException.campos(campos);
         }
@@ -216,7 +251,7 @@ public class AcompanhamentoService {
 
         LocalDate hoje = leitura.hoje(quem.getClinica());
         Acompanhamento a = new Acompanhamento();
-        a.setClinProfissional(quem);
+        a.setClinProfissional(conduz);
         a.setClinPaciente(vinculo);
         a.setTitulo(titulo);
         a.setValor(preco);
@@ -239,9 +274,86 @@ public class AcompanhamentoService {
             a.comecarOuEsperar(hoje, relogio.instant());
         }
         acompanhamentos.save(a);
+        String paraQuem = conduz == quem ? "" : ", com " + conduz.getProfissional().getNome() + ",";
         historico.registrar(quem.getClinica(), quem, a.isAtivo() ? Tipo.TRATAMENTO_INICIADO : Tipo.TRATAMENTO_PROPOSTO,
-                "criou " + titulo + " para", new HistoricoService.Alvo(TipoDeAlvo.PACIENTE, vinculo.getId(), vinculo.nomeVisivel()));
+                "criou " + titulo + paraQuem + " para", new HistoricoService.Alvo(TipoDeAlvo.PACIENTE, vinculo.getId(), vinculo.nomeVisivel()));
         return new Criado(a.getId().toString(), a.getSituacao(), convite);
+    }
+
+    /**
+     * Quem vai conduzir: quem cria, ou, com a permissão de acompanhamentos, outro profissional
+     * ativo da equipe (ACO-Q5). Pedir outro sem a permissão é 403, mesmo pela API direto
+     * (CLI-A07); um vínculo que não é da equipe ativa vira erro no campo.
+     */
+    private ClinProfissional quemConduz(ClinProfissional quem, String vinculoId, Map<String, String> campos) {
+        if (vinculoId == null || vinculoId.isBlank() || vinculoId.equals(quem.getId().toString())) {
+            return quem;
+        }
+        if (!quem.getPermissoes().permite(Permissao.ACOMPANHAMENTOS)) {
+            throw ClinicaErros.semPermissao("Só quem tem a permissão de acompanhamentos cria em nome de outro profissional.");
+        }
+        ClinProfissional outro = idOuNulo(vinculoId)
+                .flatMap(id -> profissionais.vinculoDaClinica(quem.getClinica().getId(), id))
+                .filter(ClinProfissional::isAtivo).orElse(null);
+        if (outro == null) {
+            campos.put("profissionalVinculoId", "Escolha um profissional da equipe.");
+        }
+        return outro;
+    }
+
+    /**
+     * Um paciente pode ter vários acompanhamentos, mas só um em andamento por profissional em
+     * cada clínica (ACO-Q4, ACO-A14). "Em andamento" é o que ainda muda: ativo ou esperando.
+     */
+    private boolean jaAcompanha(ClinPaciente paciente, ClinProfissional profissional, UUID exceto) {
+        return acompanhamentos.doPacienteDaClinica(paciente.getId()).stream()
+                .anyMatch(x -> !x.getId().equals(exceto) && x.getSituacao().editavel()
+                        && x.getClinProfissional().getId().equals(profissional.getId()));
+    }
+
+    /* ---- Passar a outro profissional (ACO-Q10) ---- */
+
+    /**
+     * Só quem tem a permissão de acompanhamentos passa um acompanhamento, e só para alguém da
+     * equipe ativa que ainda não acompanha o paciente (ACO-A14). O paciente não aceita de novo:
+     * ele vê o novo profissional no acompanhamento. As consultas já marcadas continuam na
+     * agenda de quem as tinha, porque mexer na agenda de outro é da permissão de agenda (AGE-04).
+     */
+    @Transactional
+    public AcompanhamentoDto trocarProfissional(UUID usuarioId, UUID id, PedidoDeTroca pedido) {
+        Leitor leitor = leitor(usuarioId);
+        Acompanhamento a = acompanhamentos.porId(id).orElseThrow(ClinicaErros::acompanhamentoNaoEncontrado);
+        Contexto ctx = leitura.contexto(leitor, List.of(a));
+        UUID clinicaId = a.getClinica().getId();
+        if (ctx.cargoEm(clinicaId).isEmpty() && !ctx.acessivel(a)) {
+            throw ClinicaErros.acompanhamentoNaoEncontrado();
+        }
+        if (!ctx.pode(clinicaId, Permissao.ACOMPANHAMENTOS)) {
+            throw ClinicaErros.semPermissao("Só quem tem a permissão de acompanhamentos passa um acompanhamento a outro profissional.");
+        }
+        if (!a.getSituacao().editavel()) {
+            throw ClinicaErros.situacaoInvalida("Só um acompanhamento em andamento muda de profissional.");
+        }
+        ClinProfissional autor = ctx.cargoEm(clinicaId).orElseThrow();
+        ClinProfissional novo = idOuNulo(pedido == null ? null : pedido.profissionalVinculoId())
+                .flatMap(v -> profissionais.vinculoDaClinica(clinicaId, v))
+                .filter(ClinProfissional::isAtivo).orElse(null);
+        if (novo == null) {
+            throw ApiException.campos(Map.of("profissionalVinculoId", "Escolha um profissional da equipe."));
+        }
+        if (novo.getId().equals(a.getClinProfissional().getId())) {
+            throw ApiException.campos(Map.of("profissionalVinculoId", "Este profissional já conduz o acompanhamento."));
+        }
+        if (jaAcompanha(a.getClinPaciente(), novo, a.getId())) {
+            throw ApiException.campos(Map.of("profissionalVinculoId",
+                    novo.getProfissional().getNome() + " já tem um acompanhamento em andamento com este paciente."));
+        }
+        String anterior = LeituraDeAcompanhamentos.profissional(a).getNome();
+        a.setClinProfissional(novo);
+        acompanhamentos.saveAndFlush(a);
+        historico.registrar(a.getClinica(), autor, Tipo.TRATAMENTO_TRANSFERIDO,
+                "passou de " + anterior + " para " + novo.getProfissional().getNome() + " o acompanhamento", alvo(a));
+        return detalhe(usuarioId, id);
     }
 
     /**
@@ -280,7 +392,8 @@ public class AcompanhamentoService {
             throw ApiException.campos(campos);
         }
         e.a().setTitulo(titulo);
-        historico.registrar(e.a().getClinica(), e.autor(), Tipo.TRATAMENTO_EDITADO, "renomeou o acompanhamento", alvo(e.a()));
+        historico.registrar(e.a().getClinica(), e.autor(), Tipo.TRATAMENTO_EDITADO,
+                frase(e, "renomeou o acompanhamento", "renomeou o acompanhamento"), alvo(e.a()));
         return detalhe(usuarioId, id);
     }
 
@@ -307,7 +420,8 @@ public class AcompanhamentoService {
         nova.setInicio(leitura.hoje(a.getClinica()));
         aplicar(nova, p.objetivo(), p.config(), p.acoes(), p.intervaloDias(), p.posicao());
         a.getPrescricoes().add(nova);
-        historico.registrar(a.getClinica(), e.autor(), Tipo.PRESCRICAO_ADICIONADA, "adicionou " + exercicio.getNome() + " a", alvo(a));
+        historico.registrar(a.getClinica(), e.autor(), Tipo.PRESCRICAO_ADICIONADA,
+                frase(e, "adicionou " + exercicio.getNome() + " a", "adicionou " + exercicio.getNome() + " ao acompanhamento"), alvo(a));
         acompanhamentos.saveAndFlush(a);
         return detalhe(usuarioId, id);
     }
@@ -320,7 +434,8 @@ public class AcompanhamentoService {
         PedidoDePrescricao pp = pedido == null ? new PedidoDePrescricao(null, null, null, null, null, null) : pedido;
         aplicar(p, pp.objetivo(), pp.config(), pp.acoes(), pp.intervaloDias(), pp.posicao());
         historico.registrar(e.a().getClinica(), e.autor(), Tipo.PRESCRICAO_ALTERADA,
-                "ajustou " + p.getExercicio().getNome() + " em", alvo(e.a()));
+                frase(e, "ajustou " + p.getExercicio().getNome() + " em", "ajustou " + p.getExercicio().getNome() + " no acompanhamento"),
+                alvo(e.a()));
         return detalhe(usuarioId, e.a().getId());
     }
 
@@ -338,14 +453,16 @@ public class AcompanhamentoService {
                 throw ClinicaErros.situacaoInvalida("O paciente já abriu o pagamento. Espere o prazo ou marque como recebido.");
             }
             a.setSituacao(SituacaoDoAcompanhamento.CANCELADO);
-            historico.registrar(a.getClinica(), e.autor(), Tipo.TRATAMENTO_FINALIZADO, "cancelou antes de começar", alvo(a));
+            historico.registrar(a.getClinica(), e.autor(), Tipo.TRATAMENTO_FINALIZADO,
+                    frase(e, "cancelou antes de começar", "cancelou antes de começar o acompanhamento"), alvo(a));
             return detalhe(usuarioId, id);
         }
         if (!a.isAtivo()) {
             throw ClinicaErros.situacaoInvalida("Só um acompanhamento ativo pode ser finalizado.");
         }
         a.finalizar();
-        historico.registrar(a.getClinica(), e.autor(), Tipo.TRATAMENTO_FINALIZADO, "finalizou o acompanhamento", alvo(a));
+        historico.registrar(a.getClinica(), e.autor(), Tipo.TRATAMENTO_FINALIZADO,
+                frase(e, "finalizou o acompanhamento", "finalizou o acompanhamento"), alvo(a));
         return detalhe(usuarioId, id);
     }
 
@@ -356,13 +473,18 @@ public class AcompanhamentoService {
 
     /**
      * Quem muda o acompanhamento: o profissional dele, ou quem tem a permissão de
-     * acompanhamentos, enquanto ele está proposto ou ativo. Quem nem pode ver recebe 404.
+     * acompanhamentos, enquanto ele ainda muda. Quem é da equipe da clínica e não tem a
+     * permissão recebe 403, mesmo chamando a API direto (ACO-A11); quem não é da clínica
+     * recebe 404, para não confirmar que o acompanhamento existe.
      */
     private Editavel editavel(UUID usuarioId, UUID id) {
         Leitor leitor = leitor(usuarioId);
         Acompanhamento a = acompanhamentos.porId(id).orElseThrow(ClinicaErros::acompanhamentoNaoEncontrado);
         Contexto ctx = leitura.contexto(leitor, List.of(a));
         if (!ctx.acessivel(a)) {
+            if (ctx.cargoEm(a.getClinica().getId()).isPresent()) {
+                throw ClinicaErros.semPermissao("Só quem tem a permissão de acompanhamentos muda o acompanhamento de outro profissional.");
+            }
             throw ClinicaErros.acompanhamentoNaoEncontrado();
         }
         if (!ctx.editavel(a)) {
@@ -418,6 +540,17 @@ public class AcompanhamentoService {
             return null;
         }
         return preco.setScale(2);
+    }
+
+    /**
+     * A ação no histórico. Quando quem age não conduz o acompanhamento (ACO-14), a frase diz
+     * de quem ele é: "renomeou o acompanhamento de Rafael Moreira: Lombalgia".
+     */
+    private static String frase(Editavel e, String propria, String noDeOutro) {
+        if (e.autor().getId().equals(e.a().getClinProfissional().getId())) {
+            return propria;
+        }
+        return noDeOutro + " de " + LeituraDeAcompanhamentos.profissional(e.a()).getNome() + ":";
     }
 
     private static HistoricoService.Alvo alvo(Acompanhamento a) {

@@ -57,6 +57,12 @@ export type AcompanhamentoNaClinica = {
   faltaMarcarConsulta: boolean;
 };
 
+/**
+ * Quem pode conduzir um acompanhamento: a equipe ativa, para criar em nome de outro ou
+ * passar o acompanhamento (ACO-Q5, ACO-Q10). Só com a permissão de acompanhamentos.
+ */
+export type ProfissionalParaAcompanhar = { vinculoId: string; id: string; nome: string; avatar: string | null };
+
 /** Um profissional da clínica. `id` é a pessoa; `vinculoId` é o vínculo dela com a clínica, que abre o detalhe. */
 export type MembroDaEquipe = { id: string; vinculoId: string; nome: string; cargo: Cargo; ativo: boolean; desde: string; tratamentosAtivos: number };
 
@@ -132,6 +138,7 @@ export type TipoDeEvento =
   | 'TRATAMENTO_INICIADO'
   | 'TRATAMENTO_EDITADO'
   | 'TRATAMENTO_FINALIZADO'
+  | 'TRATAMENTO_TRANSFERIDO'
   | 'PRESCRICAO_ADICIONADA'
   | 'PRESCRICAO_ALTERADA'
   | 'CLINICA_CRIADA'

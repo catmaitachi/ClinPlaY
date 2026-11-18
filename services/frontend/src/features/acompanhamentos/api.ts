@@ -36,6 +36,11 @@ export function adicionarPrescricao(acompanhamentoId: string, dados: NovaPrescri
   return api<AcompanhamentoDto>(`/api/acompanhamentos/${acompanhamentoId}/prescricoes`, { method: 'POST', body: dados });
 }
 
+/** Passar o acompanhamento a outro profissional da clínica (ACO-Q10), com a permissão de acompanhamentos. */
+export function trocarProfissional(id: string, profissionalVinculoId: string) {
+  return api<AcompanhamentoDto>(`/api/acompanhamentos/${id}/profissional`, { method: 'PUT', body: { profissionalVinculoId } });
+}
+
 export function finalizarTratamento(id: string) {
   return api<AcompanhamentoDto>(`/api/acompanhamentos/${id}/finalizar`, { method: 'POST' });
 }

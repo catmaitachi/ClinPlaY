@@ -5,6 +5,7 @@ import { CampoNumerico } from '../../../../components/ui/CampoNumerico/CampoNume
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { AcoesDoDialogo, Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { Pilula } from '../../../../components/ui/Pilula/Pilula';
+import { SelectField } from '../../../../components/ui/SelectField/SelectField';
 import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { useAcao } from '../../../../hooks/useAcao';
@@ -21,13 +22,19 @@ import type { OpcaoDaBusca } from '../../../agenda/components/BuscaDePaciente/bu
 import type { PacienteParaAgendar } from '../../../agenda/types';
 import { CamposDoContato, CONTATO_VAZIO, contatoParaEnviar, type Contato } from '../../../convites/components/CamposDoContato/CamposDoContato';
 import { contatoDoConvite } from '../../../convites/envio';
+import { useAuth } from '../../../auth/useAuth';
 import { caminhos as caminhosDePagamento } from '../../../pagamentos/api';
 import type { ContaDeRecebimento } from '../../../pagamentos/types';
-import { criarAcompanhamento, mensagemDeErro } from '../../api';
-import type { ExercicioDaBiblioteca } from '../../types';
+import { caminhoDosProfissionaisParaAcompanhar, criarAcompanhamento, mensagemDeErro } from '../../api';
+import type { ExercicioDaBiblioteca, ProfissionalParaAcompanhar } from '../../types';
 import styles from './NovoAcompanhamento.module.css';
 
-type Props = { clinicaId: string; aoCriar: () => void };
+type Props = {
+  clinicaId: string;
+  aoCriar: () => void;
+  /** Com a permissão de acompanhamentos, cria em nome de outro profissional (ACO-Q5). */
+  emNomeDeOutro?: boolean;
+};
 
 type Passo = 'quem' | 'exercicios';
 
@@ -35,7 +42,7 @@ type Passo = 'quem' | 'exercicios';
 type Editando = number | 'novo' | null;
 
 /** Os campos do servidor que moram no primeiro passo: um erro neles leva a pessoa de volta para lá. */
-const DO_PRIMEIRO_PASSO = ['pacienteVinculoId', 'paciente', 'nome', 'contato', 'titulo', 'preco'];
+const DO_PRIMEIRO_PASSO = ['pacienteVinculoId', 'paciente', 'nome', 'contato', 'titulo', 'preco', 'profissionalVinculoId'];
 
 const NOVO_NO_ACOMPANHAMENTO = {
   titulo: (nome: string) => `Acompanhar “${nome}”, paciente novo`,
@@ -55,8 +62,12 @@ const NOVO_NO_ACOMPANHAMENTO = {
  *
  * O paciente não aceita mais o acompanhamento. A nota do segundo passo diz o que acontece
  * ao criar: começa agora, começa quando ele pagar, ou começa quando ele entrar pelo convite.
+ *
+ * Com a permissão de acompanhamentos, o primeiro passo ganha "Quem conduz" (ACO-Q5, RF11):
+ * o padrão é a própria pessoa, e a lista é a equipe ativa que o servidor devolve. Sem a
+ * permissão o campo não existe, e o servidor recusaria o pedido do mesmo jeito.
  */
-export function NovoAcompanhamento({ clinicaId, aoCriar }: Props) {
+export function NovoAcompanhamento({ clinicaId, aoCriar, emNomeDeOutro = false }: Props) {
   const [aberto, setAberto] = useState(false);
   const [largo, setLargo] = useState(false);
   return (
@@ -66,14 +77,21 @@ export function NovoAcompanhamento({ clinicaId, aoCriar }: Props) {
         Novo
       </Pilula>
       <Dialogo aberto={aberto} titulo="Novo acompanhamento" largura={largo ? 'largo' : 'estreito'} comLado={largo} aoFechar={() => setAberto(false)}>
-        {aberto && <Formulario clinicaId={clinicaId} aoCriar={aoCriar} aoCancelar={() => setAberto(false)} aoPrescrever={setLargo} />}
+        {aberto && (
+          <Formulario clinicaId={clinicaId} aoCriar={aoCriar} emNomeDeOutro={emNomeDeOutro} aoCancelar={() => setAberto(false)} aoPrescrever={setLargo} />
+        )}
       </Dialogo>
     </>
   );
 }
 
-function Formulario({ clinicaId, aoCriar, aoCancelar, aoPrescrever }: Props & { aoCancelar: () => void; aoPrescrever: (sim: boolean) => void }) {
+function Formulario({ clinicaId, aoCriar, emNomeDeOutro, aoCancelar, aoPrescrever }: Props & { aoCancelar: () => void; aoPrescrever: (sim: boolean) => void }) {
   const navigate = useNavigate();
+  const { usuario } = useAuth();
+  const equipe = useConsulta<ProfissionalParaAcompanhar[]>(emNomeDeOutro ? caminhoDosProfissionaisParaAcompanhar(clinicaId) : null, mensagemDeErro);
+  /* Os colegas que podem conduzir; a própria pessoa é a opção vazia, o padrão. */
+  const colegas = (equipe.dados ?? []).filter((p) => p.id !== usuario?.id);
+  const [conduz, setConduz] = useState('');
   const pacientes = useConsulta<PacienteParaAgendar[]>(caminhoDosPacientesParaAgendar(clinicaId), mensagemDeErro);
   const biblioteca = useConsulta<ExercicioDaBiblioteca[]>(caminhoDaBiblioteca(clinicaId), mensagemDeErro);
   /* O preço só aparece com a conta de recebimento conectada: sem ela, o servidor o recusa (PAG-A02). */
@@ -119,6 +137,7 @@ function Formulario({ clinicaId, aoCriar, aoCancelar, aoPrescrever }: Props & { 
     if (!paciente) return;
     setCampos({});
     const corpo = {
+      ...(conduz ? { profissionalVinculoId: conduz } : {}),
       ...(paciente.tipo === 'cadastrado'
         ? { pacienteVinculoId: paciente.paciente.vinculoId }
         : { novoPaciente: { ...contatoParaEnviar(contato, false), nome: paciente.nome } }),
@@ -154,6 +173,7 @@ function Formulario({ clinicaId, aoCriar, aoCancelar, aoPrescrever }: Props & { 
   /* ---- Passo 2: os exercícios ---- */
   if (passo === 'exercicios') {
     const nome = paciente?.tipo === 'cadastrado' ? paciente.paciente.nome.split(' ')[0] : (paciente?.nome.split(' ')[0] ?? '');
+    const colega = colegas.find((p) => p.vinculoId === conduz);
     const desfecho = semConta
       ? `Ao criar, o convite vai para ${(novo && contatoDoConvite(contatoNormalizado(contato))) || 'o contato da ficha'}. Começa quando ${nome} criar a conta${comPreco ? ' e pagar' : ''}.`
       : comPreco
@@ -164,6 +184,7 @@ function Formulario({ clinicaId, aoCriar, aoCancelar, aoPrescrever }: Props & { 
         <p className={styles.passo}>
           <span>2 de 2</span> Exercícios de {titulo.trim()}
         </p>
+        {colega && <p className={styles.nota}>Conduzido por {colega.nome}. O histórico da clínica registra que foi você quem criou.</p>}
         {biblioteca.erro && <Callout tom="erro">{biblioteca.erro}</Callout>}
         {prescricoes.length === 0 ? (
           <div className={styles.vazio}>
@@ -237,6 +258,17 @@ function Formulario({ clinicaId, aoCriar, aoCancelar, aoPrescrever }: Props & { 
         novo={NOVO_NO_ACOMPANHAMENTO}
       />
       {novo && <CamposDoContato valor={contato} aoMudar={setContato} campos={campos} comNome={false} focar />}
+      {colegas.length > 0 && (
+        <div className={styles.campo}>
+          <SelectField
+            label="Quem conduz"
+            value={conduz}
+            onChange={(e) => setConduz(e.target.value)}
+            options={[{ value: '', label: 'Você' }, ...colegas.map((p) => ({ value: p.vinculoId, label: p.nome }))]}
+          />
+          {campos.profissionalVinculoId && <p className={styles.erro}>{campos.profissionalVinculoId}</p>}
+        </div>
+      )}
       <div className={styles.campo}>
         <TextField label="Nome do acompanhamento" placeholder="Reabilitação do joelho" value={titulo} maxLength={80} onChange={(e) => setTitulo(e.target.value)} />
         {campos.titulo && <p className={styles.erro}>{campos.titulo}</p>}

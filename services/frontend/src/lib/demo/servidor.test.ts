@@ -565,11 +565,66 @@ describe('mudar o tratamento na demonstração (ACO-13, ACO-14, ACO-Q8)', () => 
     const julia = criarServidor(mundo, 'julia');
     assert.equal(get<AcompanhamentoDto>(julia, `/api/acompanhamentos/${daLucia.id}`).podeEditar, true);
     assert.equal((put(julia, `/api/acompanhamentos/${daLucia.id}`, { titulo: 'Vertigem' }) as AcompanhamentoDto).titulo, 'Vertigem');
-    assert.throws(() => put(criarServidor(mundo, 'bruno'), `/api/acompanhamentos/${doEduardo.id}`, { titulo: 'Outro' }), erroCom(404));
+    // Bruno é da equipe da Movimento: sem a permissão, mudar o de outro é 403 (ACO-A11), e ler segue 404.
+    assert.throws(() => put(criarServidor(mundo, 'bruno'), `/api/acompanhamentos/${doEduardo.id}`, { titulo: 'Outro' }), erroCom(403, 'SEM_PERMISSAO'));
+    assert.throws(() => get(criarServidor(mundo, 'bruno'), `/api/acompanhamentos/${doEduardo.id}`), erroCom(404));
     // A paciente vê o próprio tratamento, mas não o muda.
     const marina = criarServidor(mundo, 'marina');
     const daMarina = doPaciente(mundo, 'movimento', 'marina');
     assert.equal(get<AcompanhamentoDto>(marina, `/api/acompanhamentos/${daMarina.id}`).podeEditar, false);
+  });
+});
+
+describe('RF11: acompanhamentos de outros profissionais, com a permissão (ACO-14, ACO-Q5, ACO-Q10)', () => {
+  const doPaciente = (mundo: ReturnType<typeof criarMundo>, clinicaId: string, pacienteId: string) =>
+    mundo.acompanhamentos.find((a) => a.clinicaId === clinicaId && a.pacienteId === pacienteId && a.situacao === 'ATIVO')!;
+
+  it('Júlia muda e passa o de Rafael, e o histórico diz de quem era e para quem foi', () => {
+    const { mundo } = comoProfissional();
+    const julia = criarServidor(mundo, 'julia');
+    const vestibular = doPaciente(mundo, 'equilibrio', 'lucia');
+    const equipe = get<Array<{ vinculoId: string; id: string }>>(julia, '/api/clinicas/equilibrio/profissionais-para-acompanhar');
+    assert.deepEqual(equipe.map((p) => p.id).sort(), ['caio', 'julia', 'rafael']);
+
+    const visto = get<AcompanhamentoDto>(julia, `/api/acompanhamentos/${vestibular.id}`);
+    assert.equal(visto.podeTrocarProfissional, true);
+    put(julia, `/api/acompanhamentos/${vestibular.id}`, { titulo: 'Vestibular, fase 2' });
+    assert.match(mundo.historico.at(-1)!.acao, /^renomeou o acompanhamento de .+:$/);
+
+    const passado = put(julia, `/api/acompanhamentos/${vestibular.id}/profissional`, { profissionalVinculoId: 'vf-equilibrio-caio' }) as AcompanhamentoDto;
+    assert.equal(passado.profissional.id, 'caio');
+    assert.equal(mundo.historico.at(-1)!.tipo, 'TRATAMENTO_TRANSFERIDO');
+    assert.throws(() => put(julia, `/api/acompanhamentos/${vestibular.id}/profissional`, { profissionalVinculoId: 'vf-equilibrio-caio' }), erroCom(400));
+    // A paciente vê o novo profissional sem aceitar nada.
+    const daLucia = get<ResumoDoAcompanhamento[]>(criarServidor(mundo, 'lucia'), '/api/me/acompanhamentos').find((a) => a.id === vestibular.id)!;
+    assert.equal(daLucia.profissional.id, 'caio');
+  });
+
+  it('sem a permissão, Rafael não passa nem cria em nome de outro; com ela, um por profissional e paciente (ACO-A14)', () => {
+    const { mundo } = comoProfissional();
+    const rafael = criarServidor(mundo, 'rafael');
+    const julia = criarServidor(mundo, 'julia');
+    const vestibular = doPaciente(mundo, 'equilibrio', 'lucia');
+    assert.equal(get<AcompanhamentoDto>(rafael, `/api/acompanhamentos/${vestibular.id}`).podeTrocarProfissional, false);
+    assert.throws(() => put(rafael, `/api/acompanhamentos/${vestibular.id}/profissional`, { profissionalVinculoId: 'vf-equilibrio-caio' }), erroCom(403));
+    assert.throws(() => get(rafael, '/api/clinicas/equilibrio/profissionais-para-acompanhar'), erroCom(403));
+    const marina = mundo.vinculosPaciente.find((v) => v.clinicaId === 'equilibrio' && v.pacienteId === 'marina')!;
+    assert.throws(
+      () => post(rafael, '/api/clinicas/equilibrio/acompanhamentos', { pacienteVinculoId: marina.id, titulo: 'Marcha', profissionalVinculoId: 'vf-equilibrio-caio' }),
+      erroCom(403),
+    );
+    // Caio já acompanha a Marina na Equilíbrio: criar em nome dele para ela é recusado no campo do paciente.
+    assert.throws(
+      () => post(julia, '/api/clinicas/equilibrio/acompanhamentos', { pacienteVinculoId: marina.id, titulo: 'Marcha', profissionalVinculoId: 'vf-equilibrio-caio' }),
+      (e: unknown) => e instanceof ErroDaDemo && e.status === 400 && Boolean(e.campos?.pacienteVinculoId),
+    );
+    const criado = post(julia, '/api/clinicas/equilibrio/acompanhamentos', {
+      pacienteVinculoId: marina.id,
+      titulo: 'Marcha',
+      profissionalVinculoId: 'vf-equilibrio-rafael',
+    }) as { id: string };
+    assert.equal(mundo.acompanhamentos.find((a) => a.id === criado.id)!.profissionalId, 'rafael');
+    assert.match(mundo.historico.at(-1)!.acao, /^criou Marcha, com .+, para$/);
   });
 });
 

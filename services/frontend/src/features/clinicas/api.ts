@@ -25,6 +25,8 @@ export const caminhoDoPaciente = (clinicaId: string, vinculoId: string) => `/api
 export const caminhoDoProfissional = (clinicaId: string, vinculoId: string) => `/api/clinicas/${clinicaId}/profissionais/${vinculoId}`;
 export const caminhoDasEstatisticas = (clinicaId: string) => `/api/clinicas/${clinicaId}/estatisticas`;
 export const caminhoDoExercicio = (clinicaId: string, exercicioId: string) => `/api/clinicas/${clinicaId}/exercicios/${exercicioId}`;
+/** A equipe ativa, para escolher quem conduz o acompanhamento; só com a permissão de acompanhamentos. */
+export const caminhoDosProfissionaisParaAcompanhar = (clinicaId: string) => `/api/clinicas/${clinicaId}/profissionais-para-acompanhar`;
 
 export function definirModoSeguro(ligado: boolean) {
   return api<{ ligado: boolean }>('/api/me/modo-seguro', { method: 'PUT', body: { ligado } });
@@ -89,6 +91,8 @@ export function mensagemDeErro(erro: unknown): string {
 }
 
 export type NovoAcompanhamento = {
+  /** Quem vai conduzir; sem ele, quem cria. Outro profissional pede a permissão de acompanhamentos (ACO-Q5). */
+  profissionalVinculoId?: string;
   pacienteVinculoId?: string;
   novoPaciente?: { nome: string; telefone?: string; email?: string };
   titulo: string;

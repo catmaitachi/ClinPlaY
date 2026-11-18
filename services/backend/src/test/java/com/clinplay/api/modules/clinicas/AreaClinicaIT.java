@@ -440,6 +440,82 @@ class AreaClinicaIT extends BancoDeTesteIT {
     }
 
     @Test
+    @DisplayName("RF11: com a permissão de acompanhamentos, o colega cria em nome de outro, muda e passa o acompanhamento, e o histórico registra (ACO-14, ACO-A11, ACO-A14)")
+    void acompanhamentosDeOutros() throws Exception {
+        String id = clinica();
+        String vinculoColega = vinculoDoColega(id);
+        String vinculoPaciente = vinculoDoPaciente(id);
+        String exercicio = exercicio(id, "Ponte");
+        String doDono = acompanhamentoAtivo(id, exercicio);
+        String nomeDoDono = ler(chamar(get("/api/acompanhamentos/" + doDono), dono, 200), "$.profissional.nome");
+
+        // Sem a permissão: ler o de outro é 404, mudar é 403 (ACO-A11), e a equipe para escolher também é 403.
+        chamar(get("/api/acompanhamentos/" + doDono), colega, 404);
+        chamar(json(put("/api/acompanhamentos/" + doDono), "{\"titulo\":\"Do colega\"}"), colega, 403);
+        chamar(post("/api/acompanhamentos/" + doDono + "/finalizar"), colega, 403);
+        chamar(json(put("/api/acompanhamentos/" + doDono + "/profissional"), "{\"profissionalVinculoId\":\"" + vinculoColega + "\"}"),
+                colega, 403);
+        chamar(get("/api/clinicas/" + id + "/profissionais-para-acompanhar"), colega, 403);
+        String vinculoDono = ((List<String>) ler(chamar(get("/api/clinicas/" + id + "/painel"), dono, 200),
+                "$.equipe[?(@.id == '" + dono + "')].vinculoId")).getFirst();
+        chamar(json(post("/api/clinicas/" + id + "/acompanhamentos"),
+                "{\"pacienteVinculoId\":\"%s\",\"titulo\":\"Ombro\",\"profissionalVinculoId\":\"%s\"}".formatted(vinculoPaciente, vinculoDono)),
+                colega, 403);
+
+        chamar(json(put("/api/clinicas/" + id + "/profissionais/" + vinculoColega + "/permissoes"),
+                "{\"permissoes\":[\"ACOMPANHAMENTOS\"]}"), dono, 200);
+
+        // Com ela, a próxima requisição já vale (CLI-A08): o colega vê e muda, e o histórico diz de quem era.
+        String visto = chamar(get("/api/acompanhamentos/" + doDono), colega, 200);
+        assertThat((Boolean) ler(visto, "$.podeEditar")).isTrue();
+        assertThat((Boolean) ler(visto, "$.podeTrocarProfissional")).isTrue();
+        assertThat((Boolean) ler(visto, "$.meu")).isFalse();
+        chamar(json(put("/api/acompanhamentos/" + doDono), "{\"titulo\":\"Joelho direito\"}"), colega, 200);
+        assertThat((List<String>) ler(chamar(get("/api/clinicas/" + id + "/painel"), dono, 200), "$.historico[*].acao"))
+                .contains("renomeou o acompanhamento de " + nomeDoDono + ":");
+        assertThat((List<String>) ler(chamar(get("/api/clinicas/" + id + "/profissionais-para-acompanhar"), colega, 200),
+                "$[*].vinculoId")).containsExactlyInAnyOrder(vinculoDono, vinculoColega);
+
+        // Criar em nome do dono, para o mesmo paciente que ele já acompanha, é recusado (ACO-A14).
+        String duplicado = chamar(json(post("/api/clinicas/" + id + "/acompanhamentos"),
+                "{\"pacienteVinculoId\":\"%s\",\"titulo\":\"Ombro\",\"profissionalVinculoId\":\"%s\"}".formatted(vinculoPaciente, vinculoDono)),
+                colega, 400);
+        assertThat((String) ler(duplicado, "$.campos.pacienteVinculoId")).contains("já tem um acompanhamento");
+
+        // Passar ao próprio colega: quem conduz muda, o paciente vê o novo profissional, e o histórico registra.
+        String passado = chamar(json(put("/api/acompanhamentos/" + doDono + "/profissional"),
+                "{\"profissionalVinculoId\":\"" + vinculoColega + "\"}"), colega, 200);
+        assertThat((String) ler(passado, "$.profissional.id")).isEqualTo(colega.toString());
+        assertThat((Boolean) ler(passado, "$.meu")).isTrue();
+        assertThat((List<String>) ler(chamar(get("/api/me/acompanhamentos"), paciente, 200),
+                "$[?(@.id == '" + doDono + "')].profissional.id")).containsExactly(colega.toString());
+        assertThat((List<String>) ler(chamar(get("/api/clinicas/" + id + "/painel"), dono, 200), "$.historico[*].tipo"))
+                .contains("TRATAMENTO_TRANSFERIDO");
+        String deNovo = chamar(json(put("/api/acompanhamentos/" + doDono + "/profissional"),
+                "{\"profissionalVinculoId\":\"" + vinculoColega + "\"}"), colega, 400);
+        assertThat((String) ler(deNovo, "$.campos.profissionalVinculoId")).contains("já conduz");
+
+        // O dono, agora sem acompanhamento com o paciente, volta a poder criar para si.
+        chamar(json(post("/api/clinicas/" + id + "/acompanhamentos"),
+                "{\"pacienteVinculoId\":\"" + vinculoPaciente + "\",\"titulo\":\"Ombro\"}"), dono, 201);
+
+        // O colega cria em nome do dono para alguém novo: quem conduz é o dono, e a frase diz.
+        String criado = chamar(json(post("/api/clinicas/" + id + "/acompanhamentos"),
+                "{\"novoPaciente\":{\"nome\":\"Lia Souza\",\"telefone\":\"31955556666\"},\"titulo\":\"Coluna\",\"profissionalVinculoId\":\"%s\"}"
+                        .formatted(vinculoDono)), colega, 201);
+        assertThat((String) ler(chamar(get("/api/acompanhamentos/" + ler(criado, "$.id")), dono, 200), "$.profissional.id"))
+                .isEqualTo(dono.toString());
+        assertThat((List<String>) ler(chamar(get("/api/clinicas/" + id + "/painel"), dono, 200), "$.historico[*].acao"))
+                .contains("criou Coluna, com " + nomeDoDono + ", para");
+
+        // Sem a permissão de novo, o colega não passa o acompanhamento, nem o que conduz.
+        chamar(json(put("/api/clinicas/" + id + "/profissionais/" + vinculoColega + "/permissoes"), "{\"permissoes\":[]}"), dono, 200);
+        chamar(json(put("/api/acompanhamentos/" + doDono + "/profissional"), "{\"profissionalVinculoId\":\"" + vinculoDono + "\"}"),
+                colega, 403);
+        assertThat((Boolean) ler(chamar(get("/api/acompanhamentos/" + doDono), colega, 200), "$.podeTrocarProfissional")).isFalse();
+    }
+
+    @Test
     @DisplayName("finalizar: só uma vez, e o acompanhamento finalizado não volta")
     void finalizar() throws Exception {
         String id = clinica();
