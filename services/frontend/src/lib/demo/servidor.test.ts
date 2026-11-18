@@ -575,6 +575,54 @@ describe('mudar o tratamento na demonstração (ACO-13, ACO-14, ACO-Q8)', () => 
   });
 });
 
+describe('RF35: passagem de posse da clínica (CLI-Q2, CLI-A12)', () => {
+  const del = (api: ReturnType<typeof criarServidor>, caminho: string) => api({ metodo: 'DELETE', caminho });
+
+  it('Rafael propõe a Ana, nada muda até o aceite, e no aceite ela vira responsável e ele fica sem permissões', () => {
+    const { mundo } = comoProfissional();
+    const rafael = criarServidor(mundo, 'rafael');
+    const ana = criarServidor(mundo, 'ana');
+    assert.equal(get<DetalheDoProfissional>(rafael, '/api/clinicas/movimento/profissionais/vf-movimento-ana').podePassarPosse, true);
+    // Só o responsável propõe, e só para outro profissional ativo.
+    assert.throws(() => post(ana, '/api/clinicas/movimento/posse', { paraVinculoId: 'vf-movimento-bruno' }), erroCom(403));
+    assert.throws(() => post(rafael, '/api/clinicas/movimento/posse', { paraVinculoId: 'vf-movimento-rafael' }), erroCom(400));
+
+    post(rafael, '/api/clinicas/movimento/posse', { paraVinculoId: 'vf-movimento-ana' });
+    assert.throws(() => post(rafael, '/api/clinicas/movimento/posse', { paraVinculoId: 'vf-movimento-bruno' }), erroCom(409, 'POSSE_PENDENTE'));
+    assert.equal(get<DetalheDoProfissional>(rafael, '/api/clinicas/movimento/profissionais/vf-movimento-ana').posse?.paraVinculoId, 'vf-movimento-ana');
+    assert.equal(mundo.vinculos.find((v) => v.id === 'vf-movimento-rafael')!.responsavel, true);
+
+    const recebidas = get<Array<{ id: string; clinicaId: string }>>(ana, '/api/me/posses');
+    assert.deepEqual(recebidas.map((p) => p.clinicaId), ['movimento']);
+    assert.throws(() => post(rafael, `/api/me/posses/${recebidas[0].id}/aceitar`), erroCom(404));
+    post(ana, `/api/me/posses/${recebidas[0].id}/aceitar`);
+
+    const daAna = mundo.vinculos.find((v) => v.id === 'vf-movimento-ana')!;
+    const doRafael = mundo.vinculos.find((v) => v.id === 'vf-movimento-rafael')!;
+    assert.deepEqual([daAna.responsavel, doRafael.responsavel, doRafael.permissoes], [true, false, []]);
+    assert.equal(mundo.historico.at(-1)!.tipo, 'POSSE_PASSADA');
+    assert.deepEqual(get(ana, '/api/me/posses'), []);
+  });
+
+  it('recusar e cancelar deixam tudo como estava; desativar quem recebia cancela a proposta', () => {
+    const { mundo } = comoProfissional();
+    const rafael = criarServidor(mundo, 'rafael');
+    const ana = criarServidor(mundo, 'ana');
+    post(rafael, '/api/clinicas/movimento/posse', { paraVinculoId: 'vf-movimento-ana' });
+    post(ana, `/api/me/posses/${get<Array<{ id: string }>>(ana, '/api/me/posses')[0].id}/recusar`);
+    assert.equal(get<DetalheDoProfissional>(rafael, '/api/clinicas/movimento/profissionais/vf-movimento-ana').posse, null);
+
+    post(rafael, '/api/clinicas/movimento/posse', { paraVinculoId: 'vf-movimento-ana' });
+    del(rafael, '/api/clinicas/movimento/posse');
+    assert.throws(() => del(rafael, '/api/clinicas/movimento/posse'), erroCom(404));
+
+    post(rafael, '/api/clinicas/movimento/posse', { paraVinculoId: 'vf-movimento-bruno' });
+    post(rafael, '/api/clinicas/movimento/profissionais/vf-movimento-bruno/desativar');
+    assert.equal(get<DetalheDoProfissional>(rafael, '/api/clinicas/movimento/profissionais/vf-movimento-ana').posse, null);
+    assert.equal(mundo.vinculos.find((v) => v.id === 'vf-movimento-rafael')!.responsavel, true);
+  });
+});
+
 describe('RF11: acompanhamentos de outros profissionais, com a permissão (ACO-14, ACO-Q5, ACO-Q10)', () => {
   const doPaciente = (mundo: ReturnType<typeof criarMundo>, clinicaId: string, pacienteId: string) =>
     mundo.acompanhamentos.find((a) => a.clinicaId === clinicaId && a.pacienteId === pacienteId && a.situacao === 'ATIVO')!;

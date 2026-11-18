@@ -1,6 +1,7 @@
 package com.clinplay.api.modules.profiles.services;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -20,6 +21,7 @@ import com.clinplay.api.modules.profiles.models.Paciente;
 import com.clinplay.api.modules.profiles.models.Usuario;
 import com.clinplay.api.modules.profiles.models.enums.Role;
 import com.clinplay.api.modules.profiles.models.enums.StatusConta;
+import com.clinplay.api.modules.profiles.publico.VetoDeDesabilitacao;
 import com.clinplay.api.modules.profiles.repositories.FisioterapeutaRepository;
 import com.clinplay.api.modules.profiles.repositories.UsuarioRepository;
 import com.clinplay.api.modules.shared.errors.ApiException;
@@ -36,6 +38,8 @@ public class PerfilService {
     private final FisioterapeutaRepository fisioterapeutas;
     private final ConselhoRepository conselhos;
     private final SessaoService sessoes;
+    /** Os motivos de outros módulos para a conta não se desabilitar (CLI-A11). */
+    private final List<VetoDeDesabilitacao> vetos;
 
     /**
      * Cria o perfil do usuário recém-cadastrado no Supabase.
@@ -188,6 +192,8 @@ public class PerfilService {
         if (usuario.getStatus() != StatusConta.ATIVO) {
             throw ApiException.contaNaoEstaAtiva();
         }
+        // CLI-A11: o responsável por uma clínica passa a posse antes.
+        vetos.forEach(veto -> veto.conferir(id));
 
         usuario.setDesabilitadoEm(LocalDate.now());
         usuario.setStatus(StatusConta.INATIVO);

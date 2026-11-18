@@ -268,6 +268,10 @@ mesma leitura: a linha, o número do menu e o seletor nunca discordam.
   mesmo do modo seguro. Vale no toque: muda na hora, grava e, se o servidor
   recusar, volta. O travado diz por quê; o responsável aparece com tudo ligado e
   travado. Depois de gravar, a chave do componente muda e ele remonta do servidor.
+  **Passar a posse** (RF35, 18/11/2026) é pílula na cabeça do detalhe, ao lado de
+  "Desativar", só para o responsável (`PassagemDePosse`); quem recebe vê o pedido no
+  alto do painel (`PosseRecebida`). As regras estão em "Passagem de posse (RF35)" de
+  `clinica-exercicios-tratamentos.md`.
 - **Foto do paciente** (`RetratoDoPaciente`): a foto quando o servidor manda
   `avatar`, senão as iniciais. O modo seguro anula `avatar` no servidor (IDE-18);
   a tela não decide nada. Na demo, cinco pacientes têm uma silhueta em SVG.

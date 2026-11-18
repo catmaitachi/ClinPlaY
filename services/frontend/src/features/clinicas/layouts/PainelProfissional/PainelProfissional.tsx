@@ -8,6 +8,7 @@ import { lembrarClinicaAtiva } from '../../clinicaAtiva';
 import { AbasDoCelular } from '../../components/AbasDoCelular/AbasDoCelular';
 import { CabecaDoPainel } from '../../components/CabecaDoPainel/CabecaDoPainel';
 import { MenuDaClinica } from '../../components/MenuDaClinica/MenuDaClinica';
+import { PosseRecebida } from '../../components/PosseRecebida/PosseRecebida';
 import { TrilhoAoVivo } from '../../components/TrilhoAoVivo/TrilhoAoVivo';
 import { ContextoDaClinica, type ClinicaAberta } from '../../contexto';
 import type { MinhaClinica, PainelDaClinica } from '../../types';
@@ -110,6 +111,7 @@ export function PainelProfissional() {
         </nav>
 
         <main id="conteudo-clinica" className={styles.conteudo}>
+          <PosseRecebida key={`posse-${clinicaId}`} />
           <Outlet key={clinicaId} />
         </main>
 

@@ -66,6 +66,7 @@ public class GestaoService {
     private final Vinculador vinculador;
     private final HistoricoService historico;
     private final PainelService painel;
+    private final PosseService posse;
     private final Clock relogio;
 
     public record DadosPedidos(String nome, String cnpj, String tag, String uf, String cidade, String especialidade,
@@ -225,6 +226,9 @@ public class GestaoService {
     public void alterarProfissional(UUID clinicaId, UUID usuarioId, UUID vinculoId, boolean ativar) {
         Editavel e = editavel(clinicaId, usuarioId, vinculoId);
         e.alvo().setAtivo(ativar);
+        if (!ativar) {
+            posse.aoDesativar(e.alvo());
+        }
         historico.registrar(e.quem().getClinica(), e.quem(), ativar ? Tipo.VINCULO_REATIVADO : Tipo.VINCULO_DESATIVADO,
                 ativar ? "reativou o vínculo de" : "desativou o vínculo de",
                 new HistoricoService.Alvo(TipoDeAlvo.PROFISSIONAL, e.alvo().getId(), e.alvo().getProfissional().getNome()));

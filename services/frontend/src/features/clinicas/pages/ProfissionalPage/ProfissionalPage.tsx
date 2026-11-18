@@ -7,6 +7,7 @@ import { rotuloDoCargo } from '../../cargo';
 import { AcompanhamentosVinculados } from '../../components/AcompanhamentosVinculados/AcompanhamentosVinculados';
 import { EditorDePermissoes } from '../../components/EditorDePermissoes/EditorDePermissoes';
 import { GestaoDoVinculo } from '../../components/GestaoDoVinculo/GestaoDoVinculo';
+import { PassagemDePosse } from '../../components/PassagemDePosse/PassagemDePosse';
 import { Bento, CabecaDoDetalhe, Celula, Chip, Ficha, NumeroGrande, Voltar } from '../../components/MoldeDoDetalhe/MoldeDoDetalhe';
 import { useClinicaAberta } from '../../contexto';
 import { dataCompleta, tempoDesde } from '../../tempo';
@@ -50,17 +51,23 @@ export function ProfissionalPage() {
               <>
                 <Chip tom={p.cargo.responsavel ? 'ok' : undefined}>{rotuloDoCargo(p.cargo)}</Chip>
                 {!p.ativo && <Chip>Vínculo desativado</Chip>}
+                {p.posse?.paraVinculoId === p.vinculoId && <Chip>Posse proposta, esperando o aceite</Chip>}
               </>
             }
             acoes={
-              p.podeEditar && (
-                <GestaoDoVinculo
-                  ativo={p.ativo}
-                  nome={p.nome}
-                  caminho={caminhoDoProfissional(aberta.clinicaId, p.vinculoId)}
-                  consequencia={`${p.nome.split(' ')[0]} deixa de acessar a clínica. Os acompanhamentos dele continuam para os pacientes e precisam passar para outro profissional.`}
-                  aoMudar={recarregar}
-                />
+              (p.podeEditar || p.podePassarPosse) && (
+                <>
+                  <PassagemDePosse clinicaId={aberta.clinicaId} profissional={p} aoMudar={recarregar} />
+                  {p.podeEditar && (
+                    <GestaoDoVinculo
+                      ativo={p.ativo}
+                      nome={p.nome}
+                      caminho={caminhoDoProfissional(aberta.clinicaId, p.vinculoId)}
+                      consequencia={`${p.nome.split(' ')[0]} deixa de acessar a clínica. Os acompanhamentos dele continuam para os pacientes e precisam passar para outro profissional.${p.posse?.paraVinculoId === p.vinculoId ? ' A passagem de posse proposta a ele é cancelada.' : ''}`}
+                      aoMudar={recarregar}
+                    />
+                  )}
+                </>
               )
             }
           />

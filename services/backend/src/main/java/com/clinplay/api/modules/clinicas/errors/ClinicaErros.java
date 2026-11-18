@@ -195,4 +195,21 @@ public final class ClinicaErros {
         return new ApiException(HttpStatus.NOT_FOUND, "EXECUCAO_NAO_ENCONTRADA", "Não encontramos esta execução.");
     }
 
+    /** Uma passagem de posse por vez em cada clínica (CLI-Q2). */
+    public static ApiException possePendente() {
+        return new ApiException(HttpStatus.CONFLICT, "POSSE_PENDENTE",
+                "Já há uma passagem de posse esperando resposta. Cancele-a antes de propor outra.");
+    }
+
+    /** A passagem não existe, já foi respondida, ou não é de quem chama: para ele, tanto faz. */
+    public static ApiException posseNaoEncontrada() {
+        return new ApiException(HttpStatus.NOT_FOUND, "POSSE_NAO_ENCONTRADA", "Não encontramos esta passagem de posse.");
+    }
+
+    /** CLI-A11: o responsável não sai sem antes passar a posse. */
+    public static ApiException responsavelPorClinica(String clinica) {
+        return new ApiException(HttpStatus.CONFLICT, "RESPONSAVEL_POR_CLINICA",
+                "Você é o responsável pela clínica " + clinica + ". Passe a posse a outro profissional antes de desabilitar a conta.");
+    }
+
 }

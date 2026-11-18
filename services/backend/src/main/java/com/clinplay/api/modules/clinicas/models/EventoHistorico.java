@@ -45,7 +45,9 @@ public class EventoHistorico {
         TRATAMENTO_PROPOSTO, TRATAMENTO_INICIADO, TRATAMENTO_EDITADO, TRATAMENTO_FINALIZADO,
         /** O acompanhamento passou a outro profissional (ACO-Q10). Sem CHECK no banco desde a V5. */
         TRATAMENTO_TRANSFERIDO,
-        PRESCRICAO_ADICIONADA, PRESCRICAO_ALTERADA, CLINICA_CRIADA, CLINICA_EDITADA
+        PRESCRICAO_ADICIONADA, PRESCRICAO_ALTERADA, CLINICA_CRIADA, CLINICA_EDITADA,
+        /** A posse da clínica mudou de mãos, no aceite de quem a recebeu (CLI-A12). */
+        POSSE_PASSADA
     }
 
     public enum TipoDeAlvo { PACIENTE, PROFISSIONAL, EXERCICIO, TRATAMENTO }

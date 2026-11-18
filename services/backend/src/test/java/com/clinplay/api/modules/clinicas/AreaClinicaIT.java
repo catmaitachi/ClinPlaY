@@ -83,6 +83,18 @@ class AreaClinicaIT extends BancoDeTesteIT {
         return corpo;
     }
 
+    /** Desabilitar lê a sessão do token (IDE-13), que o {@code jwt()} dos outros pedidos não traz. */
+    private String desabilitar(UUID quem, int status) throws Exception {
+        MvcResult r = mvc.perform(post("/api/me/desabilitar").with(jwt()
+                .jwt(j -> j.subject(quem.toString()).claim("session_id", UUID.randomUUID().toString()))
+                .authorities(new SimpleGrantedAuthority("ROLE_FISIOTERAPEUTA")))).andReturn();
+        String corpo = r.getResponse().getContentAsString();
+        assertThat(r.getResponse().getStatus()).as("POST /api/me/desabilitar -> %s", corpo).isEqualTo(status);
+        em.flush();
+        em.clear();
+        return corpo;
+    }
+
     private static MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder req, String corpo) {
         return req.contentType(MediaType.APPLICATION_JSON).content(corpo);
     }
@@ -513,6 +525,67 @@ class AreaClinicaIT extends BancoDeTesteIT {
         chamar(json(put("/api/acompanhamentos/" + doDono + "/profissional"), "{\"profissionalVinculoId\":\"" + vinculoDono + "\"}"),
                 colega, 403);
         assertThat((Boolean) ler(chamar(get("/api/acompanhamentos/" + doDono), colega, 200), "$.podeTrocarProfissional")).isFalse();
+    }
+
+    @Test
+    @DisplayName("RF35: o responsável passa a posse, que só muda no aceite (CLI-A12); antes disso ele não desabilita a conta (CLI-A11)")
+    void posseDaClinica() throws Exception {
+        String id = clinica();
+        String vinculoColega = vinculoDoColega(id);
+        String vinculoDono = ((List<String>) ler(chamar(get("/api/clinicas/" + id + "/painel"), dono, 200),
+                "$.equipe[?(@.id == '" + dono + "')].vinculoId")).getFirst();
+
+        // CLI-A11: responsável por uma clínica, a conta não se desabilita.
+        assertThat((String) ler(desabilitar(dono, 409), "$.codigo")).isEqualTo("RESPONSAVEL_POR_CLINICA");
+
+        // Só o responsável propõe, e só para outro profissional ativo.
+        chamar(json(post("/api/clinicas/" + id + "/posse"), "{\"paraVinculoId\":\"" + vinculoDono + "\"}"), colega, 403);
+        chamar(json(post("/api/clinicas/" + id + "/posse"), "{\"paraVinculoId\":\"" + vinculoDono + "\"}"), dono, 400);
+        chamar(json(post("/api/clinicas/" + id + "/posse"), "{\"paraVinculoId\":\"" + UUID.randomUUID() + "\"}"), dono, 400);
+        String detalhe = chamar(get("/api/clinicas/" + id + "/profissionais/" + vinculoColega), dono, 200);
+        assertThat((Boolean) ler(detalhe, "$.podePassarPosse")).isTrue();
+        assertThat((Object) ler(detalhe, "$.posse")).isNull();
+
+        // Proposta e recusa: nada muda.
+        String proposta = chamar(json(post("/api/clinicas/" + id + "/posse"), "{\"paraVinculoId\":\"" + vinculoColega + "\"}"), dono, 201);
+        assertThat((String) ler(proposta, "$.paraVinculoId")).isEqualTo(vinculoColega);
+        chamar(json(post("/api/clinicas/" + id + "/posse"), "{\"paraVinculoId\":\"" + vinculoColega + "\"}"), dono, 409);
+        assertThat((String) ler(chamar(get("/api/clinicas/" + id + "/profissionais/" + vinculoColega), dono, 200), "$.posse.id"))
+                .isEqualTo((String) ler(proposta, "$.id"));
+        List<String> recebidas = ler(chamar(get("/api/me/posses"), colega, 200), "$[?(@.clinicaId == '" + id + "')].id");
+        assertThat(recebidas).containsExactly((String) ler(proposta, "$.id"));
+        assertThat((List<?>) ler(chamar(get("/api/me/posses"), dono, 200), "$")).isEmpty();
+        chamar(post("/api/me/posses/" + recebidas.getFirst() + "/aceitar"), dono, 404);
+        chamar(post("/api/me/posses/" + recebidas.getFirst() + "/recusar"), colega, 204);
+        chamar(post("/api/me/posses/" + recebidas.getFirst() + "/aceitar"), colega, 404);
+        assertThat((Boolean) ler(chamar(get("/api/clinicas/" + id + "/painel"), dono, 200), "$.clinica.cargo.responsavel")).isTrue();
+
+        // Cancelar também não muda nada; desativar quem recebia cancela a proposta.
+        chamar(json(post("/api/clinicas/" + id + "/posse"), "{\"paraVinculoId\":\"" + vinculoColega + "\"}"), dono, 201);
+        chamar(delete("/api/clinicas/" + id + "/posse"), colega, 403);
+        chamar(delete("/api/clinicas/" + id + "/posse"), dono, 204);
+        chamar(delete("/api/clinicas/" + id + "/posse"), dono, 404);
+        chamar(json(post("/api/clinicas/" + id + "/posse"), "{\"paraVinculoId\":\"" + vinculoColega + "\"}"), dono, 201);
+        chamar(post("/api/clinicas/" + id + "/profissionais/" + vinculoColega + "/desativar"), dono, 204);
+        assertThat((List<?>) ler(chamar(get("/api/me/posses"), colega, 200), "$")).isEmpty();
+        chamar(post("/api/clinicas/" + id + "/profissionais/" + vinculoColega + "/reativar"), dono, 204);
+        assertThat((Object) ler(chamar(get("/api/clinicas/" + id + "/profissionais/" + vinculoColega), dono, 200), "$.posse")).isNull();
+
+        // O aceite troca o responsável: o colega vira dono, e o antigo fica na equipe sem permissões.
+        chamar(json(post("/api/clinicas/" + id + "/posse"), "{\"paraVinculoId\":\"" + vinculoColega + "\"}"), dono, 201);
+        String posse = ((List<String>) ler(chamar(get("/api/me/posses"), colega, 200), "$[*].id")).getFirst();
+        chamar(post("/api/me/posses/" + posse + "/aceitar"), colega, 204);
+        String painelDoColega = chamar(get("/api/clinicas/" + id + "/painel"), colega, 200);
+        assertThat((Boolean) ler(painelDoColega, "$.clinica.cargo.responsavel")).isTrue();
+        assertThat((String) ler(painelDoColega, "$.dados.responsavel")).isEqualTo("Fisio Dois");
+        assertThat((List<String>) ler(painelDoColega, "$.historico[?(@.tipo == 'POSSE_PASSADA')].acao"))
+                .containsExactly("aceitou a posse da clínica, passada por");
+        String painelDoDono = chamar(get("/api/clinicas/" + id + "/painel"), dono, 200);
+        assertThat((Boolean) ler(painelDoDono, "$.clinica.cargo.responsavel")).isFalse();
+        assertThat((List<?>) ler(painelDoDono, "$.clinica.cargo.permissoes")).isEmpty();
+        // Agora quem não desabilita é o colega; o antigo responsável já pode.
+        assertThat((String) ler(desabilitar(colega, 409), "$.codigo")).isEqualTo("RESPONSAVEL_POR_CLINICA");
+        chamar(json(post("/api/clinicas/" + id + "/posse"), "{\"paraVinculoId\":\"" + vinculoColega + "\"}"), dono, 403);
     }
 
     @Test

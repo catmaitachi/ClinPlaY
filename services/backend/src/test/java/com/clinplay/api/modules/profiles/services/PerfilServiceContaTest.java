@@ -8,14 +8,18 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.http.HttpStatus;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.clinplay.api.modules.councils.repositories.ConselhoRepository;
@@ -27,6 +31,7 @@ import com.clinplay.api.modules.profiles.models.Usuario;
 import com.clinplay.api.modules.profiles.models.enums.StatusConta;
 import com.clinplay.api.modules.profiles.models.enums.TamanhoFonte;
 import com.clinplay.api.modules.profiles.models.enums.Tema;
+import com.clinplay.api.modules.profiles.publico.VetoDeDesabilitacao;
 import com.clinplay.api.modules.profiles.repositories.FisioterapeutaRepository;
 import com.clinplay.api.modules.profiles.repositories.UsuarioRepository;
 import com.clinplay.api.modules.shared.errors.ApiException;
@@ -57,6 +62,10 @@ class PerfilServiceContaTest {
 
     @Mock
     private SessaoService sessoes;
+
+    /** Os vetos de outros módulos (CLI-A11): vazio, nada impede; o teste do veto põe um. */
+    @Spy
+    private List<VetoDeDesabilitacao> vetos = new ArrayList<>();
 
     private static final UUID ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
     private static final UUID SESSAO = UUID.fromString("22222222-2222-2222-2222-222222222222");
@@ -106,6 +115,22 @@ class PerfilServiceContaTest {
         when(usuarios.findById(ID)).thenReturn(Optional.of(usuario));
 
         assertThatThrownBy(() -> perfis.desabilitar(ID, SESSAO)).isInstanceOf(ApiException.class);
+        verify(sessoes, never()).encerrarOutras(any(), any());
+    }
+
+    @Test
+    @DisplayName("CLI-A11: um veto de outro módulo recusa antes de escrever ou encerrar sessão")
+    void vetoRecusaSemMexerEmNada() {
+        Usuario usuario = contaAtiva();
+        when(usuarios.findById(ID)).thenReturn(Optional.of(usuario));
+        vetos.add(id -> {
+            throw new ApiException(HttpStatus.CONFLICT, "RESPONSAVEL_POR_CLINICA", "Passe a posse antes.");
+        });
+
+        assertThatThrownBy(() -> perfis.desabilitar(ID, SESSAO)).isInstanceOf(ApiException.class)
+                .hasMessage("Passe a posse antes.");
+        assertThat(usuario.getStatus()).isEqualTo(StatusConta.ATIVO);
+        assertThat(usuario.getDesabilitadoEm()).isNull();
         verify(sessoes, never()).encerrarOutras(any(), any());
     }
 

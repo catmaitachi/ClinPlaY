@@ -1,0 +1,10 @@
+.janela {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.aviso {
+  margin: 0;
+  max-width: none;
+  color: var(--cp-text);
+}

@@ -11,6 +11,7 @@ import type {
   MinhaClinica,
   NovaClinica,
   Permissao,
+  PossePendente,
 } from './types';
 
 /* Os endpoints da área clínica do profissional (plano 03), a agenda (plano 07) e o
@@ -60,6 +61,22 @@ export function pedirVinculo(clinicaId: string) {
 /** Desativar ou reativar o vínculo de um paciente ou profissional com a clínica (plano 03, tarefa 7). */
 export function alterarVinculo(caminhoDoVinculo: string, ativar: boolean) {
   return api<void>(`${caminhoDoVinculo}/${ativar ? 'reativar' : 'desativar'}`, { method: 'POST' });
+}
+
+/** As passagens de posse que esperam a minha resposta (CLI-A12). */
+export const CAMINHO_POSSES_RECEBIDAS = '/api/me/posses';
+
+/** O responsável propõe passar a posse; nada muda até o aceite de quem recebe (CLI-Q2, CLI-A12). */
+export function proporPosse(clinicaId: string, paraVinculoId: string) {
+  return api<PossePendente>(`/api/clinicas/${clinicaId}/posse`, { method: 'POST', body: { paraVinculoId } });
+}
+
+export function cancelarPosse(clinicaId: string) {
+  return api<void>(`/api/clinicas/${clinicaId}/posse`, { method: 'DELETE' });
+}
+
+export function responderPosse(posseId: string, aceitar: boolean) {
+  return api<void>(`/api/me/posses/${posseId}/${aceitar ? 'aceitar' : 'recusar'}`, { method: 'POST' });
 }
 
 export function alterarPermissoes(clinicaId: string, vinculoId: string, permissoes: Permissao[]) {

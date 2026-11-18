@@ -830,6 +830,8 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   function detalheDoProfissional(clinicaId: string, vinculoId: string): DetalheDoProfissional {
     const cargo = exigir(clinicaId, 'PROFISSIONAIS');
     const v = vinculoProfissional(clinicaId, vinculoId);
+    const pendente = cargo.responsavel ? possePendenteDa(clinicaId) : undefined;
+    const para = pendente && mundo.vinculos.find((x) => x.id === pendente.paraVinculoId);
     return {
       ...membroDaEquipe(v),
       email: pessoa(v.pessoaId)!.email,
@@ -838,7 +840,80 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
         .map((a) => ({ id: a.id, titulo: a.titulo, situacao: a.situacao, paciente: nomeVisivel(a.pacienteId), acessivel: acessivel(a) })),
       podeEditar: !v.responsavel && v.pessoaId !== pessoaId,
       podeDarProfissionais: cargo.responsavel,
+      podePassarPosse: cargo.responsavel && v.ativo && v.pessoaId !== pessoaId,
+      posse: pendente && para ? { id: pendente.id, paraVinculoId: para.id, para: nomeDe(para.pessoaId), em: paraISO(pendente.em) } : null,
     };
+  }
+
+  /* ---- Passagem de posse (RF35; CLI-Q2, CLI-A12) ---- */
+
+  const possePendenteDa = (clinicaId: string) => mundo.posses.find((p) => p.clinicaId === clinicaId && p.situacao === 'PENDENTE');
+
+  function responsavelEm(clinicaId: string) {
+    const eu = meuVinculo(clinicaId);
+    if (!eu) throw naoEncontrado();
+    if (!eu.responsavel) throw new ErroDaDemo(403, 'SEM_PERMISSAO', 'Só o responsável passa a posse da clínica.');
+    return eu;
+  }
+
+  function proporPosse(clinicaId: string, corpo: unknown) {
+    const eu = responsavelEm(clinicaId);
+    const paraVinculoId = (corpo as { paraVinculoId?: string } | null)?.paraVinculoId;
+    const para = mundo.vinculos.find((x) => x.id === paraVinculoId && x.clinicaId === clinicaId && x.ativo && x.id !== eu.id);
+    if (!para) throw new ErroDaDemo(400, 'DADOS_INVALIDOS', 'Confira os campos.', { paraVinculoId: 'Escolha um profissional ativo da equipe.' });
+    if (possePendenteDa(clinicaId)) {
+      throw new ErroDaDemo(409, 'POSSE_PENDENTE', 'Já há uma passagem de posse esperando resposta. Cancele-a antes de propor outra.');
+    }
+    const p = { id: novoId('pos'), clinicaId, deVinculoId: eu.id, paraVinculoId: para.id, situacao: 'PENDENTE' as const, em: hoje };
+    mundo.posses.push(p);
+    return { id: p.id, paraVinculoId: para.id, para: nomeDe(para.pessoaId), em: paraISO(hoje) };
+  }
+
+  function cancelarPosse(clinicaId: string) {
+    responsavelEm(clinicaId);
+    const p = possePendenteDa(clinicaId);
+    if (!p) throw new ErroDaDemo(404, 'POSSE_NAO_ENCONTRADA', 'Não encontramos esta passagem de posse.');
+    p.situacao = 'CANCELADA';
+    return null;
+  }
+
+  /** Pendente, dirigida a quem chama e com o vínculo dele ativo; senão, para ele, não existe. */
+  function minhaPosse(posseId: string) {
+    const p = mundo.posses.find((x) => x.id === posseId && x.situacao === 'PENDENTE');
+    const para = p && mundo.vinculos.find((v) => v.id === p.paraVinculoId);
+    if (!p || !para || para.pessoaId !== pessoaId || !para.ativo) {
+      throw new ErroDaDemo(404, 'POSSE_NAO_ENCONTRADA', 'Não encontramos esta passagem de posse.');
+    }
+    return { p, para };
+  }
+
+  function possesRecebidas() {
+    return mundo.posses
+      .filter((p) => p.situacao === 'PENDENTE')
+      .flatMap((p) => {
+        const para = mundo.vinculos.find((v) => v.id === p.paraVinculoId);
+        const de = mundo.vinculos.find((v) => v.id === p.deVinculoId);
+        const clinica = mundo.clinicas.find((c) => c.id === p.clinicaId);
+        if (!para || !de || !clinica || para.pessoaId !== pessoaId || !para.ativo) return [];
+        return [{ id: p.id, clinicaId: p.clinicaId, clinica: clinica.nome, de: nomeDe(de.pessoaId), em: paraISO(p.em) }];
+      });
+  }
+
+  /** O aceite é o único momento em que a posse muda: o destino vira responsável, e o antigo fica sem permissões. */
+  function responderPosse(posseId: string, aceitar: boolean) {
+    const { p, para } = minhaPosse(posseId);
+    if (!aceitar) {
+      p.situacao = 'RECUSADA';
+      return null;
+    }
+    const de = mundo.vinculos.find((v) => v.id === p.deVinculoId)!;
+    para.responsavel = true;
+    para.permissoes = [];
+    de.responsavel = false;
+    de.permissoes = [];
+    p.situacao = 'ACEITA';
+    registrar(p.clinicaId, 'POSSE_PASSADA', 'aceitou a posse da clínica, passada por', { tipo: 'PROFISSIONAL', id: de.id, nome: nomeDe(de.pessoaId) });
+    return null;
   }
 
   /** Permissões e vínculo de outro profissional (CLI-11): nunca do responsável nem de si mesmo. */
@@ -864,6 +939,9 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
   function alterarVinculoProfissional(clinicaId: string, vinculoId: string, ativar: boolean) {
     const { v } = editavel(clinicaId, vinculoId);
     v.ativo = ativar;
+    // Desativado, quem recebia a posse deixa de poder aceitar: a proposta se cancela.
+    const pendente = possePendenteDa(clinicaId);
+    if (!ativar && pendente?.paraVinculoId === v.id) pendente.situacao = 'CANCELADA';
     registrar(clinicaId, ativar ? 'VINCULO_REATIVADO' : 'VINCULO_DESATIVADO', ativar ? 'reativou o vínculo de' : 'desativou o vínculo de', {
       tipo: 'PROFISSIONAL',
       id: v.id,
@@ -2111,6 +2189,10 @@ export function criarServidor(mundo: Mundo, pessoaId: string, opcoes: OpcoesDoSe
     ['POST', /^\/api\/clinicas\/([\w-]+)\/pacientes\/([\w-]+)\/(desativar|reativar)$/, (m) => alterarVinculoPaciente(m[1], m[2], m[3] === 'reativar')],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/profissionais\/([\w-]+)$/, (m) => detalheDoProfissional(m[1], m[2])],
     ['PUT', /^\/api\/clinicas\/([\w-]+)\/profissionais\/([\w-]+)\/permissoes$/, (m, corpo) => alterarPermissoes(m[1], m[2], corpo)],
+    ['POST', /^\/api\/clinicas\/([\w-]+)\/posse$/, (m, corpo) => proporPosse(m[1], corpo)],
+    ['DELETE', /^\/api\/clinicas\/([\w-]+)\/posse$/, (m) => cancelarPosse(m[1])],
+    ['GET', /^\/api\/me\/posses$/, () => possesRecebidas()],
+    ['POST', /^\/api\/me\/posses\/([\w-]+)\/(aceitar|recusar)$/, (m) => responderPosse(m[1], m[2] === 'aceitar')],
     ['POST', /^\/api\/clinicas\/([\w-]+)\/profissionais\/([\w-]+)\/(desativar|reativar)$/, (m) => alterarVinculoProfissional(m[1], m[2], m[3] === 'reativar')],
     ['GET', /^\/api\/clinicas\/([\w-]+)\/exercicios\/([\w-]+)$/, (m) => detalheDoExercicio(m[1], m[2])],
     ['PUT', /^\/api\/clinicas\/([\w-]+)\/exercicios\/([\w-]+)$/, (m, corpo) => editarExercicio(m[1], m[2], corpo)],

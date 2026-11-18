@@ -86,9 +86,22 @@ public final class PainelDtos {
             String paciente, boolean acessivel) {
     }
 
+    /**
+     * {@code podePassarPosse}: quem lê é o responsável e o alvo é outro profissional ativo
+     * (CLI-Q2). {@code posse}: a passagem que espera resposta nesta clínica, para qualquer
+     * pessoa da equipe; só vem para o responsável.
+     */
     public record DetalheDoProfissional(String id, String vinculoId, String nome, Cargo cargo, boolean ativo,
             String desde, int tratamentosAtivos, String email, List<TratamentoDoProfissional> tratamentos,
-            boolean podeEditar, boolean podeDarProfissionais) {
+            boolean podeEditar, boolean podeDarProfissionais, boolean podePassarPosse, PossePendente posse) {
+    }
+
+    /** A passagem de posse que espera o aceite, vista por quem a propôs. */
+    public record PossePendente(String id, String paraVinculoId, String para, String em) {
+    }
+
+    /** A passagem de posse que espera a resposta de quem lê ({@code GET /api/me/posses}). */
+    public record PosseRecebida(String id, String clinicaId, String clinica, String de, String em) {
     }
 
     public record SolicitacaoDeVinculo(String id, String nome, String tipo, String em) {

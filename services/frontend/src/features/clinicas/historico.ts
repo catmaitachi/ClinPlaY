@@ -35,6 +35,7 @@ export const CATEGORIA_DO_TIPO: Record<TipoDeEvento, CategoriaDoHistorico> = {
   PRESCRICAO_ALTERADA: 'tratamentos',
   CLINICA_CRIADA: 'clinica',
   CLINICA_EDITADA: 'clinica',
+  POSSE_PASSADA: 'permissoes',
 };
 
 /** O ícone diz a ação antes da frase: entrar, sair, permissão, exercício, acompanhamento, clínica. */
@@ -56,6 +57,7 @@ export const ICONE_DO_TIPO: Record<TipoDeEvento, NomeSimbolo> = {
   PRESCRICAO_ALTERADA: 'tune',
   CLINICA_CRIADA: 'domain',
   CLINICA_EDITADA: 'edit',
+  POSSE_PASSADA: 'workspace_premium',
 };
 
 export type FiltroDoHistorico = { categoria: CategoriaDoHistorico | 'tudo'; autor: string; busca: string };

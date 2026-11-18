@@ -45,6 +45,7 @@ import com.clinplay.api.modules.clinicas.dtos.PainelDtos.MeuPedido;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.MinhaClinica;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.PacienteDaClinica;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.PainelDaClinica;
+import com.clinplay.api.modules.clinicas.dtos.PainelDtos.PossePendente;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.SecaoDaFolha;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.SolicitacaoDeVinculo;
 import com.clinplay.api.modules.clinicas.dtos.PainelDtos.TratamentoDoPaciente;
@@ -56,12 +57,14 @@ import com.clinplay.api.modules.clinicas.models.Convite;
 import com.clinplay.api.modules.clinicas.repositories.ConviteRepository;
 import com.clinplay.api.modules.clinicas.models.Clinica;
 import com.clinplay.api.modules.clinicas.models.EventoHistorico;
+import com.clinplay.api.modules.clinicas.models.PassagemDePosse;
 import com.clinplay.api.modules.clinicas.models.Permissoes;
 import com.clinplay.api.modules.clinicas.models.Permissoes.Permissao;
 import com.clinplay.api.modules.clinicas.models.Solicitacao;
 import com.clinplay.api.modules.clinicas.repositories.ClinPacienteRepository;
 import com.clinplay.api.modules.clinicas.repositories.ClinProfissionalRepository;
 import com.clinplay.api.modules.clinicas.repositories.ClinicaRepository;
+import com.clinplay.api.modules.clinicas.repositories.PassagemDePosseRepository;
 import com.clinplay.api.modules.clinicas.repositories.SolicitacaoPacienteRepository;
 import com.clinplay.api.modules.clinicas.repositories.SolicitacaoProfissionalRepository;
 import com.clinplay.api.modules.clinicas.repositories.SolicitacaoRepository;
@@ -104,6 +107,7 @@ public class PainelService {
     private final AgendaService agenda;
     private final ConviteRepository convites;
     private final ConviteService conviteService;
+    private final PassagemDePosseRepository posses;
 
     /* ---- Minhas clínicas ---- */
 
@@ -340,10 +344,17 @@ public class PainelService {
                 .map(a -> new TratamentoDoProfissional(a.getId().toString(), a.getTitulo(), a.getSituacao(),
                         leitor.nomeDe(a.getClinPaciente()), ctx.acessivel(a)))
                 .toList();
+        boolean responsavel = eu.getPermissoes().isDono();
+        PossePendente posse = !responsavel ? null
+                : posses.findByClinicaIdAndSituacao(clinicaId, PassagemDePosse.Situacao.PENDENTE)
+                        .map(p -> new PossePendente(p.getId().toString(), p.getPara().getId().toString(),
+                                p.getPara().getProfissional().getNome(),
+                                Formato.data(p.getPropostaEm().atZone(eu.getClinica().zona()).toLocalDate())))
+                        .orElse(null);
         return new DetalheDoProfissional(base.id(), base.vinculoId(), base.nome(), base.cargo(), base.ativo(), base.desde(),
                 base.tratamentosAtivos(), v.getProfissional().getEmail(), tratamentos,
                 !v.getPermissoes().isDono() && !v.getProfissional().getId().equals(usuarioId),
-                eu.getPermissoes().isDono());
+                responsavel, responsavel && v.isAtivo() && !v.getId().equals(eu.getId()), posse);
     }
 
     /* ---- Busca e pedidos ---- */

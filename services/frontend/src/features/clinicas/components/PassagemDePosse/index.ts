@@ -1,0 +1,1 @@
+export { PassagemDePosse } from './PassagemDePosse';

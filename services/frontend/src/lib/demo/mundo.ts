@@ -53,6 +53,16 @@ export type VinculoProfissional = {
   desde: Dia;
 };
 
+/** A passagem de posse da clínica (CLI-Q2): só muda o responsável no aceite (CLI-A12). */
+export type PosseDoMundo = {
+  id: string;
+  clinicaId: string;
+  deVinculoId: string;
+  paraVinculoId: string;
+  situacao: 'PENDENTE' | 'ACEITA' | 'RECUSADA' | 'CANCELADA';
+  em: Dia;
+};
+
 /** O vínculo de um paciente com a clínica. Desativado, a pessoa perde o acesso e os acompanhamentos ficam suspensos (CLI-Q6). */
 export type VinculoPaciente = { id: string; clinicaId: string; pacienteId: string; ativo: boolean; desde: Dia };
 
@@ -203,6 +213,7 @@ export type Mundo = {
   /** As clínicas com conta do Mercado Pago conectada, e desde quando (ISO). */
   contasDeRecebimento: Record<string, string>;
   pagamentos: PagamentoDoMundo[];
+  posses: PosseDoMundo[];
 };
 
 /* Gerador pseudoaleatório com semente fixa (mulberry32): a mesma demo sempre. */
@@ -774,6 +785,7 @@ export function criarMundo(hoje: Dia): Mundo {
     folha: folhaDaMovimento(hoje, d),
     // A Movimento recebe pela plataforma; o que já começou com preço aparece pago no começo dele.
     contasDeRecebimento: { movimento: `${paraISO(d(-40))}T13:00:00.000Z` },
+    posses: [],
     pagamentos: acompanhamentos
       .filter((a) => a.preco && (a.situacao === 'ATIVO' || a.situacao === 'FINALIZADO'))
       .map((a) => {

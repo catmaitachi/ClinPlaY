@@ -231,6 +231,13 @@ suposição: `/perfil` vive dentro do `ProtectedRoute`, que só deixa passar con
 ativa. Logo não há estado anterior a guardar, e o serviço recusa os dois casos que
 só chegam por fora da UI (`CONTA_JA_DESABILITADA`, `CONTA_NAO_ESTA_ATIVA`).
 
+**O responsável por uma clínica não desabilita** (CLI-A11, 18/11/2026): o serviço
+pergunta aos `VetoDeDesabilitacao` de outros módulos antes de escrever, e a área
+clínica responde 409 `RESPONSAVEL_POR_CLINICA` enquanto a pessoa for dona de alguma
+clínica. A zona de risco mostra a frase do servidor só para esse código (ela diz qual
+clínica e o que fazer); os outros erros seguem com a frase genérica. Ver "Passagem de
+posse (RF35)" em `clinica-exercicios-tratamentos.md`.
+
 **O prazo de retenção mora em UM lugar**, `Usuario.RETENCAO_APOS_DESABILITAR`, e a
 data prevista viaja pronta no `GET /api/me` (`exclusaoPrevistaEm`). O cliente não
 recalcula: duas cópias da regra divergem na primeira vez que o prazo mudar. A

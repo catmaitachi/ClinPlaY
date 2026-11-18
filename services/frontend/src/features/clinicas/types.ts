@@ -120,7 +120,17 @@ export type DetalheDoProfissional = MembroDaEquipe & {
   podeEditar: boolean;
   /** Só o responsável dá e tira a permissão de profissionais. */
   podeDarProfissionais: boolean;
+  /** Quem lê é o responsável e este é outro profissional ativo (CLI-Q2). */
+  podePassarPosse: boolean;
+  /** A passagem de posse que espera aceite nesta clínica, para qualquer um; só vem ao responsável. */
+  posse: PossePendente | null;
 };
+
+/** A passagem de posse proposta pelo responsável, esperando o aceite de `para` (CLI-A12). */
+export type PossePendente = { id: string; paraVinculoId: string; para: string; em: string };
+
+/** A passagem de posse que espera a resposta de quem lê (`GET /api/me/posses`). */
+export type PosseRecebida = { id: string; clinicaId: string; clinica: string; de: string; em: string };
 
 export type SolicitacaoDeVinculo = { id: string; nome: string; tipo: 'PACIENTE' | 'PROFISSIONAL'; em: string };
 
@@ -142,7 +152,8 @@ export type TipoDeEvento =
   | 'PRESCRICAO_ADICIONADA'
   | 'PRESCRICAO_ALTERADA'
   | 'CLINICA_CRIADA'
-  | 'CLINICA_EDITADA';
+  | 'CLINICA_EDITADA'
+  | 'POSSE_PASSADA';
 
 /**
  * Quem fez, o que fez e com quem: "[autor] [acao] [alvo]". Autor e alvo trazem o

@@ -320,8 +320,8 @@ executável; o servidor é a mesma coisa contra o banco. Plano:
   início do acompanhamento e das prescrições para o dia em que ele fica ativo.
 - **Permissões no contrato**: `cargo { responsavel, permissoes[] }`. O responsável não se
   edita por ninguém, ninguém edita a si mesmo, e só o responsável dá e tira a de
-  profissionais. Isso cobre as três travas de escalada da branch sem a passagem de posse,
-  que a tela ainda não tem.
+  profissionais. Isso cobre as três travas de escalada da branch; a posse muda só pela
+  passagem com aceite, desde 18/11/2026 (ver "Passagem de posse (RF35)").
 - **O histórico da folha** entra com o tipo `CLINICA_EDITADA` e uma frase de ação
   ("cadastrou o contrato de trabalho de"), sem valor nem categoria, como antes.
 - **Testado** em `AreaClinicaIT` (11 fluxos pela API contra o Postgres do Testcontainers):
@@ -367,6 +367,51 @@ acompanhamentos; o que faltava e entrou:
 - `AcompanhamentoDto.podeTrocarProfissional` diz à tela se mostra "Passar". A demo responde
   as mesmas rotas com as mesmas regras e frases (`servidor.test.ts`, "RF11"), e o
   `AreaClinicaIT.acompanhamentosDeOutros` cobre o fluxo contra o banco.
+
+### Passagem de posse (RF35, 18/11/2026)
+
+O RF35 da lista da disciplina ("fisioterapeuta e gerente devem dar a outros permissão sobre
+o que criaram") foi lido assim: o gerente é o responsável pela clínica (ver "Gerente de
+clínica é um VÍNCULO"), o que ele criou é a clínica, e dar permissão a outros é o editor de
+permissões do detalhe do profissional (CLI-11, já existia) MAIS a passagem de posse, que
+faltava (CLI-Q2, CLI-A11, CLI-A12; tarefa 7 do plano de clínicas). Compartilhar um item
+solto (um exercício, um acompanhamento) com uma pessoa não existe na spec e não entrou: as
+permissões são por área da clínica, e o acompanhamento de outro já é da permissão de
+acompanhamentos (RF11).
+
+- **Só o responsável propõe**, para outro profissional com vínculo ativo:
+  `POST /api/clinicas/{id}/posse {paraVinculoId}` (403 para quem não é o responsável, erro
+  no campo para destino inválido, 409 `POSSE_PENDENTE` com outra esperando). Uma pendente
+  por clínica, garantida pelo índice parcial da V13 (`passagens_de_posse`). Ele desiste
+  com `DELETE /api/clinicas/{id}/posse`.
+- **Nada muda até o aceite** (CLI-A12). Quem recebe lê em `GET /api/me/posses` e responde
+  em `POST /api/me/posses/{id}/aceitar|recusar`; para qualquer outra pessoa, a passagem
+  responde 404. No aceite, numa transação, o destino ganha `Permissoes.deDono()` e o antigo
+  responsável fica na equipe com `Permissoes.nenhuma()` (decisão do plano: o novo devolve as
+  que quiser pelo editor). O histórico registra `POSSE_PASSADA` com o autor sendo quem
+  aceitou: "aceitou a posse da clínica, passada por [antigo]". Na tela ele cai em
+  Permissões, com o ícone `workspace_premium`.
+- **Desativar quem recebia cancela a proposta**: o vínculo desativado não acessa a clínica e
+  não teria como aceitar. Recusar e cancelar não deixam evento no histórico, porque nada
+  mudou.
+- **O responsável não desabilita a conta** (CLI-A11): `POST /api/me/desabilitar` responde
+  409 `RESPONSAVEL_POR_CLINICA`, com o nome da clínica na frase, que a zona de risco do
+  perfil mostra. É a porta `profiles.publico.VetoDeDesabilitacao`, implementada por
+  `ResponsavelPorClinicaVeto`: a área clínica depende de `profiles`, e a volta faria ciclo.
+  "Se desvincular" não tem rota no código hoje, então não há o que vetar ali.
+- **Na tela**: a pílula "Passar a posse" (`PassagemDePosse`) na cabeça do detalhe do
+  profissional, só para o responsável (`podePassarPosse`); com a proposta esperando por
+  aquela pessoa, o chip "Posse proposta, esperando o aceite" e a pílula "Cancelar a
+  passagem"; esperando por outra pessoa, a pílula some (`DetalheDoProfissional.posse`). Quem
+  recebe vê o pedido no alto do painel da clínica (`PosseRecebida`, dentro do `<main>` do
+  `PainelProfissional`), com "Recusar" (link) e "Aceitar a posse" (tecla 3D).
+- **Fora desta entrega**: o aviso em tempo real (`POSSE_PROPOSTA`, `POSSE_RESPONDIDA` da
+  tarefa 8), a conta de recebimento do Mercado Pago, que é da clínica e segue a que o antigo
+  responsável conectou até o novo ligar outra (trocar de conta espera as cobranças abertas,
+  ver `docs/claude/pagamentos.md`), e a clínica cuja conta do
+  responsável some sem passar a posse (Review Focus 4 do plano de clínicas).
+- Testado em `AreaClinicaIT.posseDaClinica` (contra o banco) e em `servidor.test.ts`, "RF35"
+  (a demo responde as mesmas rotas com as mesmas regras).
 
 ### Estatísticas da clínica (RF22, 20/10/2026)
 
