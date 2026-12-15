@@ -1,0 +1,28 @@
+.acoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--cp-space-3) var(--cp-space-4);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legenda {
+  grid-column: 1 / -1;
+  margin-bottom: var(--cp-space-2);
+  padding: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  color: var(--cp-text);
+}
+
+.campo {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.erro {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-danger-text);
+}

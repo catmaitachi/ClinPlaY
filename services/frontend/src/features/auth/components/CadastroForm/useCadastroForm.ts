@@ -34,6 +34,7 @@ export function useCadastroForm(papelInicial: Role = 'paciente') {
   const [nascimento, setNascimento] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [cpf, setCpf] = useState('');
   const [registro, setRegistro] = useState('');
   const [especialidade, setEspecialidade] = useState('');
   const [conselhoId, setConselhoId] = useState('');
@@ -41,6 +42,9 @@ export function useCadastroForm(papelInicial: Role = 'paciente') {
   const [emailDuplicado, setEmailDuplicado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [senhaFocada, setSenhaFocada] = useState(false);
+  /* O aceite do Termo de Consentimento (RNF09). O `required` do navegador barra o
+     envio desmarcado; o valor viaja no metadata e o backend recusa sem ele. */
+  const [aceite, setAceite] = useState(false);
 
   const ehFisio = role === 'fisio';
   /* Papel diferente do fisioterapeuta não tem segunda etapa; se alguém troca o
@@ -112,7 +116,8 @@ export function useCadastroForm(papelInicial: Role = 'paciente') {
           nome,
           telefone,
           nascimento: nascimentoISO,
-          ...(role === 'fisio' && { registro, especialidade, conselhoId }),
+          aceiteDocumentos: aceite,
+          ...(role === 'fisio' && { cpf, registro, especialidade, conselhoId }),
         },
       });
 
@@ -152,6 +157,8 @@ export function useCadastroForm(papelInicial: Role = 'paciente') {
     setEmail,
     senha,
     setSenha,
+    cpf,
+    setCpf,
     registro,
     setRegistro,
     especialidade,
@@ -163,6 +170,8 @@ export function useCadastroForm(papelInicial: Role = 'paciente') {
     enviando,
     senhaFocada,
     setSenhaFocada,
+    aceite,
+    setAceite,
     trocarPapel,
     voltar,
     handleSubmit,

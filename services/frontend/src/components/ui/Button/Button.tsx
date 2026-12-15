@@ -5,6 +5,7 @@ import styles from './Button.module.css';
 export type ButtonVariant =
   | 'primary'
   | 'accent'
+  | 'perigo'
   | 'neu'
   | 'secondary'
   | 'ghost'

@@ -1,0 +1,1 @@
+export { CampoCpf } from './CampoCpf';

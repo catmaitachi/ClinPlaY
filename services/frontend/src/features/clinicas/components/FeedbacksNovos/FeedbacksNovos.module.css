@@ -1,0 +1,4 @@
+.feedbacks {
+  display: grid;
+  gap: var(--cp-space-3);
+}

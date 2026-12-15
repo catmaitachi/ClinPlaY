@@ -1,0 +1,12 @@
+{
+  /* Testes da lógica pura, executados pelo próprio Node (`npm test`, sem
+     dependência nova). Mesmas regras do app, com os tipos do Node no lugar dos
+     do Vite. */
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo",
+    "types": ["node"]
+  },
+  "include": ["src/**/*.test.ts"],
+  "exclude": []
+}

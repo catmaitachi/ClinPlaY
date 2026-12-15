@@ -14,6 +14,18 @@ import type { NomeSimbolo } from '../../components/ui/Simbolo/Simbolo';
  * origem. Quando houver dado real, ele entra aqui.
  */
 
+/**
+ * A promessa da primeira dobra. Desde 21/10/2026 o ClinPlaY se apresenta como o
+ * CRM da clínica de fisioterapia (`spec/00-sistema.md` §1), e o título diz isso
+ * com essas palavras; o exercício em casa como jogo, que é o que nenhum outro CRM
+ * tem, vem logo abaixo. `destaque` é o trecho que não quebra linha.
+ */
+export const HERO = {
+  titulo: { antes: 'O ', destaque: 'CRM', depois: ' da clínica de fisioterapia.' },
+  subtitulo:
+    'Agenda, pacientes e tratamentos no mesmo lugar. O paciente faz o exercício em casa, jogando, e a clínica vê cada execução sem esperar a próxima consulta.',
+};
+
 /** Chave do mock exibido enquanto o GIF da funcionalidade não existe. */
 export type TipoMock = 'tratamento' | 'painel';
 
@@ -121,13 +133,13 @@ export const PASSOS: Passo[] = [
     numero: '1',
     icone: 'groups',
     titulo: 'Monte a equipe',
-    texto: 'Aprove os fisioterapeutas e defina o que cada um pode ver.',
+    texto: 'Aprove fisioterapeutas e pacientes, e defina o que cada um pode ver.',
   },
   {
     numero: '2',
-    icone: 'how_to_reg',
-    titulo: 'Aprove os pacientes',
-    texto: 'O paciente pede o vínculo pelo link que você envia. O tratamento começa quando a clínica aprova.',
+    icone: 'calendar_month',
+    titulo: 'Organize a agenda',
+    texto: 'Marque consulta até para quem ainda não tem cadastro. Quem tem conta confirma a presença na ClinPlaY.',
   },
   {
     numero: '3',
@@ -150,9 +162,4 @@ export const CONTATOS = [
   { rotulo: '(11) 90000-0000', href: 'tel:+5511900000000', tipo: 'telefone' },
 ] as const;
 
-/** Âncoras da navegação do cabeçalho: os três lados do tratamento, na ordem da página. */
-export const SECOES_NAV = [
-  { href: '#clinica', rotulo: 'Clínica' },
-  { href: '#profissional', rotulo: 'Profissional' },
-  { href: '#paciente', rotulo: 'Paciente' },
-] as const;
+/* As âncoras do cabeçalho moram com ele: `components/layout/CabecalhoPublico/secoes.ts`. */

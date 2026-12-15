@@ -2,6 +2,7 @@ import { Navigate } from 'react-router-dom';
 import { AuthLayout } from '../../../../components/layout/AuthLayout';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Logo } from '../../../../components/ui/Logo/Logo';
+import { SeloDaDemo } from '../../components/SessaoDeDemonstracao/SeloDaDemo';
 import { useAuth } from '../../useAuth';
 import form from '../../styles/authForm.module.css';
 
@@ -26,6 +27,7 @@ export function ContaEmAnalisePage() {
       <div className={form.form}>
         <div className={form.header}>
           <Logo size={40} />
+          <SeloDaDemo ancora="selo" />
           <div className={form.heading}>
             <h2 className={form.title}>Conta em análise</h2>
             <p className={form.subtitle}>

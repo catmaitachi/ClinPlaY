@@ -7,6 +7,7 @@ import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Logo } from '../../../../components/ui/Logo/Logo';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { UserIcon, PhoneIcon, CalendarIcon } from '../../../../components/ui/icons';
+import { AceiteDoTermo } from '../../components/AceiteDoTermo';
 import { RoleTabs } from '../../components/RoleTabs';
 import { ProfessionalFields, AdminNotice } from '../../components/ProfessionalFields';
 import { AvatarUpload } from '../../components/AvatarUpload';
@@ -40,6 +41,18 @@ function doMetadata(metadata: Record<string, unknown> | undefined, ...campos: st
 }
 
 /**
+ * O papel escolhido no cadastro, como ele viaja no `user_metadata`. `ADMINISTRADOR` só
+ * vale com o desbloqueio ativo: sem ele a aba nem aparece, e o formulário enviaria um
+ * papel que a pessoa não vê selecionado.
+ */
+function papelDoMetadata(metadata: Record<string, unknown> | undefined, unlocked: boolean): Role {
+  const tipo = doMetadata(metadata, 'tipo');
+  if (tipo === 'FISIOTERAPEUTA') return 'fisio';
+  if (tipo === 'ADMINISTRADOR' && unlocked) return 'admin';
+  return 'paciente';
+}
+
+/**
  * Tela para quem tem sessão mas ainda não tem perfil — na prática, quem entrou por um
  * provedor OAuth, que não passa pelo formulário de cadastro e por isso não traz telefone
  * nem data de nascimento.
@@ -56,7 +69,6 @@ export function CompletarPerfilPage() {
 
   const metadata = session?.user.user_metadata as Record<string, unknown> | undefined;
 
-  const [role, setRole] = useState<Role>('paciente');
   // O Google devolve `full_name`/`name` e `avatar_url`; reaproveitar poupa digitação e
   // já entrega a foto de perfil.
   const avatarDoProvider = doMetadata(metadata, 'avatar', 'avatar_url', 'picture');
@@ -66,17 +78,32 @@ export function CompletarPerfilPage() {
      é nula no primeiro render e o inicializador só roda uma vez. A conclusão
      errada era plantar o metadata no estado por um efeito, o que gasta um render
      inteiro para corrigir um estado que nasceu errado. Derivado aqui, o valor já
-     nasce certo, e o que o usuário digita continua ganhando do provedor. */
+     nasce certo, e o que o usuário digita continua ganhando do provedor.
+
+     O papel e os dados de conselho seguem a mesma regra. Quem se cadastrou como
+     fisioterapeuta e caiu aqui (o provisionamento automático não rodou) encontra
+     a aba e os campos que já tinha preenchido; nascer em "Paciente" fazia a conta
+     ser criada com o papel errado por quem só confirmasse a tela. */
+  const [roleEscolhido, setRoleEscolhido] = useState<Role | null>(null);
   const [nomeDigitado, setNomeDigitado] = useState<string | null>(null);
   const [telefoneDigitado, setTelefoneDigitado] = useState<string | null>(null);
   const [nascimentoDigitado, setNascimentoDigitado] = useState<string | null>(null);
+  const [cpfDigitado, setCpfDigitado] = useState<string | null>(null);
+  const [registroDigitado, setRegistroDigitado] = useState<string | null>(null);
+  const [especialidadeDigitada, setEspecialidadeDigitada] = useState<string | null>(null);
+  const [conselhoEscolhido, setConselhoEscolhido] = useState<string | null>(null);
 
+  const role = roleEscolhido ?? papelDoMetadata(metadata, unlocked);
   const nome = nomeDigitado ?? doMetadata(metadata, 'nome', 'full_name', 'name');
   const telefone = telefoneDigitado ?? formatarTelefone(doMetadata(metadata, 'telefone'));
   const nascimento = nascimentoDigitado ?? isoParaData(doMetadata(metadata, 'nascimento'));
-  const [registro, setRegistro] = useState('');
-  const [especialidade, setEspecialidade] = useState('');
-  const [conselhoId, setConselhoId] = useState('');
+  const cpf = cpfDigitado ?? doMetadata(metadata, 'cpf');
+  const registro = registroDigitado ?? doMetadata(metadata, 'registro');
+  const especialidade = especialidadeDigitada ?? doMetadata(metadata, 'especialidade');
+  const conselhoId = conselhoEscolhido ?? doMetadata(metadata, 'conselhoId');
+  /* Quem chega aqui não passou pela caixa do cadastro (OAuth, ou metadata sem o
+     aceite): o termo é cobrado agora, antes de o perfil existir (RNF09). */
+  const [aceite, setAceite] = useState(false);
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [avatarEscolhido, setAvatarEscolhido] = useState<File | null>(null);
@@ -131,8 +158,9 @@ export function CompletarPerfilPage() {
         nome,
         telefone,
         nascimento: nascimentoISO,
+        aceiteDocumentos: aceite,
         ...(avatar && { avatar }),
-        ...(role === 'fisio' && { registro, especialidade, conselhoId }),
+        ...(role === 'fisio' && { cpf, registro, especialidade, conselhoId }),
       });
       await recarregarPerfil();
       navigate('/dashboard', { replace: true });
@@ -191,7 +219,12 @@ export function CompletarPerfilPage() {
           urlAtual={avatarDoProvider || undefined}
         />
 
-        <RoleTabs value={role} onChange={setRole} showAdmin={unlocked} caption="Meu perfil é de" />
+        <RoleTabs
+          value={role}
+          onChange={setRoleEscolhido}
+          showAdmin={unlocked}
+          caption="Meu perfil é de"
+        />
 
         {/* `gradeWrap` é o container de consulta da grade: sem ele o
             `@container` de CadastroForm.module.css nunca casa e os campos ficam
@@ -246,12 +279,14 @@ export function CompletarPerfilPage() {
             {role === 'fisio' && (
               <div className={styles.spanFull}>
                 <ProfessionalFields
+                  cpf={cpf}
+                  onCpfChange={setCpfDigitado}
                   registro={registro}
-                  onRegistroChange={setRegistro}
+                  onRegistroChange={setRegistroDigitado}
                   especialidade={especialidade}
-                  onEspecialidadeChange={setEspecialidade}
+                  onEspecialidadeChange={setEspecialidadeDigitada}
                   conselhoId={conselhoId}
-                  onConselhoChange={setConselhoId}
+                  onConselhoChange={setConselhoEscolhido}
                   conselhos={conselhos}
                   carregando={carregandoConselhos}
                 />
@@ -265,6 +300,8 @@ export function CompletarPerfilPage() {
             )}
           </div>
         </div>
+
+        <AceiteDoTermo aceito={aceite} onChange={setAceite} />
 
         {erro && (
           <p className={form.erro} role="alert">

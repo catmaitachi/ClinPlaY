@@ -72,6 +72,9 @@
   --cp-white: #ffffff;
   --cp-bg: #eef3f4; /* base do app e do neumorfismo */
   --cp-bg-sunken: #e3ebed; /* poços, trilhos, campos afundados */
+  /* Painéis laterais (menu e trilho do painel do profissional): um tom acima da base,
+     para separar sem caixa pesada. */
+  --cp-painel-lateral: color-mix(in srgb, var(--cp-surface) 45%, var(--cp-bg));
   --cp-surface: #ffffff;
 
   /* ---- Sombra: o navy da marca com alfa, nunca preto puro ----
@@ -231,6 +234,13 @@
   --cp-key-accent: 0 6px 0 #c47d05;
   --cp-key-accent-hover: 0 8px 0 #c47d05;
   --cp-key-accent-active: 0 1px 0 #c47d05;
+  /* A tecla de perigo (confirmar o que não se desfaz): o mesmo corpo da verde,
+     em vermelho; branco sobre #c53b3b dá ~5:1. Igual nos dois temas. */
+  --cp-danger-solid: #c53b3b;
+  --cp-danger-solid-bright: #d95050;
+  --cp-key-danger: 0 6px 0 #8a2424;
+  --cp-key-danger-hover: 0 8px 0 #8a2424;
+  --cp-key-danger-active: 0 1px 0 #8a2424;
   /* Brilho interno no topo: é o que dá o aspecto de plástico/vidro da tecla. A
      sombra de baixo é tingida como todas as outras. */
   --cp-key-gloss: inset 0 2px 0 rgba(255, 255, 255, 0.42),
@@ -272,10 +282,12 @@
   --cp-grad-moss: linear-gradient(150deg, var(--cp-navy) 0%, #17384a 100%);
 
   /* ================= Tipografia ================= */
-  --cp-font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --cp-font-display: 'Space Grotesk', system-ui, sans-serif;
+  /* Inter no texto e a Nunito da marca nos títulos (17/10/2026, spec F9). Era a
+     tipografia da landing; virou a do site inteiro. A Space Grotesk saiu. */
+  --cp-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* A marca tem fonte própria: o logotipo não acompanha troca de tipografia do texto. */
   --cp-font-brand: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cp-font-display: var(--cp-font-brand);
 
   /* Escala fluida: clamp em vez de media query para o texto respirar em qualquer
      largura sem degrau. O piso de cada passo é o tamanho legível no mobile. */
@@ -284,13 +296,18 @@
      não estaria. Texto corrido nunca desce daqui. */
   --cp-step--2: clamp(0.7rem, 0.68rem + 0.1vw, 0.76rem);
   --cp-step--1: clamp(0.78rem, 0.76rem + 0.12vw, 0.86rem);
-  --cp-step-0: clamp(0.94rem, 0.9rem + 0.2vw, 1.05rem);
-  --cp-step-1: clamp(1.06rem, 1rem + 0.3vw, 1.25rem);
-  --cp-step-2: clamp(1.25rem, 1.14rem + 0.55vw, 1.6rem);
-  --cp-step-3: clamp(1.5rem, 1.3rem + 1vw, 2.1rem);
-  --cp-step-4: clamp(1.85rem, 1.5rem + 1.75vw, 2.9rem);
-  --cp-step-5: clamp(2.2rem, 1.6rem + 3vw, 4rem);
-  --cp-step-6: clamp(2.5rem, 1.75rem + 3.6vw, 4.4rem);
+  /* Do 0 ao 6, a escala da landing (17/10/2026, spec F9): cerca de um degrau
+     abaixo da anterior, com o título maior em 3.15rem em vez de 4.4rem. Era um
+     override da `.pagina` da landing; valer no site inteiro é o que faz a landing
+     e o app lerem como o mesmo produto. Quem precisa de letra maior tem a
+     preferência de tamanho de fonte da conta, que escala tudo por `rem`. */
+  --cp-step-0: clamp(0.91rem, 0.88rem + 0.12vw, 0.99rem);
+  --cp-step-1: clamp(0.99rem, 0.95rem + 0.2vw, 1.12rem);
+  --cp-step-2: clamp(1.1rem, 1.04rem + 0.32vw, 1.3rem);
+  --cp-step-3: clamp(1.26rem, 1.15rem + 0.5vw, 1.52rem);
+  --cp-step-4: clamp(1.52rem, 1.3rem + 0.95vw, 2.1rem);
+  --cp-step-5: clamp(1.78rem, 1.45rem + 1.5vw, 2.62rem);
+  --cp-step-6: clamp(2.05rem, 1.56rem + 2.1vw, 3.15rem);
 
   /* ---- Tracking e leading, um par POR DEGRAU ----
      Letra e entrelinha mudam de forma com o tamanho, e um valor único está
@@ -346,6 +363,15 @@
   --cp-gutter: clamp(1.5rem, 4.5vw, 3.5rem);
   --cp-container: 77.5rem; /* 1240px */
   --cp-container-narrow: 48.75rem; /* 780px */
+  /* A altura da barra do topo, a MESMA no painel do profissional e nas páginas
+     públicas (20/10/2026): quem entra no sistema pela landing não vê o topo
+     trocar. O cabeçalho público é fixo, então o topo de toda página pública soma
+     onde ele termina (`--cp-fim-cabecalho-publico`) ao próprio respiro. */
+  --cp-altura-cabecalho: 4.5rem;
+  /* Abaixo de 60rem, nas telas logadas: a barra fica com os controles de 44px e
+     8px de respiro em cima e embaixo, e não muda de página para página. */
+  --cp-altura-cabecalho-celular: 3.75rem;
+  --cp-fim-cabecalho-publico: var(--cp-altura-cabecalho);
 
   /* ================= Raios =================
      Também em `rem`, pelo mesmo motivo do espaço: com a caixa crescendo e o raio

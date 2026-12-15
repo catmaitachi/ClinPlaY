@@ -1,0 +1,1 @@
+export { ConsentimentoPage } from './ConsentimentoPage';

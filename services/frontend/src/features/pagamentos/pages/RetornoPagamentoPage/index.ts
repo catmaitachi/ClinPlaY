@@ -1,0 +1,1 @@
+export { RetornoPagamentoPage } from './RetornoPagamentoPage';

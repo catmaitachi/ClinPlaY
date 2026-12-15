@@ -1,0 +1,189 @@
+.corpo {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.quem {
+  max-width: 22rem;
+}
+
+.nota {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.esperando {
+  height: 22rem;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+}
+
+/* A semana: um dia por linha, o nome numa coluna de 8rem (como as linhas de filtro). */
+.semana {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dia {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--cp-space-4);
+  padding-block: var(--cp-space-3);
+}
+
+.dia + .dia {
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+.nomeDoDia {
+  padding-top: 0.7rem;
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.faixas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-width: 0;
+}
+
+.livre {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-muted);
+}
+
+/* Uma faixa: o poço das horas, a duração e o "tirar", juntos numa pílula de apoio. */
+.faixa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-2);
+  padding: var(--cp-space-1) var(--cp-space-1) var(--cp-space-1) var(--cp-space-2);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+}
+
+.horas {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+}
+
+.hora input,
+.duracao select {
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-2);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-field-bg);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-ink);
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hora input:focus-visible,
+.duracao select:focus-visible {
+  outline: none;
+  border-color: var(--cp-primary);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-neu-inset), var(--cp-ring-focus);
+}
+
+.hora input[aria-invalid='true'] {
+  border-color: var(--cp-danger-border);
+}
+
+.duracao select {
+  padding-right: var(--cp-space-2);
+  cursor: pointer;
+}
+
+.ate {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.tirar,
+.adicionar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--cp-touch-target);
+  min-height: var(--cp-touch-target);
+  border: 0;
+  border-radius: var(--cp-radius-pill);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tirar {
+  color: var(--cp-text-muted);
+}
+
+.adicionar {
+  gap: var(--cp-space-1);
+  padding: 0 var(--cp-space-3);
+  color: var(--cp-primary-text);
+  font-weight: 700;
+}
+
+.tirar:focus-visible,
+.adicionar:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+.tirar:active,
+.adicionar:active {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tirar:hover {
+    color: var(--cp-danger-text);
+    background: var(--cp-danger-bg);
+  }
+
+  .adicionar:hover {
+    background: var(--cp-selected-bg);
+  }
+}
+
+.erro {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0 var(--cp-space-2) var(--cp-space-1);
+  font-size: var(--cp-step--1);
+  color: var(--cp-danger-text);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 34rem) {
+  .dia {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cp-space-2);
+  }
+
+  .nomeDoDia {
+    padding-top: 0;
+  }
+}

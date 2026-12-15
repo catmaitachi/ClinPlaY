@@ -1,0 +1,172 @@
+/* A lista e, quando há mais de um novo, a pílula de marcar tudo, à direita, em cima. */
+.bloco {
+  display: grid;
+  gap: var(--cp-space-3);
+}
+
+.barra {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.lista {
+  container: execucoes / inline-size;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.execucao {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-5);
+  min-height: 4rem;
+  padding: var(--cp-space-4) 0;
+  border-bottom: 1px solid var(--cp-border-faint);
+}
+
+.data {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Estreita: o dia e a nota numa linha, o exercício embaixo, inteiro. */
+@container execucoes (max-width: 30rem) {
+  .execucao {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'data lado'
+      'corpo corpo';
+  }
+
+  .data {
+    grid-area: data;
+  }
+
+  .lado {
+    grid-area: lado;
+  }
+
+  .corpo {
+    grid-area: corpo;
+  }
+}
+
+/* À direita: a etiqueta e o "visto" (quando é novo) e, por último, a nota. */
+.lado {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+}
+
+/* Feedback que o profissional ainda não viu: etiqueta flat, só se lê. */
+.novo {
+  padding: 0 var(--cp-space-2);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step--2);
+  font-weight: 800;
+  letter-spacing: var(--cp-tracking-caps);
+  text-transform: uppercase;
+}
+
+/* O "visto": peça que se manipula, redonda, com o alvo de 44px por fora. */
+.ver {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--cp-border-soft);
+  border-radius: 50%;
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  color: var(--cp-primary-text);
+  cursor: pointer;
+}
+
+.ver::after {
+  content: '';
+  position: absolute;
+  inset: -0.375rem;
+}
+
+.ver:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.ver:active:not(:disabled) {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.ver:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ver:hover {
+    border-color: var(--cp-primary);
+  }
+}
+
+.corpo {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.nome {
+  font-weight: 600;
+  color: var(--cp-ink);
+}
+
+.observacao {
+  color: var(--cp-text-soft);
+}
+
+.semObservacao {
+  color: var(--cp-text-muted);
+}
+
+.dificuldade {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.pontoDificuldade {
+  /* Sem isto, num espaço apertado os pontos encolhem e a nota invade o texto ao lado. */
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--cp-border);
+}
+
+.pontoDificuldade[data-cheio] {
+  background: var(--cp-primary);
+}
+
+.dificuldade > span:last-child {
+  margin-left: var(--cp-space-1);
+}
+
+.semFeedback {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-muted);
+}
+
+.vazio {
+  margin: 0;
+  color: var(--cp-text-soft);
+}

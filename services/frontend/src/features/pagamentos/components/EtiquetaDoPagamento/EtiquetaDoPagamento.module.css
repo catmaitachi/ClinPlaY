@@ -1,0 +1,31 @@
+/* Etiqueta flat (só se lê): o tom vem dos tokens de estado, e o texto diz o estado sem
+   depender da cor. */
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.etiqueta[data-tom='sucesso'] {
+  background: var(--cp-success-bg);
+  color: var(--cp-success-text);
+}
+
+.etiqueta[data-tom='aviso'] {
+  background: var(--cp-warn-bg);
+  color: var(--cp-warn-text);
+}
+
+.etiqueta[data-tom='erro'] {
+  background: var(--cp-danger-bg);
+  color: var(--cp-danger-text);
+}
+
+.etiqueta[data-tom='info'] {
+  background: var(--cp-info-bg);
+  color: var(--cp-info-text);
+}

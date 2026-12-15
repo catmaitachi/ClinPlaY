@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { TipoMock } from '../../content';
-import { Celular } from '../Celular/Celular';
+import { Celular } from '../../../../components/ui/Celular/Celular';
 import { Mockup } from '../Mockups/Mockups';
 import { VideoTela } from './VideoTela';
 import styles from './MediaFrame.module.css';

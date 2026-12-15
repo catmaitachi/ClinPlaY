@@ -132,3 +132,16 @@
     justify-content: center;
   }
 }
+
+/* O selo do e-mail confirmado: o mesmo do telefone (`ConfirmarTelefone`), flat, verde de etiqueta. */
+.confirmado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  padding: 0.1rem var(--cp-space-2);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-tag-bg);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-tag-text);
+}

@@ -1,1 +1,0 @@
-export { EstatisticasPage } from './EstatisticasPage';

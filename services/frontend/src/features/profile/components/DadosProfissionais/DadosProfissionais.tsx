@@ -18,9 +18,8 @@ type DadosProfissionaisProps = {
  *
  * A seção já foi só leitura, mandando falar com o suporte, e os dois motivos escritos ali
  * eram bons: editar esvaziaria a verificação do .GOV, e o registro é único, então uma
- * colisão falharia com um erro que não diz nada. Os dois estão resolvidos em outro lugar
- * agora — a trava mora no servidor e a colisão volta como `REGISTRO_EM_USO`, traduzido
- * numa frase que diz o que fazer. O que sobrava era um erro de digitação condenando a
+ * colisão falharia com um erro que não diz nada. A verificação por gov.br saiu da spec, e
+ * a colisão volta como `REGISTRO_EM_USO`, traduzido numa frase que diz o que fazer. O que sobrava era um erro de digitação condenando a
  * pessoa a abrir um chamado. **Mandar falar com o suporte é aceitável quando o sistema
  * não pode permitir a mudança, não quando ele apenas não a implementou.**
  *
@@ -29,8 +28,8 @@ type DadosProfissionaisProps = {
  * credencial. Num formulário só, quem quisesse trocar o telefone entraria em modo de
  * edição de credencial.
  *
- * **Só o `Formulario` carrega ramificações** — a trava, a lista que ainda não chegou, o
- * erro, o envio. Este arquivo ficou com um `?:` e o `Leitura` com nenhum. A divisão saiu
+ * **Só o `Formulario` carrega ramificações** — a lista que ainda não chegou, o erro, o
+ * envio. Este arquivo ficou com um `?:` e o `Leitura` com nenhum. A divisão saiu
  * de um achado de complexidade do React Doctor e segue a receita que o `LinhaConselho` já
  * usa: os dois pedaços SOMEM COM RAMIFICAÇÕES, não são fatias de tela, e recebem o hook
  * inteiro em vez de uma dúzia de props.
@@ -49,13 +48,13 @@ export function DadosProfissionais({ dados, edicao }: DadosProfissionaisProps) {
         )
       }
     >
-      {/* O mesmo recado que o dashboard dá, e pela mesma razão: a validação é automática,
-          demora, e não bloqueia o uso. Sem isto, "não verificado" parece uma pendência
-          que a pessoa precisa resolver. */}
-      {!dados.verificado && (
+      {/* RNF13: a conta criada antes de o CPF ser pedido não o tem. O recado diz o que
+          fazer, e some sozinho quando o número é salvo. Some também em edição: lá o
+          campo vazio já é o pedido. */}
+      {!dados.cpf && !edicao.editando && (
         <Callout tom="aviso" className={styles.recado}>
-          Seu registro ainda não foi verificado junto ao conselho. A validação acontece
-          automaticamente e não bloqueia o uso da plataforma.
+          Falta o seu CPF. Toque em Editar registro para informar: ele é conferido pelos
+          dígitos verificadores, e o registro continua editável.
         </Callout>
       )}
 

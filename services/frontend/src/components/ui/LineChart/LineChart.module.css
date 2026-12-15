@@ -1,0 +1,210 @@
+/* A caixa reserva o lugar dos valores em cima, dos rótulos embaixo e da régua à
+   esquerda: tudo o que fica fora do retângulo da linha. */
+.area {
+  --altura: 9.5rem;
+
+  /* A própria largura decide quantos rótulos cabem embaixo (ver `data-alterna`). */
+  container: grafico-linha / inline-size;
+
+  padding: 1.75rem 0.75rem 2rem 2.5rem;
+}
+
+.area[data-compacto] {
+  --altura: 5.5rem;
+
+  padding: 1.5rem 0.5rem 1.75rem 1.75rem;
+}
+
+.plot {
+  position: relative;
+  height: var(--altura);
+}
+
+/* Preencher: a caixa ocupa a altura que o contêiner der, sem ficar menor que a de sempre. */
+.area[data-preencher] {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+.area[data-preencher] .plot {
+  flex: 1;
+  height: auto;
+  min-height: var(--altura);
+}
+
+/* ---- Sem dado: a moldura fica (régua, semanas, altura) e o aviso entra nela ----
+   O aviso manda na altura: com a fonte grande ou a célula estreita ele quebra em
+   mais linhas, e a moldura cresce em vez de o texto atravessar a régua. */
+.area[data-vazio] .plot {
+  display: grid;
+  place-items: center;
+  height: auto;
+  min-height: var(--altura);
+  padding-block: var(--cp-space-4);
+}
+
+/* Posicionado de propósito: a régua e o desenho são absolutos e pintariam por cima de um filho estático. */
+.semDado {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  max-inline-size: 100%;
+}
+
+.semDadoIcone {
+  flex: none;
+  color: var(--cp-text-muted);
+}
+
+.semDadoTexto {
+  display: grid;
+  gap: var(--cp-space-1);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--cp-step--1);
+}
+
+.semDadoTitulo {
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.semDadoDica {
+  color: var(--cp-text-soft);
+  text-wrap: pretty;
+}
+
+/* ---- Régua ---- */
+
+.grade {
+  position: absolute;
+  inset: 0;
+}
+
+.marca {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--y) * 1%);
+  left: 0;
+  border-top: 1px dashed var(--cp-border-soft);
+}
+
+.valorDaMarca {
+  position: absolute;
+  right: calc(100% + 0.5rem);
+  transform: translateY(-50%);
+  font-size: var(--cp-step--2);
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-text-muted);
+  white-space: nowrap;
+}
+
+/* ---- Linha ---- */
+
+.desenho {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.preenchimento {
+  fill: color-mix(in srgb, var(--cp-primary) 12%, transparent);
+}
+
+.linha {
+  fill: none;
+  stroke: var(--cp-primary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- Pontos: uma faixa vertical por ponto, com o marcador na altura do valor ---- */
+
+.pontos {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ponto {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--x) * 1%);
+  width: 0;
+}
+
+.marcador {
+  position: absolute;
+  bottom: calc(var(--y) * 1%);
+  left: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--cp-primary);
+  border-radius: 50%;
+  background: var(--cp-bg);
+  transform: translate(-50%, 50%);
+}
+
+/* O último ponto, o "agora", vem cheio. */
+.ponto[data-ultimo] .marcador {
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--cp-primary);
+}
+
+.valor {
+  position: absolute;
+  bottom: calc(var(--y) * 1% + 0.55rem);
+  left: 0;
+  transform: translateX(-50%);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+  white-space: nowrap;
+}
+
+/* Gráfico estreito com muitos pontos (doze meses no celular): os rótulos alternados
+   somem, e o primeiro e o último ficam sempre. Antes, "nov dez jan" encostavam
+   uns nos outros e viravam uma palavra só. O leitor de tela lê a descrição do ponto. */
+@container grafico-linha (max-width: 32rem) {
+  .ponto[data-alterna] .rotulo {
+    visibility: hidden;
+  }
+}
+
+.rotulo {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  transform: translateX(-50%);
+  font-size: var(--cp-step--2);
+  color: var(--cp-text-soft);
+  white-space: nowrap;
+}
+
+/* Série em perigo: a linha, o preenchimento e os marcadores trocam de cor juntos. */
+.area[data-tom='perigo'] .preenchimento {
+  fill: color-mix(in srgb, var(--cp-danger-solid) 12%, transparent);
+}
+
+.area[data-tom='perigo'] .linha {
+  stroke: var(--cp-danger-solid);
+}
+
+.area[data-tom='perigo'] .marcador {
+  border-color: var(--cp-danger-solid);
+}
+
+.area[data-tom='perigo'] .ponto[data-ultimo] .marcador {
+  background: var(--cp-danger-solid);
+}

@@ -1,0 +1,235 @@
+/* O desenho de uma página de vídeo: o vídeo grande à esquerda com o que se lê
+   embaixo, e uma lateral à direita, separada por um fio, com o celular (quando
+   há) e os ajustes. Quem decide as colunas é a largura do molde (contêiner), e
+   não a da tela: o mesmo molde vive na página e na janela larga. */
+.molde {
+  container: molde / inline-size;
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+.molde[data-quadro] {
+  padding: var(--cp-space-5);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-2xl);
+}
+
+.topo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--cp-space-4);
+}
+
+/* Estreito, tudo em coluna: o vídeo, a lateral e o que se lê, com um fio antes
+   de cada parte depois do vídeo. */
+.grade {
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+.video,
+.lado,
+.celular,
+.ajustes,
+.orientacao {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.lado {
+  gap: var(--cp-space-6);
+}
+
+.ajustes {
+  gap: var(--cp-space-4);
+}
+
+.orientacao,
+.lido {
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+/* Um fio antes de cada parte que vem depois de outra. */
+.grade[data-completo] .lado,
+.orientacao,
+.lado > * + * {
+  padding-top: var(--cp-space-6);
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+@container molde (min-width: 40rem) {
+  /* O vídeo e o que se lê dividem a coluna larga; a lateral desce as duas
+     linhas, do lado. */
+  .grade[data-completo] {
+    grid-template-columns: minmax(0, 1.75fr) minmax(17rem, 1fr);
+    grid-template-areas:
+      'video lado'
+      'orientacao lado';
+    grid-template-rows: auto 1fr;
+    gap: 0;
+  }
+
+  .video {
+    grid-area: video;
+    padding-right: var(--cp-space-6);
+    padding-bottom: var(--cp-space-6);
+  }
+
+  .orientacao {
+    grid-area: orientacao;
+    padding-right: var(--cp-space-6);
+  }
+
+  .grade[data-completo] .lado {
+    grid-area: lado;
+    padding-top: 0;
+    padding-left: var(--cp-space-6);
+    border-top: none;
+    border-left: 1px solid var(--cp-border-soft);
+  }
+
+  /* Nos formulários, as duas colunas do mesmo tamanho: os campos pedem largura. */
+  .grade[data-completo][data-metades] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /* Sem vídeo nem orientação, a lateral se abre: o celular e os ajustes lado a
+     lado, com o fio no meio. Sem celular (ele foi para o lado da janela), os
+     ajustes ficam com a largura toda. */
+  .grade:not([data-completo]) .lado[data-com-celular] {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .grade:not([data-completo]) .celular {
+    padding-right: var(--cp-space-6);
+  }
+
+  .grade:not([data-completo]) .lado > * + * {
+    padding-top: 0;
+    padding-left: var(--cp-space-6);
+    border-top: none;
+    border-left: 1px solid var(--cp-border-soft);
+  }
+}
+
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-2) var(--cp-space-4);
+  min-height: var(--cp-touch-target);
+}
+
+/* Os títulos de baixo, todos iguais: o ícone na cor da marca e uma palavra. */
+.titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+  /* A altura de uma pílula: os títulos lado a lado começam na mesma linha. */
+  min-height: var(--cp-touch-target);
+}
+
+/* O que o título não diz, ao lado dele, pequeno. */
+.nota {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.icone {
+  color: var(--cp-tag-text);
+}
+
+.aviso {
+  color: var(--cp-warn-text);
+}
+
+.aparelho {
+  display: grid;
+  align-content: center;
+}
+
+/* A tela vazia do celular, antes de haver o que prever. */
+.semPrevia {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: var(--cp-space-3);
+  margin: 0;
+  padding: var(--cp-space-5);
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  text-align: center;
+}
+
+/* Cada leitura: o título e o texto logo embaixo. */
+.leitura {
+  display: grid;
+  gap: var(--cp-space-2);
+}
+
+.texto,
+.cuidados,
+.suave {
+  margin: 0;
+  max-width: 65ch;
+  color: var(--cp-text);
+  white-space: pre-line;
+}
+
+.cuidados {
+  color: var(--cp-warn-text);
+}
+
+.suave {
+  color: var(--cp-text-soft);
+}
+
+/* Os tempos lidos: sem moldura nem faixa, só um fio entre as linhas (a mesma
+   tabela do exercício no acompanhamento). */
+.tabela {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.grupo {
+  padding: 0 0 var(--cp-space-2);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  text-align: left;
+}
+
+.tabela th,
+.tabela td {
+  padding: var(--cp-space-3) 0;
+  border-top: 1px solid var(--cp-border-soft);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabela th {
+  width: 1%;
+  padding-right: var(--cp-space-4);
+  white-space: nowrap;
+  font-weight: 400;
+  color: var(--cp-text-soft);
+}
+
+.tabela td {
+  font-weight: 700;
+  color: var(--cp-ink);
+  text-align: right;
+}

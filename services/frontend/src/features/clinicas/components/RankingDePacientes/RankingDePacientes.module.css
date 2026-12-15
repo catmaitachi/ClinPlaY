@@ -1,0 +1,91 @@
+.ranking {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+/* Linhas com fio, como as outras listas do painel: a posição, o retrato, o nome e as vezes. */
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--cp-border-soft);
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: 2.5rem auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-height: var(--cp-touch-target);
+  padding-block: var(--cp-space-2);
+}
+
+.linha + .linha {
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+.posicao {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+.retrato {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step--2);
+  font-weight: 800;
+}
+
+.retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nome {
+  overflow: hidden;
+  font-weight: 700;
+  color: var(--cp-ink);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nome:focus-visible {
+  border-radius: var(--cp-radius-sm);
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nome:hover {
+    text-decoration: underline;
+  }
+}
+
+.vezes {
+  font-size: var(--cp-step--1);
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-text-soft);
+  white-space: nowrap;
+}
+
+/* Quem não fez nada no período fica no fim, com a posição e o "nenhuma vez" em cor mais
+   fraca: a ponta de baixo se separa do resto sem precisar de outro rótulo. */
+.linha[data-zero] .posicao,
+.linha[data-zero] .vezes {
+  color: var(--cp-text-muted);
+}
+
+.vazio {
+  margin: 0;
+  color: var(--cp-text-soft);
+}

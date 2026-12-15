@@ -1,0 +1,229 @@
+.area {
+  position: relative;
+  min-width: 0;
+}
+
+/* Gatilho enxuto: o nome, a seta e um fio fino em volta. Sem relevo. */
+.gatilho {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  /* `100%`: no celular quem limita é a sobra da linha do cabeçalho. */
+  max-width: min(20rem, 100%);
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-3) 0 var(--cp-space-4);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-pill);
+  background: transparent;
+  color: var(--cp-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--cp-dur-fast) var(--cp-ease-out), background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.gatilho:active,
+.gatilho[aria-expanded='true'] {
+  background: var(--cp-bg-sunken);
+}
+
+.gatilho:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gatilho:hover {
+    border-color: var(--cp-primary);
+  }
+}
+
+.nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seta {
+  flex: none;
+  color: var(--cp-text-muted);
+}
+
+/* Outra clínica chamando: um ponto verde no canto de cima do gatilho, longe do nome. */
+.ponto {
+  position: absolute;
+  top: -0.1rem;
+  right: 0.4rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--cp-bg);
+  border-radius: 50%;
+  background: var(--cp-primary);
+}
+
+/* ---- A lista ---- */
+
+.painel {
+  position: absolute;
+  top: calc(100% + var(--cp-space-3));
+  right: 0;
+  z-index: var(--cp-z-overlay);
+  width: min(20rem, calc(100vw - 2 * var(--cp-space-4)));
+  padding: var(--cp-space-2);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+}
+
+.painel[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .painel {
+    transform-origin: top right;
+    animation: abrir var(--cp-dur-base) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.titulo {
+  margin: 0;
+  padding: var(--cp-space-2) var(--cp-space-3) var(--cp-space-1);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.lista {
+  --realce-fundo: var(--cp-bg);
+  --realce-raio: var(--cp-radius-md);
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clinica {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-3);
+  border-radius: var(--cp-radius-md);
+  color: var(--cp-ink);
+  text-decoration: none;
+  transition: background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.clinica[aria-current='page'] {
+  background: var(--cp-bg);
+}
+
+.clinica:active {
+  background: var(--cp-bg-sunken);
+}
+
+.clinica:focus-visible,
+.acao:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+/* O fundo do hover é o realce que desliza entre as clínicas (`useRealceDeslizante`). */
+
+.icone {
+  display: inline-flex;
+  flex: none;
+  color: var(--cp-primary-text);
+}
+
+.marcada {
+  flex: none;
+  color: var(--cp-primary-text);
+}
+
+/* Verde fundo com branco: 5:1. O verde da marca com branco não passa. */
+.contagem {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding-inline: var(--cp-space-2);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-primary-deep);
+  color: var(--cp-surface);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.novas {
+  display: grid;
+  margin-top: var(--cp-space-2);
+  padding-top: var(--cp-space-2);
+  border-top: 1px solid var(--cp-border-faint);
+}
+
+.acao {
+  width: 100%;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-height: var(--cp-touch-target);
+  padding-inline: var(--cp-space-3);
+  border-radius: var(--cp-radius-md);
+  color: var(--cp-primary-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.acao:active {
+  background: var(--cp-bg-sunken);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .acao:hover {
+    background: var(--cp-bg);
+  }
+}
+
+/* No celular a lista se ancora na barra do cabeçalho (sticky, que a contém), de
+   margem a margem. Pendurada na borda direita do gatilho, que termina antes do
+   retrato, ela crescia para a esquerda e passava da tela. */
+@media (max-width: 59.99rem) {
+  .area {
+    position: static;
+  }
+
+  .painel {
+    top: calc(100% - var(--cp-space-1));
+    right: var(--cp-space-4);
+    left: var(--cp-space-4);
+    width: auto;
+  }
+}

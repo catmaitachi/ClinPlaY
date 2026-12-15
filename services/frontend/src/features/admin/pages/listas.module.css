@@ -1,0 +1,38 @@
+/* O que as listas do administrador acrescentam às do painel (`clinicas/pages/
+   secoes.module.css`, de onde vêm a grade, o cabeçalho e as etiquetas): a linha é um
+   BOTÃO, porque abre a janela do cadastro em vez de levar a outra página, e um botão
+   precisa perder a cara de botão para ler como a linha de link do painel. */
+.linha {
+  margin-inline: calc(-1 * var(--cp-space-3));
+  padding-inline: var(--cp-space-3);
+  border: none;
+  border-bottom: 1px solid var(--cp-border-faint);
+  border-radius: var(--cp-radius-sm);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  /* A margem negativa dos dois lados alarga o botão: ele ocupa a largura toda mais o recuo. */
+  width: calc(100% + 2 * var(--cp-space-3));
+}
+
+.linha:active {
+  background: var(--cp-bg-sunken);
+}
+
+.linha:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+.nota {
+  margin: 0;
+  max-width: none;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.chip[data-tom='aviso'] {
+  background: var(--cp-warn-bg);
+  color: var(--cp-warn-text);
+}

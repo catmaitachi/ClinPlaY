@@ -1,27 +1,17 @@
 /**
  * Casca das páginas de texto: privacidade, termos e a de rota não encontrada.
  *
- * Coluna estreita e nada mais. Estas páginas são LEITURA, e leitura não pede
- * relevo, cartão nem grade: pede uma medida de linha confortável e hierarquia
- * clara. O único ornamento é a faixa fina da marca no topo, que serve para a
- * pessoa saber que continua no mesmo site.
+ * Coluna estreita entre o cabeçalho e o rodapé da landing. Estas páginas são
+ * LEITURA, e leitura não pede relevo, cartão nem grade: pede uma medida de linha
+ * confortável, hierarquia clara e respiro.
  */
 .pagina {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  /* O rodapé deixa o `body` transparente (ver `RodapePublico`); o fundo da
+     página é daqui. */
   background: var(--cp-bg);
-}
-
-.topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--cp-space-4);
-  width: 100%;
-  max-width: var(--cp-container);
-  margin: 0 auto;
-  padding: var(--cp-space-4) var(--cp-gutter);
 }
 
 .conteudo {
@@ -31,20 +21,27 @@
      olho perder a margem de retorno a cada quebra. */
   max-width: var(--cp-container-narrow);
   margin: 0 auto;
-  padding: clamp(2rem, 6vw, 4.5rem) var(--cp-gutter) var(--cp-section-y);
+  /* O cabeçalho é fixo: o topo soma onde a barra termina ao respiro, o mesmo
+     da landing (do cabeçalho ao título do hero). */
+  padding: calc(var(--cp-fim-cabecalho-publico) + clamp(3.5rem, 9vh, 6rem)) var(--cp-gutter)
+    var(--cp-section-y);
+}
+
+.abertura {
+  text-align: center;
 }
 
 .titulo {
   margin: 0;
   font-size: var(--cp-step-4);
-  font-weight: 900;
+  font-weight: 800;
   line-height: var(--cp-leading-4);
   letter-spacing: var(--cp-tracking-4);
   color: var(--cp-ink);
 }
 
 .resumo {
-  margin: var(--cp-space-4) 0 0;
+  margin: var(--cp-space-4) auto 0;
   font-size: var(--cp-step-1);
   letter-spacing: var(--cp-tracking-1);
   line-height: var(--cp-leading-1);
@@ -52,7 +49,7 @@
 }
 
 .corpo {
-  margin-top: var(--cp-space-6);
+  margin-top: var(--cp-space-8);
   display: flex;
   flex-direction: column;
   gap: var(--cp-space-5);
@@ -84,9 +81,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  /* No eixo da abertura, que é centrada. */
+  justify-content: center;
   /* A tecla 3D tem espessura fora da caixa; menos que isto e o vizinho encosta. */
   gap: var(--cp-space-4);
-  margin-top: var(--cp-space-6);
 }
 
 .atualizado {

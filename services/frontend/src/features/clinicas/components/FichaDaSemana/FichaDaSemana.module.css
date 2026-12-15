@@ -1,0 +1,385 @@
+/* A ficha da semana: a linha toda, clicável inteira (o nome cobre), relevo
+   discreto que sobe no hover. Três colunas: calendário, paciente e gráfico. As
+   colunas respondem à largura da LISTA (contêiner `ficha`), não da tela. */
+.ficha {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5rem minmax(15rem, 1.2fr) minmax(15rem, 1.4fr);
+  align-items: stretch;
+  gap: var(--cp-space-4) var(--cp-space-6);
+  padding: var(--cp-space-4) var(--cp-space-5);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  transition:
+    transform var(--cp-dur-fast) var(--cp-ease-out),
+    box-shadow var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ficha:has(.nome:hover) {
+    transform: translateY(-2px);
+    box-shadow: var(--cp-neu-sm);
+  }
+}
+
+/* ---- O bloco de calendário: o dia da semana, o número e a hora ---- */
+
+.calendario {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--cp-space-3) var(--cp-space-2);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-surface);
+  text-align: center;
+}
+
+.calendarioDia {
+  font-size: var(--cp-step--2);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  text-transform: capitalize;
+}
+
+.calendarioNumero {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-3);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+.calendarioHora {
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-primary-text);
+}
+
+/* Hoje, o bloco se preenche: é a consulta que vem primeiro. Verde fundo no tom em
+   que o texto branco passa em contraste. */
+.calendario[data-hoje] {
+  border-color: transparent;
+  background: var(--cp-primary-deep);
+}
+
+.calendario[data-hoje] > * {
+  color: var(--cp-white);
+}
+
+/* ---- O paciente ---- */
+
+/* A foto à esquerda e tudo o mais numa coluna ao lado dela, alinhado ao nome:
+   embaixo da foto não sobra vão. O bloco começa no topo, então a foto, o nome e
+   o tratamento ficam no mesmo lugar em toda ficha, tenha ela uma linha de
+   andamento ou três (pedido do Lucas, 22/10/2026). */
+.paciente {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: var(--cp-space-2) var(--cp-space-3);
+  min-width: 0;
+  /* Colado no topo, o nome ficava alto demais em relação ao calendário. */
+  padding-top: var(--cp-space-3);
+}
+
+.paciente > * {
+  grid-column: 2;
+}
+
+.identidade {
+  display: contents;
+}
+
+/* A foto ocupa as duas primeiras linhas da grade (o nome e o andamento), nunca a
+   terceira: a ação nem sempre existe, e uma linha vazia somaria um vão. */
+.paciente .quem {
+  grid-column: 2;
+}
+
+.retrato {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+}
+
+.retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quem {
+  display: grid;
+  min-width: 0;
+}
+
+.nome {
+  color: var(--cp-ink);
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+/* O nome é o link e cobre a ficha inteira; a ação fica acima dele. */
+.nome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--cp-radius-xl);
+}
+
+.nome:focus-visible {
+  outline: none;
+}
+
+.nome:focus-visible::after {
+  box-shadow: var(--cp-ring-focus);
+}
+
+.titulo {
+  overflow: hidden;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Um respiro separa quem é (nome e tratamento) do andamento (pedido do Lucas,
+   22/10/2026): somado ao gap da grade, 16px. */
+.andamento {
+  display: grid;
+  gap: var(--cp-space-1);
+  margin-top: var(--cp-space-2);
+  min-width: 0;
+}
+
+/* A situação, em texto colorido: verde o feedback novo (com o ponto), dourado o
+   atraso, neutro o aceite pendente. Sem etiqueta: a ficha fica em texto. */
+.situacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-1) var(--cp-space-2);
+  margin: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text);
+}
+
+.novo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  color: var(--cp-primary-text);
+}
+
+.novo::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--cp-primary);
+}
+
+.atras {
+  color: var(--cp-warn-text);
+}
+
+.separador {
+  color: var(--cp-text-muted);
+  font-weight: 400;
+}
+
+/* O último feedback: o exercício e quando, e a nota em pontos logo depois. */
+.ultimo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-1) var(--cp-space-2);
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.quando {
+  white-space: nowrap;
+}
+
+.acao {
+  display: flex;
+}
+
+.acao:empty {
+  display: none;
+}
+
+/* ---- O gráfico de engajamento: a legenda em cima e a linha esticada na altura
+   que sobra (o `LineChart preencher` precisa de um contêiner com altura) ---- */
+
+.engajamento {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--cp-space-1);
+  min-width: 0;
+  min-height: 8rem;
+  margin: 0;
+}
+
+.rotuloDoGrafico {
+  font-size: var(--cp-step--2);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.caixaDoGrafico {
+  display: grid;
+  min-height: 6rem;
+}
+
+.esperando {
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+}
+
+.aviso {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+/* O ícone do calendário é da faixa do celular; de pé, o bloco já diz que é data. */
+.calendario .calendarioIcone {
+  display: none;
+}
+
+/* ---- Estreita: a "Faixa do dia" (pedido do Lucas, 22/10/2026, escolhida num
+   ensaio de três fichas para o celular) ----
+   A data é a faixa do topo, de ponta a ponta e centrada: um poço, ou o verde
+   cheio no dia de hoje. Embaixo, a foto ao lado do nome, sem recuo; o último
+   feedback sai (fica na janela de feedbacks e no acompanhamento), a ação vem
+   centrada e o gráfico fica baixo, sem legenda, e some sem dado. */
+@container ficha (max-width: 46rem) {
+  .ficha {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cp-space-3);
+    padding-top: 0;
+  }
+
+  .calendario {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--cp-space-2);
+    margin-inline: calc(-1 * var(--cp-space-5));
+    padding: var(--cp-space-2) var(--cp-space-4);
+    border: none;
+    border-radius: calc(var(--cp-radius-xl) - 1px) calc(var(--cp-radius-xl) - 1px) 0 0;
+    background: var(--cp-bg-sunken);
+    box-shadow: var(--cp-neu-inset);
+    font-size: var(--cp-step--1);
+  }
+
+  .calendario .calendarioIcone {
+    display: inline-block;
+    color: var(--cp-text-soft);
+  }
+
+  .calendarioDia,
+  .calendarioNumero {
+    font-family: var(--cp-font-body);
+    font-size: var(--cp-step--1);
+    line-height: var(--cp-leading--1);
+    font-weight: 700;
+    color: var(--cp-ink);
+  }
+
+  .calendarioHora::before {
+    content: '·';
+    margin-right: var(--cp-space-2);
+    color: var(--cp-text-muted);
+  }
+
+  .calendario[data-hoje] {
+    background: var(--cp-primary-deep);
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  .calendario[data-hoje] .calendarioIcone,
+  .calendario[data-hoje] .calendarioHora::before {
+    color: var(--cp-white);
+  }
+
+  .paciente {
+    padding-top: var(--cp-space-1);
+  }
+
+  .paciente > * {
+    grid-column: 1 / -1;
+  }
+
+  .retrato {
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .andamento {
+    margin-top: 0;
+  }
+
+  .ultimo {
+    display: none;
+  }
+
+  .andamento:not(:has(.situacao)) {
+    display: none;
+  }
+
+  .situacao,
+  .acao {
+    justify-content: center;
+  }
+
+  .engajamento {
+    min-height: 0;
+  }
+
+  .engajamento[data-vazio] {
+    display: none;
+  }
+
+  .rotuloDoGrafico {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* O gráfico baixo: a altura do traço é a variável do `LineChart`, não o tamanho da caixa. */
+  .caixaDoGrafico {
+    min-height: 0;
+  }
+
+  .engajamento .caixaDoGrafico > [data-compacto] {
+    --altura: 3.5rem;
+  }
+}

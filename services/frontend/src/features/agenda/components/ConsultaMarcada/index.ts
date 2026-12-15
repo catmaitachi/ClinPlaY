@@ -1,0 +1,1 @@
+export { ConsultaMarcada } from './ConsultaMarcada';

@@ -22,5 +22,7 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  /* Os testes rodam no Node (`npm test`) e são checados pelo tsconfig.test.json. */
+  "exclude": ["src/**/*.test.ts"]
 }

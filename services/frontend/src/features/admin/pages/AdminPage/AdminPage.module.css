@@ -1,1 +1,56 @@
-.conteudo { display: grid; gap: var(--cp-space-7); min-width: 0; }
+/* As áreas do bento da visão geral. Na coluna da esquerda, os números soltos em pilha
+   (os acompanhamentos em destaque, as contas com acesso, conselhos e cupons), cada par
+   da altura de uma matriz 2 × 2 ao lado: as clínicas e a situação das contas. Embaixo,
+   os papéis ao lado dos cadastros, que pedem largura por causa dos doze meses. */
+@container bento (min-width: 30rem) {
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'uso       ativas'
+      'clinicas  clinicas'
+      'conselhos cupons'
+      'situacao  situacao'
+      'assinaturas assinaturas'
+      'papel     papel'
+      'cadastros cadastros';
+  }
+}
+
+@container bento (min-width: 46rem) {
+  .areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'uso       clinicas  clinicas'
+      'ativas    clinicas  clinicas'
+      'conselhos situacao  situacao'
+      'cupons    situacao  situacao'
+      'assinaturas assinaturas assinaturas'
+      'papel     cadastros cadastros';
+  }
+}
+
+.semDado {
+  margin: 0;
+  max-width: none;
+  color: var(--cp-text-soft);
+}
+
+/* O período, na própria célula dos cadastros: as datas lado a lado e a pílula na base delas. */
+.periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--cp-space-3) var(--cp-space-4);
+}
+
+.periodo > :not(button) {
+  flex: 1 1 10rem;
+  max-width: 14rem;
+}
+
+.dica {
+  margin: 0;
+  max-width: none;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}

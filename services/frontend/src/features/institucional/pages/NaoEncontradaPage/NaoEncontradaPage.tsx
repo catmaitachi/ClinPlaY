@@ -14,25 +14,23 @@ import styles from '../../components/PaginaDocumento/PaginaDocumento.module.css'
  *
  * A tela diz o que aconteceu e oferece os dois caminhos que fazem sentido daqui:
  * a apresentação e a entrada. A URL fica na barra, intacta.
+ *
+ * Uma frase só (17/10/2026): o parágrafo que pedia aviso por e-mail de link
+ * quebrado saiu com a direção de pouco texto. A entrada é `link` ao lado da
+ * tecla 3D, que anda sozinha.
  */
 export function NaoEncontradaPage() {
   return (
     <PaginaDocumento
       titulo="Esta página não existe"
-      resumo="O endereço que você abriu não corresponde a nenhuma tela do ClinPlaY. Pode ser um link antigo, um endereço digitado com um caractere a mais, ou uma página que mudou de lugar."
+      resumo="O endereço pode estar errado, ou a página mudou de lugar."
     >
-      <p>
-        Se você chegou por um link que estava dentro do próprio site, vale nos avisar em{' '}
-        <a href="mailto:suporte@clinplay.com.br">suporte@clinplay.com.br</a>. É o tipo de coisa
-        que só descobrimos quando alguém conta.
-      </p>
-
       <div className={styles.acoes}>
         <ButtonLink to="/" variant="primary" inline>
           <PlayMark size={15} aria-hidden="true" />
           Ir para a apresentação
         </ButtonLink>
-        <ButtonLink to="/#entrar" variant="neu" inline>
+        <ButtonLink to="/#entrar" variant="link" inline>
           Entrar na minha conta
         </ButtonLink>
       </div>

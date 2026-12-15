@@ -1,0 +1,1 @@
+export { RetornoAssinaturaPage } from './RetornoAssinaturaPage';

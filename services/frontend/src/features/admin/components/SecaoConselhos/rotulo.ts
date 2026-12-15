@@ -10,16 +10,3 @@ export function rotuloConselho(nome: string, numero: string) {
   return `${nome}-${numero}`;
 }
 
-/**
- * Id do `<form>` que recebe os campos da linha em edição.
- *
- * Ele mora aqui porque tem DOIS donos: a `TabelaConselhos`, que renderiza o
- * elemento, e a `LinhaConselho`, que filia os campos a ele pelo atributo `form`.
- * Duas cópias da mesma string divergem na primeira renomeação, e o sintoma seria
- * mudo: os campos deixariam de pertencer ao formulário, o envio iria vazio e
- * nenhuma validação reclamaria.
- *
- * O `<form>` precisa ficar FORA da tabela: o parser do HTML expulsa um `<form>`
- * que seja filho de `<tr>` ou `<tbody>`, e ele chegaria ao DOM sem os campos.
- */
-export const FORM_EDICAO = 'form-editar-conselho';

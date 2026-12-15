@@ -39,7 +39,7 @@
   background-color: var(--cp-field-bg);
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-radius-lg);
-  padding: 13px 14px 13px 46px;
+  padding: 13px 14px;
   font-size: var(--cp-step-0);
   font-weight: 600;
   color: var(--cp-ink);
@@ -51,6 +51,13 @@
     border-color var(--cp-dur-fast) var(--cp-ease-out),
     box-shadow var(--cp-dur-fast) var(--cp-ease-out),
     background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+/* Com ícone à esquerda, o texto começa depois dele. Sem ícone, o respiro é o
+   mesmo dos dois lados: os 46px fixos de antes deixavam um vão na frente do
+   texto em todo campo sem ícone (sexta rodada do painel, 18/10/2026). */
+.comIcone {
+  padding-left: 46px;
 }
 
 /* Dropdown: seta nativa substituída pelo chevron do design system, com o

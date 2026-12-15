@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { AcoesDoDialogo, Dialogo } from '../../../../components/ui/Dialogo/Dialogo';
 import { PasswordField } from '../../../../components/ui/PasswordField/PasswordField';
 import { AlertIcon, LockIcon, LogoutIcon, ShieldIcon } from '../../../../components/ui/icons';
 import { useAuth } from '../../../auth/useAuth';
@@ -60,10 +61,9 @@ type ZonaDeRiscoProps = {
  * desmonta, então não há a quem devolver o botão. O `catch` cobre o único
  * caminho em que ela sobrevive, que é a falha.
  *
- * O formulário de senha fica FECHADO por padrão. Ninguém abre o perfil para
- * trocar senha; ela está aqui porque é onde a pessoa procura quando decide
- * trocar. Um campo de senha sempre aberto no meio da página convida ao engano e
- * empurra o resto do conteúdo para baixo em toda visita.
+ * O formulário de senha abre em janela (pedido do Lucas, 19/10/2026: o que abre
+ * formulário é pop-up). Ninguém abre o perfil para trocar senha; ela está aqui
+ * porque é onde a pessoa procura quando decide trocar.
  *
  * O Supabase troca a senha da sessão corrente sem pedir a atual, então o que
  * protege aqui é a sessão. A confirmação existe contra erro de digitação, que
@@ -85,7 +85,7 @@ export function ZonaDeRisco({ troca, desabilitacao }: ZonaDeRiscoProps) {
   };
 
   return (
-    <SecaoPerfil titulo="Zona de risco" icone={<AlertIcon size={18} />}>
+    <SecaoPerfil titulo="Zona de risco" icone={<AlertIcon size={18} />} tom="perigo">
       <div className={styles.moldura}>
         <div className={styles.acoes}>
           {/* A zona é ordenada por REVERSIBILIDADE, do barato para o definitivo,
@@ -110,11 +110,10 @@ export function ZonaDeRisco({ troca, desabilitacao }: ZonaDeRiscoProps) {
             size="sm"
             inline
             onClick={troca.alternar}
-            aria-expanded={aberto}
-            aria-controls="troca-de-senha"
+            aria-haspopup="dialog"
           >
             <LockIcon size={17} aria-hidden="true" />
-            {aberto ? 'Cancelar troca' : 'Trocar senha'}
+            Trocar senha
           </Button>
 
           {/* Os dois botões da confirmação ocupam o lugar do único de antes, e a
@@ -179,9 +178,8 @@ export function ZonaDeRisco({ troca, desabilitacao }: ZonaDeRiscoProps) {
           </Callout>
         )}
 
-        {aberto && (
+        <Dialogo aberto={aberto} titulo="Trocar senha" aoFechar={troca.alternar}>
           <form
-            id="troca-de-senha"
             className={styles.formulario}
             onSubmit={(e) => void troca.handleSubmit(e)}
           >
@@ -217,16 +215,16 @@ export function ZonaDeRisco({ troca, desabilitacao }: ZonaDeRiscoProps) {
               </Callout>
             )}
 
-            {/* O botão vive numa barra própria: num contêiner largo, um filho
-                direto de coluna flex é esticado para a largura inteira e vira uma
-                faixa verde. */}
-            <div className={styles.barra}>
+            <AcoesDoDialogo>
+              <Button type="button" variant="link" inline onClick={troca.alternar} disabled={enviando}>
+                Cancelar
+              </Button>
               <Button type="submit" variant="primary" compact inline disabled={enviando}>
                 {enviando ? 'Trocando…' : 'Confirmar nova senha'}
               </Button>
-            </div>
+            </AcoesDoDialogo>
           </form>
-        )}
+        </Dialogo>
 
         {trocada && !aberto && (
           <Callout tom="sucesso" className={styles.recado}>

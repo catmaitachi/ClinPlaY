@@ -49,8 +49,11 @@ export type DadosProfissionais = {
   registro: string;
   especialidade: string;
   conselho: Conselho;
-  /** Falso até a validação do CPF via .GOV. */
-  verificado: boolean;
+  /**
+   * RNF13: formatado (000.000.000-00), conferido pelos dígitos verificadores. Nulo só na
+   * conta criada antes de o CPF ser pedido, e é esse nulo que faz a tela pedir o número.
+   */
+  cpf: string | null;
 };
 
 /** Perfil como `GET /api/me` o devolve. */
@@ -75,6 +78,36 @@ export type Perfil = {
   exclusaoPrevistaEm?: string;
   preferencias: Preferencias;
   dadosProfissionais?: DadosProfissionais;
+  /** Modo seguro do profissional (IDE-18); ausente para paciente e administrador. */
+  modoSeguro?: boolean;
+  /** Notificação só sai por contato confirmado (NOT-L1): o e-mail vem do cadastro, o telefone do código. */
+  emailConfirmado?: boolean;
+  telefoneConfirmado?: boolean;
+  /**
+   * Documentos em vigor que a conta ainda não aceitou (#78). Presente só quando há
+   * pendência — e com ela o backend trava todas as outras rotas, então o
+   * `ProtectedRoute` manda para `/aceitar-termos` antes de qualquer tela.
+   */
+  aceitesPendentes?: TipoDocumento[];
+};
+
+/** Os documentos legais versionados pelo sistema (IDE-17). */
+export type TipoDocumento = 'CONSENTIMENTO_SAUDE' | 'TERMOS_DE_USO' | 'POLITICA_DE_PRIVACIDADE';
+
+/**
+ * A versão em vigor de um documento, como `GET /api/documentos/vigentes` a devolve.
+ *
+ * Mora aqui, e não em `documentos.ts`, porque a API de demonstração também a usa: aquele
+ * arquivo importa `lib/api`, e o tipo arrastaria o cliente do Supabase para os testes dela.
+ */
+export type DocumentoVigente = {
+  tipo: TipoDocumento;
+  titulo: string;
+  versao: string;
+  /** Texto puro, com parágrafos separados por linha em branco. */
+  conteudo: string;
+  /** Instante da publicação, em ISO 8601. */
+  publicadoEm: string;
 };
 
 /** Tradução do papel escolhido na UI para o que a API espera. */

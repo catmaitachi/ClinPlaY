@@ -1,0 +1,10 @@
+.posicao {
+  display: grid;
+  gap: var(--cp-space-3);
+}
+
+.erro {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-danger-text);
+}

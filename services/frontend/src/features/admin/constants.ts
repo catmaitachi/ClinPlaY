@@ -1,66 +1,20 @@
+import type { NomeSimbolo } from '../../components/ui/Simbolo/Simbolo';
+
 /**
- * As quatro áreas da administração.
- *
- * Elas ficam num arquivo de dados, e não espalhadas no JSX, pela mesma regra do
- * conteúdo da landing: revisar um texto ou acrescentar uma área não deve exigir
- * abrir componente.
- *
- * As três que ainda não existem aparecem **visíveis e inertes**, e isso é decisão,
- * não descuido. É a mesma escolha já tomada na zona de risco do perfil: quem chega
- * procurando por "cupons" precisa saber que o lugar dele é aqui e que ainda não
- * chegou. Esconder faria a pessoa procurar no resto do sistema; um card que abre
- * uma tela vazia seria pior que um card apagado.
+ * Os destinos da administração, no menu lateral (e nas abas do celular), como os do
+ * painel do profissional: um ícone e uma palavra. Num arquivo de dados, e não no JSX,
+ * para acrescentar uma área não exigir abrir componente.
  */
-export type AreaAdmin = {
-  id: string;
-  titulo: string;
-  descricao: string;
-  /** Âncora da seção correspondente. Ausente enquanto a área não existe. */
-  href?: string;
-};
-
-/* Tipado como `readonly AreaAdmin[]`, e não `as const satisfies`: com o `as
-   const` o TypeScript infere cada item com o SEU formato exato, e `href` deixa de
-   existir nos três que não o têm — o componente perde o campo opcional que é
-   justamente o que distingue a área pronta das que ainda não existem. */
-export const AREAS_ADMIN: readonly AreaAdmin[] = [
-  {
-    id: 'conselhos',
-    titulo: 'Conselhos',
-    descricao: 'Os conselhos regionais que os fisioterapeutas escolhem no cadastro.',
-    href: '#conselhos',
-  },
-  {
-    id: 'cupons',
-    titulo: 'Cupons',
-    descricao: 'Descontos, validade e limites para planos de clínicas.',
-    href: '/admin/cupons',
-  },
-  {
-    id: 'usuarios',
-    titulo: 'Usuários',
-    descricao: 'Contas de pacientes, fisioterapeutas e administradores.',
-    href: '/admin/usuarios',
-  },
-  {
-    id: 'clinicas',
-    titulo: 'Clínicas',
-    descricao: 'As clínicas cadastradas e os profissionais vinculados a cada uma.',
-  },
-  {
-    id: 'estatisticas',
-    titulo: 'Estatísticas',
-    descricao: 'Contas por papel, situação e período de cadastro.',
-    href: '/admin/estatisticas',
-  },
+export const NAVEGACAO_ADMIN: ReadonlyArray<{ to: string; rotulo: string; icone: NomeSimbolo; curto?: string }> = [
+  // `curto` é o nome nas abas do celular: seis lado a lado em 375px, "Visão geral" quebrava em duas linhas.
+  { to: '/admin', rotulo: 'Visão geral', icone: 'admin_panel_settings', curto: 'Geral' },
+  { to: '/admin/usuarios', rotulo: 'Usuários', icone: 'groups' },
+  { to: '/admin/clinicas', rotulo: 'Clínicas', icone: 'domain' },
+  { to: '/admin/receita', rotulo: 'Receita', icone: 'payments' },
+  { to: '/admin/conselhos', rotulo: 'Conselhos', icone: 'verified' },
+  { to: '/admin/planos', rotulo: 'Planos', icone: 'workspace_premium' },
+  { to: '/admin/cupons', rotulo: 'Cupons', icone: 'redeem' },
 ];
-
-export const NAVEGACAO_ADMIN = [
-  { to: '/admin', rotulo: 'Visão geral', descricao: 'Acesse as áreas da administração e gerencie os conselhos.' },
-  { to: '/admin/usuarios', rotulo: 'Usuários', descricao: 'Consulte contas, ajuste cadastros e controle o acesso à plataforma.' },
-  { to: '/admin/cupons', rotulo: 'Cupons', descricao: 'Organize descontos para planos de clínicas, com validade e limites opcionais.' },
-  { to: '/admin/estatisticas', rotulo: 'Estatísticas', descricao: 'Acompanhe os usuários cadastrados e a situação das contas.' },
-] as const;
 export const OPCOES_PAPEL = [
   { value: 'PACIENTE', label: 'Paciente' }, { value: 'FISIOTERAPEUTA', label: 'Fisioterapeuta' },
   { value: 'ADMINISTRADOR', label: 'Administrador' },
@@ -76,8 +30,16 @@ export const ROTULO_SITUACAO: Record<string, string> = {
 export const ROTULO_CUPOM: Record<string, string> = {
   ATIVO: 'Ativo', AGENDADO: 'Agendado', EXPIRADO: 'Expirado', DESATIVADO: 'Desativado',
 };
-export const ESTATISTICAS_FUTURAS = [
-  { titulo: 'Clínicas', descricao: 'Clínicas ativas e distribuição por plano.' },
-  { titulo: 'Tratamentos', descricao: 'Tratamentos ativos e evolução do uso.' },
-  { titulo: 'Cupons e receita', descricao: 'Descontos aplicados e valores das assinaturas.' },
-];
+/* A situação da assinatura em palavras, e o tom da etiqueta: em atraso e aguardando pedem atenção. */
+export const ROTULO_ASSINATURA: Record<import('./types').SituacaoAssinatura, string> = {
+  AGUARDANDO_PAGAMENTO: 'Aguardando pagamento',
+  ATIVA: 'Ativa',
+  EM_ATRASO: 'Em atraso',
+  VENCIDA: 'Vencida',
+  CANCELADA: 'Cancelada',
+};
+export const TOM_ASSINATURA: Partial<Record<import('./types').SituacaoAssinatura, 'ok' | 'aviso'>> = {
+  ATIVA: 'ok',
+  EM_ATRASO: 'aviso',
+  AGUARDANDO_PAGAMENTO: 'aviso',
+};

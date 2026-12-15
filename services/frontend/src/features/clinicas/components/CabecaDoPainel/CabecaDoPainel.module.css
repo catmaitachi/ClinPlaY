@@ -1,0 +1,97 @@
+/* A marca e, na demonstração, o selo dela ao lado. */
+.inicio {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cp-space-3);
+}
+
+.marca {
+  display: inline-flex;
+  flex: none;
+  border-radius: var(--cp-radius-sm);
+}
+
+.marca:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-width: 0;
+}
+
+/* A marca encolhe no celular para o nome da clínica caber: é ele que diz onde a
+   pessoa está. */
+@media (max-width: 59.99rem) {
+  .inicio {
+    gap: var(--cp-space-2);
+  }
+
+  .marca svg {
+    width: auto;
+    height: 1.5rem;
+  }
+
+  /* As ações ficam com o resto da linha, encostadas à direita: o seletor encolhe
+     e corta o nome, em vez de empurrar o retrato para fora da tela. */
+  .acoes {
+    flex: 1;
+    justify-content: flex-end;
+    gap: var(--cp-space-2);
+  }
+}
+
+/* Recolher o trilho: peça que se manipula, só ícone, à esquerda do seletor. */
+.trilho {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--cp-touch-target);
+  height: var(--cp-touch-target);
+  padding: 0;
+  border: none;
+  border-radius: var(--cp-radius-md);
+  background: none;
+  color: var(--cp-text-soft);
+  cursor: pointer;
+  transition: color var(--cp-dur-fast) var(--cp-ease-out), background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.trilho[aria-expanded='false'] {
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-primary-text);
+}
+
+.trilho:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trilho:hover {
+    color: var(--cp-primary-text);
+  }
+}
+
+.novidade {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--cp-primary);
+  box-shadow: 0 0 0 2px var(--cp-bg);
+}
+
+@media (max-width: 59.99rem) {
+  .trilho {
+    display: none;
+  }
+}

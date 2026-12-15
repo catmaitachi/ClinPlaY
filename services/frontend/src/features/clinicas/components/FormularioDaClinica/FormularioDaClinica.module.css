@@ -1,0 +1,72 @@
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--cp-space-5);
+}
+
+.campo,
+.largo {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.largo,
+.visibilidade,
+.acoes,
+.rodape {
+  grid-column: 1 / -1;
+}
+
+.erro {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-danger-text);
+}
+
+.visibilidade {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cp-space-3);
+  min-height: var(--cp-touch-target);
+  cursor: pointer;
+}
+
+.visibilidade:has(.caixa:focus-visible) {
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}
+
+.caixa {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  accent-color: var(--cp-primary);
+}
+
+.caixa:focus-visible {
+  outline: none;
+}
+
+.texto {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.rotulo {
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.detalhe {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-4) var(--cp-space-5);
+  margin-top: var(--cp-space-2);
+}

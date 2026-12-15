@@ -6,7 +6,7 @@ import { DetalhesApp } from '../DetalhesApp/DetalhesApp';
 import { JogoIsometria } from '../JogoIsometria/JogoIsometria';
 import { MediaFrame } from '../MediaFrame/MediaFrame';
 import styles from './Showcase.module.css';
-import { TextoFlutuante } from '../TextoFlutuante/TextoFlutuante';
+import { TextoFlutuante } from '../../../../components/ui/TextoFlutuante/TextoFlutuante';
 
 type ShowcaseProps = {
   dados: DadosShowcase;

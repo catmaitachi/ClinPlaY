@@ -1,0 +1,1 @@
+export { EditarContato } from './EditarContato';

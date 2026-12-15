@@ -3,6 +3,7 @@ import { AuthLayout } from '../../../../components/layout/AuthLayout';
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
 import { Logo } from '../../../../components/ui/Logo/Logo';
+import { SeloDaDemo } from '../../components/SessaoDeDemonstracao/SeloDaDemo';
 import { useReativarConta } from '../../hooks/useReativarConta';
 import { useAuth } from '../../useAuth';
 import { isoParaData } from '../../utils/masks';
@@ -42,6 +43,7 @@ export function ContaDesabilitadaPage() {
       <div className={form.form}>
         <div className={form.header}>
           <Logo size={40} />
+          <SeloDaDemo ancora="selo" />
           <div className={form.heading}>
             <h2 className={form.title}>Sua conta está desabilitada</h2>
             <p className={form.subtitle}>
@@ -78,7 +80,7 @@ export function ContaDesabilitadaPage() {
           {enviando ? 'Reativando…' : 'Reativar minha conta'}
         </Button>
 
-        <Button type="button" variant="secondary" compact onClick={() => void sair()}>
+        <Button type="button" variant="link" compact onClick={() => void sair()}>
           Sair
         </Button>
       </div>

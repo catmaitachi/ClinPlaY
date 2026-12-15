@@ -1,0 +1,1 @@
+export { AceitarTermosPage } from './AceitarTermosPage';

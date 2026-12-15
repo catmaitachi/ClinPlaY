@@ -1,0 +1,67 @@
+/* O esqueleto pinta no poço (`--cp-bg-sunken`), a cor do que ainda vai receber
+   conteúdo, e tem a altura de cada linha da lista do painel (4.5rem), para a troca
+   pelos dados não mexer em nada. */
+.lista {
+  display: grid;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cp-space-4);
+  min-height: 4.5rem;
+  border-bottom: 1px solid var(--cp-border-faint);
+}
+
+.avatar,
+.barra {
+  display: block;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+}
+
+.avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.textos {
+  display: grid;
+  gap: var(--cp-space-2);
+}
+
+.barra {
+  height: 0.75rem;
+}
+
+.barra[data-largura='nome'] {
+  width: min(14rem, 70%);
+}
+
+.barra[data-largura='detalhe'] {
+  width: min(9rem, 45%);
+  height: 0.625rem;
+}
+
+.barra[data-largura='etiqueta'] {
+  width: 4.5rem;
+  height: 1.5rem;
+}
+
+/* Um pulso lento e de pouca amplitude: diz que está vindo sem chamar o olho. */
+@media (prefers-reduced-motion: no-preference) {
+  .linha {
+    animation: pulsar 1.6s var(--cp-ease-out) infinite alternate both;
+  }
+}
+
+@keyframes pulsar {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.55;
+  }
+}

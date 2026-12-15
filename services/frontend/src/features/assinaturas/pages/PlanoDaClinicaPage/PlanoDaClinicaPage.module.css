@@ -1,0 +1,212 @@
+/* O plano da clínica: o plano que vale (cartão branco, a informação principal), o uso em
+   barras, a troca pendente e o catálogo em cartões que se ajeitam sozinhos na largura. */
+.vigente,
+.uso,
+.pendente {
+  display: grid;
+  gap: var(--cp-space-3);
+  padding: clamp(var(--cp-space-5), 4vw, var(--cp-space-6));
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border-soft);
+}
+
+.pendente {
+  background: var(--cp-tag-bg);
+  border-color: transparent;
+}
+
+.esqueleto {
+  min-height: 14rem;
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg-sunken);
+}
+
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-3);
+}
+
+.nomeAtual {
+  margin: 0;
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  letter-spacing: var(--cp-tracking-3);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.situacao {
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  background: var(--cp-bg-sunken);
+  color: var(--cp-ink);
+}
+
+.situacao[data-tom='ok'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.preco {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.frase {
+  margin: 0;
+  max-width: 65ch;
+  color: var(--cp-text-soft);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-4);
+}
+
+.barras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--cp-space-4) var(--cp-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barra {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--cp-space-2);
+}
+
+.rotulo {
+  color: var(--cp-text);
+  font-weight: 600;
+}
+
+.conta {
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.conta strong {
+  color: var(--cp-ink);
+}
+
+.progresso {
+  grid-column: 1 / -1;
+  appearance: none;
+  width: 100%;
+  height: 0.5rem;
+  border: 0;
+  border-radius: var(--cp-radius-pill);
+  overflow: hidden;
+  background: var(--cp-bg-sunken);
+}
+
+.progresso::-webkit-progress-bar {
+  background: var(--cp-bg-sunken);
+  border-radius: var(--cp-radius-pill);
+}
+
+.progresso::-webkit-progress-value {
+  background: var(--cp-primary);
+  border-radius: var(--cp-radius-pill);
+}
+
+.progresso::-moz-progress-bar {
+  background: var(--cp-primary);
+  border-radius: var(--cp-radius-pill);
+}
+
+/* No limite, a barra muda de cor E ganha a frase: nunca só a cor. */
+.barra[data-atingido] .progresso::-webkit-progress-value {
+  background: var(--cp-accent);
+}
+
+.barra[data-atingido] .progresso::-moz-progress-bar {
+  background: var(--cp-accent);
+}
+
+.aviso {
+  grid-column: 1 / -1;
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  color: var(--cp-ink);
+}
+
+.catalogo {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--cp-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cartao {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--cp-space-3);
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border-soft);
+}
+
+.nomeDoPlano {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.limites {
+  display: grid;
+  gap: var(--cp-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+}
+
+.troca {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.cotacao {
+  margin: 0;
+  padding: var(--cp-space-4);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-ink);
+  font-weight: 700;
+}

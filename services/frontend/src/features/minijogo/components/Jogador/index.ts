@@ -1,0 +1,1 @@
+export { Jogador } from './Jogador';

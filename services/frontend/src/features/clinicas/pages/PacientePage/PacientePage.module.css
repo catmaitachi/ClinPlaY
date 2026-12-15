@@ -1,0 +1,51 @@
+/* As áreas do bento do paciente: os dois números em cima, a lista larga embaixo
+   e o contato descendo pela direita. */
+@container bento (min-width: 30rem) {
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'ativos          desde'
+      'acompanhamentos acompanhamentos'
+      'contato         contato';
+  }
+}
+
+@container bento (min-width: 46rem) {
+  .areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'ativos          desde           contato'
+      'acompanhamentos acompanhamentos contato';
+  }
+}
+
+/* Sem conta (CLI-L1): o convite abre a ficha, na largura toda, antes dos números. */
+.comConvite {
+  grid-template-areas:
+    'convite'
+    'ativos'
+    'desde'
+    'contato'
+    'acompanhamentos';
+}
+
+@container bento (min-width: 30rem) {
+  .comConvite {
+    grid-template-areas:
+      'convite         convite'
+      'ativos          desde'
+      'acompanhamentos acompanhamentos'
+      'contato         contato';
+  }
+}
+
+@container bento (min-width: 46rem) {
+  .comConvite {
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'convite         convite         convite'
+      'ativos          desde           contato'
+      'acompanhamentos acompanhamentos contato';
+  }
+}

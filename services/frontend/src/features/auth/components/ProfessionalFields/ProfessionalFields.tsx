@@ -7,9 +7,13 @@ import { PHYSIO_SPECIALTIES } from '../../constants/specialties';
 import { REGISTRO_MAX_LENGTH } from '../../utils/masks';
 import type { Conselho } from '../../types';
 import { rotuloConselho } from '../../utils/conselho';
+import { CampoCpf } from '../CampoCpf/CampoCpf';
 import styles from './ProfessionalFields.module.css';
 
 type ProfessionalFieldsProps = {
+  /** RNF13: conferido pelos dígitos verificadores aqui e no servidor. */
+  cpf: string;
+  onCpfChange: (valor: string) => void;
   registro: string;
   onRegistroChange: (valor: string) => void;
   especialidade: string;
@@ -22,10 +26,13 @@ type ProfessionalFieldsProps = {
 };
 
 /**
- * Bloco de dados profissionais do fisioterapeuta:
- * número de registro, especialidade (enum aberto via datalist) e conselho.
+ * Bloco de dados profissionais do fisioterapeuta: CPF (RNF13), número de registro,
+ * especialidade (enum aberto via datalist) e conselho. O CPF vem primeiro porque
+ * responde "quem é", e os outros três, "onde atua".
  */
 export function ProfessionalFields({
+  cpf,
+  onCpfChange,
   registro,
   onRegistroChange,
   especialidade,
@@ -40,6 +47,8 @@ export function ProfessionalFields({
   return (
     <div className={styles.group}>
       <Divider label="Dados profissionais" section />
+
+      <CampoCpf value={cpf} onChange={onCpfChange} />
 
       <TextField
         label="Número de registro"

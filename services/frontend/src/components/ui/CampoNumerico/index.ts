@@ -1,0 +1,1 @@
+export { CampoNumerico } from './CampoNumerico';

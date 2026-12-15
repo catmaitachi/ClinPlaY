@@ -1,0 +1,57 @@
+/* O documento dentro do cartão do funil: um poço de leitura com rolagem própria,
+   para o botão de aceite nunca sair da dobra por causa de um texto longo. */
+.documento {
+  display: grid;
+  gap: var(--cp-space-3);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-ink);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--cp-space-3);
+}
+
+.versao {
+  font-size: var(--cp-step--2);
+  font-weight: 400;
+  color: var(--cp-text-muted);
+  white-space: nowrap;
+}
+
+.conteudo {
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: var(--cp-space-4);
+  border-radius: var(--cp-radius-md);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-pressed);
+  font-size: var(--cp-step--1);
+  color: var(--cp-text);
+  line-height: var(--cp-leading-0);
+}
+
+/* A caixa recebe foco para rolar pelo teclado; o anel é o mesmo dos campos, somado
+   ao relevo (os dois são `box-shadow`, e um apagaria o outro). */
+.conteudo:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-neu-pressed), var(--cp-ring-focus);
+}
+
+.conteudo p {
+  margin: 0 0 var(--cp-space-3);
+}
+
+.conteudo p:last-child {
+  margin-bottom: 0;
+}
+
+.carregando {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-muted);
+}

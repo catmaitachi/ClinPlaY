@@ -1,11 +1,14 @@
 import type { Perfil, Preferencias } from '../../../auth/types';
 import { useAuth } from '../../../auth/useAuth';
+import { SecaoDeLembretes } from '../../../notificacoes/components/SecaoDeLembretes/SecaoDeLembretes';
 import { DadosPessoais } from '../../components/DadosPessoais/DadosPessoais';
 import { DadosProfissionais } from '../../components/DadosProfissionais/DadosProfissionais';
+import { Dispositivos } from '../../components/Dispositivos/Dispositivos';
 import { PerfilCabecalho } from '../../components/PerfilCabecalho/PerfilCabecalho';
 import { PreferenciasSecao } from '../../components/PreferenciasSecao/PreferenciasSecao';
 import { ZonaDeRisco } from '../../components/ZonaDeRisco/ZonaDeRisco';
 import { useDesabilitarConta } from '../../hooks/useDesabilitarConta';
+import { useDispositivos } from '../../hooks/useDispositivos';
 import { useEditarPerfil } from '../../hooks/useEditarPerfil';
 import { useEditarProfissional } from '../../hooks/useEditarProfissional';
 import { usePreferencias } from '../../hooks/usePreferencias';
@@ -67,9 +70,10 @@ function PerfilPageConteudo({
      precisa valer no mesmo quadro do clique, e um GET inteiro entre o clique e o
      efeito leria como o controle não ter funcionado. */
   const preferencias = usePreferencias(usuario.preferencias, aplicarPreferencias);
+  const dispositivos = useDispositivos();
 
   return (
-    <main className={styles.pagina}>
+    <div className={styles.pagina}>
       {/* Pula a capa e o avatar, que são identidade e não conteúdo acionável. */}
       <a href="#dados-do-perfil" className="skip-link">
         Pular para os dados
@@ -90,11 +94,18 @@ function PerfilPageConteudo({
             corrente, e quem vem mexer nela não deve passar pelas ações que
             encerram a conta para chegar lá. */}
         <PreferenciasSecao preferencias={preferencias} />
+        {/* Os lembretes de exercício são do paciente (RF06; NOT-Q4: o profissional
+            não recebe push, e a API responde 403 a ele). */}
+        {usuario.papel === 'PACIENTE' && <SecaoDeLembretes />}
+
+        {/* Conferência de uso, como as preferências, mas a ação dela tira acesso:
+            por isso fica logo antes da zona de risco. */}
+        <Dispositivos estado={dispositivos} />
 
         {/* Por último, e é o lugar certo: aqui moram as ações que a pessoa não
             deve encontrar por acidente enquanto confere o telefone. */}
         <ZonaDeRisco troca={troca} desabilitacao={desabilitacao} />
       </div>
-    </main>
+    </div>
   );
 }

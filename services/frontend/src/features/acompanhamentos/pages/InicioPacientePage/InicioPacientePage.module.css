@@ -1,0 +1,128 @@
+/* Uma coluna só, no celular e no computador (22/10/2026): uma coisa depois da
+   outra, com ar entre elas. A largura vem da casca do paciente. */
+.pagina {
+  display: grid;
+  gap: var(--cp-space-7);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  font-weight: 800;
+  color: var(--cp-white);
+}
+
+/* O que o carimbo diz, dito em texto, na faixa logo abaixo da cartela. */
+.feito {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cp-space-3);
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-text-on-dark);
+}
+
+.feito > span:first-child {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--cp-white);
+  color: var(--cp-green-800);
+}
+
+.feito strong {
+  color: var(--cp-white);
+}
+
+.secao {
+  display: grid;
+  gap: var(--cp-space-4);
+  min-width: 0;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  letter-spacing: var(--cp-tracking-3);
+  font-weight: 800;
+}
+
+.lista {
+  display: grid;
+  gap: var(--cp-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* O feito descendo para o fim da lista: a transição de vista com o tempo e a
+   curva do sistema. Só roda quando o JavaScript a pede (sem pedido de menos
+   movimento). */
+:global(::view-transition-group(*)) {
+  animation-duration: var(--cp-dur-slower);
+  animation-timing-function: var(--cp-ease-out);
+}
+
+/* O vazio e o erro no lugar do exercício de agora: o mesmo cartão branco, para a
+   onda não ficar sem nada em cima. */
+.cartao {
+  display: grid;
+  gap: var(--cp-space-3);
+  padding: var(--cp-space-6) var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+}
+
+.cartao[data-vazio] {
+  justify-items: center;
+  text-align: center;
+}
+
+.selo {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-primary-text);
+}
+
+.vazioTitulo {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  letter-spacing: var(--cp-tracking-3);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.vazioTexto {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-text-soft);
+}
+
+/* Esqueletos do mesmo tamanho do que vem, para nada pular quando chega. */
+.esqueletoCartela {
+  min-height: 15rem;
+  border-radius: var(--cp-radius-2xl);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.esqueletoAgora {
+  min-height: 22rem;
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+}

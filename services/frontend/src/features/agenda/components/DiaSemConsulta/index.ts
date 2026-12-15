@@ -1,0 +1,1 @@
+export { DiaSemConsulta } from './DiaSemConsulta';

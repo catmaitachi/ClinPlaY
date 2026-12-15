@@ -1,0 +1,265 @@
+/* Duas metades, a consulta e a adesão. Respondem à largura da célula, não da tela:
+   o contêiner é a caixa, e a grade é filha dela (um contêiner não consulta a si mesmo). */
+.caixa {
+  container: ate-a-consulta / inline-size;
+  height: 100%;
+  min-width: 0;
+}
+
+.bloco {
+  display: grid;
+  gap: var(--cp-space-5);
+  height: 100%;
+  min-width: 0;
+}
+
+@container ate-a-consulta (min-width: 40rem) {
+  .bloco[data-com-adesao] {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--cp-space-6);
+  }
+
+  .adesao {
+    padding-left: var(--cp-space-6);
+    border-left: 1px solid var(--cp-border-soft);
+  }
+}
+
+@container ate-a-consulta (max-width: 39.99rem) {
+  .adesao {
+    padding-top: var(--cp-space-5);
+    border-top: 1px solid var(--cp-border-soft);
+  }
+}
+
+.adesao {
+  display: grid;
+  align-content: start;
+  gap: var(--cp-space-3);
+  min-width: 0;
+}
+
+/* A consulta enche a célula: o rótulo em cima e o corpo esticando no que sobra, para a
+   folha acompanhar a altura da célula vizinha (o gráfico de adesão). */
+.consulta {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--cp-space-5);
+  min-width: 0;
+}
+
+/* O rótulo e a ação na mesma linha: a pílula no canto, fora do corpo. A pílula (44px)
+   sobra para cima e para baixo da linha do rótulo em vez de alargá-la, para o rótulo
+   ficar na mesma altura do "Adesão por semana" da célula vizinha. */
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-2) var(--cp-space-3);
+}
+
+.cabeca > button {
+  margin-block: calc(-1 * var(--cp-space-3));
+}
+
+.rotulo {
+  margin: 0;
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step--1);
+  line-height: inherit;
+  letter-spacing: normal;
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+/* ---- Marcada: a folha do calendário na altura toda e o texto ao lado ---- */
+
+.marcada,
+.vazia {
+  display: grid;
+  grid-template-columns: clamp(4.5rem, 26%, 6.25rem) minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--cp-space-4);
+  min-height: 0;
+}
+
+/* A folha de destacar: flat (só se lê), com fio; a faixa do mês em cima, como num
+   bloco de calendário. Estica na altura do corpo e o número cresce com ela. A de hoje
+   tem a faixa em verde fundo e diz "hoje". */
+.folha {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: center;
+  min-height: 6.5rem;
+  overflow: hidden;
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-surface);
+  line-height: 1;
+  text-align: center;
+}
+
+.folhaMes {
+  justify-self: stretch;
+  padding: var(--cp-space-1) 0;
+  background: var(--cp-bg-sunken);
+  font-size: var(--cp-step--2);
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: var(--cp-tracking-caps);
+  text-transform: uppercase;
+  color: var(--cp-ink);
+}
+
+.folhaNumero {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-5);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--cp-ink);
+}
+
+.folhaSemana {
+  padding-bottom: var(--cp-space-3);
+  font-size: var(--cp-step--2);
+  font-weight: 700;
+  letter-spacing: var(--cp-tracking-caps);
+  text-transform: uppercase;
+  color: var(--cp-text-soft);
+}
+
+.folha[data-hoje] {
+  border-color: var(--cp-primary-deep);
+}
+
+.folha[data-hoje] .folhaMes {
+  background: var(--cp-primary-deep);
+  color: var(--cp-white);
+}
+
+/* O texto ao lado da folha: data e hora no alto, alinhadas à faixa do mês; quanto
+   falta e a confirmação no pé, alinhados ao dia da semana. */
+.texto {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: space-between;
+  gap: var(--cp-space-3);
+  min-width: 0;
+  padding-top: var(--cp-space-1);
+}
+
+.quando {
+  display: grid;
+  gap: var(--cp-space-2);
+  min-width: 0;
+}
+
+.data {
+  max-width: none;
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  font-weight: 800;
+  text-wrap: balance;
+  color: var(--cp-ink);
+}
+
+.hora {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-size: var(--cp-step-1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+.hora > :first-child {
+  color: var(--cp-primary-text);
+}
+
+/* Um fio de ponta a ponta separa o pé: amarra o texto à largura da célula e à altura
+   do dia da semana na folha. */
+.pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-3);
+  padding-top: var(--cp-space-3);
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+.pe:empty {
+  display: none;
+}
+
+/* Quanto falta: lido, não tocado. Hoje e amanhã ganham o verde de etiqueta. */
+.falta {
+  padding: 0.15rem var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.falta[data-perto] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+/* A confirmação do paciente: verde quando confirmada, discreta quando ainda falta. */
+.confirmacao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  margin: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.confirmacao[data-tom='ok'] {
+  color: var(--cp-tag-text);
+}
+
+/* ---- Sem consulta: um poço vazio no lugar da folha, na mesma altura ---- */
+
+.poco {
+  display: grid;
+  place-items: center;
+  min-height: 6.5rem;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-text-muted);
+}
+
+.textoVazio {
+  display: grid;
+  align-content: center;
+  gap: var(--cp-space-2);
+  min-width: 0;
+}
+
+.tituloVazio {
+  max-width: none;
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.fraseVazia {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  text-wrap: pretty;
+}

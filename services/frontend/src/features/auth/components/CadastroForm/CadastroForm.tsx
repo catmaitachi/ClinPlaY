@@ -20,6 +20,7 @@ import {
   formatarTelefone,
 } from '../../utils/masks';
 import { SENHA_MAX_LENGTH, SENHA_MIN_LENGTH, SENHA_PATTERN } from '../../utils/senha';
+import { AceiteDoTermo } from '../AceiteDoTermo';
 import { AvatarUpload } from '../AvatarUpload';
 import { PasswordRequirements } from '../PasswordRequirements';
 import { AdminNotice, ProfessionalFields } from '../ProfessionalFields';
@@ -91,6 +92,8 @@ export function CadastroForm({
     setEmail,
     senha,
     setSenha,
+    cpf,
+    setCpf,
     registro,
     setRegistro,
     especialidade,
@@ -102,6 +105,8 @@ export function CadastroForm({
     enviando,
     senhaFocada,
     setSenhaFocada,
+    aceite,
+    setAceite,
     trocarPapel,
     voltar,
     handleSubmit,
@@ -276,6 +281,8 @@ export function CadastroForm({
           ) : (
             <div className={styles.profissionais}>
               <ProfessionalFields
+                cpf={cpf}
+                onCpfChange={setCpf}
                 registro={registro}
                 onRegistroChange={setRegistro}
                 especialidade={especialidade}
@@ -317,6 +324,11 @@ export function CadastroForm({
           </div>
         )}
 
+        {/* Só na etapa que cria a conta: o aceite acompanha o botão que o consome
+            (RNF09), e o valor segue no metadata para o backend registrar o aceite
+            com data e IP (RN14). */}
+        {(!ehFisio || etapaAtual === 2) && <AceiteDoTermo aceito={aceite} onChange={setAceite} />}
+
         {erro && (
           <p className={form.erro} role="alert">
             {erro}
@@ -325,7 +337,7 @@ export function CadastroForm({
 
         <div className={styles.acoes}>
           {ehFisio && etapaAtual === 2 && (
-            <Button type="button" variant="neu" compact onClick={voltar} disabled={enviando}>
+            <Button type="button" variant="link" compact onClick={voltar} disabled={enviando}>
               Voltar
             </Button>
           )}

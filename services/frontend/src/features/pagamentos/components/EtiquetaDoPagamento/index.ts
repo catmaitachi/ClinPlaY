@@ -1,0 +1,1 @@
+export { EtiquetaDoPagamento } from './EtiquetaDoPagamento';

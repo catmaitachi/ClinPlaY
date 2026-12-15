@@ -1,0 +1,95 @@
+/**
+ * O que as telas da folha acrescentam ao vocabulário das listas do painel
+ * (`clinicas/pages/secoes.module.css`) e do detalhe (`MoldeDoDetalhe`).
+ *
+ * Dinheiro alinha à direita, com algarismos tabulares (`Valor`): numa coluna de valores
+ * o olho compara pelas casas, e casas desalinhadas obrigam a ler número por número.
+ */
+
+.situacao {
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+}
+
+.situacao[data-tom='ok'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.linkNoAviso {
+  color: inherit;
+  font-weight: 800;
+}
+
+/* Mês sem folha: o poço com a frase e a única ação, centrados. */
+.vazio {
+  display: grid;
+  justify-items: center;
+  gap: var(--cp-space-5);
+  padding: clamp(var(--cp-space-6), 6vw, var(--cp-space-8)) var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  text-align: center;
+}
+
+.vazioTexto {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--cp-text-soft);
+}
+
+.esqueleto {
+  min-height: 14rem;
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+/* Cabeçalho das colunas: só na lista larga, onde os valores viram colunas. */
+/* O cabeçalho das tabelas é o padrão do painel (`secoes.cabecalho`, 20/10/2026). */
+
+.dinheiro,
+.liquido {
+  justify-self: end;
+  text-align: right;
+}
+
+.liquido {
+  font-size: var(--cp-step-0);
+}
+
+/* A linha do total fecha a lista: fio mais forte em cima, sem fio embaixo. Não tem
+   realce (ela não leva a lugar nenhum); o recuo é o do `a.registro` das linhas acima,
+   para o fio dela ter a mesma largura dos fios das pessoas. */
+.total {
+  margin-inline: calc(-1 * var(--cp-space-3));
+  padding-inline: var(--cp-space-3);
+  border-top: 1px solid var(--cp-border);
+  border-bottom: 0;
+}
+
+.rotuloDoTotal {
+  grid-column: span 2;
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+}
+
+/* O depósito do FGTS embaixo do total: informativo, alinhado com a coluna do líquido. Sem
+   a medida de leitura dos parágrafos (`max-width` global), que o prenderia no meio da lista. */
+.fgts {
+  display: flex;
+  max-width: none;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: var(--cp-space-3);
+  margin: calc(-1 * var(--cp-space-2)) 0 0;
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+}

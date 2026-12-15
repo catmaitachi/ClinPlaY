@@ -1,0 +1,1 @@
+export { CalendarioDeLivres } from './CalendarioDeLivres';

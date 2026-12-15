@@ -1,0 +1,241 @@
+.dias {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.dia {
+  display: grid;
+  gap: var(--cp-space-3);
+}
+
+.dia + .dia {
+  padding-top: var(--cp-space-5);
+  border-top: 1px solid var(--cp-border-faint);
+}
+
+.titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--cp-space-3);
+  margin: 0;
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step-0);
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.titulo[data-hoje] {
+  color: var(--cp-primary-text);
+}
+
+.contagem {
+  font-size: var(--cp-step--1);
+  font-weight: 400;
+  color: var(--cp-text-soft);
+}
+
+/* ---- O eixo de horas: a hora cheia numa calha à esquerda, um fio que liga o dia ---- */
+
+.eixo {
+  --calha: 3rem;
+
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: var(--calha) minmax(0, 1fr);
+}
+
+/* A hora nova abre um respiro; a primeira do dia não. */
+.linha[data-nova-hora]:not(:first-child) .trilho {
+  padding-top: var(--cp-space-4);
+}
+
+.linha[data-nova-hora]:not(:first-child) .marcaHora {
+  padding-top: calc(var(--cp-space-4) + 1.05rem);
+}
+
+/* A hora fica na altura do meio do cartão (3.25rem de altura mínima). */
+.marcaHora {
+  padding-top: 1.05rem;
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-text-muted);
+}
+
+.trilho {
+  display: block;
+  min-width: 0;
+  padding: var(--cp-space-1) 0 var(--cp-space-1) var(--cp-space-4);
+  border-left: 1px solid var(--cp-border-soft);
+}
+
+.consulta {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-height: 3.25rem;
+  padding: var(--cp-space-2) var(--cp-space-4);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  width: 100%;
+  transition: transform var(--cp-dur-fast) var(--cp-ease-out), box-shadow var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+/* A consulta de outro profissional só se lê: flat, sem relevo. */
+.consulta[data-outra] {
+  border-color: var(--cp-border-faint);
+  background: transparent;
+  box-shadow: none;
+}
+
+/* A próxima de hoje: o contorno verde diz "é esta", junto do texto de quanto falta. */
+.consulta[data-estado='proxima'] {
+  border-color: var(--cp-primary);
+  box-shadow: var(--cp-neu-xs), inset 0 0 0 1px var(--cp-primary);
+}
+
+.consulta[data-estado='proxima'][data-outra] {
+  box-shadow: inset 0 0 0 1px var(--cp-primary);
+}
+
+/* O que já passou continua legível, só desce um tom. */
+.consulta[data-estado='passou'] .hora,
+.consulta[data-estado='passou'] .paciente {
+  color: var(--cp-text-soft);
+}
+
+button.consulta:active {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+button.consulta:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.consulta:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--cp-neu-sm);
+  }
+
+  button.consulta[data-estado='proxima']:hover {
+    box-shadow: var(--cp-neu-sm), inset 0 0 0 1px var(--cp-primary);
+  }
+}
+
+.hora {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+.quem {
+  display: grid;
+  min-width: 0;
+}
+
+.paciente {
+  overflow: hidden;
+  color: var(--cp-ink);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detalhe {
+  overflow: hidden;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faltam {
+  font-weight: 700;
+  color: var(--cp-primary-text);
+}
+
+.seta {
+  color: var(--cp-text-muted);
+}
+
+/* Confirmada pelo paciente (AGE-L5): a etiqueta verde de "feito", lida, não tocada. */
+.confirmada {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  padding: 0.15rem var(--cp-space-3) 0.15rem var(--cp-space-2);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---- A marca do agora: um traço navy entre a última que passou e a próxima ---- */
+
+.agora {
+  display: grid;
+  grid-template-columns: var(--calha) minmax(0, 1fr);
+  align-items: center;
+  margin-block: var(--cp-space-2);
+}
+
+.agoraHora {
+  justify-self: start;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-ink);
+  color: var(--cp-text-on-dark);
+  font-size: var(--cp-step--2);
+  font-weight: 700;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.agoraTraco {
+  position: relative;
+  height: 0.1875rem;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-ink);
+}
+
+/* O ponto onde o traço cruza o fio do eixo. */
+.agoraTraco::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--cp-ink);
+  transform: translate(-50%, -50%);
+}
+
+.vazio {
+  margin: 0;
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-text-soft);
+}

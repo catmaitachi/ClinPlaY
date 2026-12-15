@@ -1,0 +1,228 @@
+/* Marcar consulta (RF30): a faixa verde com o título e, cruzando a onda, um cartão por
+   pergunta. Os blocos se separam por `--cp-space-7`, o vão que a faixa desconta para o
+   primeiro deles subir (`docs/claude/paciente.md`). A largura vem da casca do paciente. */
+.pagina {
+  display: grid;
+  gap: var(--cp-space-7);
+}
+
+.faixa .voltar {
+  --cp-link-cor: var(--cp-white);
+  justify-self: start;
+  margin-inline-start: -6px;
+}
+
+.faixa .voltar:focus-visible {
+  box-shadow: var(--cp-ring-focus-dark);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-5);
+  line-height: var(--cp-leading-5);
+  letter-spacing: var(--cp-tracking-5);
+  font-weight: 800;
+  color: var(--cp-white);
+}
+
+.subtitulo {
+  max-width: 36rem;
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-text-on-dark);
+}
+
+/* O cartão branco do paciente: flat, com a sombra de flutuação. */
+.cartao {
+  display: grid;
+  gap: var(--cp-space-5);
+  min-width: 0;
+  padding: var(--cp-space-6) var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+}
+
+/* Destino da rolagem ao escolher com quem: a folga impede o cartão de parar colado na
+   borda de cima da janela. */
+.quando {
+  scroll-margin-top: var(--cp-space-5);
+}
+
+.pergunta {
+  margin: 0;
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  letter-spacing: var(--cp-tracking-3);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.vazio,
+.dica {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-text-soft);
+}
+
+.dica {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+}
+
+.esqueleto {
+  height: 6rem;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+}
+
+/* ---- Com quem ---- */
+
+.opcoes {
+  display: grid;
+  gap: var(--cp-space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* Cada tratamento é uma ficha: o material das fichas de perfil do cadastro, e a
+   escolhida em verde-claro com contorno. O rádio de verdade está escondido. */
+.opcao {
+  display: block;
+  padding: var(--cp-space-4);
+  border: 1.5px solid var(--cp-border);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-neu-xs);
+  cursor: pointer;
+  transition:
+    border-color var(--cp-dur-base) var(--cp-ease-out),
+    background var(--cp-dur-base) var(--cp-ease-out);
+}
+
+.opcao[data-escolhida] {
+  border-color: var(--cp-selected-border);
+  background: var(--cp-selected-bg);
+}
+
+.opcao[data-sem-horario] {
+  cursor: default;
+  box-shadow: 0 0 0 0 transparent;
+}
+
+.opcao:focus-within {
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .opcao:not([data-escolhida], [data-sem-horario]):hover {
+    border-color: var(--cp-selected-border);
+  }
+}
+
+.opcao:not([data-escolhida], [data-sem-horario]):active {
+  transform: scale(0.99);
+  transition-duration: var(--cp-dur-fast);
+}
+
+.tratamento {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.quem {
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  color: var(--cp-text-soft);
+}
+
+.linha > :first-child {
+  flex: none;
+  color: var(--cp-primary-text);
+}
+
+.semHorario {
+  justify-self: start;
+  margin-top: var(--cp-space-1);
+  padding: 0.2rem var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+/* ---- Quando ---- */
+
+.mes {
+  display: grid;
+  gap: var(--cp-space-3);
+}
+
+.dia {
+  display: grid;
+  gap: var(--cp-space-4);
+  padding-top: var(--cp-space-5);
+  border-top: 1px solid var(--cp-border-faint);
+}
+
+.diaEscolhido {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+/* ---- Confira e marque ---- */
+
+.resumoQuando {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-primary-text);
+  text-wrap: balance;
+}
+
+.resumo {
+  display: grid;
+  gap: var(--cp-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resumo li {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  font-size: var(--cp-step-0);
+  color: var(--cp-text);
+}
+
+.resumo li > :first-child {
+  flex: none;
+  color: var(--cp-primary-text);
+}

@@ -141,7 +141,10 @@
 .acoes {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--cp-space-3);
+  align-items: center;
+  /* Ao lado da tecla 3D, "Voltar" é link (a tecla anda sozinha); 16px é o vão
+     mínimo de uma linha com tecla, cuja espessura fica fora da caixa. */
+  gap: var(--cp-space-4);
 }
 
 /* O botão principal fica por último e ocupa o espaço restante; "Voltar" só

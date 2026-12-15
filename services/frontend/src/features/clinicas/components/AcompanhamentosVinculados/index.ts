@@ -1,0 +1,1 @@
+export { AcompanhamentosVinculados } from './AcompanhamentosVinculados';

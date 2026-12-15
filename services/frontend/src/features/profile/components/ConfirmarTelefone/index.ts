@@ -1,0 +1,1 @@
+export { ConfirmarTelefone } from './ConfirmarTelefone';

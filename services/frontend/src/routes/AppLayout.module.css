@@ -1,0 +1,54 @@
+.pagina {
+  min-height: 100dvh;
+  background: var(--cp-bg);
+  /* A faixa verde (telas do paciente e o perfil de todos) sai da coluna até as
+     bordas da janela; o `clip` corta o que ela passaria da barra de rolagem. */
+  overflow-x: clip;
+}
+
+/* O paciente lê numa coluna só, também no computador (22/10/2026): o contêiner
+   estreito vale para a página E para o cabeçalho, que lê o mesmo token, e assim a
+   marca e o retrato ficam nas bordas da coluna. */
+.pagina[data-paciente] {
+  --cp-container: var(--cp-container-narrow);
+}
+
+.pagina[data-paciente] .conteudo {
+  padding-bottom: var(--cp-space-8);
+}
+
+/* Folga embaixo para o selo da demonstração, quando houver, não cobrir o fim da
+   página; fora da demo ela é só respiro. */
+.conteudo {
+  width: 100%;
+  max-width: var(--cp-container);
+  margin-inline: auto;
+  padding: var(--cp-space-5) var(--cp-gutter) var(--cp-space-10);
+}
+
+/* A marca e, na demonstração, o selo dela ao lado. */
+.inicio {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+}
+
+.marca {
+  display: inline-flex;
+  border-radius: var(--cp-radius-sm);
+}
+
+.marca:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+/* No celular, o tamanho da marca do painel e da administração: o topo não muda
+   de uma tela logada para outra. */
+@media (max-width: 59.99rem) {
+  .marca svg {
+    width: auto;
+    height: 1.5rem;
+  }
+}

@@ -1,0 +1,1 @@
+export { FaixaVerde } from './FaixaVerde';

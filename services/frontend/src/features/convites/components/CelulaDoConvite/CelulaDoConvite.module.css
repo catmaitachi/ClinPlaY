@@ -1,0 +1,106 @@
+/* O convite de quem ainda não tem conta: o mesmo desenho de bloco do pagamento (ícone em
+   quadrado à esquerda, título e frase; embaixo, depois de um fio, o estado do envio e as
+   pílulas). Superfície branca e fio, como as células do bento. */
+.bloco {
+  container: celula-do-convite / inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--cp-space-4);
+  align-items: start;
+  padding: var(--cp-space-5);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+}
+
+.bloco > :not(.icone):not(.texto) {
+  grid-column: 1 / -1;
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  inline-size: var(--cp-touch-target);
+  block-size: var(--cp-touch-target);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-warn-bg);
+  color: var(--cp-warn-text);
+}
+
+.texto {
+  display: grid;
+  gap: var(--cp-space-1);
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.frase {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+/* O estado do envio e as ações dividem a linha; estreito, as ações descem. */
+.pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-3) var(--cp-space-4);
+  padding-top: var(--cp-space-4);
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+.estado {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--cp-space-2);
+  flex: 1 1 18rem;
+  max-width: none;
+  margin: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 600;
+  color: var(--cp-text-soft);
+}
+
+.estado > :first-child {
+  flex: none;
+  margin-top: 0.1em;
+}
+
+.estado[data-tom='ok'] {
+  color: var(--cp-tag-text);
+}
+
+.estado[data-tom='aviso'] > :first-child {
+  color: var(--cp-warn-text);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-2);
+}
+
+.retorno {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-tag-text);
+}
+
+.leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,1 @@
+export { PedidosDeAdministrador } from './PedidosDeAdministrador';

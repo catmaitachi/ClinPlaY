@@ -1,0 +1,84 @@
+/* A tela de consultas do paciente (22/10/2026): a faixa verde com o título e, cruzando
+   a onda, as próximas. Os blocos se separam por `--cp-space-7`, o vão que a faixa
+   desconta para o primeiro deles subir. A largura vem da casca do paciente. */
+.pagina {
+  display: grid;
+  gap: var(--cp-space-7);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-5);
+  line-height: var(--cp-leading-5);
+  letter-spacing: var(--cp-tracking-5);
+  font-weight: 800;
+  color: var(--cp-white);
+}
+
+/* A tecla de marcar não estica: na faixa ela é uma peça, e não uma barra. */
+.marcar {
+  justify-self: start;
+}
+
+.subtituloClaro {
+  margin: 0;
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-text-on-dark);
+}
+
+.secao {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  letter-spacing: var(--cp-tracking-3);
+  font-weight: 800;
+}
+
+.lista {
+  display: grid;
+  gap: var(--cp-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sem consulta: o mesmo cartão branco, para a onda não ficar sem nada em cima. */
+.vazio {
+  display: grid;
+  justify-items: center;
+  gap: var(--cp-space-3);
+  margin: 0;
+  padding: var(--cp-space-6) var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-text-soft);
+  text-align: center;
+}
+
+.vazioIcone {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-primary-text);
+}
+
+.esqueleto {
+  height: 16rem;
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+}

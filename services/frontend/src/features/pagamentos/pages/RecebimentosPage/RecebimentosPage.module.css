@@ -1,0 +1,63 @@
+/* Pagamentos: sem conta, o convite a conectar (a tecla 3D sozinha, a ação da tela);
+   com conta, a tabela do molde das abas, o valor alinhado à direita. */
+.conectar {
+  display: grid;
+  gap: var(--cp-space-4);
+  padding: var(--cp-space-6);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border-soft);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.frase {
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+/* O valor da coluna: à direita e em negrito. No estreito a coluna some, e o valor vai junto da etiqueta. */
+.valor {
+  text-align: end;
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.esqueleto {
+  min-height: 12rem;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+}
+
+.janela {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.aviso {
+  margin: 0;
+  max-width: none;
+  color: var(--cp-text);
+}
+
+/* A etiqueta ao lado do nome da aba: lê-se, não se toca (a mesma do mês dos Pagamentos da folha). */
+.situacao {
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+}
+
+.situacao[data-tom='ok'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}

@@ -1,0 +1,1 @@
+export { HorariosDoDia } from './HorariosDoDia';

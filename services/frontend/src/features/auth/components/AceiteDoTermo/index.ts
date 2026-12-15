@@ -1,0 +1,1 @@
+export { AceiteDoTermo } from './AceiteDoTermo';

@@ -1,0 +1,173 @@
+/* A grade responde à própria largura: larga, consultas escritas; estreita, pontos. */
+.calendario {
+  container: calendario / inline-size;
+}
+
+.grade {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  border: 1px solid var(--cp-border-faint);
+  border-radius: var(--cp-radius-xl);
+  overflow: hidden;
+  background: var(--cp-painel-lateral);
+}
+
+.semana {
+  padding: var(--cp-space-2) var(--cp-space-3);
+  border-bottom: 1px solid var(--cp-border-faint);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  text-align: left;
+  text-transform: capitalize;
+}
+
+.celula {
+  padding: 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--cp-border-faint);
+}
+
+.celula + .celula {
+  border-left: 1px solid var(--cp-border-faint);
+}
+
+tr:last-child .celula {
+  border-bottom: none;
+}
+
+.dia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-1);
+  width: 100%;
+  min-height: 6.5rem;
+  padding: var(--cp-space-2);
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+/* O dia escolhido afunda num poço: é a área que recebeu a escolha. */
+/* Dia que já passou, quando se escolhe o dia de uma consulta: apagado e sem toque. */
+.dia:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dia[aria-pressed='true'] {
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.dia:focus-visible {
+  outline: none;
+  box-shadow: inset var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dia:not([aria-pressed='true'], :disabled):hover {
+    background: var(--cp-surface);
+  }
+}
+
+.numero {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+.celula[data-fora] .numero {
+  color: var(--cp-text-muted);
+  font-weight: 400;
+}
+
+/* Hoje: o número num círculo verde fundo (5:1 com branco). */
+.dia[aria-current='date'] .numero {
+  background: var(--cp-primary-deep);
+  color: var(--cp-surface);
+}
+
+.consultas {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.consulta {
+  overflow: hidden;
+  padding: 0.1rem var(--cp-space-2);
+  border-radius: var(--cp-radius-sm);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text);
+  font-size: var(--cp-step--2);
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.consulta[data-minha] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.hora {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mais {
+  padding-inline: var(--cp-space-2);
+  font-size: var(--cp-step--2);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.pontos {
+  display: none;
+  gap: 0.2rem;
+}
+
+.ponto {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--cp-text-muted);
+}
+
+.ponto[data-minha] {
+  background: var(--cp-primary);
+}
+
+@container calendario (max-width: 40rem) {
+  .dia {
+    align-items: center;
+    min-height: 3.5rem;
+    padding: var(--cp-space-1);
+  }
+
+  .semana {
+    padding-inline: 0;
+    text-align: center;
+  }
+
+  .consultas {
+    display: none;
+  }
+
+  .pontos {
+    display: flex;
+  }
+}

@@ -1,0 +1,228 @@
+/**
+ * A grade do painel do profissional. Desktop primeiro, porque é onde o trabalho
+ * clínico acontece; três faixas de largura:
+ *
+ * - 75rem ou mais: menu (largo ou recolhido, a escolha da pessoa), conteúdo e
+ *   trilho ao vivo.
+ * - de 60rem a 75rem: o menu fica só nos ícones e o trilho estreita.
+ * - abaixo de 60rem: abas embaixo, e o trilho vira a aba "Ao vivo".
+ *
+ * O menu e o trilho grudam sob o cabeçalho e rolam por dentro; o conteúdo rola
+ * com a página, para a rolagem do navegador (e a do celular) continuar sendo a
+ * de sempre.
+ */
+.painel {
+  --cabeca: var(--cp-altura-cabecalho);
+  --menu-largo: 16rem;
+  --menu-estreito: 5.25rem;
+  --menu: var(--menu-largo);
+  --trilho-aberto: 19.5rem;
+  --trilho: var(--trilho-aberto);
+
+  display: grid;
+  grid-template-columns: var(--menu) minmax(0, 1fr) var(--trilho);
+  grid-template-rows: var(--cabeca) auto;
+  grid-template-areas:
+    'cabeca cabeca cabeca'
+    'menu conteudo trilho';
+  min-height: 100dvh;
+  /* A lateral que recolhe passa por fora da coluna enquanto encolhe: sem rolagem
+     de lado. `clip` não cria contêiner de rolagem, e o sticky segue valendo. */
+  overflow-x: clip;
+  background: var(--cp-bg);
+}
+
+/* Abrir e recolher as laterais: a coluna desliza (a grade interpola as larguras). */
+@media (prefers-reduced-motion: no-preference) {
+  .painel {
+    transition: grid-template-columns var(--cp-dur-slow) var(--cp-ease-out);
+  }
+}
+
+.painel[data-recolhido] {
+  --menu: var(--menu-estreito);
+}
+
+/* Trilho recolhido pelo botão do cabeçalho: a coluna vai a zero e o meio ganha a
+   largura. O conteúdo guarda a largura de aberto enquanto a coluna encolhe (é
+   cortado, não espremido) e some ao fim, fora do foco (`inert`). */
+.painel[data-trilho-recolhido] {
+  --trilho: 0px;
+}
+
+.trilho {
+  overflow-x: hidden;
+}
+
+.trilho > * {
+  min-width: calc(var(--trilho-aberto) - 3rem);
+}
+
+.painel[data-trilho-recolhido] .trilho {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trilho {
+    transition:
+      opacity var(--cp-dur-base) var(--cp-ease-out),
+      visibility 0s linear;
+  }
+
+  .painel[data-trilho-recolhido] .trilho {
+    transition:
+      opacity var(--cp-dur-fast) var(--cp-ease-out),
+      visibility 0s linear var(--cp-dur-slow);
+  }
+}
+
+/* ---- Cabeçalho ---- */
+
+.cabeca {
+  grid-area: cabeca;
+  position: sticky;
+  top: 0;
+  z-index: var(--cp-z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-4);
+  padding-inline: var(--cp-space-5);
+  border-bottom: 1px solid var(--cp-border-soft);
+  background: var(--cp-bg);
+}
+
+/* ---- Menu e trilho: grudam sob o cabeçalho ---- */
+
+.menu,
+.trilho {
+  position: sticky;
+  top: var(--cabeca);
+  align-self: start;
+  height: calc(100dvh - var(--cabeca));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Barra fina e quase da cor do fundo. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--cp-border-soft) transparent;
+}
+
+/* A rolagem do meio é a da página: o mesmo acordo, só com o painel na tela, para a
+   landing seguir de ponta a ponta sem a faixa reservada. */
+:global(html:has([data-painel])) {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cp-border-soft) transparent;
+}
+
+/* As colunas laterais se separam do conteúdo por um fio só, sem caixa: o mesmo
+   fundo da página, como o fio embaixo do cabeçalho. */
+.menu {
+  grid-area: menu;
+  padding: var(--cp-space-4) var(--cp-space-3);
+  border-right: 1px solid var(--cp-border-soft);
+}
+
+.trilho {
+  grid-area: trilho;
+  /* O trilho rola sempre que uma seção abre: o lugar da barra fica reservado
+     desde o começo, e ela aparecer não encolhe nada. O menu não reserva: ele
+     quase nunca rola, e a reserva deixava o respiro da direita maior que o da
+     esquerda (reservar dos dois lados dobrava o respiro). */
+  scrollbar-gutter: stable;
+  padding: var(--cp-space-4) var(--cp-space-4) var(--cp-space-6);
+  border-left: 1px solid var(--cp-border-soft);
+}
+
+.conteudo {
+  grid-area: conteudo;
+  min-width: 0;
+  padding: var(--cp-space-6) clamp(var(--cp-space-5), 3vw, var(--cp-space-7)) var(--cp-space-8);
+}
+
+.conteudo:focus {
+  outline: none;
+}
+
+/* Entrada da aba, no gesto das seções da landing (`flutuar-bloco`): os blocos da
+   página sobem de leve e assentam, um depois do outro. Só no mount: trocar de aba
+   remonta a página e a coreografia roda de novo; reler os dados não. As duas vias
+   de menos movimento (sistema e preferência) zeram a animação no global.css. */
+@media (prefers-reduced-motion: no-preference) {
+  .conteudo > * > * {
+    animation: entrar-na-aba 0.45s var(--cp-ease-out) both;
+    animation-delay: calc(var(--ordem-na-aba, 0) * 60ms);
+  }
+
+  .conteudo > * > :nth-child(2) { --ordem-na-aba: 1; }
+  .conteudo > * > :nth-child(3) { --ordem-na-aba: 2; }
+  .conteudo > * > :nth-child(4) { --ordem-na-aba: 3; }
+  .conteudo > * > :nth-child(n + 5) { --ordem-na-aba: 4; }
+}
+
+@keyframes entrar-na-aba {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.995, 1.04);
+    animation-timing-function: cubic-bezier(0.34, 1.3, 0.64, 1);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- Faixa do meio: menu só nos ícones ---- */
+
+@media (max-width: 74.99rem) {
+  .painel {
+    --menu: var(--menu-estreito);
+    --trilho-aberto: 17rem;
+  }
+}
+
+/* ---- Celular e tablet em pé: abas embaixo ---- */
+
+@media (max-width: 59.99rem) {
+  /* A linha do cabeçalho tem altura fixa e o conteúdo fica com a sobra (`1fr`).
+     Com `auto auto` e o `min-height: 100dvh`, a sobra de uma página curta (ou
+     ainda carregando) se dividia entre as duas linhas e o cabeçalho inchava. */
+  .painel {
+    --cabeca: var(--cp-altura-cabecalho-celular);
+
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--cabeca) 1fr;
+    grid-template-areas:
+      'cabeca'
+      'conteudo';
+  }
+
+  /* O retrato desce ao alvo de toque, da altura do seletor ao lado. */
+  .cabeca {
+    --avatar-tamanho: var(--cp-touch-target);
+
+    gap: var(--cp-space-3);
+    padding-inline: var(--cp-space-4);
+  }
+
+  .menu,
+  .trilho {
+    display: none;
+  }
+
+  .conteudo {
+    padding: var(--cp-space-5) var(--cp-space-4) var(--cp-space-7);
+  }
+
+  /* A altura das abas vira folga: o painel a reserva embaixo, e o selo da demo
+     lê a mesma variável para nascer acima delas em vez de por cima. */
+  :global(body):has(.painel) {
+    --cp-folga-inferior: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .painel {
+    padding-bottom: var(--cp-folga-inferior);
+  }
+}

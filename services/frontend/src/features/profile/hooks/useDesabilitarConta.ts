@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ApiError } from '../../../lib/api';
 import { desabilitarConta, sair } from '../../auth/api';
 
 /**
@@ -49,8 +50,14 @@ export function useDesabilitarConta() {
          também garante que nada do estado da conta desabilitada sobreviva na
          memória da aba. */
       window.location.assign('/');
-    } catch {
-      setErro('Não foi possível desabilitar a conta. Tente de novo em instantes.');
+    } catch (falha) {
+      /* CLI-A11: o responsável por uma clínica passa a posse antes, e a frase do
+         servidor diz qual clínica. Os outros erros seguem com a frase genérica. */
+      setErro(
+        falha instanceof ApiError && falha.codigo === 'RESPONSAVEL_POR_CLINICA'
+          ? falha.message
+          : 'Não foi possível desabilitar a conta. Tente de novo em instantes.',
+      );
     } finally {
       setEnviando(false);
     }

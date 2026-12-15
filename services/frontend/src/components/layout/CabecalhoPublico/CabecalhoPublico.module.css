@@ -1,0 +1,257 @@
+/**
+ * A barra do painel do profissional, nas páginas públicas (20/10/2026). Os
+ * valores são os de `.cabeca` em `PainelProfissional.module.css`: altura
+ * `--cp-altura-cabecalho` (4.5rem), recuo `--cp-space-5` (`--cp-space-4` no
+ * celular), fundo `--cp-bg` e o fio `--cp-border-soft` embaixo. Mudou lá, mude
+ * aqui: a ideia é que quem entra no sistema não perceba a troca de topo.
+ *
+ * `fixed`, não `sticky`: sticky ocupa espaço no fluxo, e o hero começa no pixel
+ * zero da página, com a lava lamp passando por trás da barra. Quem compensa a
+ * altura é o `--cp-fim-cabecalho-publico` no topo de cada página pública.
+ */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--cp-z-sticky);
+  transition: transform var(--cp-dur-base) var(--cp-ease-out);
+}
+
+/* Recolhido ao rolar para baixo, de volta ao rolar para cima (ver o TSX). O foco
+   de teclado dentro dele o traz de volta: tabular até um link invisível seria
+   pior do que o cabeçalho reaparecer. */
+.recolhido:not(:focus-within) {
+  transform: translateY(-100%);
+}
+
+/**
+ * ---- A barra ----
+ *
+ * De ponta a ponta da janela, como a do painel, e não na largura do contêiner:
+ * a marca encosta no canto, as ações no outro, e o fio corre a tela inteira.
+ *
+ * A grade é `1fr auto 1fr`: com as duas colunas laterais iguais por definição,
+ * as âncoras ficam centradas na JANELA. Centradas no espaço que sobra entre a
+ * marca e o par de botões, ficariam tortas para a esquerda.
+ *
+ * O fundo é opaco, como no painel. A lava lamp passa por baixo e é cortada pelo
+ * fio, que é exatamente o que acontece com o conteúdo do painel ao rolar.
+ */
+.barra {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--cp-space-4);
+  height: var(--cp-altura-cabecalho);
+  padding-inline: var(--cp-space-5);
+  border-bottom: 1px solid var(--cp-border-soft);
+  background: var(--cp-bg);
+}
+
+.marca {
+  grid-column: 1;
+  justify-self: start;
+  display: inline-flex;
+  flex: none;
+  border-radius: var(--cp-radius-sm);
+  transition: transform var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.marca:active {
+  transform: scale(0.98);
+}
+
+.navDesktop {
+  grid-column: 2;
+  display: none;
+  gap: var(--cp-space-1);
+}
+
+/* O desenho do item do menu do painel, deitado: ícone em `--cp-text-soft` que
+   acende na cor da marca, rótulo 700. Sem caixa em repouso. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-4) 0 var(--cp-space-3);
+  border-radius: var(--cp-radius-md);
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  letter-spacing: var(--cp-tracking--1);
+  font-weight: 700;
+  color: var(--cp-text);
+  transition:
+    color var(--cp-dur-fast) var(--cp-ease-out),
+    background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.icone {
+  flex: none;
+  color: var(--cp-text-soft);
+  transition: color var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+/* O que se pressiona responde ao toque, e não só ao ponteiro: no celular o
+   `:hover` não existe. Afunda no poço, como o item do menu escolhido. */
+.link:active {
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.acoes {
+  grid-column: 3;
+  justify-self: end;
+  display: none;
+  align-items: center;
+  gap: var(--cp-space-4);
+}
+
+/* ---- Botão do menu (só no mobile) ---- */
+.botaoMenu {
+  grid-column: 3;
+  justify-self: end;
+  display: inline-grid;
+  place-items: center;
+  width: var(--cp-touch-target);
+  height: var(--cp-touch-target);
+  /* O ícone tem 11px de respiro dentro do alvo: o recuo negativo o põe na mesma
+     vertical da borda que o retrato do painel ocupa. */
+  margin-right: calc(-1 * var(--cp-space-2));
+  border: none;
+  background: none;
+  border-radius: var(--cp-radius-md);
+  color: var(--cp-ink);
+  cursor: pointer;
+  transition:
+    transform var(--cp-dur-fast) var(--cp-ease-out),
+    background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.botaoMenu:active,
+.botaoMenu[aria-expanded='true'] {
+  background: var(--cp-bg-sunken);
+}
+
+.botaoMenu:active {
+  transform: scale(0.95);
+}
+
+/* ---- Painel mobile ----
+   Desce DA barra, colado no fio, na largura da tela: o cabeçalho agora tem uma
+   borda de baixo de onde um painel pode nascer. Opaco, porque cobre a lava lamp
+   inteira, e uma lista translúcida sobre um fundo que se mexe é ilegível. */
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-5);
+  max-height: calc(100dvh - var(--cp-altura-cabecalho));
+  overflow-y: auto;
+  padding: var(--cp-space-3) var(--cp-space-4) var(--cp-space-6);
+  border-bottom: 1px solid var(--cp-border-soft);
+  background: var(--cp-bg);
+  box-shadow: 0 1.5rem 2rem -1.5rem rgba(var(--cp-shadow-tint), 0.18);
+}
+
+/* Entra de cima, de onde a barra está, e só com `transform` e `opacity`. Nunca
+   de `scale(0)`: nada no mundo físico surge do tamanho zero. */
+@media (prefers-reduced-motion: no-preference) {
+  .painel {
+    transform-origin: top center;
+    animation: abrirPainel var(--cp-dur-base) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes abrirPainel {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* `display: flex` de autor vence o `[hidden]` da folha do navegador, então o
+   esconder precisa ser dito explicitamente — senão o menu "fechado" continua
+   na tela e ainda recebe foco por tabulação. */
+.painel[hidden] {
+  display: none;
+}
+
+.painel nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.linkPainel {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-height: 3.25rem;
+  padding: 0 var(--cp-space-2);
+  border-bottom: 1px solid var(--cp-border-soft);
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.linkPainel:active {
+  background: var(--cp-bg-sunken);
+}
+
+.linkPainel .icone {
+  color: var(--cp-primary-text);
+}
+
+/* Folga maior que o normal: os botões principais têm 6px de espessura 3D
+   embaixo, e com `gap` de 12px o de cima parecia encostado no de baixo. */
+.acoesPainel {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+@media (max-width: 59.99rem) {
+  .barra {
+    padding-inline: var(--cp-space-4);
+  }
+}
+
+@media (min-width: 860px) {
+  .navDesktop {
+    display: inline-flex;
+  }
+
+  .acoes {
+    display: inline-flex;
+  }
+
+  .botaoMenu,
+  .painel {
+    display: none;
+  }
+}
+
+/* ---- Hover só onde existe ponteiro de verdade ----
+   Num aparelho de toque o `:hover` dispara no toque e GRUDA até o dedo cair em
+   outro lugar. O que precisa de resposta ao toque vive em `:active`. */
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--cp-ink);
+    background: var(--cp-veil-soft);
+  }
+
+  .link:hover .icone {
+    color: var(--cp-primary-text);
+  }
+
+  .marca:hover {
+    transform: translateY(-1px);
+  }
+}

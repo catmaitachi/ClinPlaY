@@ -1,0 +1,135 @@
+/* O resumo da rescisão registrada: três números lado a lado, o rótulo em cima e o
+   valor embaixo, como a ficha da lateral (`MoldeDoDetalhe`). */
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--cp-space-4) var(--cp-space-6);
+  margin: 0;
+}
+
+.resumo div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.resumo dt {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.resumo dd {
+  margin: 0;
+  color: var(--cp-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.texto {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+/* Sem contrato: a célula do estado vazio. O ícone num círculo verde-claro, o título
+   e a frase, os campos que o contrato guarda em etiquetas, e a tecla 3D. Largo, a
+   tecla vai à direita, na altura do título; estreito, desce para depois do texto. */
+.vazio {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--cp-space-4) var(--cp-space-5);
+  align-items: start;
+  padding-block: var(--cp-space-3);
+}
+
+@container celula (min-width: 40rem) {
+  .vazio {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+.vazioIcone {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.vazioTexto {
+  display: grid;
+  gap: var(--cp-space-2);
+  min-width: 0;
+}
+
+.vazioTitulo {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+  text-wrap: balance;
+}
+
+.vazioFrase {
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+/* Estreito, a tecla começa na coluna do texto, alinhada a ele. */
+.vazioAcao {
+  grid-column: 2;
+  justify-self: start;
+}
+
+@container celula (min-width: 40rem) {
+  .vazioAcao {
+    grid-column: auto;
+  }
+}
+
+.campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-2);
+  margin: var(--cp-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campos li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+}
+
+/* As áreas do bento do contrato: o salário em destaque e o tempo de casa em cima,
+   o desligamento embaixo, largo, e a ficha descendo pela direita. */
+@container bento (min-width: 30rem) {
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'salario      tempo'
+      'contrato     contrato'
+      'desligamento desligamento';
+  }
+}
+
+@container bento (min-width: 46rem) {
+  .areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'salario      tempo        contrato'
+      'desligamento desligamento contrato';
+  }
+}

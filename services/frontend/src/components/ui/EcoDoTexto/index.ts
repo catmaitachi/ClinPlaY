@@ -1,0 +1,1 @@
+export { EcoDoTexto } from './EcoDoTexto';

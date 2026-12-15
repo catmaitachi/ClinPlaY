@@ -1,0 +1,41 @@
+.largo,
+.campo {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.tempos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--cp-space-3) var(--cp-space-4);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legenda {
+  grid-column: 1 / -1;
+  margin-bottom: var(--cp-space-2);
+  padding: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  color: var(--cp-text);
+}
+
+.dica {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.erro {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-danger-text);
+}
+
+/* O vídeo e, embaixo dele, o campo do link. */
+.video {
+  display: grid;
+  gap: var(--cp-space-4);
+}

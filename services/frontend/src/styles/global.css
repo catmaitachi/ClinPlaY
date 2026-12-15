@@ -17,10 +17,9 @@
 
 html {
   /* `scroll-padding-top` reserva a altura do header fixo: sem isso a âncora
-     clicada pela navegação da landing para atrás da pílula. São 92px de cabeçalho
-     no desktop (a pílula de 68, que é a tecla de 50 mais duas folgas de 8 e a
-     borda, mais 12 de respiro dos dois lados); o resto é folga, para a seção não
-     encostar por baixo dela. */
+     clicada pela navegação da landing para atrás dele. A barra tem 4.5rem
+     (`--cp-altura-cabecalho`); o resto é folga, para a seção não encostar por
+     baixo dela. */
   scroll-padding-top: 7rem;
   -webkit-text-size-adjust: 100%;
 }
@@ -196,8 +195,9 @@ ol {
  * curto pede a âncora que o CSS Modules dá de graça: `[class*='_tag_']`.
  */
 @media (prefers-reduced-transparency: reduce) {
-  /* `pilula` são as três ilhas do cabeçalho da landing; o seletor casa pelo
-     nome local, que o CSS Modules preserva dentro do hash. */
+  /* `pilula` nasceu para a pílula do cabeçalho da landing, que virou barra
+     opaca (20/10/2026); hoje casa a `Pilula` do design system e as pílulas que
+     levam o mesmo nome local, que o CSS Modules preserva dentro do hash. */
   [class*='glass'],
   [class*='pilula'] {
     backdrop-filter: none !important;
@@ -215,8 +215,9 @@ ol {
  * sombra e não por linha.
  */
 @media (prefers-contrast: more) {
-  /* `pilula` são as três ilhas do cabeçalho da landing; o seletor casa pelo
-     nome local, que o CSS Modules preserva dentro do hash. */
+  /* `pilula` nasceu para a pílula do cabeçalho da landing, que virou barra
+     opaca (20/10/2026); hoje casa a `Pilula` do design system e as pílulas que
+     levam o mesmo nome local, que o CSS Modules preserva dentro do hash. */
   [class*='glass'],
   [class*='pilula'] {
     backdrop-filter: none !important;
@@ -315,7 +316,7 @@ html[data-tamanho-fonte='MAIOR'] {
   }
 }
 
-/* ===== Cenas: a coreografia única da landing (ver `useCenas`) =====
+/* ===== Cenas: a coreografia única da landing e das páginas públicas (ver `useCenas`) =====
    `[data-cena]` é a seção observada; `[data-entra]` é o que entra, e o valor dá
    o gesto. `--ordem` escalona dentro da cena. O estado inicial só se esconde com
    `.cenas` no `html` (o observador rodou) e sem pedido de menos movimento, por

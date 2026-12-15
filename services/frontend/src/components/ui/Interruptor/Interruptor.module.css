@@ -1,0 +1,111 @@
+/* A peça é o botão inteiro (alvo grande); o desenho do interruptor é o trilho. */
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-height: var(--cp-touch-target);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--cp-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.interruptor:disabled {
+  cursor: default;
+}
+
+.interruptor:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+.trilho {
+  position: relative;
+  flex: none;
+  width: 2.25rem;
+  height: 1.25rem;
+  margin-left: auto;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  transition: background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.botao {
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: var(--cp-surface);
+  box-shadow: var(--cp-neu-xs);
+  transition: transform var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.interruptor[aria-checked='true'] .trilho {
+  background: var(--cp-primary);
+}
+
+.interruptor[aria-checked='true'] .botao {
+  transform: translateX(1rem);
+}
+
+/* O quique de desenho animado: o botão estica na direção em que vai, passa do
+   ponto, volta um pouco e assenta. Duas animações com nomes diferentes, uma
+   para cada sentido, para trocar de estado sempre reiniciar o gesto. */
+@media (prefers-reduced-motion: no-preference) {
+  .interruptor[data-tocado][aria-checked='true'] .botao {
+    animation: ir 0.5s linear both;
+  }
+
+  .interruptor[data-tocado][aria-checked='false'] .botao {
+    animation: voltar 0.5s linear both;
+  }
+}
+
+@keyframes ir {
+  0% {
+    transform: translateX(0) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  40% {
+    transform: translateX(0.55rem) scale(1.5, 0.8);
+  }
+  65% {
+    transform: translateX(1.2rem) scale(0.85, 1.15);
+  }
+  82% {
+    transform: translateX(0.92rem) scale(1.08, 0.94);
+  }
+  100% {
+    transform: translateX(1rem) scale(1, 1);
+  }
+}
+
+@keyframes voltar {
+  0% {
+    transform: translateX(1rem) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  40% {
+    transform: translateX(0.45rem) scale(1.5, 0.8);
+  }
+  65% {
+    transform: translateX(-0.2rem) scale(0.85, 1.15);
+  }
+  82% {
+    transform: translateX(0.08rem) scale(1.08, 0.94);
+  }
+  100% {
+    transform: translateX(0) scale(1, 1);
+  }
+}
+
+/* Travado: o estado continua legível, só some a promessa do toque. */
+.interruptor:disabled .trilho {
+  opacity: 0.55;
+}

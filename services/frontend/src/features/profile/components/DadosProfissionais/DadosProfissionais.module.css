@@ -24,23 +24,6 @@
   grid-column: 1 / -1;
 }
 
-/**
- * Registro e conselho quando a verificação já travou os dois.
- *
- * Continuam sendo um par termo/definição, então precisam da própria `<dl>`
- * dentro da grade do formulário: `<dt>` e `<dd>` soltos fora de uma lista de
- * definição não são HTML válido. Mesma solução do e-mail em edição nos dados
- * pessoais.
- */
-.travados {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--cp-space-4) var(--cp-space-5);
-  margin: 0;
-  align-items: start;
-}
-
 .formulario {
   display: flex;
   flex-direction: column;

@@ -1,0 +1,71 @@
+/* Uma linha por pedido, separada por fio: quem pediu à esquerda, as ações à direita, e
+   no celular as ações descem para baixo do nome. A linha só informa; quem reage é a pílula. */
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-3) var(--cp-space-5);
+  padding-block: var(--cp-space-4);
+  border-top: 1px solid var(--cp-border-faint);
+}
+
+.linha:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.quem {
+  display: grid;
+  gap: var(--cp-space-1);
+  min-width: 0;
+}
+
+.quem strong {
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+  color: var(--cp-ink);
+  overflow-wrap: anywhere;
+}
+
+.quem span {
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  color: var(--cp-text-soft);
+  overflow-wrap: anywhere;
+}
+
+.quem .data {
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-muted);
+}
+
+.acoes {
+  composes: acoes from "../../admin.module.css";
+}
+
+/* A recusa confirma no lugar do par, sem frase: o nome já está na linha, e vai no rótulo acessível. */
+.confirmacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-4);
+}
+
+.subtitulo {
+  margin: var(--cp-space-4) 0 0;
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  letter-spacing: var(--cp-tracking-0);
+  font-weight: 800;
+  color: var(--cp-text-soft);
+}

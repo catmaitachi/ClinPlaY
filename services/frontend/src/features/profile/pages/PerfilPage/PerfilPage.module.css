@@ -1,40 +1,20 @@
 /**
- * Página de perfil.
+ * Página de perfil (22/10/2026): dentro da casca do app, no fundo médio, com a
+ * faixa verde no topo e cada seção num cartão branco. O primeiro cartão sobe sobre
+ * a onda da faixa, como nas telas do paciente.
  *
- * Três decisões de composição, e as três respondem à mesma pergunta: o que faz
- * uma página de conta parecer um produto em vez de um formulário?
- *
- * 1. **A capa é a única peça que ignora a coluna.** Ela vai de borda a borda, e
- *    é o contraste entre a largura dela e a coluna do conteúdo que dá a leitura
- *    de "página de alguém" em vez de "tela de configuração".
- * 2. **O corpo é rótulo à esquerda, conteúdo à direita** (ver `SecaoPerfil`).
- *    Isso ocupa com índice a largura que antes ficava vazia dos dois lados.
- * 3. **Branca de ponta a ponta**, com as seções separadas por um fio claro e por
- *    respiro. Sem o cinza do app por baixo, cartão branco não separa nada de
- *    branco, e quem separa passa a ser o espaço.
- *
- * Consequência a respeitar: peça neomórfica NÃO funciona sobre este fundo (a
- * sombra clara some contra o branco e sobra meia sombra suja). Botão aqui é
- * `secondary`, que é a peça manipulável desenhada para claro.
+ * Uma coluna só, a estreita do sistema, para todo papel: o perfil é leitura e
+ * formulário curto, e a largura do painel o espalharia.
  */
 .pagina {
-  /* A coluna do conteúdo, e também a que o cabeçalho usa para alinhar a capa por
-     dentro. Uma medida só, num lugar só: repetida nos dois arquivos, uma das
-     cópias mudaria sozinha no dia em que alguém ajustasse a largura. */
-  --perfil-largura: 68rem;
-
-  min-height: 100dvh;
-  background: var(--cp-surface);
-  padding-bottom: var(--cp-section-y);
+  display: grid;
+  /* O vão que a faixa desconta para o primeiro cartão subir sobre a onda. */
+  gap: var(--cp-space-7);
+  width: min(100%, var(--cp-container-narrow));
+  margin-inline: auto;
 }
 
 .corpo {
-  /* Mais larga que a coluna de leitura anterior porque agora ela carrega DUAS
-     colunas: o índice e o conteúdo. */
-  max-width: var(--perfil-largura);
-  margin: 0 auto;
-  padding: 0 var(--cp-gutter);
-  /* As seções decidem o próprio arranjo pela largura DESTA coluna, não da
-     janela. Ver o `@container` em SecaoPerfil.module.css. */
-  container-type: inline-size;
+  display: grid;
+  gap: var(--cp-space-5);
 }

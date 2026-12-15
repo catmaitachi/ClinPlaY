@@ -1,5 +1,6 @@
 import { Button } from '../../../../components/ui/Button/Button';
 import { Callout } from '../../../../components/ui/Callout/Callout';
+import { Simbolo } from '../../../../components/ui/Simbolo/Simbolo';
 import { TextField } from '../../../../components/ui/TextField/TextField';
 import { CalendarIcon, MailIcon, PhoneIcon, UserIcon } from '../../../../components/ui/icons';
 import type { Perfil } from '../../../auth/types';
@@ -14,6 +15,7 @@ import {
 } from '../../../auth/utils/masks';
 import type { EdicaoPerfil } from '../../hooks/useEditarPerfil';
 import { CampoLeitura } from '../CampoLeitura/CampoLeitura';
+import { ConfirmarTelefone } from '../ConfirmarTelefone/ConfirmarTelefone';
 import { SecaoPerfil } from '../SecaoPerfil/SecaoPerfil';
 import styles from './DadosPessoais.module.css';
 
@@ -46,6 +48,14 @@ export function DadosPessoais({ usuario, edicao }: DadosPessoaisProps) {
       icone={<MailIcon size={18} />}
       valor={usuario.email}
       nota="Definido no cadastro. Para trocar, fale com o suporte."
+      estado={
+        usuario.emailConfirmado && (
+          <span className={styles.confirmado}>
+            <Simbolo nome="check" tamanho={0.95} />
+            Confirmado
+          </span>
+        )
+      }
       largo
     />
   );
@@ -73,7 +83,12 @@ export function DadosPessoais({ usuario, edicao }: DadosPessoaisProps) {
             icone={<CalendarIcon size={18} />}
             valor={isoParaData(usuario.nascimento)}
           />
-          <CampoLeitura rotulo="Telefone" icone={<PhoneIcon size={18} />} valor={usuario.telefone} />
+          <CampoLeitura
+            rotulo="Telefone"
+            icone={<PhoneIcon size={18} />}
+            valor={usuario.telefone}
+            estado={usuario.telefoneConfirmado !== undefined && <ConfirmarTelefone telefone={usuario.telefone} confirmado={usuario.telefoneConfirmado} />}
+          />
           {email}
         </dl>
       ) : (
@@ -128,7 +143,7 @@ export function DadosPessoais({ usuario, edicao }: DadosPessoaisProps) {
             </Button>
             <Button
               type="button"
-              variant="ghost"
+              variant="link"
               compact
               inline
               onClick={edicao.cancelar}

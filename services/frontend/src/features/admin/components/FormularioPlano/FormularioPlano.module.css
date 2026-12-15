@@ -1,0 +1,8 @@
+.pilha { composes: pilha from '../../admin.module.css'; }
+.campos { composes: campos from '../../admin.module.css'; }
+.checkbox { composes: checkbox from '../../admin.module.css'; }
+.nota { composes: nota from '../../admin.module.css'; }
+.acoes { composes: acoes from '../../admin.module.css'; }
+.marcas { display: grid; gap: var(--cp-space-1); border: 0; padding: 0; margin: 0; min-width: 0; }
+/* A legenda dos limites lê como título do grupo, e o grupo começa na linha de baixo. */
+.legenda { grid-column: 1 / -1; padding: 0; margin-bottom: var(--cp-space-2); font-weight: 700; color: var(--cp-ink); font-size: var(--cp-step-0); }

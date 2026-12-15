@@ -1,0 +1,1 @@
+export { Bolha } from './Bolha';

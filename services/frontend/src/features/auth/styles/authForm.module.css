@@ -5,11 +5,15 @@
   gap: 18px;
 }
 
+/* Cabeçalho das telas de conta (logo, título e uma frase). Só elas o usam, o
+   cartão da landing não: por isso o respiro mora aqui (17/10/2026, direção
+   visual). A folga embaixo separa "do que se trata" do primeiro campo. */
 .header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: var(--cp-space-4);
+  margin-bottom: var(--cp-space-4);
 }
 
 .heading {
@@ -17,18 +21,24 @@
 }
 
 .title {
-  font-size: var(--cp-step-2);
-  line-height: var(--cp-leading-2);
-  font-weight: 900;
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  font-weight: 800;
   color: var(--cp-ink);
-  letter-spacing: var(--cp-tracking-2);
+  letter-spacing: var(--cp-tracking-3);
 }
 
+/* A frase de apoio no tamanho do corpo, e não no miúdo: é o que diz o que a tela
+   pede, e o público tem 40 anos ou mais. */
 .subtitle {
-  margin: 4px 0 0;
-  font-size: var(--cp-step--1);
-  font-weight: 600;
+  margin: var(--cp-space-2) auto 0;
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  letter-spacing: var(--cp-tracking-0);
   color: var(--cp-text-soft);
+  /* Uma ou duas linhas: `balance` divide por igual, e o `pretty` global ainda
+     deixava a última palavra sozinha no celular. */
+  text-wrap: balance;
 }
 
 .forgotRow {

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ApiError } from '../../../lib/api';
 import { atualizarPerfil } from '../../auth/api';
 import { useConselhos } from '../../auth/hooks/useConselhos';
+import { CPF_INVALIDO } from '../../auth/utils/cpf';
 import type { Perfil } from '../../auth/types';
 
 /**
@@ -15,8 +16,8 @@ import type { Perfil } from '../../auth/types';
 const RECUSAS: Record<string, string> = {
   REGISTRO_EM_USO:
     'Este número de registro já está em outra conta. Confira o número; se ele é mesmo seu, fale com o suporte.',
-  REGISTRO_VERIFICADO:
-    'Registro e conselho já foram verificados junto ao conselho e não podem mais ser alterados aqui.',
+  CPF_INVALIDO,
+  CPF_EM_USO: 'Este CPF já está em outra conta. Confira o número; se ele é mesmo seu, fale com o suporte.',
   CONSELHO_NAO_ENCONTRADO: 'O conselho escolhido não existe mais. Escolha outro na lista.',
 };
 
@@ -49,6 +50,7 @@ export function useEditarProfissional(usuario: Perfil, recarregarPerfil: () => P
   const [registro, setRegistro] = useState<string | null>(null);
   const [especialidade, setEspecialidade] = useState<string | null>(null);
   const [conselhoId, setConselhoId] = useState<string | null>(null);
+  const [cpf, setCpf] = useState<string | null>(null);
 
   const [erro, setErro] = useState('');
   const [salvo, setSalvo] = useState(false);
@@ -67,12 +69,14 @@ export function useEditarProfissional(usuario: Perfil, recarregarPerfil: () => P
     registro: registro ?? atuais?.registro ?? '',
     especialidade: especialidade ?? atuais?.especialidade ?? '',
     conselhoId: conselhoId ?? atuais?.conselho.id ?? '',
+    cpf: cpf ?? atuais?.cpf ?? '',
   };
 
   const limpar = () => {
     setRegistro(null);
     setEspecialidade(null);
     setConselhoId(null);
+    setCpf(null);
     setErro('');
   };
 
@@ -105,6 +109,7 @@ export function useEditarProfissional(usuario: Perfil, recarregarPerfil: () => P
           registro: valores.registro,
           especialidade: valores.especialidade,
           conselhoId: valores.conselhoId,
+          cpf: valores.cpf,
         },
       });
 
@@ -129,6 +134,7 @@ export function useEditarProfissional(usuario: Perfil, recarregarPerfil: () => P
     setRegistro,
     setEspecialidade,
     setConselhoId,
+    setCpf,
     conselhos,
     carregandoConselhos: carregando,
     erro,

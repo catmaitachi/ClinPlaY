@@ -27,7 +27,7 @@ export function PasswordField({ label = 'Senha', hint, id, ...props }: PasswordF
         <input
           id={inputId}
           type={visible ? 'text' : 'password'}
-          className={`${styles.input} ${styles.hasSuffix}`}
+          className={`${styles.input} ${styles.comIcone} ${styles.hasSuffix}`}
           placeholder="••••••••"
           {...props}
         />

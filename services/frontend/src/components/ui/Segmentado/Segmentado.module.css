@@ -1,0 +1,100 @@
+.grupo { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+.legenda {
+  display: block;
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  color: var(--cp-text);
+}
+
+/* O trilho é poço: as opções moram DENTRO dele, e a escolhida sai do poço. */
+.trilho {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-1);
+  padding: var(--cp-space-1);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.opcao {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cp-space-2);
+  min-height: var(--cp-touch-target);
+  padding: var(--cp-space-2) var(--cp-space-4);
+  border-radius: var(--cp-radius-lg);
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  color: var(--cp-text-soft);
+  cursor: pointer;
+  transition:
+    background var(--cp-dur-base) var(--cp-ease-out),
+    color var(--cp-dur-base) var(--cp-ease-out),
+    box-shadow var(--cp-dur-base) var(--cp-ease-out);
+}
+
+/* A escolhida é texto branco sobre a pílula que desliza (o `::before` do trilho). */
+.ativa {
+  color: var(--cp-white);
+}
+
+.trilho::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: var(--pilula-l, 0);
+  height: var(--pilula-a, 0);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-primary);
+  box-shadow: var(--cp-shadow-primary);
+  transform: translate(var(--pilula-x, 0), var(--pilula-y, 0));
+}
+
+/* Quique de desenho animado: a curva passa do ponto e volta. A largura acompanha
+   sem quique, para a pílula não "encolher" ao chegar numa opção menor. */
+.trilho[data-pronto]::before {
+  transition:
+    transform 0.46s cubic-bezier(0.5, 1.75, 0.45, 0.85),
+    width var(--cp-dur-base) var(--cp-ease-out),
+    height var(--cp-dur-base) var(--cp-ease-out);
+}
+
+/* Compacto: o trilho inteiro mede o alvo de toque, como o botão ao lado. */
+.trilho[data-compacto] {
+  padding: 2px;
+  border-radius: var(--cp-radius-pill);
+}
+
+.trilho[data-compacto]::before {
+  border-radius: var(--cp-radius-pill);
+}
+
+.trilho[data-compacto] .opcao {
+  min-height: calc(var(--cp-touch-target) - 4px);
+  padding-block: 0;
+  border-radius: var(--cp-radius-pill);
+}
+
+/* O foco do rádio escondido aparece na pílula que o contém. */
+.opcao:has(input:focus-visible) { box-shadow: var(--cp-ring-focus); }
+.ativa:has(input:focus-visible) { box-shadow: var(--cp-ring-focus); }
+
+.grupo:disabled .opcao { cursor: not-allowed; opacity: 0.6; }
+
+@media (hover: hover) and (pointer: fine) {
+  .opcao:not(.ativa):hover { color: var(--cp-ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opcao { transition: none; }
+}

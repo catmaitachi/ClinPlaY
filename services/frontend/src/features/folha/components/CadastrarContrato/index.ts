@@ -1,0 +1,1 @@
+export { CadastrarContrato } from './CadastrarContrato';

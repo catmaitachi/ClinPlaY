@@ -1,0 +1,1 @@
+export { CelulaDoConvite } from './CelulaDoConvite';

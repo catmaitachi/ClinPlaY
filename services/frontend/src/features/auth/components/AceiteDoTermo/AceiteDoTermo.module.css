@@ -1,0 +1,27 @@
+/* O aceite do termo (RNF09): caixa e texto na mesma linha de leitura, com alvo de
+   toque confortável. A cor do texto é a secundária do formulário. */
+.aceite {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cp-space-3);
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  cursor: pointer;
+  line-height: var(--cp-leading--1);
+}
+
+.caixa {
+  width: var(--cp-space-5);
+  height: var(--cp-space-5);
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--cp-primary);
+  cursor: pointer;
+}
+
+/* Link no meio da frase: a cor é a do texto, e o que o distingue é o sublinhado. */
+.link {
+  color: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+}

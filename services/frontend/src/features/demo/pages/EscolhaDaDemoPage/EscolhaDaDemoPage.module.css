@@ -1,0 +1,120 @@
+.pagina {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  /* O rodapé deixa o `body` transparente (ver `RodapePublico`); o fundo é daqui. */
+  background: var(--cp-bg);
+}
+
+.conteudo {
+  flex: 1;
+  width: 100%;
+  max-width: var(--cp-container);
+  margin: 0 auto;
+  padding: calc(var(--cp-fim-cabecalho-publico) + clamp(3.5rem, 9vh, 6rem)) var(--cp-gutter) var(--cp-section-y);
+}
+
+.abertura {
+  text-align: center;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-5);
+  line-height: var(--cp-leading-5);
+  letter-spacing: var(--cp-tracking-5);
+  font-weight: 800;
+}
+
+.resumo {
+  margin: var(--cp-space-4) auto 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+  color: var(--cp-text-soft);
+  text-wrap: balance;
+}
+
+.opcoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--cp-space-6);
+  max-width: 52rem;
+  margin: var(--cp-space-8) auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opcoes > li {
+  display: grid;
+}
+
+/* Cada escolha é uma placa clicável em relevo: leva a algum lugar, então pode
+   reagir ao ponteiro. */
+.opcao {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--cp-space-3);
+  padding: var(--cp-space-7) var(--cp-space-6);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border-soft);
+  box-shadow: var(--cp-neu-sm);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  transition: transform var(--cp-dur-fast) var(--cp-ease-out), box-shadow var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-primary-text);
+}
+
+.nome {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  letter-spacing: var(--cp-tracking-3);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.texto {
+  max-width: 28ch;
+  color: var(--cp-text-soft);
+  text-wrap: balance;
+}
+
+.entrar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  margin-top: var(--cp-space-2);
+  font-weight: 700;
+  color: var(--cp-primary-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .opcao:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--cp-neu-md);
+  }
+}
+
+.opcao:active {
+  transform: none;
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.opcao:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-neu-sm), var(--cp-ring-focus);
+}

@@ -1,0 +1,51 @@
+/* As áreas do bento da clínica. Largo: "Hoje" e os dados em cima; a adesão em
+   destaque ao lado do andamento; os dois gráficos de ponta a ponta (os doze meses
+   não cabem em duas colunas). Médio: duas colunas. Estreito: uma, na ordem do DOM. */
+@container bento (min-width: 30rem) {
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'hoje      hoje'
+      'adesao    dados'
+      'andamento andamento'
+      'inicios   inicios'
+      'quem      quem';
+  }
+}
+
+@container bento (min-width: 46rem) {
+  .areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'hoje      hoje      dados'
+      'adesao    andamento andamento'
+      'inicios   inicios   inicios'
+      'quem      quem      quem';
+  }
+}
+
+/* O ranking dos pacientes (RF36) é só do responsável. A linha dele mora numa classe à
+   parte porque área nomeada sem célula ainda abre uma faixa, e o vão do bento apareceria
+   vazio no fim da página de quem não o vê. */
+@container bento (min-width: 30rem) {
+  .areas.comRanking {
+    grid-template-areas:
+      'hoje      hoje'
+      'adesao    dados'
+      'andamento andamento'
+      'inicios   inicios'
+      'quem      quem'
+      'ranking   ranking';
+  }
+}
+
+@container bento (min-width: 46rem) {
+  .areas.comRanking {
+    grid-template-areas:
+      'hoje      hoje      dados'
+      'adesao    andamento andamento'
+      'inicios   inicios   inicios'
+      'quem      quem      quem'
+      'ranking   ranking   ranking';
+  }
+}

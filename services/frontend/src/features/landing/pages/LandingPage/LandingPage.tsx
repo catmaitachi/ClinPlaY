@@ -2,12 +2,12 @@ import { SHOWCASES } from '../../content';
 import { AuthSection } from '../../components/AuthSection/AuthSection';
 import { CompartilharPaciente } from '../../components/CompartilharPaciente/CompartilharPaciente';
 import { Hero } from '../../components/Hero/Hero';
-import { LandingFooter } from '../../components/LandingFooter/LandingFooter';
-import { LandingHeader } from '../../components/LandingHeader/LandingHeader';
 import { Showcase } from '../../components/Showcase/Showcase';
 import { Steps } from '../../components/Steps/Steps';
-import { useAncoraDeChegada } from '../../hooks/useAncoraDeChegada';
-import { useCenas } from '../../hooks/useCenas';
+import { CabecalhoPublico } from '../../../../components/layout/CabecalhoPublico/CabecalhoPublico';
+import { RodapePublico } from '../../../../components/layout/RodapePublico/RodapePublico';
+import { useAncoraDeChegada } from '../../../../hooks/useAncoraDeChegada';
+import { useCenas } from '../../../../hooks/useCenas';
 import styles from './LandingPage.module.css';
 
 /**
@@ -36,7 +36,7 @@ export function LandingPage() {
         Pular para o conteúdo
       </a>
 
-      <LandingHeader />
+      <CabecalhoPublico />
 
       <main id="conteudo" className={styles.conteudo} aria-label="Conteúdo principal">
         {/* Fundo do hero PARADO (17/10/2026): duas manchas em CSS, sem canvas e
@@ -61,7 +61,7 @@ export function LandingPage() {
         <AuthSection />
       </main>
 
-      <LandingFooter />
+      <RodapePublico />
     </div>
   );
 }

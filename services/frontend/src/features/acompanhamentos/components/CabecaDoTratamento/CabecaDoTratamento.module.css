@@ -1,0 +1,113 @@
+.cabeca {
+  display: grid;
+  gap: var(--cp-space-3);
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-2) var(--cp-space-5);
+}
+
+.titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-3);
+  margin: 0;
+  font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  font-weight: 800;
+}
+
+/* Situação que não é "ativo": dado que só se lê, flat, ao lado do nome. */
+.situacao {
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text);
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  letter-spacing: normal;
+  font-weight: 700;
+}
+
+/* ---- Com o paciente (vista de quem conduz) ----
+   A foto grande ao lado do nome, que é o título; o acompanhamento e a situação
+   embaixo, e por fim a linha de detalhe que a página manda. */
+.identidade {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-4);
+  min-width: 0;
+}
+
+.retrato {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(3.5rem, 3rem + 2vw, 4.5rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  box-shadow: 0 0 0 3px var(--cp-surface), var(--cp-neu-xs);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step-1);
+  font-weight: 800;
+}
+
+.quem {
+  display: grid;
+  gap: var(--cp-space-1);
+  min-width: 0;
+}
+
+.quem .titulo {
+  overflow-wrap: anywhere;
+}
+
+.tratamento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-1) var(--cp-space-3);
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 700;
+  color: var(--cp-text);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-3);
+}
+
+.janela {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.campo {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.erro {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-danger-text);
+}
+
+.aviso {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--cp-text);
+}

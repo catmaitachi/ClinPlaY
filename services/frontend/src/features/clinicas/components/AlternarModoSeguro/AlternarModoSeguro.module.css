@@ -1,0 +1,64 @@
+.envoltorio {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+/* No menu largo o interruptor ocupa a linha. */
+.rotulo {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* No menu, o interruptor vira pílula: peça que se manipula, relevo discreto com fio. */
+.envoltorio .pilula {
+  gap: var(--cp-space-2);
+  padding: var(--cp-space-2) var(--cp-space-3) var(--cp-space-2) var(--cp-space-4);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  font-weight: 700;
+}
+
+.envoltorio .pilula:active:not(:disabled) {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.envoltorio .pilula:focus-visible {
+  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+}
+
+.pilula[aria-checked='true'] {
+  color: var(--cp-primary-text);
+}
+
+/* No menu lateral recolhido (o contêiner `menu-da-clinica` estreito), vira só
+   ícone e trilho; o nome continua para o leitor de tela. */
+@container menu-da-clinica (max-width: 8rem) {
+  .envoltorio .pilula {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--cp-space-1);
+    padding: var(--cp-space-2);
+    border-radius: var(--cp-radius-lg);
+  }
+
+  .rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.erro {
+  margin: 0;
+  font-size: var(--cp-step--1);
+}
+
+.erro {
+  color: var(--cp-danger-text);
+}

@@ -1,0 +1,67 @@
+/* As estatísticas de várias clínicas juntas (RF22). O bento é o da aba Clínica sem a
+   ficha de dados: largo, "Hoje" ao lado da adesão, o andamento de ponta a ponta e os
+   dois gráficos embaixo. Médio, duas colunas. Estreito, uma, na ordem do DOM. */
+@container bento (min-width: 30rem) {
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'hoje      hoje'
+      'adesao    adesao'
+      'andamento andamento'
+      'inicios   inicios'
+      'quem      quem';
+  }
+}
+
+@container bento (min-width: 46rem) {
+  .areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'hoje      hoje      adesao'
+      'andamento andamento andamento'
+      'inicios   inicios   inicios'
+      'quem      quem      quem';
+  }
+}
+
+/* "Por clínica" separa o total das clínicas: é o índice da segunda metade da página. */
+.subtitulo {
+  margin: var(--cp-space-4) 0 0;
+  padding-top: var(--cp-space-6);
+  border-top: 1px solid var(--cp-border-soft);
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  letter-spacing: var(--cp-tracking-2);
+  line-height: var(--cp-leading-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.clinica {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+/* O nome da clínica e a pílula que a abre: o nome cede largura, a pílula não encolhe. */
+.cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-4);
+}
+
+.nome {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-1);
+  letter-spacing: var(--cp-tracking-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+  overflow-wrap: anywhere;
+}
+
+.cabeca > :last-child {
+  flex: none;
+}

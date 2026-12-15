@@ -1,0 +1,135 @@
+/* Criar e entrar em clínica, dentro das janelas que descem do topo. */
+.criar,
+.entrar {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+/* A lista de resultados rola dentro da janela, com a busca sempre à vista. */
+.entrar .resultados {
+  max-height: min(26rem, 55dvh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.nota {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+/* ---- Busca: resultados como os registros das listas do painel ---- */
+
+.resultados {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resultado {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-4);
+  min-height: 4.5rem;
+  padding: var(--cp-space-3) 0;
+  border-bottom: 1px solid var(--cp-border-faint);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.texto {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.nome {
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.detalhe {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.pedir {
+  min-height: var(--cp-touch-target);
+  padding: 0 var(--cp-space-4);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  color: var(--cp-primary-text);
+  font: inherit;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pedir:active:not(:disabled) {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.pedir:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+}
+
+.pedir:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pedir:hover:not(:disabled) {
+    border-color: var(--cp-primary);
+  }
+}
+
+.enviado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-tag-text);
+  white-space: nowrap;
+}
+
+.vazio {
+  margin: 0;
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-text-soft);
+}
+
+@media (max-width: 34rem) {
+  .resultado {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .pedir,
+  .enviado {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+.erro {
+  font-size: var(--cp-step--1);
+  color: var(--cp-danger-text);
+}

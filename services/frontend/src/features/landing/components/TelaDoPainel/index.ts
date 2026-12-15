@@ -1,0 +1,1 @@
+export { TelaDoPainel } from './TelaDoPainel';

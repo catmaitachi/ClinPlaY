@@ -1,0 +1,1 @@
+export { RodapePublico } from './RodapePublico';

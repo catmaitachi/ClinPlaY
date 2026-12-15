@@ -1,0 +1,79 @@
+/* As fichas de horário (RF30): o mesmo material das fichas de perfil do cadastro
+   (superfície, borda e relevo leve; a escolhida em verde-claro com contorno), num
+   tamanho de toque de 44px. A grade se resolve sozinha pela largura. */
+.periodos {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.periodo {
+  display: grid;
+  gap: var(--cp-space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legenda {
+  padding: 0;
+  margin-bottom: var(--cp-space-3);
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.fichas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: var(--cp-space-2);
+}
+
+.ficha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cp-space-1);
+  min-height: var(--cp-touch-target);
+  padding: var(--cp-space-2) var(--cp-space-3);
+  border: 1.5px solid var(--cp-border);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-neu-xs);
+  color: var(--cp-ink);
+  font-size: var(--cp-step-0);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    border-color var(--cp-dur-base) var(--cp-ease-out),
+    background var(--cp-dur-base) var(--cp-ease-out),
+    color var(--cp-dur-base) var(--cp-ease-out);
+}
+
+.ficha[data-escolhida] {
+  border-color: var(--cp-selected-border);
+  background: var(--cp-selected-bg);
+  color: var(--cp-selected-text);
+}
+
+.check {
+  color: var(--cp-primary);
+}
+
+/* O rádio está escondido: o foco do teclado aparece na ficha. */
+.ficha:focus-within {
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ficha:not([data-escolhida]):hover {
+    border-color: var(--cp-selected-border);
+  }
+}
+
+.ficha:active:not([data-escolhida]) {
+  transform: scale(0.97);
+  transition-duration: var(--cp-dur-fast);
+}

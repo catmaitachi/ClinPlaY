@@ -1,0 +1,63 @@
+/* Dentro da janela: o painel do diálogo já é a superfície, e as células do bento
+   ficam no branco dele com o fio de sempre. */
+.painel {
+  display: grid;
+  gap: var(--cp-space-5);
+  min-width: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-2);
+}
+
+/* As contagens em cima, de ponta a ponta; o cadastro e a assinatura lado a lado
+   embaixo, porque cada ficha tem a altura das suas linhas. */
+@container bento (min-width: 30rem) {
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'numeros numeros'
+      'dados   assinatura';
+  }
+}
+
+@container bento (min-width: 46rem) {
+  .areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'numeros numeros dados'
+      'assinatura assinatura dados';
+  }
+}
+
+/* O responsável: o nome e, embaixo, o e-mail, que pode ser longo e quebra em qualquer ponto. */
+.pessoa {
+  display: grid;
+}
+
+.pessoa span {
+  overflow-wrap: anywhere;
+  font-size: var(--cp-step--1);
+  font-weight: 400;
+  color: var(--cp-text-soft);
+}
+
+.confirmacao {
+  composes: confirmacao from '../../admin.module.css';
+}
+
+.confirmacao p {
+  margin: 0;
+  max-width: none;
+  color: var(--cp-danger-text);
+}
+
+/* Sem a gestão no servidor, a frase empurra os botões para a direita em vez de ficar de fora. */
+.nota {
+  margin: 0 auto 0 0;
+  max-width: none;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}

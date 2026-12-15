@@ -1,0 +1,44 @@
+/* Poço circular: a área que RECEBE o movimento (material por função). */
+.palco {
+  position: relative;
+  width: min(100%, 20rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-inset);
+}
+
+/* A esfera: volume em degradê radial com o brilho no canto superior esquerdo,
+   de onde vem a luz em todo o sistema. Nenhuma sombra projetada, como a tecla 3D:
+   ela está dentro do poço, não flutuando sobre ele. */
+.bolha {
+  --escala: 0.42;
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    var(--cp-primary-light) 0%,
+    var(--cp-primary-bright) 26%,
+    var(--cp-primary) 60%,
+    var(--cp-primary-deep) 100%
+  );
+  transform: scale(var(--escala));
+  will-change: transform;
+}
+
+.bolha::after {
+  content: '';
+  position: absolute;
+  top: 14%;
+  left: 20%;
+  width: 26%;
+  height: 16%;
+  border-radius: 50%;
+  /* O reflexo da luz: a superfície clara do sistema, translúcida. */
+  background: var(--cp-surface);
+  filter: blur(0.25rem);
+  transform: rotate(-24deg);
+  opacity: 0.55;
+}

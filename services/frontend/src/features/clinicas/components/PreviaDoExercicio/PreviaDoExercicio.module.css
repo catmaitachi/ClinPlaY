@@ -1,0 +1,99 @@
+/* Um poço: é a área que recebe o jogo. */
+.caixa {
+  display: grid;
+  min-height: 8rem;
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}
+
+.caixa[data-rodando] {
+  min-height: 22rem;
+}
+
+.parada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-4);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.texto {
+  display: grid;
+  flex: 1;
+  min-width: 10rem;
+}
+
+.nome {
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.detalhe {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.tecla {
+  min-height: var(--cp-touch-target);
+}
+
+/* Dentro do celular: a tela é o fundo, então sem poço; parada, ela é a tela de
+   "pronto para começar", empilhada e no centro, como o paciente vê. Os degraus
+   grandes da tipografia descem ao tamanho de celular (o mínimo de cada clamp),
+   porque aqui a largura é a de um aparelho, não a da janela. */
+.caixa[data-formato='celular'] {
+  /* O aparelho é pequeno na tela do profissional: o conteúdo desce de escala
+     junto, como num celular de verdade visto de longe. `zoom` reduz também a
+     caixa, então a tela continua cheia. */
+  zoom: 0.8;
+  --cp-step-4: 1.52rem;
+  --cp-step-5: 1.78rem;
+  --cp-step-6: 2.05rem;
+  flex: 1;
+  align-content: center;
+  min-height: 0;
+  padding: var(--cp-space-6) var(--cp-space-4) var(--cp-space-4);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.caixa[data-formato='celular'][data-rodando] {
+  min-height: 0;
+  padding-top: var(--cp-space-7);
+}
+
+/* O jogador inteiro cabe na altura da tela: menos respiro entre as partes. */
+.caixa[data-formato='celular'] > section {
+  gap: var(--cp-space-4);
+}
+
+.caixa[data-formato='celular'] .parada {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.caixa[data-formato='celular'] .texto {
+  flex: none;
+  min-width: 0;
+  gap: var(--cp-space-1);
+}
+
+.caixa[data-formato='celular'] .icone {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+}

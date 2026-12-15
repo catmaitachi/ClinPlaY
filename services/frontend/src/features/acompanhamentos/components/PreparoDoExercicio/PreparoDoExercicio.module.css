@@ -1,0 +1,186 @@
+/* O voltar sobre o verde: claro, com o anel de foco de fundo escuro. */
+.faixa .voltar {
+  --cp-link-cor: var(--cp-white);
+  justify-self: start;
+  margin-inline-start: -6px;
+}
+
+.faixa .voltar:focus-visible {
+  box-shadow: var(--cp-ring-focus-dark);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  font-weight: 800;
+  color: var(--cp-white);
+  text-wrap: balance;
+}
+
+.objetivo {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-text-on-dark);
+}
+
+.quem {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  color: var(--cp-text-on-dark);
+}
+
+/* O cartão branco que cruza a onda, o mesmo do palco do minijogo: quem lê aqui
+   e quem joga depois veem a mesma peça no mesmo lugar. */
+.cartao {
+  display: grid;
+  gap: var(--cp-space-6);
+  padding: var(--cp-space-6) clamp(var(--cp-space-4), 5vw, var(--cp-space-6));
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+}
+
+/* Os passos, na ordem em que o paciente faz. Um molde só: o disco à esquerda,
+   título e conteúdo à direita, e um fio ligando um disco ao próximo. */
+.passos {
+  display: grid;
+  gap: var(--cp-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passo {
+  --disco: 2.75rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--disco) minmax(0, 1fr);
+  gap: var(--cp-space-4);
+}
+
+/* O fio desce do disco até o disco do passo seguinte (atravessa o vão da lista). */
+.passo:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--disco) + var(--cp-space-2));
+  bottom: calc(-1 * var(--cp-space-6) + var(--cp-space-2));
+  left: calc(var(--disco) / 2 - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: var(--cp-border-soft);
+}
+
+.disco {
+  display: grid;
+  place-items: center;
+  width: var(--disco);
+  height: var(--disco);
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-primary-text);
+}
+
+.passo[data-tom='aviso'] .disco {
+  background: var(--cp-warn-bg);
+  color: var(--cp-warn-text);
+}
+
+/* O título alinha ao meio do disco; o conteúdo segue embaixo dele. */
+.conteudo {
+  display: grid;
+  gap: var(--cp-space-2);
+  padding-top: calc((var(--disco) - var(--cp-step-1) * var(--cp-leading-1)) / 2);
+}
+
+.tituloDoPasso {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  letter-spacing: var(--cp-tracking-1);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.texto {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-text);
+  white-space: pre-line;
+}
+
+.passo[data-tom='aviso'] .texto {
+  color: var(--cp-warn-text);
+  font-weight: 600;
+}
+
+.detalhe {
+  margin: 0;
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  color: var(--cp-text-soft);
+}
+
+/* O ritmo: as duas metades lado a lado, cada uma na largura do seu tempo (o
+   `flex-grow` vem dos segundos). A ida em verde fundo, a volta em verde de
+   etiqueta: as duas cores do jogo, e o branco sobre o fundo passa AA. */
+.ritmo {
+  display: flex;
+  gap: var(--cp-space-1);
+  margin-top: var(--cp-space-2);
+}
+
+.metade {
+  display: grid;
+  align-content: center;
+  flex-basis: 0;
+  min-width: 5.5rem;
+  min-height: 3.75rem;
+  padding: var(--cp-space-2) var(--cp-space-3);
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  font-variant-numeric: tabular-nums;
+}
+
+.metade strong {
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.metade[data-metade='ida'] {
+  border-radius: var(--cp-radius-xl) var(--cp-radius-sm) var(--cp-radius-sm) var(--cp-radius-xl);
+  background: var(--cp-primary-deep);
+  color: var(--cp-white);
+}
+
+.metade[data-metade='volta'] {
+  border-radius: var(--cp-radius-sm) var(--cp-radius-xl) var(--cp-radius-xl) var(--cp-radius-sm);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+/* A barra fixa do pé, com a mesma flutuação virada para cima da barra do
+   paciente; a tecla fica na largura da coluna da tela. */
+.barra {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--cp-z-sticky);
+  padding: var(--cp-space-4) var(--cp-gutter) calc(var(--cp-space-5) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--cp-border-soft);
+  background: var(--cp-surface);
+  box-shadow: 0 -12px 32px -20px rgba(var(--cp-shadow-tint), 0.22);
+}
+
+.barraConteudo {
+  width: min(100%, 32rem);
+  margin-inline: auto;
+}

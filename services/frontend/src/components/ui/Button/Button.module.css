@@ -63,7 +63,8 @@
    Um reflexo diagonal cruza a tecla no hover. É a assinatura "gamificada" do
    botão principal; some inteiro em `prefers-reduced-motion` (regra global). */
 .primary::after,
-.accent::after {
+.accent::after,
+.perigo::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -94,6 +95,21 @@
      (5 + 1 ≈ 6, a espessura de repouso) é o que faz o clique parecer físico. */
   transform: translateY(5px);
   box-shadow: var(--cp-key-primary-active), var(--cp-key-gloss);
+}
+
+/* ---- Perigo: a tecla vermelha, só para confirmar o que não se desfaz
+       (finalizar um acompanhamento). Fora de uma confirmação, perigo é tinta,
+       não tecla. ---- */
+.perigo {
+  background: linear-gradient(180deg, var(--cp-danger-solid-bright) 0%, var(--cp-danger-solid) 100%);
+  color: var(--cp-white);
+  box-shadow: var(--cp-key-danger), var(--cp-key-gloss);
+  overflow: hidden;
+}
+
+.perigo:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: var(--cp-key-danger-active), var(--cp-key-gloss);
 }
 
 /* ---- Acento: a tecla dourada. Um chamado por tela — dois competem e nenhum
@@ -270,6 +286,7 @@
    espessura nenhuma. */
 .primary,
 .accent,
+.perigo,
 .neu,
 .secondary,
 .link {
@@ -320,7 +337,8 @@
   }
 
   .primary::after,
-  .accent::after {
+  .accent::after,
+  .perigo::after {
     display: none;
   }
 }
@@ -356,6 +374,17 @@
     transform: translateY(-2px);
     box-shadow: var(--cp-key-accent-hover), var(--cp-key-gloss);
     filter: brightness(1.05);
+  }
+
+  .perigo:hover:not(:disabled)::after {
+    transform: translateX(120%);
+    opacity: 1;
+  }
+
+  .perigo:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--cp-key-danger-hover), var(--cp-key-gloss);
+    filter: brightness(1.04);
   }
 
   .neu:hover:not(:disabled) {

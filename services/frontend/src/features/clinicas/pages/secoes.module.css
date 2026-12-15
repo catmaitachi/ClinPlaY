@@ -1,0 +1,202 @@
+/* O vocabulário das listas do painel (pacientes, profissionais, exercícios):
+   a barra da aba e registros flat separados por fio. A página usa
+   a largura toda do meio; quem limita a medida é o texto corrido, não a coluna. */
+.pagina {
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+/* A lista responde à própria largura: estreita, cada linha é avatar, nome (com o
+   dado secundário embaixo) e a etiqueta; larga, os dados viram colunas alinhadas
+   de linha a linha. `--colunas` é quantas colunas vêm depois do nome. */
+.tabela {
+  container: tabela / inline-size;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.registro {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-4);
+  min-height: 4.5rem;
+  padding: var(--cp-space-3) 0;
+  border-bottom: 1px solid var(--cp-border-faint);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.registro {
+  margin-inline: calc(-1 * var(--cp-space-3));
+  padding-inline: var(--cp-space-3);
+  border-radius: var(--cp-radius-sm);
+  transition: background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+a.registro:active {
+  background: var(--cp-bg-sunken);
+}
+
+a.registro:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+/* O hover é o realce que desliza de linha em linha (`useRealceDeslizante`). */
+
+.coluna {
+  display: none;
+  min-width: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.coluna strong {
+  color: var(--cp-ink);
+  font-weight: 700;
+}
+
+/* O CABEÇALHO PADRÃO das tabelas do painel (pedido do Lucas, 20/10/2026): Pacientes,
+   Profissionais, Exercícios, Pagamentos e Contratos, e a `ListaSimplificada` de
+   Acompanhamentos com os mesmos valores. Uma linha na MESMA grade dos registros,
+   para os rótulos ficarem em cima dos dados; o rótulo é pequeno, forte e quieto,
+   e um fio um tom acima do das linhas fecha o cabeçalho. Decorativo para o leitor
+   de tela (`aria-hidden`): cada dado já diz o que é. Estreita, as colunas viram
+   texto embaixo do nome, e o cabeçalho some com elas. */
+.cabecalho {
+  display: none;
+}
+
+.rotulo {
+  min-width: 0;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  white-space: nowrap;
+}
+
+.rotulo[data-direita] {
+  justify-self: end;
+  text-align: right;
+}
+
+/* O primeiro rótulo ("Paciente", "Profissional") começa no início da linha, em cima
+   da foto, e ocupa a coluna dela e a do nome (pedido do Lucas, 20/10/2026). */
+.cabecalho > .rotulo:first-child {
+  grid-column: 1 / span 2;
+}
+
+@container tabela (min-width: 46rem) {
+  .registro,
+  .cabecalho {
+    /* `--modelo` deixa uma página dar a própria grade quando uma coluna precisa caber
+       inteira. NUNCA `auto` nem `max-content`: cada linha é uma grade própria, e uma
+       coluna que mede o próprio texto muda de largura de linha para linha (o "Ativo"
+       e o "Desativado") e desalinha a tabela do cabeçalho. Mínimo fixo e `fr`. */
+    grid-template-columns: var(--modelo, 2.5rem minmax(0, 1.6fr) repeat(var(--colunas, 2), minmax(0, 1fr)));
+  }
+
+  /* Espaço confortável entre os textos das colunas: 24px. */
+  .registro {
+    column-gap: var(--cp-space-6);
+  }
+
+  .cabecalho {
+    display: grid;
+    align-items: end;
+    column-gap: var(--cp-space-6);
+    padding: 0 0 var(--cp-space-3);
+    border-bottom: 1px solid var(--cp-border-soft);
+  }
+
+  .coluna {
+    display: block;
+  }
+
+  /* Mais específica que `.chips` (declarada depois): o que é só do estreito some no largo. */
+  .soEstreita,
+  .registro > .soEstreita {
+    display: none;
+  }
+
+  .chips {
+    justify-content: flex-end;
+  }
+}
+
+/* Iniciais (ou ícone) da pessoa ou do exercício na linha. */
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+}
+
+.avatar[data-inativo] {
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text-soft);
+}
+
+.principal {
+  display: grid;
+  min-width: 0;
+  color: var(--cp-ink);
+  font-weight: 600;
+}
+
+.principal strong {
+  font-weight: 700;
+}
+
+.secundario {
+  font-size: var(--cp-step--1);
+  font-weight: 400;
+  color: var(--cp-text-soft);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--cp-space-1);
+}
+
+.chip {
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chip[data-tom='ok'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+/* Quem ainda não tem conta (CLI-L1): o dourado de aviso, sem alarme. */
+.chip[data-tom='espera'] {
+  background: var(--cp-warn-bg);
+  color: var(--cp-warn-text);
+}
+
+.vazio {
+  margin: 0;
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-text-soft);
+}
+

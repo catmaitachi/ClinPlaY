@@ -1,0 +1,1 @@
+export { AdesaoCurta } from './AdesaoCurta';

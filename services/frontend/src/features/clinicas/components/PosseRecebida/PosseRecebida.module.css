@@ -1,0 +1,43 @@
+/* Flat: é aviso para ler, e quem age são os dois botões (tabela "papel do elemento"). */
+.pedido {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--cp-space-3) var(--cp-space-4);
+  align-items: start;
+  margin-bottom: var(--cp-space-5);
+  padding: var(--cp-space-4) var(--cp-space-5);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-surface);
+}
+
+.icone {
+  color: var(--cp-primary-text);
+}
+
+.texto {
+  display: grid;
+  gap: var(--cp-space-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-0);
+  color: var(--cp-navy);
+}
+
+.detalhe {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-muted);
+}
+
+.acoes {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--cp-space-4);
+}

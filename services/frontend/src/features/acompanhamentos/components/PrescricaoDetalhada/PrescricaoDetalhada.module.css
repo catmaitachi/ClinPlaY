@@ -1,0 +1,239 @@
+/* Um exercício do acompanhamento, sozinho no carrossel: flat e com respiro. Ele
+   responde à própria largura: largo, o gráfico à esquerda e os dados à direita. */
+.cartao {
+  container: prescricao / inline-size;
+  display: grid;
+  gap: var(--cp-space-7);
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-2) var(--cp-space-4);
+}
+
+.nome {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chip[data-tom='livre'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.chip[data-tom='bom'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.chip[data-tom='atencao'] {
+  background: var(--cp-warn-bg);
+  color: var(--cp-warn-text);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-3);
+}
+
+/* O exercício: a cabeça e, embaixo, o gráfico e a tabela. Sem moldura própria,
+   porque ele mora na célula "Exercícios" do bento (caixa dentro de caixa pesa). */
+.quadro {
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+/* Estreito, o gráfico em cima e a tabela embaixo. */
+.corpo {
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+.dados {
+  min-width: 0;
+}
+
+
+/* Largo: o gráfico à esquerda e a tabela à direita, separados por um fio, como
+   a barra e a adesão no quadro de cima. */
+@container prescricao (min-width: 44rem) {
+  .corpo {
+    /* A tabela nunca fica mais estreita que o conteúdo dela (rótulos numa linha). */
+    grid-template-columns: minmax(0, 1.2fr) minmax(min-content, 1fr);
+    align-items: stretch;
+  }
+
+  .dados {
+    padding-left: var(--cp-space-6);
+    border-left: 1px solid var(--cp-border-soft);
+  }
+}
+
+/* A tabela ao lado do gráfico: sem moldura nem faixa, só um fio entre as
+   linhas; cada parte abre com o nome dela em rótulo, como "Até a consulta".
+   Rótulo à esquerda, valor à direita. */
+.tabela {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela th,
+.tabela td {
+  padding: var(--cp-space-3) 0;
+  border-top: 1px solid var(--cp-border-soft);
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* O rótulo na largura dele, numa linha; o valor fica com o resto. */
+.tabela th[scope='row'] {
+  width: 1%;
+  padding-right: var(--cp-space-6);
+  white-space: nowrap;
+  font-weight: 400;
+  color: var(--cp-text-soft);
+}
+
+.tabela td {
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.tabela td.texto {
+  font-weight: 600;
+}
+
+/* O ícone da posição na cor da marca, como os ícones de título, e o nome ao lado. */
+.posicao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+.posicao > span {
+  color: var(--cp-primary-text);
+}
+
+.grupo th {
+  padding: 0 0 var(--cp-space-2);
+  border-top: none;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+/* A receita e, embaixo, o que veio de casa: uma tabela só (a coluna dos valores
+   é uma), e o que separa as duas partes é o respiro (22/10/2026). */
+.tabela tbody + tbody .grupo th {
+  padding-top: var(--cp-space-7);
+}
+
+.dados .abrir {
+  justify-self: start;
+  border-top: 1px solid var(--cp-border-soft);
+  width: 100%;
+}
+
+.seta {
+  margin-left: auto;
+}
+
+/* O botão das execuções deste exercício (abrem em janela), no pé de "Em casa". */
+.abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  min-height: var(--cp-touch-target);
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  cursor: pointer;
+}
+
+.quantas {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+/* Quantas execuções novas: no botão, para o olho achar antes de abrir. */
+.novas {
+  margin-left: var(--cp-space-1);
+  padding: 0 var(--cp-space-2);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-weight: 800;
+}
+
+
+
+.abrir:focus-visible {
+  outline: none;
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .abrir:hover {
+    color: var(--cp-ink);
+  }
+}
+
+/* O gráfico enche a altura que recebe. */
+.grafico {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-3);
+  min-height: 12rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.grafico > :last-child {
+  flex: 1;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-2) var(--cp-space-3);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.esperando {
+  min-height: 9rem;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+}

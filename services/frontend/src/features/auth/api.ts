@@ -33,6 +33,15 @@ export type DadosPerfil = {
   registro?: string;
   especialidade?: string;
   conselhoId?: string;
+  /** RNF13: com ou sem máscara; o servidor guarda só os dígitos. */
+  cpf?: string;
+  /**
+   * A pessoa marcou que leu e aceita o Termo de Consentimento para dados de saúde
+   * (RNF09). Sem isso o servidor recusa o cadastro; com isso ele registra o aceite
+   * com data, IP e navegador (RN14) — por isso o campo é obrigatório no tipo: um
+   * chamador sem ele criaria um cadastro que o backend devolve com 400.
+   */
+  aceiteDocumentos: boolean;
 };
 
 /**
@@ -167,17 +176,25 @@ export function dadosPerfilDoMetadata(metadata: Record<string, unknown>): DadosP
   const nome = texto(metadata.nome);
   const telefone = texto(metadata.telefone);
   const nascimento = texto(metadata.nascimento);
+  /* Sem o aceite no metadata (cadastros antigos, OAuth), o provisionamento automático
+     não roda: a pessoa cai em `/completar-perfil`, que tem a caixa do termo. */
+  const aceiteDocumentos = metadata.aceiteDocumentos === true;
 
-  if (!tipo || !PAPEIS.includes(tipo) || !nome || !telefone || !nascimento) return null;
+  if (!tipo || !PAPEIS.includes(tipo) || !nome || !telefone || !nascimento || !aceiteDocumentos) {
+    return null;
+  }
 
   if (tipo !== 'FISIOTERAPEUTA') {
-    return { tipo, nome, telefone, nascimento, avatar: texto(metadata.avatar) };
+    return { tipo, nome, telefone, nascimento, avatar: texto(metadata.avatar), aceiteDocumentos };
   }
 
   const registro = texto(metadata.registro);
   const especialidade = texto(metadata.especialidade);
   const conselhoId = texto(metadata.conselhoId);
-  if (!registro || !especialidade || !conselhoId) return null;
+  /* Cadastro feito antes de o CPF ser pedido (RNF13) não o tem: devolver `null` leva a
+     pessoa ao completar perfil, que pede o número, em vez de um POST que o servidor recusa. */
+  const cpf = texto(metadata.cpf);
+  if (!registro || !especialidade || !conselhoId || !cpf) return null;
 
   return {
     tipo,
@@ -188,14 +205,17 @@ export function dadosPerfilDoMetadata(metadata: Record<string, unknown>): DadosP
     registro,
     especialidade,
     conselhoId,
+    cpf,
+    aceiteDocumentos,
   };
 }
 
-/** Registro profissional do fisioterapeuta. Os três andam juntos: ver o campo abaixo. */
+/** Registro profissional do fisioterapeuta e o CPF (RNF13). Os quatro andam juntos: ver o campo abaixo. */
 export type DadosProfissionaisRequest = {
   registro: string;
   especialidade: string;
   conselhoId: string;
+  cpf: string;
 };
 
 export type AtualizarPerfilRequest = {

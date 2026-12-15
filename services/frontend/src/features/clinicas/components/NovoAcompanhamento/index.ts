@@ -1,0 +1,1 @@
+export { NovoAcompanhamento } from './NovoAcompanhamento';

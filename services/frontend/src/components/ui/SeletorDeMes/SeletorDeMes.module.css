@@ -1,0 +1,74 @@
+/* O mês e o "Hoje" lado a lado. Esticado (a pilha do console no celular), as setas
+   vão para as pontas do espaço do mês e o nome fica no meio. */
+.seletor {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-width: 0;
+}
+
+.mes {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-1);
+}
+
+/* Largura fixa para as setas não andarem quando o mês muda de "Maio" para
+   "Setembro". `max-width: none`: é um `p` (ou `h2`), e o global limita parágrafo. */
+.nome {
+  /* "Novembro de 2026", o mais longo, mede 9rem. */
+  min-width: 9.5rem;
+  max-width: none;
+  margin: 0;
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step-1);
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--cp-ink);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* A forma curta é do console encolhido (`BarraDaAba`), que a mostra. */
+.nome [data-curto] {
+  display: none;
+}
+
+/* Setas sem caixa que ganham contorno no hover: são de passar, não de decidir. */
+.seta {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--cp-touch-target);
+  height: var(--cp-touch-target);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--cp-radius-pill);
+  background: none;
+  color: var(--cp-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.seta:active:not(:disabled) {
+  background: var(--cp-bg-sunken);
+}
+
+.seta:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.seta:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .seta:hover:not(:disabled) {
+    border-color: var(--cp-primary);
+    color: var(--cp-ink);
+  }
+}

@@ -1,0 +1,52 @@
+/**
+ * O campo numérico é o campo de texto do sistema (`fieldStyles`) com a unidade dentro
+ * dele, em tom de apoio. O número fica com algarismos tabulares e alinhado à direita
+ * quando há prefixo (dinheiro lê da direita: os centavos alinham entre campos vizinhos).
+ */
+.controle {
+  position: relative;
+}
+
+.prefixo,
+.sufixo {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--cp-text-soft);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.prefixo {
+  left: var(--cp-space-4);
+}
+
+.sufixo {
+  right: var(--cp-space-4);
+}
+
+.controle input {
+  font-variant-numeric: tabular-nums;
+}
+
+.controle input[data-prefixo] {
+  padding-left: calc(var(--cp-space-4) + var(--prefixo));
+  text-align: right;
+}
+
+.controle input[data-sufixo] {
+  padding-right: calc(var(--cp-space-4) + var(--sufixo));
+}
+
+.controle input[aria-invalid] {
+  border-color: var(--cp-danger-border);
+}
+
+.erro {
+  margin: var(--cp-space-2) 0 0;
+  color: var(--cp-danger-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  line-height: var(--cp-leading--1);
+}

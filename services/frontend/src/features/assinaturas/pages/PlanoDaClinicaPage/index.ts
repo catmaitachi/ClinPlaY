@@ -1,0 +1,1 @@
+export { PlanoDaClinicaPage } from './PlanoDaClinicaPage';

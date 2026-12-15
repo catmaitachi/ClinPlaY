@@ -1,0 +1,23 @@
+/* As áreas do bento do contracheque. Largo: os lançamentos à esquerda, com o
+   líquido em destaque e o resumo ao lado; os descontos legais de ponta a ponta,
+   porque cada imposto traz a conta dele numa linha comprida. */
+@container bento (min-width: 30rem) {
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'liquido   resumo'
+      'proventos proventos'
+      'descontos descontos'
+      'legais    legais';
+  }
+}
+
+@container bento (min-width: 46rem) {
+  .areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'proventos proventos liquido'
+      'descontos descontos resumo'
+      'legais    legais    legais';
+  }
+}

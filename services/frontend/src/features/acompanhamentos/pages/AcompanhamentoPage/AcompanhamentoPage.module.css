@@ -1,0 +1,264 @@
+.pagina {
+  display: grid;
+  gap: var(--cp-space-6);
+  max-width: 52rem;
+}
+
+/* No painel do profissional o tratamento usa a largura do meio: gráficos e
+   exercícios se arrumam em colunas. A paciente lê numa coluna só. */
+.pagina[data-profissional] {
+  max-width: none;
+}
+
+.voltar {
+  justify-self: start;
+}
+
+/* ---- A vista da paciente (22/10/2026): a faixa verde no topo e, cruzando a
+   onda, as células em pilha. Os blocos se separam por `--cp-space-7`, o vão
+   que a faixa desconta para o primeiro deles subir. ---- */
+.pagina[data-paciente] {
+  gap: var(--cp-space-7);
+  max-width: none;
+}
+
+.faixa .voltar {
+  --cp-link-cor: var(--cp-white);
+  margin-inline-start: -6px;
+}
+
+.faixa .voltar:focus-visible {
+  box-shadow: var(--cp-ring-focus-dark);
+}
+
+.tituloClaro {
+  margin: 0;
+  font-size: var(--cp-step-4);
+  line-height: var(--cp-leading-4);
+  letter-spacing: var(--cp-tracking-4);
+  font-weight: 800;
+  color: var(--cp-white);
+  text-wrap: balance;
+}
+
+.situacaoClara {
+  justify-self: start;
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-white);
+}
+
+.quemClaro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-2) var(--cp-space-5);
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-text-on-dark);
+}
+
+.quemClaro > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+.corpo {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.quem,
+.detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-2) var(--cp-space-5);
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+.quem > span,
+.detalhes > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+.quem > span > span,
+.detalhes > span > span {
+  color: var(--cp-primary-text);
+}
+
+/* O link da ficha do paciente: texto sublinhado, como as ações das fichas, com o alvo de 44px. */
+.ficha {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cp-touch-target);
+  margin-block: calc((var(--cp-touch-target) - 1.5em) / -2);
+  color: var(--cp-primary-text);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ficha:focus-visible {
+  outline: none;
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}
+
+.prescricoes {
+  display: grid;
+  gap: var(--cp-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Exercício bloqueado é flat (só se lê); liberado é relevo e leva à execução.
+   Grandes, com letra de um degrau acima: a lista é da paciente. */
+.prescricao {
+  position: relative;
+  display: grid;
+  gap: var(--cp-space-3);
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  border: 1px solid var(--cp-border-soft);
+  color: inherit;
+  text-decoration: none;
+}
+
+.prescricao[data-clicavel] {
+  padding-right: calc(var(--cp-space-5) + 1.5rem);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  transition: transform var(--cp-dur-fast) var(--cp-ease-out), box-shadow var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .prescricao[data-clicavel]:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--cp-neu-sm);
+  }
+}
+
+.prescricao[data-clicavel]:active {
+  transform: none;
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.prescricao[data-clicavel]:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+}
+
+.seta {
+  position: absolute;
+  top: 50%;
+  right: var(--cp-space-4);
+  color: var(--cp-text-soft);
+  transform: translateY(-50%);
+}
+
+.prescricaoCabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--cp-space-2) var(--cp-space-3);
+}
+
+/* O nome pede ao menos 10rem antes de dividir a linha com o estado: espremido, ele
+   quebrava palavra por palavra ("Ponte / de / glúteo"); assim o estado desce. */
+.prescricaoNome {
+  flex: 1 1 10rem;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.detalhes {
+  font-size: var(--cp-step-0);
+}
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  flex: none;
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.estado[data-tom='livre'],
+.estado[data-tom='atencao'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+/* Último dia é urgência, não recompensa: neutro, com o relógio. */
+.estado[data-tom='ultimo'] {
+  background: var(--cp-bg-sunken);
+  color: var(--cp-ink);
+}
+
+.estado[data-tom='bloqueado'] {
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text-soft);
+}
+
+.esqueleto {
+  min-height: 20rem;
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-inset);
+}
+
+/* As áreas do bento do profissional: a consulta e a adesão lado a lado e os
+   exercícios de ponta a ponta; com preço, o pagamento abre a página. Até 46rem,
+   uma coluna. A paciente não leva áreas: as células dela ficam em pilha. */
+@container bento (min-width: 30rem) {
+  .areas,
+  .areasComPagamento {
+    grid-template-areas:
+      'pagamento'
+      'consulta'
+      'adesao'
+      'exercicios';
+  }
+
+  .areas {
+    grid-template-areas:
+      'consulta'
+      'adesao'
+      'exercicios';
+  }
+}
+
+@container bento (min-width: 46rem) {
+  .areas,
+  .areasComPagamento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .areas {
+    grid-template-areas:
+      'consulta   adesao'
+      'exercicios exercicios';
+  }
+
+  .areasComPagamento {
+    grid-template-areas:
+      'pagamento  pagamento'
+      'consulta   adesao'
+      'exercicios exercicios';
+  }
+}

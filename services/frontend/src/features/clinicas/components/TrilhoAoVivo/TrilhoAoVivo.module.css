@@ -1,0 +1,323 @@
+/* Discreto: sem caixa, no fundo da página, as seções separadas por respiro e um
+   fio. Texto um passo menor, sem cartões. */
+.trilho {
+  display: grid;
+  align-content: start;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+}
+
+.esqueleto {
+  height: 16rem;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+}
+
+.secao + .secao {
+  margin-top: var(--cp-space-4);
+  padding-top: var(--cp-space-4);
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+.titulo {
+  margin: 0;
+  font: inherit;
+}
+
+/* O título inteiro é o botão que recolhe: alvo grande, seta que gira. */
+.alternar {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  width: 100%;
+  min-height: var(--cp-touch-target);
+  padding: var(--cp-space-2);
+  border: none;
+  border-radius: var(--cp-radius-md);
+  background: none;
+  color: var(--cp-ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.alternar:focus-visible {
+  outline: none;
+  box-shadow: inset var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .alternar:hover .seta {
+    color: var(--cp-ink);
+  }
+}
+
+.rotulo {
+  flex: 1;
+}
+
+.iconeTitulo {
+  color: var(--cp-primary-text);
+}
+
+.numero {
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-text-soft);
+}
+
+.seta {
+  color: var(--cp-text-muted);
+  transition: transform var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.alternar[aria-expanded='false'] .seta {
+  transform: rotate(-90deg);
+}
+
+.corpo {
+  padding: var(--cp-space-1) var(--cp-space-2) var(--cp-space-2);
+}
+
+.corpo[hidden] {
+  display: none;
+}
+
+/* O pulso do "ao vivo": um ponto que respira. Parado com menos movimento. */
+.pulso {
+  position: relative;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-inline: 0.25rem 0.3rem;
+  border-radius: 50%;
+  background: var(--cp-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulso::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--cp-primary);
+    animation: pulsar 2.4s var(--cp-ease-out) infinite;
+  }
+}
+
+@keyframes pulsar {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.lista {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* O dia como rótulo do grupo: dito uma vez, em vez de em cada linha. */
+.dias {
+  display: grid;
+  gap: var(--cp-space-5);
+  padding-top: var(--cp-space-3);
+}
+
+.dia {
+  margin: 0 0 var(--cp-space-2);
+  font: inherit;
+  font-size: var(--cp-step--2);
+  font-weight: 800;
+  letter-spacing: var(--cp-tracking-caps);
+  text-transform: uppercase;
+  color: var(--cp-text-muted);
+}
+
+.vazio {
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+.quem {
+  display: grid;
+  min-width: 0;
+}
+
+.nome {
+  overflow: hidden;
+  color: var(--cp-ink);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detalhe {
+  overflow: hidden;
+  color: var(--cp-text-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Linhas que levam ao tratamento ---- */
+
+.evento,
+.consulta {
+  display: grid;
+  align-items: baseline;
+  gap: 0 var(--cp-space-3);
+  padding: var(--cp-space-2);
+  margin-inline: calc(-1 * var(--cp-space-2));
+  border-radius: var(--cp-radius-sm);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+/* No ritmo dos pedidos: quem (e o detalhe embaixo) à esquerda; à direita, a
+   nota em pontos ou a hora da consulta. */
+.evento,
+.consulta {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.evento:active,
+.consulta:active {
+  background: var(--cp-bg-sunken);
+}
+
+.evento:focus-visible,
+.consulta:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+/* O hover é o realce que desliza de linha em linha (`useRealceDeslizante`). */
+
+.hora {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+  white-space: nowrap;
+}
+
+/* O que acabou de chegar acende e esfria. Sem animação, fica só o fundo. */
+[data-novo] > .evento,
+.pedido[data-novo] {
+  background: var(--cp-tag-bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-novo] > .evento,
+  .pedido[data-novo] {
+    animation: chegou 3.2s var(--cp-ease-out) forwards;
+  }
+}
+
+@keyframes chegou {
+  0% {
+    background: var(--cp-tag-bg);
+    transform: translateY(-4px);
+  }
+
+  15% {
+    transform: none;
+  }
+
+  100% {
+    background: transparent;
+  }
+}
+
+/* ---- Pedidos: nome à esquerda, aprovar e recusar em ícone à direita ---- */
+
+.pedido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cp-space-1) var(--cp-space-3);
+  padding: var(--cp-space-2);
+  margin-inline: calc(-1 * var(--cp-space-2));
+  border-radius: var(--cp-radius-sm);
+}
+
+.respostas {
+  display: flex;
+  gap: var(--cp-space-2);
+}
+
+.aprovar,
+.recusar {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border-radius: 50%;
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+}
+
+/* O alvo de 44px sem engordar a linha. */
+.aprovar::after,
+.recusar::after {
+  content: '';
+  position: absolute;
+  inset: -0.2rem;
+}
+
+/* Aprovar é peça que se manipula: relevo discreto. Recusar é flat, menor peso. */
+.aprovar {
+  border: 1px solid var(--cp-border-soft);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  color: var(--cp-primary-text);
+}
+
+.aprovar:active:not(:disabled) {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.recusar {
+  border: 1px solid transparent;
+  background: none;
+  color: var(--cp-text-soft);
+}
+
+.aprovar:focus-visible,
+.recusar:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+.aprovar:disabled,
+.recusar:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .aprovar:hover:not(:disabled) {
+    border-color: var(--cp-primary);
+  }
+
+  .recusar:hover:not(:disabled) {
+    border-color: var(--cp-border-soft);
+    color: var(--cp-danger-text);
+  }
+}
+
+.erro {
+  grid-column: 1 / -1;
+  color: var(--cp-danger-text);
+}
+

@@ -1,0 +1,24 @@
+.pagina {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.esqueleto {
+  height: 28rem;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+}
+
+.doDia {
+  display: grid;
+  gap: var(--cp-space-3);
+  padding-top: var(--cp-space-2);
+}
+
+
+.esperandoDia {
+  height: 12rem;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+}

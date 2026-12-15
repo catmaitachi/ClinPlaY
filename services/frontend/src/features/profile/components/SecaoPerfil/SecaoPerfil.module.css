@@ -1,255 +1,73 @@
 /**
- * Seção do perfil: RÓTULO à esquerda, conteúdo à direita.
+ * Uma seção do perfil é um cartão branco sobre o fundo médio do app (22/10/2026),
+ * como os quadros de leitura do painel e os cartões das telas do paciente. O
+ * primeiro cartão sobe sobre a onda da faixa verde do topo.
  *
- * É o padrão de página de conta que os produtos bons convergiram para usar, e a
- * razão é de leitura, não de moda: a coluna da esquerda vira um índice vertical
- * que o olho percorre de cima a baixo para achar o assunto, sem ler nenhum
- * campo. Numa lista empilhada, achar "onde troco meu telefone" exige varrer o
- * conteúdo inteiro; aqui exige varrer cinco palavras.
- *
- * O ganho de sobra é geométrico: a versão anterior era uma coluna estreita
- * centrada numa página larga, com metade da tela vazia dos dois lados. O índice
- * ocupa esse espaço com informação em vez de com nada.
- *
- * A AÇÃO da seção mora no índice, junto do assunto a que ela pertence, e não
- * flutuando no canto do conteúdo: proximidade é o que diz a que ela se aplica.
+ * O conteúdo das seções foi desenhado para fundo branco (botão `secondary`, fio
+ * claro entre linhas), e continua valendo: só a caixa em volta mudou.
  */
 .secao {
   display: grid;
-  /* Empilhado, este `gap` é a distância entre o CABEÇALHO da seção e o conteúdo
-     dela, e o mínimo de 1rem colava um no outro: o título ficava mais perto do
-     primeiro dado do que da própria listra. Em duas colunas ele volta a ser o vão
-     horizontal entre índice e conteúdo, e aí 3rem é o teto certo. */
-  gap: clamp(2rem, 3vw, 3rem);
-  /* Como variável porque o fio de ligação do desktop precisa do MESMO número para
-     saber a que distância está o ícone da seção seguinte. Duas cópias divergem na
-     primeira vez que alguém ajusta o respiro. */
-  --secao-py: clamp(2.75rem, 4vw, 3.5rem);
-  padding-block: var(--secao-py);
-  position: relative;
+  gap: var(--cp-space-5);
+  padding: var(--cp-space-5) clamp(var(--cp-space-5), 4vw, var(--cp-space-7));
+  border: 1px solid var(--cp-border-faint);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-card);
 }
 
-/* A PRIMEIRA seção encosta na identidade: o nome e os dados são o mesmo assunto,
-   e somar o respiro da identidade ao desta abria um vão que fazia os dois lerem
-   como telas separadas. Da segunda em diante o respiro é o que separa assuntos
-   de verdade, e fica. */
-.secao:first-child {
-  padding-top: clamp(1rem, 2vw, 1.5rem);
+/* A zona de risco: o cartão inteiro é a moldura vermelha. Um véu muito claro, não
+   o `--cp-danger-bg` cheio: a caixa precisa avisar, não alarmar. */
+.secao[data-tom='perigo'] {
+  border-color: var(--cp-danger-border);
+  background: color-mix(in srgb, var(--cp-danger-bg) 45%, var(--cp-surface));
 }
 
-/* Fio só ENTRE seções: acima da primeira ele a separaria da identidade, que é o
-   cabeçalho dela, e abaixo da última fecharia uma caixa que não existe.
-   No desktop ele SAI (ver o `@container` adiante): lá quem liga uma seção à
-   outra é o fio vertical do índice, e os dois juntos formariam uma cruz em cada
-   divisa. */
-.secao + .secao {
-  border-top: 1px solid var(--cp-border-faint);
-}
-
-/**
- * ---- Mobile: ícone À ESQUERDA do texto ----
- *
- * Empilhado, o índice deixa de ser índice e vira o cabeçalho da seção logo
- * abaixo. Tentar centralizá-lo não funcionou: o conteúdo que vem em seguida é
- * alinhado à esquerda (campo, rótulo, valor), e um cabeçalho centrado sobre
- * conteúdo à esquerda faz cada seção parecer torta.
- *
- * Com o ícone ao lado, o cabeçalho começa na mesma margem do conteúdo e o ícone
- * fica sendo o que marca o começo de cada bloco na rolagem — o mesmo trabalho
- * que ele faz na coluna do desktop, deitado.
- *
- * A grade coloca ícone e título na primeira linha e a descrição embaixo do
- * título, alinhada com ele e não com o ícone.
- */
-.indice {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+/* Ícone, título e ação numa linha; a ação desce quando falta largura. */
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  column-gap: var(--cp-space-3);
-  row-gap: var(--cp-space-2);
+  gap: var(--cp-space-3) var(--cp-space-4);
 }
 
-.indice > .icone {
-  grid-column: 1;
-  grid-row: 1;
+/* O ícone do assunto num disco em verde de etiqueta, como as partes do painel. */
+.icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-primary-text);
 }
 
-.indice > .listra {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-.indice > .titulo {
-  grid-column: 3;
-  grid-row: 1;
-}
-
-/* A ação ocupa a linha inteira, abaixo do cabeçalho. */
-.indice > :last-child:not(.icone):not(.listra):not(.titulo) {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  justify-self: start;
-  margin-top: var(--cp-space-1);
-}
-
-/**
- * A divisória da seção, de pé, entre o ícone e o nome.
- *
- * Ela é o que ancora o cabeçalho no bloco a que pertence agora que há respiro dos
- * dois lados dele. Em degradê, mais forte em cima: um fio de opacidade única lê
- * como borda esquecida, e um que desvanece lê como marca proposital.
- *
- * Só no mobile. Na coluna do desktop o índice já está separado do conteúdo pelo
- * vão horizontal, e mais um traço vertical ali seria uma segunda divisória
- * dizendo a mesma coisa.
- */
-.listra {
-  width: 2px;
-  height: 1.5rem;
-  border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    var(--cp-primary) 0%,
-    color-mix(in srgb, var(--cp-primary) 25%, transparent) 100%
-  );
+.secao[data-tom='perigo'] .icone {
+  background: var(--cp-danger-bg);
+  color: var(--cp-danger-text);
 }
 
 .titulo {
+  flex: 1 1 10rem;
   margin: 0;
-  font-size: var(--cp-step-1);
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
   font-weight: 800;
-  line-height: var(--cp-leading-1);
-  letter-spacing: var(--cp-tracking-1);
   color: var(--cp-ink);
 }
 
-/**
- * A AÇÃO da seção, no índice e não flutuando no canto do conteúdo: proximidade é
- * o que diz a que ela se aplica.
- *
- * O recuo desconta os 6px que a tecla 3D reserva embaixo para a espessura — ela
- * mora fora da caixa do botão, e sem o desconto a ação fica visivelmente mais
- * longe do título do que as outras linhas do índice estão entre si, num índice
- * em que todo o resto respira igual.
- */
+/* A ação da seção, à direita do título; a espessura da tecla vive fora da caixa,
+   e a margem de baixo a desconta para o centro da face ficar na linha do título. */
 .acao {
-  margin-top: calc(var(--cp-space-2) - 6px);
+  margin-left: auto;
 }
 
 .conteudo {
   min-width: 0;
   /* Contêiner de consulta para o conteúdo das seções: a zona de risco decide o
-     arranjo das ações pela largura DESTA coluna, não da janela. */
+     arranjo das ações pela largura DESTA caixa, não da janela. */
   container-type: inline-size;
-}
-
-/**
- * Duas colunas só quando as duas cabem. `@container`, e não media query, porque
- * o que decide é a largura da COLUNA do perfil: o mesmo componente precisa
- * funcionar se um dia esta página ganhar uma barra lateral.
- *
- * 17rem é a medida do índice: cabe "Registro profissional" em uma linha e a
- * descrição em duas, sem virar uma faixa de texto picotado.
- */
-@container (min-width: 52rem) {
-  .secao {
-    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-  }
-
-  .secao + .secao {
-    border-top: none;
-  }
-
-  /* O cabeçalho é o MESMO dos dois lados: ícone e título deitados. Ele já era
-     assim no mobile, e empilhá-lo aqui só porque há espaço criaria duas
-     gramáticas para a mesma peça. */
-  .indice {
-    align-content: start;
-    /* O fio se mede a partir DAQUI, e não do `.secao`. Ancorado na seção, as duas
-       pontas dele eram calculadas contra o `padding-block`, e o resultado é que
-       ele atravessava os círculos: começava dentro do ícone desta seção e
-       terminava embaixo do ícone da próxima. Pior, `.secao:first-child` tem
-       padding-top próprio, então a primeira ponta errava por outro tanto.
-
-       O `.indice` é item de grade e por isso vai do topo ao fim do conteúdo da
-       seção; o ícone é a primeira linha dele, então `top` conta a partir do topo
-       do ícone e nenhum padding entra na conta. */
-    position: relative;
-  }
-
-  /* A listra dá lugar ao fio de ligação: as duas dizem "aqui começa uma seção", e
-     duas marcas para a mesma frase é uma a mais. */
-  .listra {
-    display: none;
-  }
-
-  /**
-   * ---- O fio de ligação ----
-   *
-   * Desce do ícone e vai até o ícone da seção SEGUINTE, atravessando o respiro
-   * entre as duas. É ele que transforma uma pilha de blocos numa coluna: o olho
-   * passa a ter por onde descer, e cada ícone vira uma parada, não uma peça solta
-   * flutuando ao lado de um texto.
-   *
-   * Ele nasce do `.indice`, que é item de grade e por isso é esticado até o fim
-   * da seção sem precisar de altura declarada.
-   *
-   * As duas pontas param a `--fio-folga` do círculo, e NÃO encostam nele: um fio
-   * que morre rente à borda de um disco parece continuar por dentro dele, e a
-   * folga é o que separa "ligação entre paradas" de "risco que atravessa".
-   *
-   * - Em cima: 2.5rem do ícone mais a folga, contados do topo do `.indice`, que é
-   *   o topo do próprio ícone.
-   * - Embaixo: o `.indice` termina no fim do conteúdo da seção, e daí até o ícone
-   *   da próxima vão dois respiros (o de baixo desta seção e o de cima da
-   *   próxima). Descontar a folga desses dois é o que faz o fio parar ANTES do
-   *   círculo seguinte, e é por isso que `--secao-py` é variável e não um número
-   *   repetido: uma cópia divergente e o fio passa a furar o ícone de novo.
-   *
-   * Em degradê nas duas pontas, e não em cor chapada: um fio de opacidade única
-   * entre dois ícones lê como borda de tabela. Desvanecendo, lê como ligação.
-   */
-  .indice::after {
-    content: '';
-    position: absolute;
-    --fio-folga: 0.5rem;
-    /* Centro do ícone: metade dos 2.5rem dele, menos meia espessura. */
-    left: calc(1.25rem - 1px);
-    top: calc(2.5rem + var(--fio-folga));
-    bottom: calc(var(--fio-folga) - 2 * var(--secao-py));
-    width: 2px;
-    border-radius: 999px;
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--cp-primary) 30%, transparent) 0%,
-      var(--cp-border-faint) 22%,
-      var(--cp-border-faint) 78%,
-      color-mix(in srgb, var(--cp-primary) 30%, transparent) 100%
-    );
-  }
-
-  /* Da última seção não sai fio: ele apontaria para uma parada que não existe. */
-  .secao:last-child .indice::after {
-    display: none;
-  }
-}
-
-/**
- * O ícone do assunto, acima do título e maior que a linha de texto.
- *
- * Ele fica num poço arredondado, não solto: no índice a coluna é estreita e um
- * traço fino de 28px perdido no branco lê como sujeira. A caixa lhe dá peso e
- * ancora a varredura vertical, que é o trabalho que o índice faz.
- */
-.icone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--cp-radius-lg);
-  background: var(--cp-bg-sunken);
-  box-shadow: var(--cp-neu-inset);
-  color: var(--cp-primary);
 }

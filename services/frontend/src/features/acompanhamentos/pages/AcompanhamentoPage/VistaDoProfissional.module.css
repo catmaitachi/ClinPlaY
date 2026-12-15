@@ -1,0 +1,37 @@
+/* As células do profissional: a consulta, que dá a altura toda à barra para ela
+   descer à base, e a adesão em linha baixa, com o rótulo no mesmo tom do "Até a
+   consulta" ao lado. */
+.consulta {
+  display: grid;
+  height: 100%;
+}
+
+.adesao {
+  display: grid;
+  align-content: start;
+  gap: var(--cp-space-3);
+  margin: 0;
+  min-width: 0;
+}
+
+.rotulo {
+  margin: 0;
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.esperando {
+  min-height: 9rem;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+}
+
+.contagem {
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step-0);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  font-variant-numeric: tabular-nums;
+}

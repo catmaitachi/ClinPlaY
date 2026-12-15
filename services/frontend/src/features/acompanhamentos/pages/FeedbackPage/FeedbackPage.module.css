@@ -1,0 +1,190 @@
+/* Tela de foco, como a execução: a faixa verde com a pergunta e o formulário num
+   cartão que cruza a onda. O `clip` corta o que a faixa passaria da barra de rolagem. */
+.pagina {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-height: 100dvh;
+  padding: 0 var(--cp-gutter) var(--cp-space-10);
+  background: var(--cp-bg);
+  overflow-x: clip;
+}
+
+/* Os blocos se separam por `--cp-space-7`, o vão que a faixa desconta para o
+   cartão subir. */
+.coluna {
+  display: grid;
+  gap: var(--cp-space-7);
+  width: min(100%, 32rem);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-5);
+  line-height: var(--cp-leading-5);
+  letter-spacing: var(--cp-tracking-5);
+  font-weight: 800;
+  color: var(--cp-white);
+}
+
+.exercicio {
+  margin: 0;
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  color: var(--cp-text-on-dark);
+}
+
+.cartao {
+  display: grid;
+  gap: var(--cp-space-6);
+  /* Laterais curtas no celular: são elas que deixam as seis casas da escala
+     passarem dos 44px. */
+  padding: var(--cp-space-6) clamp(var(--cp-space-4), 4vw, var(--cp-space-6));
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+}
+
+/* O porquê de responder: flat, em verde de etiqueta, com a lâmpada. Só se lê. */
+.porque {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cp-space-3);
+  margin: 0;
+  padding: var(--cp-space-4);
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-tag-bg);
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  font-weight: 600;
+  color: var(--cp-tag-text);
+}
+
+.porqueIcone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--cp-surface);
+  color: var(--cp-primary-text);
+}
+
+.nivel {
+  display: grid;
+  gap: var(--cp-space-3);
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.legenda {
+  padding: 0;
+  margin-bottom: var(--cp-space-3);
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+/* Seis casas numa fileira: a 375px cada uma mede uns 46px (medido). */
+.escala {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--cp-space-1);
+}
+
+.opcao {
+  display: grid;
+  place-items: center;
+  min-height: var(--cp-touch-target);
+  cursor: pointer;
+}
+
+/* A casa em relevo (o paciente manipula), sobre o fundo médio do sistema. */
+.numero {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 3.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--cp-border-soft);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-xs);
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-3);
+  font-weight: 800;
+  color: var(--cp-ink);
+  font-variant-numeric: tabular-nums;
+  transition:
+    transform var(--cp-dur-fast) var(--cp-ease-out),
+    box-shadow var(--cp-dur-fast) var(--cp-ease-out),
+    background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.opcao:active .numero {
+  box-shadow: var(--cp-neu-pressed);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .opcao:hover .numero {
+    transform: translateY(-1px);
+    box-shadow: var(--cp-neu-sm);
+  }
+}
+
+.opcao input:focus-visible + .numero {
+  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+}
+
+/* A escolhida vira carimbo: a tinta verde, o anel duplo e o giro, como na cartela. */
+.opcao input:checked + .numero {
+  border: 2px solid var(--cp-primary-deep);
+  background: var(--cp-primary);
+  box-shadow: inset 0 0 0 2px var(--cp-primary), inset 0 0 0 3.5px rgba(255, 255, 255, 0.85);
+  color: var(--cp-white);
+  transform: rotate(-6deg);
+}
+
+.opcao input:checked:focus-visible + .numero {
+  box-shadow: inset 0 0 0 2px var(--cp-primary), inset 0 0 0 3.5px rgba(255, 255, 255, 0.85), var(--cp-ring-focus);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-reduzir-movimento='true'])) .opcao input:checked + .numero {
+    animation: carimbar var(--cp-dur-base) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes carimbar {
+  from {
+    transform: scale(1.25) rotate(-16deg);
+  }
+}
+
+.extremos {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--cp-step-0);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.erroCampo {
+  margin: 0;
+  font-size: var(--cp-step-0);
+  font-weight: 700;
+  color: var(--cp-danger-text);
+}
+
+.acoes {
+  display: grid;
+  justify-items: center;
+  gap: var(--cp-space-4);
+}

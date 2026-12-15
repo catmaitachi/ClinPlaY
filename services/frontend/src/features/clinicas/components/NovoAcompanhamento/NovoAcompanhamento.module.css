@@ -1,0 +1,155 @@
+.form {
+  display: grid;
+  gap: var(--cp-space-4);
+}
+
+.campo {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.erro {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-danger-text);
+}
+
+.nota {
+  margin: 0;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+/* O motivo do preço desabilitado com o atalho para Pagamentos, na mesma linha quando cabe. */
+.motivoComAcao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--cp-space-3);
+}
+
+/* ---- Os dois passos (ACO-L1) ---- */
+
+/* Onde se está: o número do passo em chip flat, e o que ele pede. */
+.passo {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.passo > span {
+  padding: 0.1rem var(--cp-space-2);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  font-size: var(--cp-step--1);
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-text-soft);
+}
+
+/* A lista vazia: um poço com o ícone do exercício, como as outras células sem conteúdo. */
+.vazio {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--cp-space-4);
+}
+
+.poco {
+  display: grid;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg-sunken);
+  box-shadow: var(--cp-neu-inset);
+  color: var(--cp-text-muted);
+}
+
+/* Os exercícios escolhidos: linhas com fio, o número na ordem e as ações à direita. */
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--cp-border-soft);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-height: var(--cp-touch-target);
+  padding-block: var(--cp-space-3);
+}
+
+.item + .item {
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+.numero {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step--1);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.quem {
+  display: grid;
+  min-width: 0;
+}
+
+.nome {
+  overflow: hidden;
+  font-weight: 700;
+  color: var(--cp-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detalhe {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.acoesDoItem {
+  display: flex;
+  gap: var(--cp-space-3);
+}
+
+/* O que acontece ao criar: a frase que responde "e agora?", com o ícone do caminho. */
+.desfecho {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cp-space-2);
+  margin: 0;
+  padding: var(--cp-space-3) var(--cp-space-4);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg);
+  color: var(--cp-text);
+}
+
+.desfecho > :first-child {
+  flex: none;
+  margin-top: 0.15em;
+  color: var(--cp-primary-text);
+}
+
+@container (max-width: 26rem) {
+  .item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .acoesDoItem {
+    grid-column: 2;
+  }
+}

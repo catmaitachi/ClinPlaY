@@ -152,37 +152,24 @@
   }
 
   /* Linhas de lista entram uma depois da outra: a tela se preenche. */
-  .item,
-  .paciente,
-  .evento {
+  .item {
     animation: entrarItem 520ms var(--cp-ease-out) both;
     animation-delay: calc(280ms + var(--i, 0) * 100ms);
   }
 
-  .item:nth-child(2), .paciente:nth-child(2), .evento:nth-child(2) { --i: 1; }
-  .item:nth-child(3), .paciente:nth-child(3), .evento:nth-child(3) { --i: 2; }
-  .paciente:nth-child(4) { --i: 3; }
-  .paciente:nth-child(5) { --i: 4; }
-  .paciente:nth-child(6) { --i: 5; }
-  .paciente:nth-child(7) { --i: 6; }
+  .item:nth-child(2) { --i: 1; }
+  .item:nth-child(3) { --i: 2; }
 
   .progressoValor,
   .retorno {
     animation: subirNumero 620ms var(--cp-ease-out) 620ms both;
   }
 
-  .pulso {
-    animation: pulso 1.8s var(--cp-ease-in-out) 3;
-  }
-
   /* Congela tudo até a seção entrar na tela. */
   [data-revelar='false'] .progressoPreenchido,
   [data-revelar='false'] .item,
-  [data-revelar='false'] .paciente,
-  [data-revelar='false'] .evento,
   [data-revelar='false'] .progressoValor,
-  [data-revelar='false'] .retorno,
-  [data-revelar='false'] .pulso {
+  [data-revelar='false'] .retorno {
     animation-play-state: paused;
   }
 
@@ -200,10 +187,6 @@
   @keyframes subirNumero {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes pulso {
-    50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--cp-primary) 22%, transparent); }
   }
 }
 
@@ -238,307 +221,6 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--cp-ink);
-}
-
-/* ================= Painel de gestão (notebook do hero) =================
-   Uma tela de app de verdade, não um cartão: menu, lista e coluna lateral, no
-   fundo do app. As colunas aparecem conforme a largura do PRÓPRIO mock
-   (`.tela` é o contêiner): no notebook encolhido do celular sobra a lista. */
-.gestao {
-  gap: 0;
-  padding: 0;
-  border-radius: 0;
-  background: var(--cp-bg);
-}
-
-.gestaoGrade {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  height: 100%;
-}
-
-.menu,
-.lateral {
-  display: none;
-}
-
-@container (min-width: 34rem) {
-  .gestaoGrade {
-    grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.6fr);
-  }
-
-  .lateral {
-    display: flex;
-  }
-}
-
-@container (min-width: 46rem) {
-  .gestaoGrade {
-    grid-template-columns: auto minmax(0, 1fr) minmax(12.5rem, 0.6fr);
-  }
-
-  .menu {
-    display: flex;
-  }
-}
-
-.menu {
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px 10px;
-  background: var(--cp-surface);
-  border-right: 1px solid var(--cp-border-soft);
-}
-
-.menuMarca {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  margin: 0 0 12px 6px;
-  border-radius: var(--cp-radius-sm);
-  background: var(--cp-grad-banner);
-  color: var(--cp-accent);
-}
-
-.menuItem {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: var(--cp-radius-sm);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--cp-text-soft);
-  white-space: nowrap;
-}
-
-.menuItem[data-ativo] {
-  background: var(--cp-selected-bg);
-  color: var(--cp-selected-text);
-}
-
-.principal,
-.lateral {
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  padding: clamp(12px, 2.6cqi, 22px);
-}
-
-.principal {
-  display: flex;
-}
-
-.lateral {
-  border-left: 1px solid var(--cp-border-soft);
-}
-
-.tituloPainel {
-  font-family: var(--cp-font-display);
-  font-size: 17px;
-  font-weight: 800;
-  color: var(--cp-ink);
-}
-
-/* O interruptor desligado: a clínica vê os nomes, e o modo seguro está a um toque. */
-.seguro {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--cp-text-soft);
-  white-space: nowrap;
-}
-
-.chave {
-  position: relative;
-  width: 26px;
-  height: 15px;
-  border-radius: var(--cp-radius-pill);
-  background: var(--cp-bg-sunken);
-  box-shadow: var(--cp-neu-inset);
-}
-
-.chave::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--cp-surface);
-  box-shadow: 0 1px 2px rgba(var(--cp-shadow-tint), 0.3);
-}
-
-.pacientes,
-.eventos {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* Linha de paciente: avatar, quem é, quanto do plano já foi, e o estado. A
-   barra só entra quando há largura para ela não espremer o nome. */
-.paciente {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-}
-
-.pacientes .paciente {
-  padding: 8px 10px;
-  border: 1px solid var(--cp-border-soft);
-  border-radius: var(--cp-radius-md);
-  background: var(--cp-surface);
-}
-
-.pacienteBarra {
-  display: none;
-  height: 6px;
-  border-radius: var(--cp-radius-pill);
-  background: var(--cp-bg-sunken);
-}
-
-.pacienteBarra > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--cp-green-500), var(--cp-green-300));
-}
-
-@container (min-width: 30rem) {
-  .pacientes .paciente {
-    grid-template-columns: auto minmax(0, 1.5fr) minmax(2.5rem, 1fr) auto;
-  }
-
-  .pacienteBarra {
-    display: block;
-  }
-}
-
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--cp-tag-bg);
-  color: var(--cp-tag-text);
-  font-size: 10.5px;
-  font-weight: 800;
-}
-
-.pacienteInfo {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.pacienteNome,
-.pacientePlano {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pacienteNome {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--cp-ink);
-}
-
-.pacientePlano {
-  font-size: 11px;
-  color: var(--cp-text-muted);
-}
-
-.pedido {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--cp-border-soft);
-  border-radius: var(--cp-radius-lg);
-  background: var(--cp-surface);
-}
-
-.pedidoAcoes {
-  display: flex;
-  gap: 6px;
-}
-
-.aprovar,
-.recusar {
-  flex: 1;
-  padding: 6px 0;
-  border-radius: var(--cp-radius-sm);
-  font-size: 11px;
-  font-weight: 800;
-  text-align: center;
-}
-
-.aprovar {
-  background: var(--cp-primary-deep);
-  color: var(--cp-white);
-}
-
-.recusar {
-  border: 1px solid var(--cp-border-soft);
-  color: var(--cp-text-soft);
-}
-
-.aoVivo {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.aoVivo .rotulo {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.pulso {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--cp-primary);
-}
-
-.evento {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  white-space: nowrap;
-  gap: 8px;
-  font-size: 11.5px;
-  line-height: 1.35;
-  color: var(--cp-text);
-}
-
-.evento > span:first-child {
-  color: var(--cp-primary);
-}
-
-.evento > span:nth-child(2) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.evento b {
-  font-weight: 700;
-  color: var(--cp-ink);
-}
-
-.quando {
-  font-size: 10.5px;
-  color: var(--cp-text-muted);
-  white-space: nowrap;
 }
 
 /* Tela estreita (o celular): o selo desce para baixo do título. Os nomes de

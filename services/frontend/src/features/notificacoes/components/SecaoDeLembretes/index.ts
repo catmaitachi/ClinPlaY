@@ -1,0 +1,1 @@
+export { SecaoDeLembretes } from './SecaoDeLembretes';

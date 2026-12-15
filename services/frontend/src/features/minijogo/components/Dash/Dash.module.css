@@ -1,0 +1,58 @@
+/* A pista é um poço em pílula; a largura vem do container (`cqi`), então a
+   posição do play é proporcional sem o JavaScript medir nada. */
+.pista {
+  --tamanho: 4rem;
+  --folga: 0.5rem;
+  position: relative;
+  width: 100%;
+  height: calc(var(--tamanho) + 2 * var(--folga));
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-neu-inset);
+  container-type: inline-size;
+}
+
+/* Os dois pontos de chegada, para o olho saber até onde o play vai. */
+.marcaInicio,
+.marcaFim {
+  position: absolute;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--cp-border);
+  transform: translateY(-50%);
+}
+
+.marcaInicio {
+  left: calc(var(--folga) + var(--tamanho) / 2 - 0.25rem);
+}
+
+.marcaFim {
+  right: calc(var(--folga) + var(--tamanho) / 2 - 0.25rem);
+}
+
+/* O play: um disco com o volume da tecla 3D (espessura sólida, brilho no
+   topo), sem sombra projetada. */
+.play {
+  --posicao: 0;
+  position: absolute;
+  top: var(--folga);
+  left: var(--folga);
+  display: grid;
+  place-items: center;
+  width: var(--tamanho);
+  height: var(--tamanho);
+  border-radius: 50%;
+  background: var(--cp-primary);
+  color: var(--cp-accent);
+  box-shadow: var(--cp-key-gloss), var(--cp-key-primary);
+  transform: translateX(calc(var(--posicao) * (100cqi - var(--tamanho) - 2 * var(--folga))));
+  will-change: transform;
+}
+
+/* O triângulo da marca, um pouco à direita do centro, como num botão de play:
+   o centro geométrico de um triângulo não é o centro do disco. */
+.play svg {
+  translate: 8% 0;
+}

@@ -1,1 +1,1 @@
-export { SecaoConselhos } from './SecaoConselhos';
+export { FormularioConselho } from './FormularioConselho';

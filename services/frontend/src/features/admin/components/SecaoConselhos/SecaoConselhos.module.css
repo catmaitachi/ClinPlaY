@@ -201,25 +201,6 @@
   color: var(--cp-text-soft);
 }
 
-/* Botão que parece link porque é um: ele desfaz um recorte, não executa uma ação
-   sobre os dados. Peça de botão aqui daria a ele o peso de "Excluir". */
-.limpar {
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  font-weight: 800;
-  color: var(--cp-primary-hover);
-  cursor: pointer;
-  border-radius: var(--cp-radius-sm);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .limpar:hover {
-    text-decoration: underline;
-  }
-}
-
 /* Título de verdade, e não etiqueta em caixa alta: ele nomeia o bloco que vem
    abaixo, e o mesmo tratamento do título do gráfico mantém os dois lendo como
    irmãos. Em caixa alta apagada, o cabeçalho da lista desaparecia ao lado dos
@@ -291,6 +272,11 @@
 /* ---- Tabela ---- */
 .rolagem {
   overflow-x: auto;
+  /* Posicionada para ser o bloco de contenção dos `.sr-only` da tabela, que são
+     `position: absolute`. Sem isso eles se ancoravam fora da área rolável, não
+     eram recortados por ela e empurravam a página 1px além da tela no celular
+     (18/10/2026). */
+  position: relative;
   /* A rolagem é do bloco, e o anel de foco dos BOTÕES e dos CAMPOS de edição
      dentro dela é `box-shadow`, que vive fora da caixa do elemento. A folga
      interna é o que impede o recorte de cortá-lo rente, e ela é do tamanho do

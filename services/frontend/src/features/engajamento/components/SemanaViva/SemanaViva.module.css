@@ -1,0 +1,195 @@
+/* A cartela: cartão branco flat sobre a faixa verde, como os cartões que
+   flutuam no verde da landing. Só se lê, então não tem relevo nem reage. */
+.cartela {
+  display: grid;
+  gap: var(--cp-space-4);
+  padding: var(--cp-space-4) clamp(var(--cp-space-4), 4vw, var(--cp-space-6));
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-card);
+  color: var(--cp-text);
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-3);
+}
+
+/* A chama é o dourado da tela (um acento por tela): recompensa. */
+.chama {
+  color: var(--cp-accent-deep);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  letter-spacing: var(--cp-tracking-3);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.numero {
+  font-size: var(--cp-step-5);
+  line-height: var(--cp-leading-5);
+  letter-spacing: var(--cp-tracking-5);
+  font-variant-numeric: tabular-nums;
+}
+
+.recorde {
+  display: grid;
+  justify-items: end;
+  margin: 0 0 0 auto;
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  font-weight: 600;
+  color: var(--cp-text-soft);
+}
+
+.recorde strong {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--cp-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dia {
+  display: grid;
+  justify-items: center;
+  gap: var(--cp-space-2);
+}
+
+/* A casa vazia: o círculo onde o carimbo vai cair. O contorno carrega
+   significado, então precisa de 3:1 contra o branco; o `--cp-text-muted` dá 4,7:1. */
+.casa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 3.25rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--cp-text-muted);
+  color: var(--cp-surface);
+}
+
+/* Fez: o carimbo. Tinta verde cheia, um fio branco por dentro da borda (o anel
+   duplo de todo carimbo de borracha) e o giro do dia. */
+.dia[data-estado='fez'] .casa {
+  border-color: var(--cp-primary-deep);
+  background: var(--cp-primary);
+  box-shadow: inset 0 0 0 2px var(--cp-primary), inset 0 0 0 3.5px rgba(255, 255, 255, 0.85);
+  transform: rotate(var(--giro, 0deg));
+}
+
+/* Perdeu: a casa tracejada. Ela se distingue da folga pelo traço, não por ser
+   mais clara: as duas precisam ser vistas. */
+.dia[data-estado='perdeu'] .casa {
+  border-style: dashed;
+}
+
+/* Hoje: o anel dourado em volta da casa, vazia ou carimbada. Folga curta, para
+   o anel não encostar na casa vizinha no celular. */
+.dia[data-hoje] .casa {
+  outline: 3px solid var(--cp-accent);
+  outline-offset: 2px;
+}
+
+.dia[data-hoje]:not([data-estado='fez']) .casa {
+  border-color: var(--cp-accent-deep);
+}
+
+.inicial {
+  font-size: var(--cp-step-0);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+}
+
+.dia[data-hoje] .inicial {
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+/* O gesto da tela: o carimbo cai na casa de hoje quando o exercício termina.
+   Desce um pouco maior e girado e assenta, sem rebote; a tinta espalha num anel
+   que some. Com menos movimento ele já está lá, e a frase da faixa diz o mesmo. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-reduzir-movimento='true'])) .dia[data-acabou] .casa {
+    animation: carimbar var(--cp-dur-slow) var(--cp-ease-out) var(--cp-dur-slow) both;
+  }
+
+  :global(html:not([data-reduzir-movimento='true'])) .dia[data-acabou] .casa::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2px solid var(--cp-primary);
+    opacity: 0;
+    animation: tinta var(--cp-dur-slower) var(--cp-ease-out) calc(var(--cp-dur-slow) + var(--cp-dur-base)) both;
+  }
+}
+
+@keyframes carimbar {
+  from {
+    opacity: 0;
+    transform: scale(1.3) rotate(calc(var(--giro, 0deg) - 10deg));
+  }
+}
+
+@keyframes tinta {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cp-space-2) var(--cp-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--cp-step-0);
+  color: var(--cp-text-soft);
+}
+
+.legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+.legenda li::before {
+  content: '';
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  border: 2px solid var(--cp-text-muted);
+}
+
+.legenda li[data-estado='fez']::before {
+  border-color: var(--cp-primary-deep);
+  background: var(--cp-primary);
+}
+
+.legenda li[data-estado='perdeu']::before {
+  border-style: dashed;
+}

@@ -1,0 +1,1 @@
+export { Pilula } from './Pilula';

@@ -1,21 +1,4 @@
 .pagina {
-  /* Tipografia da landing (17/10/2026): Inter no texto e a Nunito da marca nos
-     títulos (a Bricolage Grotesque foi tentada e descartada no mesmo dia). Fica
-     escopada aqui até o resto do site seguir a landing. */
-  --cp-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --cp-font-display: var(--cp-font-brand);
-  /* Escala de texto MENOR que a do app (17/10/2026), para a landing ficar limpa:
-     cada degrau desce mais ou menos um nível, e o título do hero, que mais
-     gritava, desce quase dois. Os componentes não mudam: eles pedem
-     `--cp-step-N` e recebem o daqui. `--cp-step--1` e `--cp-step--2` ficam como
-     estão, porque abaixo deles o texto deixa de ser legível. */
-  --cp-step-0: clamp(0.91rem, 0.88rem + 0.12vw, 0.99rem);
-  --cp-step-1: clamp(0.99rem, 0.95rem + 0.2vw, 1.12rem);
-  --cp-step-2: clamp(1.1rem, 1.04rem + 0.32vw, 1.3rem);
-  --cp-step-3: clamp(1.26rem, 1.15rem + 0.5vw, 1.52rem);
-  --cp-step-4: clamp(1.52rem, 1.3rem + 0.95vw, 2.1rem);
-  --cp-step-5: clamp(1.78rem, 1.45rem + 1.5vw, 2.62rem);
-  --cp-step-6: clamp(2.05rem, 1.56rem + 2.1vw, 3.15rem);
   position: relative;
   min-height: 100%;
   background: var(--cp-bg);
@@ -27,20 +10,6 @@
 .trecho {
   position: relative;
   isolation: isolate;
-}
-
-/* Puxar a página além do rodapé mostrava o fundo da raiz (`--cp-bg`), mais claro
-   que o rodapé (`--cp-bg-sunken`), e a faixa lia como branca (17/10/2026). Só na
-   landing: sem elástico vertical, e onde o navegador ignora isso a raiz já tem a
-   cor do rodapé. O topo não sofre com a troca, porque sem elástico não há área
-   acima do cabeçalho para aparecer, e a página em si continua em `--cp-bg`. */
-:global(html):has(.pagina) {
-  overscroll-behavior-y: none;
-  background-color: var(--cp-bg-sunken);
-}
-
-:global(html):has(.pagina) :global(body) {
-  background: transparent;
 }
 
 .conteudo {

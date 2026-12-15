@@ -1,0 +1,1 @@
+export { SemanaViva } from './SemanaViva';

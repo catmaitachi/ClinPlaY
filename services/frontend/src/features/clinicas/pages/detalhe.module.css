@@ -1,0 +1,136 @@
+/* O que sobra às páginas de detalhe além do `MoldeDoDetalhe` (que tem a cabeça,
+   as duas colunas, os blocos e a ficha lateral): a página, o texto corrido, a
+   ficha em grade dos tempos, a lista de acompanhamentos e o esqueleto. */
+.pagina {
+  display: grid;
+  gap: var(--cp-space-6);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chip[data-tom='aviso'] {
+  background: var(--cp-warn-bg);
+  color: var(--cp-warn-text);
+}
+
+.chip[data-tom='ok'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.texto {
+  margin: 0;
+  max-width: 65ch;
+  color: var(--cp-text);
+  white-space: pre-line;
+}
+
+.suave {
+  margin: 0;
+  color: var(--cp-text-soft);
+}
+
+/* Na ficha, o que o modo seguro esconde: em tom de apoio, com o ícone do modo. */
+.escondido {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  color: var(--cp-text-soft);
+  font-weight: 400;
+}
+
+/* Ficha: rótulo e valor em colunas que se resolvem sozinhas. */
+.ficha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--cp-space-4) var(--cp-space-6);
+  margin: 0;
+}
+
+.ficha div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.ficha dt {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.ficha dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--cp-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cp-space-1) var(--cp-space-4);
+  min-height: 3.25rem;
+  padding: var(--cp-space-2) var(--cp-space-3);
+  margin-inline: calc(-1 * var(--cp-space-3));
+  border-radius: var(--cp-radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+
+/* O mesmo fio da ficha e do quadro (o `faint` some sobre o fundo), no item da
+   lista e não no link: o link recua para fora no realce e levaria o fio junto,
+   mais largo que o da ficha. */
+.item + .item,
+.lista > li + li {
+  border-top: 1px solid var(--cp-border-soft);
+}
+
+a.item:active {
+  background: var(--cp-bg-sunken);
+}
+
+a.item:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+/* O hover é o realce que desliza de item em item (`useRealceDeslizante`). */
+
+.itemNome {
+  display: grid;
+  min-width: 0;
+  color: var(--cp-ink);
+  font-weight: 600;
+}
+
+.itemDetalhe {
+  font-size: var(--cp-step--1);
+  font-weight: 400;
+  color: var(--cp-text-soft);
+}
+
+.esqueleto {
+  height: 20rem;
+  border-radius: var(--cp-radius-xl);
+  background: var(--cp-bg-sunken);
+}
+

@@ -1,0 +1,217 @@
+/* Uma tabela quieta: só fios entre as linhas, sem caixa. Responde à largura da
+   própria lista (contêiner `lista-simplificada`). */
+.caixa {
+  container: lista-simplificada / inline-size;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* O cabeçalho padrão das tabelas do painel (o mesmo de `secoes.cabecalho`): rótulo
+   pequeno, forte e quieto, e um fio um tom acima do das linhas. */
+.tabela th {
+  padding: 0 var(--cp-space-3) var(--cp-space-3);
+  border-bottom: 1px solid var(--cp-border-soft);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Espaço confortável entre os textos: 12px de cada lado da coluna, 24px entre elas. */
+.tabela td {
+  padding: var(--cp-space-4) var(--cp-space-3);
+  border-bottom: 1px solid var(--cp-border-faint);
+  vertical-align: middle;
+}
+
+/* O paciente leva a maior coluna; o resto se divide pelo que sobra. */
+.tabela td:first-child {
+  width: 42%;
+  max-width: 0;
+}
+
+/* A linha é posicionada para o link do nome cobrir a linha inteira. */
+.tabela tbody tr {
+  position: relative;
+  transition: background var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.colunaDaBarra {
+  min-width: 9rem;
+}
+
+.paciente {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  min-width: 0;
+}
+
+.retrato {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+  font-size: var(--cp-step--2);
+  font-weight: 800;
+}
+
+.retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Encerrado lê mais apagado: o retrato perde a cor. */
+.tabela[data-encerrados] .retrato {
+  background: var(--cp-bg-sunken);
+  color: var(--cp-text-soft);
+}
+
+.quem {
+  display: grid;
+  min-width: 0;
+}
+
+.nome {
+  overflow: hidden;
+  color: var(--cp-ink);
+  font-weight: 700;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.nome:focus-visible {
+  outline: none;
+}
+
+.nome:focus-visible::after {
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}
+
+.titulo {
+  overflow: hidden;
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quieta {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tabela tbody tr:has(.nome:hover) {
+    background: var(--cp-bg-sunken);
+  }
+}
+
+/* ---- Estreita: a "Coluna de números" (pedido do Lucas, 22/10/2026, escolhida
+   num ensaio de duas listas para o celular) ----
+   O paciente à esquerda e, à direita, numa coluna, a adesão e embaixo dela a
+   consulta. O nome das colunas aparece uma vez, em cima, e não em cada linha; o
+   `thead` segue para o leitor de tela, então a legenda visível não é lida. */
+@container lista-simplificada (max-width: 40rem) {
+  .caixa::before {
+    content: 'Adesão 7 dias · consulta' / '';
+    display: block;
+    padding-bottom: var(--cp-space-2);
+    border-bottom: 1px solid var(--cp-border-soft);
+    font-size: var(--cp-step--2);
+    font-weight: 700;
+    color: var(--cp-text-muted);
+    text-align: right;
+  }
+
+  .caixa:has(> [data-encerrados])::before {
+    content: 'Como terminou' / '';
+  }
+
+  .tabela thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tabela tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px var(--cp-space-3);
+    padding: var(--cp-space-3) 0;
+    border-bottom: 1px solid var(--cp-border-faint);
+  }
+
+  .tabela td {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0;
+    border: none;
+  }
+
+  .tabela td:first-child {
+    grid-row: 1 / span 2;
+    justify-content: flex-start;
+    width: auto;
+    max-width: none;
+  }
+
+  .colunaDaBarra {
+    min-width: 0;
+    align-self: end;
+  }
+
+  .colunaDaBarra + .quieta {
+    align-self: start;
+  }
+
+  .tabela[data-encerrados] td:first-child {
+    grid-row: 1;
+  }
+
+  /* A adesão é o número; a situação vira cor (aviso quando atrasado) e o nome
+     dela continua para o leitor de tela. */
+  .colunaDaBarra [data-situacao] {
+    font-weight: 800;
+  }
+
+  .colunaDaBarra [data-situacao] > :first-child {
+    min-width: 0;
+    font-weight: 800;
+  }
+
+  .colunaDaBarra [data-situacao='atras'] > :first-child {
+    color: var(--cp-warn-text);
+  }
+
+  .colunaDaBarra [data-situacao] > :last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

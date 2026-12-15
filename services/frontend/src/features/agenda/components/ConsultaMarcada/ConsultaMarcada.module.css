@@ -1,0 +1,105 @@
+/* O cartão branco do paciente, como os outros que cruzam a onda: flat, com a sombra de
+   flutuação. Centrado, porque é uma notícia, e não uma lista que se lê pela margem. */
+.marcada {
+  display: grid;
+  justify-items: center;
+  gap: var(--cp-space-3);
+  padding: var(--cp-space-6) var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-float);
+  text-align: center;
+}
+
+/* O carimbo da cartela, em versão de agenda: tinta da marca e o anel de dentro. */
+.selo {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: var(--cp-primary);
+  box-shadow:
+    inset 0 0 0 3px var(--cp-primary-deep),
+    inset 0 0 0 5px var(--cp-white);
+  color: var(--cp-white);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-3);
+  line-height: var(--cp-leading-3);
+  letter-spacing: var(--cp-tracking-3);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.titulo:focus {
+  outline: none;
+}
+
+.titulo:focus-visible {
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-ring-focus);
+}
+
+.quando {
+  margin: 0;
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-primary-text);
+  text-wrap: balance;
+}
+
+/* A lista tem ícone, então alinha à esquerda por dentro e se centra como bloco. */
+.detalhes {
+  display: grid;
+  gap: var(--cp-space-2);
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.detalhes li {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  font-size: var(--cp-step-0);
+  color: var(--cp-text);
+}
+
+.detalhes li > :first-child {
+  flex: none;
+  color: var(--cp-primary-text);
+}
+
+.nota {
+  margin: 0;
+  font-size: var(--cp-step-0);
+  color: var(--cp-text-soft);
+}
+
+/* O que vai para o Google Agenda: miúdo, depois das ações, porque é nota e não pedido. */
+.privacidade {
+  max-width: 28rem;
+  margin: 0;
+  font-size: var(--cp-step--1);
+  line-height: var(--cp-leading--1);
+  color: var(--cp-text-soft);
+}
+
+/* A tecla anda sozinha: ao lado dela, só link. 16px entre os dois, por causa da
+   espessura que mora fora da caixa da tecla. */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-4);
+  margin-top: var(--cp-space-3);
+}

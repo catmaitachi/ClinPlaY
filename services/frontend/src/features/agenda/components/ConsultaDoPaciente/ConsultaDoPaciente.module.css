@@ -1,0 +1,149 @@
+/* Uma consulta é leitura com uma ação: o cartão branco do paciente (22/10/2026),
+   flat e com fio; o cartão inteiro não leva a lugar nenhum, então não sobe no hover. */
+.consulta {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--cp-space-4) var(--cp-space-4);
+  padding: var(--cp-space-5);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow-card);
+}
+
+.consulta[data-encerrada] {
+  background: transparent;
+  box-shadow: 0 0 0 0 transparent;
+}
+
+.consulta[data-encerrada] .titulo,
+.consulta[data-encerrada] .calendarioNumero {
+  color: var(--cp-text-soft);
+}
+
+.calendario {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--cp-space-2) var(--cp-space-1);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-bg);
+  text-align: center;
+}
+
+.calendarioDia {
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  color: var(--cp-text-soft);
+  text-transform: capitalize;
+}
+
+.calendarioNumero {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-4);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+.calendarioHora {
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-primary-text);
+}
+
+/* Hoje, o bloco se preenche, como na ficha da semana do profissional. */
+.calendario[data-hoje] {
+  border-color: transparent;
+  background: var(--cp-primary-deep);
+}
+
+.calendario[data-hoje] > * {
+  color: var(--cp-white);
+}
+
+.miolo {
+  display: grid;
+  gap: var(--cp-space-1);
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-step-1);
+  line-height: var(--cp-leading-1);
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.duracao {
+  font-weight: 400;
+  color: var(--cp-text-soft);
+}
+
+.onde {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  margin: 0;
+  font-size: var(--cp-step-0);
+  color: var(--cp-text-soft);
+}
+
+.onde > :first-child {
+  flex: none;
+  color: var(--cp-primary-text);
+}
+
+/* A ação ocupa a linha de baixo de ponta a ponta: a tecla de confirmar fica
+   larga, fácil de acertar. */
+.acao {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-2) var(--cp-space-4);
+}
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  padding: 0.2rem var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+}
+
+.etiqueta[data-tom='ok'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.etiqueta[data-tom='neutro'] {
+  background: var(--cp-bg-sunken);
+  color: var(--cp-ink);
+}
+
+.aPartirDe {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  font-size: var(--cp-step-0);
+  color: var(--cp-text-soft);
+}
+
+.janela {
+  display: grid;
+  gap: var(--cp-space-5);
+}
+
+.pergunta {
+  margin: 0;
+  color: var(--cp-text);
+}

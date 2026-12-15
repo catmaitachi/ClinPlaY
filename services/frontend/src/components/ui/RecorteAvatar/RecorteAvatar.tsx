@@ -288,7 +288,7 @@ export function RecorteAvatar({ url, nome, onConcluir, onCancelar }: RecorteAvat
 
           <Button
             type="button"
-            variant="ghost"
+            variant="link"
             compact
             inline
             onClick={onCancelar}

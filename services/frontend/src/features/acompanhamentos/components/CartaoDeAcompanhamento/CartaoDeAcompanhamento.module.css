@@ -1,0 +1,96 @@
+.cartao {
+  display: grid;
+  gap: var(--cp-space-3);
+  padding: var(--cp-space-5);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border-soft);
+  box-shadow: var(--cp-neu-xs);
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--cp-dur-fast) var(--cp-ease-out), box-shadow var(--cp-dur-fast) var(--cp-ease-out);
+}
+
+.cabeca {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--cp-space-3);
+}
+
+.titulo {
+  font-family: var(--cp-font-display);
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.situacao {
+  flex: none;
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.situacao[data-situacao='em-dia'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.situacao[data-situacao='quase'] {
+  background: var(--cp-bg-sunken);
+  color: var(--cp-ink);
+}
+
+.situacao[data-situacao='proposta'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.situacao[data-situacao='atras'] {
+  background: var(--cp-warn-bg);
+  color: var(--cp-warn-text);
+}
+
+.quem,
+.consulta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cp-space-1) var(--cp-space-4);
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}
+
+.quem > span,
+.consulta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+.quem > span > span,
+.consulta > span {
+  color: var(--cp-primary-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cartao:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--cp-neu-sm);
+  }
+}
+
+.cartao:active {
+  transform: none;
+  box-shadow: var(--cp-neu-pressed);
+}
+
+.cartao:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-neu-xs), var(--cp-ring-focus);
+}

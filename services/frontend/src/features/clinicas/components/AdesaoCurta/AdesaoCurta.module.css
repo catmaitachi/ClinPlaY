@@ -1,0 +1,41 @@
+.adesao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-3);
+  white-space: nowrap;
+}
+
+.numero {
+  min-width: 2.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+/* Os chips de situação do design system: verde em dia, neutro quase, aviso atrás. */
+.situacao {
+  padding: 0.15rem var(--cp-space-3);
+  border-radius: var(--cp-radius-pill);
+  font-size: var(--cp-step--1);
+  font-weight: 700;
+}
+
+.situacao[data-situacao='em-dia'] {
+  background: var(--cp-tag-bg);
+  color: var(--cp-tag-text);
+}
+
+.situacao[data-situacao='quase'] {
+  background: var(--cp-bg-sunken);
+  color: var(--cp-ink);
+}
+
+.situacao[data-situacao='atras'] {
+  background: var(--cp-warn-bg);
+  color: var(--cp-warn-text);
+}
+
+.semDado {
+  font-size: var(--cp-step--1);
+  color: var(--cp-text-soft);
+}

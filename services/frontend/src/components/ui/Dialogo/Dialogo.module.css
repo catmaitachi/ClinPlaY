@@ -1,0 +1,202 @@
+/* Desce do topo e para perto dele: a ação chega de onde a pessoa está lendo (o
+   título da tela), e não do meio, onde cobriria o assunto. */
+.dialogo {
+  width: min(32rem, calc(100% - 2 * var(--cp-space-4)));
+  max-height: calc(100dvh - 2 * var(--cp-space-6));
+  margin: var(--cp-space-6) auto auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-2xl);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-shadow-float);
+  color: var(--cp-text);
+  overscroll-behavior: contain;
+}
+
+.dialogo[data-largura='largo'] {
+  width: min(60rem, calc(100% - 2 * var(--cp-space-4)));
+}
+
+/* O lado, estreito: depois do formulário, dentro da janela. */
+.lado {
+  padding: 0 var(--cp-space-6) var(--cp-space-6);
+}
+
+.lado:empty {
+  display: none;
+}
+
+/* Largo, com lado: a janela vira só o arranjo (sem fundo, sem rolar) do painel,
+   que ganha a superfície e rola sozinho, e do lado, parado à direita dele, no
+   meio da altura do painel, maior (`zoom`, que escala junto o que está dentro,
+   como uma vitrine). O clique no vão em volta cai no <dialog> e fecha,
+   como no fundo. O `[open]` importa: `display` sem ele mostraria a janela fechada. */
+@media (min-width: 72rem) {
+  .dialogo[data-com-lado][open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--cp-space-7);
+    align-items: center;
+    width: min(84rem, calc(100% - 2 * var(--cp-space-4)));
+    overflow: visible;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .dialogo[data-com-lado] .miolo {
+    max-height: calc(100dvh - 2 * var(--cp-space-6));
+    overflow: auto;
+    border: 1px solid var(--cp-border-soft);
+    border-radius: var(--cp-radius-2xl);
+    background: var(--cp-bg);
+    box-shadow: var(--cp-shadow-float);
+    overscroll-behavior: contain;
+  }
+
+  .dialogo[data-com-lado] .lado {
+    padding: 0;
+    zoom: 1.2;
+  }
+}
+
+/* Sem painel: o conteúdo solto no meio da tela, maior (como o lado), e a cabeça
+   numa pílula em cima dele, com o título e o fechar. O clique em volta cai no
+   <dialog> e fecha, como no fundo. */
+.dialogo[data-sem-painel] {
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--cp-space-4));
+  margin: auto;
+  overflow: visible;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* A pílula da cabeça tem a largura do conteúdo (o celular): a janela se ajusta
+   a ele e a coluna estica a pílula. */
+.dialogo[data-sem-painel] .miolo {
+  padding: 0;
+}
+
+.dialogo[data-sem-painel] .cabeca {
+  gap: var(--cp-space-3);
+  padding: var(--cp-space-1) var(--cp-space-1) var(--cp-space-1) var(--cp-space-5);
+  border: 1px solid var(--cp-border-soft);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg);
+  box-shadow: var(--cp-shadow-float);
+}
+
+.dialogo[data-sem-painel] .titulo {
+  font-size: var(--cp-step-0);
+  line-height: var(--cp-leading-0);
+  letter-spacing: normal;
+}
+
+.dialogo[data-sem-painel] .fechar {
+  margin-right: 0;
+}
+
+/* Maior só onde sobra tela; no celular, o aparelho já ocupa a largura. */
+@media (min-width: 40rem) and (min-height: 46rem) {
+  .dialogo[data-sem-painel] .miolo > :not(.cabeca) {
+    zoom: 1.2;
+  }
+}
+
+.dialogo::backdrop {
+  background: rgba(var(--cp-shadow-tint), 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialogo[open] {
+    animation: descer var(--cp-dur-slow) var(--cp-ease-out) both;
+  }
+
+  .dialogo[open]::backdrop {
+    animation: escurecer var(--cp-dur-base) var(--cp-ease-out) both;
+  }
+}
+
+@keyframes descer {
+  from {
+    opacity: 0;
+    transform: translateY(-3rem);
+  }
+}
+
+@keyframes escurecer {
+  from {
+    opacity: 0;
+  }
+}
+
+.miolo {
+  display: grid;
+  gap: var(--cp-space-5);
+  padding: var(--cp-space-5) var(--cp-space-6) var(--cp-space-6);
+}
+
+@media (max-width: 30rem) {
+  .miolo {
+    padding-inline: var(--cp-space-4);
+  }
+}
+
+.cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-4);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--cp-step-2);
+  line-height: var(--cp-leading-2);
+  letter-spacing: var(--cp-tracking-2);
+  font-weight: 800;
+  color: var(--cp-ink);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--cp-space-4) var(--cp-space-5);
+}
+
+.fechar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--cp-touch-target);
+  height: var(--cp-touch-target);
+  margin-right: calc(-1 * var(--cp-space-2));
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--cp-text-soft);
+  cursor: pointer;
+}
+
+.fechar:active {
+  background: var(--cp-bg-sunken);
+}
+
+.fechar:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-ring-focus);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fechar:hover {
+    color: var(--cp-ink);
+  }
+}
